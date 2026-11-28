@@ -825,6 +825,8 @@ nav button.dot::after { content: ''; position: absolute; top: 5px; inset-inline-
   .chbar i { display: block; height: 100%; border-radius: 99px; background: var(--primary); }
   .chrow .chsc { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; flex: none; }
   .chrow.me .chnm { color: var(--primary); }
+
+.vfbanner { margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid rgba(232,185,84,.4); background: rgba(232,185,84,.1); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -3921,7 +3923,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       linkOk: 'اتربط. دلوقتي تقدر تدخل بنفس الإيميل من جهاز تاني',
       linkSwitched: 'الإيميل ده كان معمول قبل كده، فدخلنا عليه وبياناتك اتدمجت',
       linkNeedEmail: 'اكتب إيميل صح',
-      linkNeedPass: 'الباسورد لازم 6 حروف أو أرقام على الأقل',
+      linkNeedPass: 'الباسورد لازم 8 حروف أو أرقام على الأقل',
       linkErr: 'مقدرتش أربط الحساب. جرب تاني',
       authTwoDevices: 'بتستخدم جهازين؟ سجّل بنفس الإيميل في الاتنين عشان البيانات تتزامن.',
       anonNudge: 'النقط شغالة، بس التزامن محتاج إيميل. تقدر تربطه من البروفايل.',
@@ -3947,6 +3949,36 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       skipBtn: 'كمل من غير حساب',
       fillBoth: 'اكتب الإيميل والباسورد',
       authWait: 'ثانية...',
+      vfGuest: 'كمّل كضيف (من غير حساب)',
+      vfCloudSafe: 'بياناتك المحفوظة على حسابك آمنة ومش بتتمسح. هترجعلك أول ما تأكّد الإيميل وتسجل دخول.',
+      vfOutWarn: 'هتسجل خروج من الحساب ده؟ هيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول تاني.',
+      vfGuestWarn: 'هتكمّل كضيف؟ هتخرج من حسابك وهيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). الضيف شغال على الموبايل بس: من غير مزامنة ومن غير أصدقاء. بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول.',
+      privacyTitle: 'الخصوصية', privacyLink: 'الخصوصية', privacyDraft: 'مسودة، مش استشارة قانونية', closeBtn: 'تمام',
+      privacy: [["المعلومات اللي بنجمعها", "• الإيميل (لو عملت حساب). الباسورد بيتحفظ عند Firebase مشفّر، ومحدش بيشوفه، ولا حتى صاحب التطبيق.\n• بيانات المذاكرة: موادك، مهامك، جدولك، مواعيد نومك وشغلك، تقدمك، اسمك الأول والأفتار لو كتبتهم.\n• اللوحة والأصدقاء (لو استخدمتهم): النقط، اسم ظاهر (أو \"مجهول\")، اسم مستخدم وكود الصداقة، ودقايق المذاكرة اللي اخترت تشاركها.\n• الملفات اللي بترفعها في المواد بتفضل على موبايلك بس."], ["ليه", "عشان التطبيق يشتغل: نحفظ تقدمك ونفتحه على أكتر من جهاز، ونعمل اللوحة والأصدقاء والتحديات."], ["مين يقدر يشوف", "• بيانات مذاكرتك الشخصية: انت بس (على حسابك).\n• اللوحة: الكل يشوف الأفتار والنقط، والاسم بس لو فعّلت إظهاره.\n• الأصدقاء: اللي قبلتهم يشوفوا اللي اخترت تشاركه.\n• صاحب التطبيق عنده صلاحية دخول كونسول Firebase، فتقنيًا يقدر يشوف المخزّن. الخدمة بتشتغل على Google Firebase."], ["تحذف بياناتك إزاي", "من الملف الشخصي اضغط \"امسح حسابي\": بنمسح حسابك وبياناتك الشخصية والصداقات واسمك من اللوحة، وبنمسح اللي على موبايلك. لو في حاجة عايز تسأل عنها استخدم زرار الاقتراحات والمشاكل في التطبيق."], ["ملاحظة", "النص ده مسودة بسيطة بتشرح اللي بيحصل فعلًا. مش استشارة قانونية."]],
+      passRule: 'الباسورد الجديد لازم 8 حروف أو أرقام على الأقل.', resetLink: 'نسيت الباسورد؟', resetNeedEmail: 'اكتب إيميلك فوق الأول.',
+      resetSent: 'لو الإيميل ده عليه حساب، بعتنالك لينك لتغيير الباسورد. اختار باسورد 8 حروف أو أكتر.',
+      delLink: 'امسح حسابي', delTitle: 'مسح الحساب', delGo: 'امسح نهائي', delPassPh: 'اكتب الباسورد للتأكيد',
+      delWhat: 'هنمسح حسابك نهائيًا: بيانات المذاكرة على السيرفر، الأصدقاء، اسمك ونقطك من اللوحة، واللي على الموبايل ده. مفيش رجوع.\nاكتب الباسورد عشان نتأكد إنه انت.',
+      delWhatGuest: 'هنمسح حساب الضيف ونقطك من اللوحة واللي على الموبايل ده. مفيش رجوع.',
+      delNeedPass: 'اكتب الباسورد الأول.', delWrongPass: 'الباسورد غلط.', delFail: 'معرفناش نمسح الحساب.',
+      delRecent: 'محتاج تسجل دخول تاني الأول، وبعدين جرّب تمسح تاني.',
+      delPrivFail: 'مقدرناش نمسح بياناتك الخاصة (مشكلة اتصال أو صلاحيات). حسابك لسه موجود وبيانات المذاكرة ماتمسحتش (ممكن الأصدقاء واسمك في اللوحة يكونوا اتمسحوا). جرّب تاني.',
+      delDone: 'اتمسح الحساب وبياناتك.', delDoneSome: 'اتمسح حسابك. شوية بيانات عامة (زي نقط قديمة) ممكن تفضل لحد ما تتمسح تلقائيًا.',
+      vfTitle: 'أكّد إيميلك',
+      vfSub: 'عشان نتأكد إن الإيميل ده بتاعك، هنبعتلك لينك تأكيد. افتح الإيميل واضغط على اللينك.',
+      vfSub2: 'بعتنالك إيميل فيه لينك تأكيد. افتحه واضغط على اللينك، وبعدين ارجع هنا واضغط "أكدت".',
+      vfSpam: 'لو مش لاقيه، بص في السبام أو الرسايل غير المهمة (Junk).',
+      vfLinkNote: 'التأكيد بلينك مش بكود: الضغط على اللينك بيكفي.',
+      vfCheck: 'أكدت ✔', vfResend: 'ابعت تاني', vfSendBtn: 'ابعتلي إيميل التأكيد', vfLater: 'بعدين',
+      vfWrong: 'الإيميل غلط؟ اخرج',
+      vfWait: 'استنى دقيقة قبل ما تبعت تاني.', vfSent: 'اتبعت. بص في الإيميل والسبام.',
+      vfTooMany: 'محاولات كتير. جرّب بعد شوية.', vfSendErr: 'مقدرناش نبعت الإيميل.',
+      vfNot: 'لسه ما اتأكدش. اضغط على اللينك في الإيميل الأول.', vfDone: 'تمام، الإيميل اتأكد ✅',
+      vfBanner: 'إيميلك لسه مش مؤكد', vfBannerSub: 'أكّده عشان الأصدقاء، وعشان حسابك يفضل محمي.',
+      vfBtnOpen: 'أكّد الإيميل', vfOk: 'الإيميل مؤكد',
+      frNeedVerify: 'الأصدقاء محتاجين إيميل مؤكد.',
+      frNeedVerifyEmail: 'الأصدقاء محتاجين إيميل مؤكد. أكّد إيميلك الأول.',
+      frNeedVerifyGuest: 'الأصدقاء محتاجين حساب بإيميل مؤكد. اربط إيميل وأكّده.',
       welcomeTitle: 'أهلًا بيك في سِنّي',
       welcomeSub: 'قولنا عنك شوية عشان نظبطلك الجدول',
       yourNamePh: 'اسمك',
@@ -4379,7 +4411,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       linkOk: 'Linked. You can now sign in with the same email on another device',
       linkSwitched: 'That email already existed, so we signed in to it and merged your data',
       linkNeedEmail: 'Type a valid email',
-      linkNeedPass: 'The password needs at least 6 characters',
+      linkNeedPass: 'The password needs at least 8 characters',
       linkErr: 'Could not link the account. Try again',
       authTwoDevices: 'Using two devices? Sign in with the same email on both so your data syncs.',
       anonNudge: 'Points are working, but syncing needs an email. You can link one from the profile.',
@@ -4405,6 +4437,36 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       skipBtn: 'Continue without an account',
       fillBoth: 'Enter the email and password',
       authWait: 'One moment...',
+      vfGuest: 'Continue as guest (no account)',
+      vfCloudSafe: 'Your data saved on your account is safe and is not deleted. It comes back when you verify and sign in.',
+      vfOutWarn: 'Sign out of this account? This wipes what is on this phone only (anything not yet saved to your account is lost). Your account data on the server is NOT deleted, and comes back when you verify your email and sign in again.',
+      vfGuestWarn: 'Continue as a guest? You leave your account and what is on this phone is wiped (anything not yet saved to your account is lost). A guest works on this phone only: no sync and no friends. Your account data on the server is NOT deleted, and comes back when you verify your email and sign in.',
+      privacyTitle: 'Privacy', privacyLink: 'Privacy', privacyDraft: 'Draft, not legal advice', closeBtn: 'OK',
+      privacy: [["What we collect", "• Your email (if you make an account). The password is stored by Firebase in protected form; nobody can read it, not even the app owner.\n• Study data: your subjects, tasks, schedule, sleep and busy times, progress, and your first name and avatar if you set them.\n• Leaderboard and Friends (if you use them): points, a display name (or \"Anonymous\"), username and friend code, and the study minutes you choose to share.\n• Files you attach to subjects stay on your phone only."], ["Why", "To make the app work: save your progress, open it on more than one device, and run the leaderboard, friends and challenges."], ["Who can see it", "• Your personal study data: only you (on your account).\n• Leaderboard: everyone sees the avatar and points, and the name only if you turned it on.\n• Friends: people you accepted see what you chose to share.\n• The app owner has access to the Firebase console, so technically can see what is stored. The service runs on Google Firebase."], ["How to delete your data", "In your profile tap \"Delete my account\": we delete your account, your personal data, your friendships and your leaderboard name, and we wipe this phone. For questions use the suggestions and problems button in the app."], ["Note", "This is a simple draft that describes what the app actually does. It is not legal advice."]],
+      passRule: 'A new password needs at least 8 characters.', resetLink: 'Forgot password?', resetNeedEmail: 'Type your email above first.',
+      resetSent: 'If that email has an account, we sent a link to change the password. Choose one with 8 or more characters.',
+      delLink: 'Delete my account', delTitle: 'Delete account', delGo: 'Delete for good', delPassPh: 'Type your password to confirm',
+      delWhat: 'This permanently deletes your account: study data on the server, friends, your name and points on the leaderboard, and what is on this phone. It cannot be undone.\nType your password so we know it is you.',
+      delWhatGuest: 'This deletes the guest account, your leaderboard points and what is on this phone. It cannot be undone.',
+      delNeedPass: 'Type your password first.', delWrongPass: 'Wrong password.', delFail: 'Could not delete the account.',
+      delRecent: 'Please sign in again first, then try deleting again.',
+      delPrivFail: 'We could not delete your private data (connection or permission problem). Your account still exists and your study data was not removed (friends and your leaderboard name may already be gone). Try again.',
+      delDone: 'Your account and data are deleted.', delDoneSome: 'Your account is deleted. Some public leftovers (like old points) may remain until they expire.',
+      vfTitle: 'Verify your email',
+      vfSub: 'To make sure this email is yours, we will send you a confirmation link. Open the email and tap the link.',
+      vfSub2: 'We sent you an email with a confirmation link. Open it and tap the link, then come back here and tap "I verified".',
+      vfSpam: 'Cannot find it? Check spam or junk.',
+      vfLinkNote: 'Verification is by link, not a code: tapping the link is enough.',
+      vfCheck: 'I verified ✔', vfResend: 'Send again', vfSendBtn: 'Send me the verification email', vfLater: 'Later',
+      vfWrong: 'Wrong email? Sign out',
+      vfWait: 'Wait a minute before sending again.', vfSent: 'Sent. Check your inbox and spam.',
+      vfTooMany: 'Too many attempts. Try again later.', vfSendErr: 'Could not send the email.',
+      vfNot: 'Not verified yet. Tap the link in the email first.', vfDone: 'Done, email verified ✅',
+      vfBanner: 'Your email is not verified yet', vfBannerSub: 'Verify it for Friends and to keep your account protected.',
+      vfBtnOpen: 'Verify email', vfOk: 'Email verified',
+      frNeedVerify: 'Friends need a verified email.',
+      frNeedVerifyEmail: 'Friends need a verified email. Verify yours first.',
+      frNeedVerifyGuest: 'Friends need an account with a verified email. Link an email and verify it.',
       welcomeTitle: 'Welcome to Senny',
       welcomeSub: 'Tell us a bit about you so we can tune the schedule',
       yourNamePh: 'Your name',
@@ -4774,6 +4836,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   /* ---------------- cloud (Firebase Auth + Firestore) ---------------- */
+  /* v38.1: email verification wall. VERIFY_REQUIRED=true: an email account that is not verified cannot use the app
+     and does not sync. It can verify, resend the email, sign out, or continue as a local-only guest. (false = skippable prompt.) */
+  const VERIFY_REQUIRED = true;
+  const MIN_PASS = 8; // v38.2: for NEW passwords only; signing in never checks length, so old accounts are not locked out
+  let privacyOpen = false, delOpen = false, delBusy = false, deleting = false, delMsg = '', resetBusy = false;
+  let outGuest = false, verifyLater = false, verifySentAt = 0, verifyBusy = false, verifyNote = '';
+  const hasEmail = () => !!(session && session.email);
+  const isVerified = () => !!(session && session.email && session.emailVerified);
+  const needsVerify = () => hasEmail() && !session.emailVerified;
+  const canSync = () => !deleting && hasEmail() && (!VERIFY_REQUIRED || session.emailVerified);
   let fbAuth = null, fbDb = null, session = null, pushTimer = null, lastPull = 0, syncState = '';
   // v23: a live listener on this account's document, so the other device's change
   // lands here in seconds instead of waiting for the next open/foreground pull.
@@ -4818,10 +4890,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (typeof SyncMerge !== 'undefined') stateSnap = SyncMerge.stamp(state, stateSnap, state.savedAt);
     saveLocal();
     if (opts && opts.local) return;
-    if (session && fbDb) {
-      setSync('syncing');
-      clearTimeout(pushTimer);
-      pushTimer = setTimeout(pushCloud, 1200);
+    if (session && fbDb && !deleting) {
+      if (canSync()) { setSync('syncing'); clearTimeout(pushTimer); pushTimer = setTimeout(pushCloud, 1200); }
       clearTimeout(lbTimer);
       lbTimer = setTimeout(pushLbScore, 30000); // v21.1: was 5s; v32: always, the board is on for everyone
       if (fr.on) frSchedule(30000);
@@ -4833,7 +4903,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   async function pushCloud() {
-    if (!session || !fbDb) return;
+    if (!session || !fbDb || !canSync()) return;
     const at = Date.now();
     try {
       await fbDb.collection('planner_states').doc(session.uid).set({ state, updatedAt: at });
@@ -4881,6 +4951,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   let lbPushKey = '', lbPushAt = 0;
   const lbKeyOf = (p) => p.avatar + '|' + p.score + '|' + p.study + '|' + p.task + '|' + p.name;
   async function pushLbScore(force) {
+    if (deleting || (VERIFY_REQUIRED && needsVerify())) return; // v38.1
     if (!session || !fbDb) return; // v32: the board is on for everyone
     const payload = lbPayload();
     const key = lbKeyOf(payload);
@@ -5149,7 +5220,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // read my own stats document: it holds my code and sharing choice (so a second device finds them)
   async function frLoad() {
-    if (!session || !fbDb || fr.loading) return;
+    if (!session || !fbDb || fr.loading || !isVerified()) return;
     fr.loading = true;
     try {
       const d = await fbDb.collection('friend_stats').doc(frMe()).get();
@@ -5168,7 +5239,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
   async function frEnable() {
     if (!cloudEnabled() || !fbAuth) return toast(L().frNoNet);
-    if (!session) { try { await fbAuth.signInAnonymously(); } catch (e) { return toast(L().lbAnonErr); } }
+    if (!isVerified()) return toast(L().frNeedVerify); // v38: friends need a verified email
     fr.busy = true; render();
     let lastErr = null;
     for (let i = 0; i < 6; i++) {
@@ -5417,6 +5488,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   function friendsSection() {
     if (!cloudEnabled()) return `<div class="card"><b>👫 ${esc(L().frTitle)}</b><div class="muted" style="margin-top:6px">${esc(L().frNoNet)}</div></div>`;
     const head = `<div class="card"><b>👫 ${esc(L().frTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().frIntro)}</div>`;
+    if (!isVerified()) {
+      // v38: guests and unverified emails cannot use friends
+      return head + `<div class="muted" style="margin-top:8px">${esc(hasEmail() ? L().frNeedVerifyEmail : L().frNeedVerifyGuest)}</div>
+        <div style="margin-top:10px"><button class="btn" data-act="${hasEmail() ? 'verifyOpen' : 'linkOpen'}">${esc(hasEmail() ? L().vfBtnOpen : L().linkBtn)}</button></div></div>`;
+    }
     if (!session || (fr.loaded && !fr.on) || (session && !fr.loaded && !fr.loading && fr.err)) {
       return head + `<div class="muted sml" style="margin-top:8px">${esc(L().frEnableSub)}</div>${fr.err ? `<div class="muted err" style="margin-top:6px">${esc(fr.err)}</div>` : ''}
         <div style="margin-top:10px"><button class="btn" data-act="frEnable"${fr.busy ? ' disabled' : ''}>${esc(L().frEnable)}</button></div></div>`;
@@ -5535,7 +5611,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   async function loadCloud() {
-    if (!session || !fbDb) return;
+    if (!session || !fbDb || !canSync()) return;
     lastPull = Date.now();
     try {
       const doc = await fbDb.collection('planner_states').doc(session.uid).get();
@@ -5547,7 +5623,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // v23: watch this account's document while the app is open.
   function attachCloud() {
-    if (!session || !fbDb) return;
+    if (!session || !fbDb || !canSync()) return;
     detachCloud();
     snapPrimed = false;
     try {
@@ -5583,8 +5659,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         if (session) {
           await loadCloud();
           attachCloud();
-          pushLbScore(); fetchLbTop(); // v32: always
-          fetchCh(); // v36: a stored challenge is checked at start; a stale one is dropped
+          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); } // v38.1: an unverified email account does nothing in the cloud
+          // v32: always
+          // v36: a stored challenge is checked at start; a stale one is dropped
           try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
         } else { detachCloud(); fetchLbTop(); } // v32: read the board even before signing in
         // v21.2: tell them once that an anonymous account does not travel between devices
@@ -5602,12 +5679,121 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   async function doAuth(mode) {
     const email = $('aEmail').value.trim(), pass = $('aPass').value;
     if (!email || !pass) return alert(L().fillBoth);
+    if (mode === 'up' && pass.length < MIN_PASS) { $('authMsg').textContent = L().passRule; return; }
     $('authMsg').textContent = L().authWait;
     try {
-      if (mode === 'up') await fbAuth.createUserWithEmailAndPassword(email, pass);
-      else await fbAuth.signInWithEmailAndPassword(email, pass);
+      if (mode === 'up') {
+        await fbAuth.createUserWithEmailAndPassword(email, pass);
+        try { await fbAuth.currentUser.sendEmailVerification(); verifySentAt = Date.now(); } catch (e2) { /* the prompt has a resend button */ }
+      } else await fbAuth.signInWithEmailAndPassword(email, pass);
       // onAuthStateChanged picks the session up, loads cloud state and re-renders
     } catch (e) { $('authMsg').textContent = String(e && e.message || e); }
+  }
+
+  // v38.2: password reset by email (Firebase sends the link; the new password is chosen on Firebase's page)
+  async function doReset() {
+    const email = (($('aEmail') || {}).value || '').trim();
+    const msg = $('authMsg');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { if (msg) msg.textContent = L().resetNeedEmail; return; }
+    if (!fbAuth || resetBusy) return;
+    resetBusy = true; if (msg) msg.textContent = L().authWait;
+    try { await fbAuth.sendPasswordResetEmail(email); } catch (e) { /* same answer either way: do not reveal which emails exist */ }
+    resetBusy = false;
+    if (msg) msg.textContent = L().resetSent;
+  }
+
+  // v38.2: delete my account. Removes what this user owns, then the Firebase Auth account.
+  // Order: ask for the password again (fresh login, avoids "requires-recent-login" half-way),
+  // remove cloud data (private data must succeed, shared leftovers are best effort), delete the account, wipe this phone.
+  async function doDeleteAccount() {
+    if (delBusy || !session || !fbAuth || !fbDb) return;
+    const say = (t) => { delMsg = t; const el = $('delMsg'); if (el) el.textContent = t; };
+    const u = fbAuth.currentUser || session;
+    const hasMail = !!u.email;
+    if (hasMail) {
+      const pass = (($('delPass') || {}).value || '');
+      if (!pass) return say(L().delNeedPass);
+      delBusy = true; say(L().authWait);
+      try {
+        const cred = window.firebase.auth.EmailAuthProvider.credential(u.email, pass);
+        await u.reauthenticateWithCredential(cred);
+      } catch (e) {
+        delBusy = false;
+        const c = String((e && (e.code || e.message)) || e);
+        return say(/wrong-password|invalid-credential|invalid-login/i.test(c) ? L().delWrongPass : /too-many/i.test(c) ? L().vfTooMany : (L().delFail + ' ' + c.slice(0, 40)));
+      }
+    } else { delBusy = true; say(L().authWait); }
+    // from here on this phone stops talking to the cloud
+    deleting = true;
+    clearTimeout(pushTimer); clearTimeout(lbTimer); try { clearTimeout(chTimer); } catch (e) { /* ignore */ }
+    detachCloud(); fr.on = false; try { if (fr.pushTimer) clearTimeout(fr.pushTimer); } catch (e) { /* ignore */ }
+    const uid = u.uid, failed = [], db = fbDb;
+    const step = async (name, fn, must) => { try { await fn(); } catch (e) { failed.push({ name, must: !!must }); } };
+    let code = '', uname = '';
+    try { const d = await db.collection('friend_stats').doc(uid).get(); if (d.exists) { const v = d.data() || {}; code = String(v.code || ''); uname = String(v.username || ''); } } catch (e) { /* ignore */ }
+    try { if (typeof chCode === 'function' && chCode()) await chLeaveRemote(chCode()); } catch (e) { failed.push({ name: 'challenge', must: false }); }
+    await step('challenge_invites', () => db.collection('challenge_invites').doc(uid).delete());
+    let others = [];
+    try {
+      const fs = await db.collection('friendships').where('members', 'array-contains', uid).limit(200).get();
+      fs.docs.forEach((x) => { const m = (x.data() || {}).members || []; const o = m.find((z) => z !== uid); if (o) others.push(o); });
+      for (const x of fs.docs) await step('friendships', () => x.ref.delete());
+    } catch (e) { failed.push({ name: 'friendships', must: false }); }
+    for (const o of others) await step('cheers_sent', () => db.collection('cheers').doc(o + '_' + uid).delete());
+    try {
+      const cs = await db.collection('cheers').where('to', '==', uid).limit(200).get();
+      for (const x of cs.docs) await step('cheers', () => x.ref.delete());
+    } catch (e) { failed.push({ name: 'cheers', must: false }); }
+    if (code) await step('friend_codes', () => db.collection('friend_codes').doc(code).delete());
+    if (uname) await step('usernames', () => db.collection('usernames').doc(uname).delete());
+    await step('friend_stats', () => db.collection('friend_stats').doc(uid).delete(), true);
+    let wk = Scheduler.boardWeekKey();
+    for (let i = 0; i < 14; i++) { const k = Scheduler.addDays(wk, -7 * i); await step('leaderboard', () => db.collection('leaderboard_weeks').doc(k).collection('entries').doc(uid).delete()); }
+    await step('planner_states', () => db.collection('planner_states').doc(uid).delete(), true);
+    if (failed.some((f) => f.must)) {
+      // private data could not be removed: keep the account so nothing is orphaned, and say so
+      deleting = false; delBusy = false; attachCloud();
+      return say(L().delPrivFail);
+    }
+    try { await u.delete(); }
+    catch (e) {
+      deleting = false; delBusy = false;
+      const c = String((e && (e.code || e.message)) || e);
+      return say(/requires-recent-login/i.test(c) ? L().delRecent : (L().delFail + ' ' + c.slice(0, 40)));
+    }
+    session = null; delOpen = false; delBusy = false; delMsg = '';
+    try { if (pushTimer) clearTimeout(pushTimer); } catch (e) { /* ignore */ }
+    await wipeLocal();
+    authSkipped = false; setSync(''); frReset(); roomAsk = null; tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
+    attMeta = {}; attOpen = null; attPlay = null; attUsage = null;
+    deleting = false;
+    window.__delFailed = failed.map((f) => f.name);
+    render(); toast(failed.length ? L().delDoneSome : L().delDone);
+  }
+
+  // v38: email verification (Firebase sends a link, not a code)
+  async function verifySend() {
+    if (!session || !session.email || verifyBusy) return;
+    if (Date.now() - verifySentAt < 60000) { verifyNote = L().vfWait; return render(); }
+    verifyBusy = true; verifyNote = L().authWait; render();
+    try { await session.sendEmailVerification(); verifySentAt = Date.now(); verifyNote = L().vfSent; }
+    catch (e) { const c = String((e && (e.code || e.message)) || e); verifyNote = /too-many/i.test(c) ? L().vfTooMany : (L().vfSendErr + ' ' + c.slice(0, 50)); }
+    verifyBusy = false; render();
+  }
+  async function verifyCheck(silent) {
+    if (!fbAuth || !fbAuth.currentUser) return;
+    try {
+      await fbAuth.currentUser.reload();
+      session = fbAuth.currentUser;
+      if (session.emailVerified) {
+        try { await session.getIdToken(true); } catch (e) { /* ignore */ }
+        verifyNote = ''; verifyLater = false;
+        await loadCloud(); attachCloud();
+        try { pushLbScore(); fetchLbTop(); fetchCh(); } catch (e) { /* ignore */ }
+        try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
+        toast(L().vfDone); render();
+      } else if (!silent) { verifyNote = L().vfNot; render(); }
+    } catch (e) { if (!silent) { verifyNote = L().lbNoCloud; render(); } }
   }
 
   // v21.2: keep the anonymous uid and give it an email, so nothing on this device moves
@@ -5617,13 +5803,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const msg = $('lkMsg');
     const say = (t) => { if (msg) msg.textContent = t; };
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say(L().linkNeedEmail);
-    if (pass.length < 6) return say(L().linkNeedPass);
+    if (pass.length < MIN_PASS) return say(L().linkNeedPass);
     if (!fbAuth || !session) return say(L().linkErr);
     say(L().syncing || '');
     try {
       const cred = window.firebase.auth.EmailAuthProvider.credential(email, pass);
       await session.linkWithCredential(cred);
       session = fbAuth.currentUser || session;
+      try { await session.sendEmailVerification(); verifySentAt = Date.now(); } catch (e3) { /* resend is on the prompt */ }
+      verifyLater = false;
+      try { await loadCloud(); attachCloud(); } catch (e4) { /* ignore */ }
       linkOpen = false; render(); toast(L().linkOk);
     } catch (e) {
       const code = String((e && (e.code || e.message)) || e);
@@ -7080,14 +7269,17 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="wopick">` + [6, 0, 1, 2, 3, 4, 5].map((wd) => `<button class="wopickbtn${woDays.indexOf(wd) !== -1 ? ' on' : ''}" data-act="woDay" data-wd="${wd}">${esc(L().daysShort[wd])}</button>`).join('') + `</div>
       <div class="muted sml" style="margin-top:6px">${esc(L().woAddBlock)}</div></div>`;
     h += `<div class="card"><b>${esc(L().accountSec)}</b>`;
-    if (!cloudEnabled()) h += `<p class="muted" style="margin:8px 0 0">${esc(L().localMode)}</p>`;
+    if (!cloudEnabled()) h += `<p class="muted" style="margin:8px 0 0">${esc(L().localMode)}</p><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button>`;
     else if (session && !session.email) h += `<div style="margin-top:8px"><b>${esc(L().anonAccTitle)}</b>
       <div class="muted" style="margin-top:4px">${esc(L().anonAccSub)}</div>
-      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="linkOpen">${esc(L().linkBtn)}</button><button class="btn ghost" data-act="logout">${esc(L().logoutBtn)}</button></div></div>`;
+      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="linkOpen">${esc(L().linkBtn)}</button><button class="btn ghost" data-act="logout">${esc(L().logoutBtn)}</button></div>
+      <div class="row" style="margin-top:10px;justify-content:space-between"><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button><button class="linklike" data-act="delOpen" style="color:#fb7185">${esc(L().delLink)}</button></div></div>`;
     else if (session) h += `<div class="row" style="margin-top:8px;align-items:flex-start"><span class="grow" style="min-width:0">
       <span dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(session.email || '')}</span>
       <span class="muted" style="font-size:11px;opacity:.7"><span dir="ltr">#${esc(String(session.uid || '').slice(-4))}</span> <span class="sync ${syncState}">${syncState === 'synced' ? '☁️ ' + esc(L().synced) : syncState === 'syncing' ? esc(L().syncing) : syncState === 'error' ? esc(L().syncErr) : ''}</span></span>
-      </span><button class="btn ghost" data-act="logout">${esc(L().logoutBtn)}</button></div>`;
+      </span><button class="btn ghost" data-act="logout">${esc(L().logoutBtn)}</button></div>`
+      + `<div class="row" style="margin-top:10px;justify-content:space-between"><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button><button class="linklike" data-act="delOpen" style="color:#fb7185">${esc(L().delLink)}</button></div>`
+      + (needsVerify() ? `<div class="vfbanner"><b>⚠️ ${esc(L().vfBanner)}</b><div class="muted sml" style="margin-top:4px">${esc(L().vfBannerSub)}</div><button class="btn sm" style="margin-top:8px" data-act="verifyOpen">${esc(L().vfBtnOpen)}</button></div>` : `<div class="muted sml" style="margin-top:6px">✅ ${esc(L().vfOk)}</div>`);
     else h += `<p class="muted" style="margin:8px 0 6px">${esc(L().authSub)}</p><button class="btn" data-act="showAuth">${esc(L().authTitle)}</button>`;
     h += '</div>';
     // v19: study reminder (in-app notifications while the app is open)
@@ -7883,18 +8075,55 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* ---------------- overlays ---------------- */
 
+  function privacyHtml() {
+    const P = L().privacy || [];
+    return `<div class="overlay"><div class="sheet wide"><b style="font-size:17px">🔒 ${esc(L().privacyTitle)}</b>
+      <div class="vfbanner" style="margin-top:8px"><b>${esc(L().privacyDraft)}</b></div>` +
+      P.map((s) => `<div style="margin-top:10px"><b>${esc(s[0])}</b><div class="muted" style="margin-top:3px;white-space:pre-line">${esc(s[1])}</div></div>`).join('') +
+      `<div class="row" style="margin-top:14px"><button class="btn grow" data-act="privacyClose">${esc(L().closeBtn)}</button></div></div></div>`;
+  }
+  function delHtml() {
+    const hasMail = !!(session && session.email);
+    return `<div class="overlay"><div class="sheet"><b style="font-size:17px">🗑️ ${esc(L().delTitle)}</b>
+      <p class="muted" style="margin-top:8px;white-space:pre-line">${esc(hasMail ? L().delWhat : L().delWhatGuest)}</p>
+      ${hasMail ? `<input id="delPass" type="password" placeholder="${esc(L().delPassPh)}" dir="ltr" autocomplete="current-password">` : ''}
+      <div id="delMsg" class="muted err" style="min-height:18px;margin-top:6px">${esc(delMsg)}</div>
+      <div class="row" style="margin-top:10px"><button class="btn grow danger" data-act="delGo"${delBusy ? ' disabled' : ''}>${esc(L().delGo)}</button>
+      <button class="btn ghost grow" data-act="delCancel"${delBusy ? ' disabled' : ''}>${esc(L().outCancel)}</button></div></div></div>`;
+  }
+
   function overlays() {
     let h = '';
+    if (privacyOpen) return privacyHtml();
+    if (delOpen && session) return delHtml();
     if (cloudEnabled() && !session && !authSkipped) {
       h += `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().authTitle)}</b>
         <p class="muted">${esc(L().authSub)}</p>
         <p class="muted sml">${esc(L().authTwoDevices)}</p>
         <input id="aEmail" type="email" placeholder="${esc(L().emailPh)}" dir="ltr">
-        <input id="aPass" type="password" placeholder="${esc(L().passPh)}" dir="ltr">
+        <input id="aPass" type="password" placeholder="${esc(L().passPh)}" dir="ltr" autocomplete="current-password">
+        <div class="muted sml" style="margin-top:4px">${esc(L().passRule)}</div>
         <div id="authMsg" class="muted" style="min-height:18px;margin-top:6px"></div>
         <div class="row" style="margin-top:8px"><button class="btn grow" data-act="authLogin">${esc(L().loginBtn)}</button>
         <button class="btn ghost grow" data-act="authSignup">${esc(L().signupBtn)}</button></div>
-        <div style="text-align:center;margin-top:10px"><button class="linklike" data-act="authSkip">${esc(L().skipBtn)}</button></div></div></div>`;
+        <div style="text-align:center;margin-top:10px"><button class="linklike" data-act="authSkip">${esc(L().skipBtn)}</button></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><button class="linklike" data-act="authReset">${esc(L().resetLink)}</button><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button></div></div></div>`;
+      return h;
+    }
+    if (needsVerify() && !outAsk && (VERIFY_REQUIRED || !verifyLater)) {
+      const sent = verifySentAt > 0;
+      h += `<div class="overlay"><div class="sheet" id="vfSheet"><b style="font-size:17px">✉️ ${esc(L().vfTitle)}</b>
+        <p class="muted" style="margin-top:8px">${esc(sent ? L().vfSub2 : L().vfSub)}</p>
+        <p dir="ltr" style="text-align:center;font-weight:700;margin:6px 0;overflow-wrap:anywhere">${esc(session.email || '')}</p>
+        <p class="muted sml">${esc(L().vfSpam)}</p>
+        <p class="muted sml">${esc(L().vfLinkNote)}</p>
+        <div id="vfMsg" class="muted" style="min-height:18px;margin-top:6px">${esc(verifyNote)}</div>
+        <div class="row" style="margin-top:8px"><button class="btn grow" data-act="verifyCheck">${esc(L().vfCheck)}</button>
+        <button class="btn ghost grow" data-act="verifySend"${verifyBusy ? ' disabled' : ''}>${esc(sent ? L().vfResend : L().vfSendBtn)}</button></div>
+        <p class="muted sml" style="margin-top:8px">${esc(L().vfCloudSafe)}</p>
+        <div class="row" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap;gap:8px">${VERIFY_REQUIRED ? `<button class="linklike" data-act="verifyGuest">${esc(L().vfGuest)}</button>` : `<button class="linklike" data-act="verifyLater">${esc(L().vfLater)}</button>`}
+        <button class="linklike" data-act="verifyOut">${esc(L().vfWrong)}</button></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button><button class="linklike" data-act="delOpen">${esc(L().delLink)}</button></div></div></div>`;
       return h;
     }
     if (roomAsk) {
@@ -7909,7 +8138,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       const anon = !(session && session.email);
       const hasFiles = Object.keys(attMeta).some((k) => (attMeta[k] || []).length);
       return `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().outConfirmTitle)}</b>
-        <p class="muted" style="margin-top:8px">${esc(anon ? L().outConfirmAnon : L().outConfirmAcc)}</p>
+        <p class="muted" style="margin-top:8px">${esc(needsVerify() ? (outGuest ? L().vfGuestWarn : L().vfOutWarn) : anon ? L().outConfirmAnon : L().outConfirmAcc)}</p>
         ${anon && hasFiles ? `<p class="muted err">${esc(L().outConfirmFiles)}</p>` : ''}
         <div class="row" style="margin-top:12px"><button class="btn grow danger" data-act="outYes">${esc(L().outConfirm)}</button>
         <button class="btn ghost grow" data-act="outNo">${esc(L().outCancel)}</button></div></div></div>`;
@@ -8252,13 +8481,25 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (a === 'authLogin') return doAuth('in');
     if (a === 'authSignup') return doAuth('up');
     if (a === 'authSkip') { authSkipped = true; return render(); }
+    if (a === 'privacyOpen') { privacyOpen = true; return render(); }
+    if (a === 'privacyClose') { privacyOpen = false; return render(); }
+    if (a === 'delOpen') { delOpen = true; delMsg = ''; return render(); }
+    if (a === 'delCancel') { delOpen = false; delMsg = ''; return render(); }
+    if (a === 'delGo') return doDeleteAccount();
+    if (a === 'authReset') return doReset();
+    if (a === 'verifyCheck') return verifyCheck(false);
+    if (a === 'verifySend') return verifySend();
+    if (a === 'verifyLater') { verifyLater = true; return render(); }
+    if (a === 'verifyOpen') { verifyLater = false; return render(); }
     if (a === 'showAuth') { authSkipped = false; return render(); }
     if (a === 'linkOpen') { linkOpen = true; return render(); }
     if (a === 'linkClose') { linkOpen = false; return render(); }
     if (a === 'linkDo') { doLink(); return; }
     if (a === 'logout') { outAsk = true; return render(); }
-    if (a === 'outNo') { outAsk = false; return render(); }
-    if (a === 'outYes') { outAsk = false; doLogout(); return; }
+    if (a === 'outNo') { outAsk = false; outGuest = false; return render(); }
+    if (a === 'verifyOut') { outGuest = false; outAsk = true; return render(); }
+    if (a === 'verifyGuest') { outGuest = true; outAsk = true; return render(); }
+    if (a === 'outYes') { outAsk = false; const g = outGuest; outGuest = false; doLogout().then(() => { if (g) { authSkipped = true; render(); } }); return; }
     if (a === 'pickAv') { state.profile.avatar = t.dataset.v; save(); return render(); }
     if (a === 'lbNameToggle') {
       const first = String((state.profile.name || '').trim().split(/\s+/)[0] || '');
@@ -8463,6 +8704,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { try { rollDay(); } catch (e) { /* ignore */ } } // v35
+    if (!document.hidden && needsVerify()) verifyCheck(true); // v38: back from the mail app
     if (!document.hidden && session && Date.now() - lastPull > 30000) loadCloud().then(render);
     if (!document.hidden && canSyncLectures() && Date.now() - (state.batchSync.lastSync || 0) > 30 * 60000) syncLecturesFile(false);
   });
