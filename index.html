@@ -558,6 +558,11 @@ b.subj-head .sicon, .subj-head .sicon { width: 26px; height: 26px; font-size: 15
 .hcol { display: flex; flex-direction: column; gap: 3px; }
 .hcell { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 .hcell.hx { visibility: hidden; }
+.hgrid { display: grid; grid-template-columns: 34px repeat(12, 1fr); gap: 4px; margin-top: 10px; align-items: center; }
+.hgrid .hcell { width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; }
+.donerow { margin-top: 6px; } .donepair { display: flex; gap: 6px; flex-wrap: nowrap; } .donepair .btn, .donerow .btn { font-size: 12px; padding: 6px 10px; min-height: 0; white-space: nowrap; flex: 0 1 auto; }
+.hlab { font-size: 10px; color: var(--muted, #94a3b8); text-align: center; white-space: nowrap; }
+.hlab.hrow { text-align: right; padding-right: 4px; }
 .hcell.h0 { background: var(--line-soft, var(--line)); }
 .hcell.h1 { background: rgba(13, 148, 136, 0.25); }
 .hcell.h2 { background: rgba(13, 148, 136, 0.55); }
@@ -1091,6 +1096,10 @@ header #appTitle { background: linear-gradient(100deg, #ffffff, #99f6e4 60%, #5e
 html[lang="en"] .brandhero .bhn { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; font-size: 27px; line-height: 1.1; letter-spacing: -0.5px; }
 .brandhero .bht { font-family: "Cairo", system-ui, sans-serif; font-weight: 600; font-size: 11px; color: var(--muted); }
 html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; font-size: 8.5px; letter-spacing: 1.6px; margin-top: 4px; }
+/* v38.5: red delete-subject button at the bottom of a subject page */
+.delsubjwrap { margin: 18px 0 8px; }
+.delsubj { width: 100%; border: 0; border-radius: 14px; padding: 13px 16px; font: inherit; font-weight: 800; font-size: 15px; background: #dc2626; color: #fff; cursor: pointer; box-shadow: 0 8px 18px -10px rgba(220, 38, 38, 0.8); }
+.delsubj:active { background: #b91c1c; }
 </style>
 </head>
 <body>
@@ -3638,10 +3647,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       generalReview: 'مراجعة عامة',
       examReviewTitle: 'مراجعة قبل الامتحان',
       doneBtn: 'خلصت',
+      doneNew: 'خلصتها', doneWeek: 'خلصتها الأسبوع دا', doneBefore: 'كنت مخلصها',
       doneTodayTitle: 'خلصتها النهارده 💪',
       undoBtn: 'رجّعها',
       footNote: 'ده مش موقع رسمي، اتعمل بس للمساعدة والتسهيل على الطلاب',
-      footSuggest: 'عندك اقتراح أو مشكلة؟ قولنا', subjBack: 'كل المواد',
+      footSuggest: 'عندك اقتراح أو مشكلة؟ قولنا', subjBack: 'كل المواد', delSubjBtn: 'حذف المادة',
       avSec: 'الأفتار بتاعك',
       avSub: 'اختار الشكل اللي يمثلك، هيظهر في البروفايل ولوحة الشطار',
       lbTitle: 'لوحة الشطار',
@@ -4127,10 +4137,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       generalReview: 'General review',
       examReviewTitle: 'Pre-exam review',
       doneBtn: 'Done',
+      doneNew: 'Done', doneWeek: 'Finished this week', doneBefore: 'Already finished before',
       doneTodayTitle: 'Done today 💪',
       undoBtn: 'Undo',
       footNote: 'This is not an official site. It is only here to help students and make things easier.',
-      footSuggest: 'Got a suggestion or a problem? Tell us', subjBack: 'All subjects',
+      footSuggest: 'Got a suggestion or a problem? Tell us', subjBack: 'All subjects', delSubjBtn: 'Delete subject',
       avSec: 'Your avatar',
       avSub: 'Pick the look that represents you - it shows on your profile and the leaderboard',
       lbTitle: 'Leaderboard',
@@ -4596,7 +4607,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!state.plans || typeof state.plans !== 'object' || Array.isArray(state.plans)) state.plans = {};
     // v34: tasks finished before this build earned task points on the day they were done.
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
-      if (t && t.done && t.doneAt && !t.ptsAt) t.ptsAt = t.doneAt;
+      if (t && t.done && t.doneAt && !t.ptsAt && !t.noPts) t.ptsAt = t.doneAt;
+      if (t && !t.addedAt) t.addedAt = state.lbAdded ? todayStr() : '2000-01-01'; // v38.5: tasks that existed before this build count as old
     }));
     // v24: a subject created before v24 carries the Arabic name; switch it to the
     // English one once. A name the student typed himself is never touched.
@@ -6113,7 +6125,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const doneable = s.lectureId && (s.type === 'study' || s.type === 'solve' || s.type === 'clinic');
     const time = s.startMin != null ? `<span class="muted hrs" dir="ltr">${fmtClockRange(s.startMin, s.endMin)}</span>` : '';
     return `<div class="sess subjline" style="border-inline-start-color:${colorOfS(sj)}"><span class="sicon" style="background:${colorOfS(sj)}22">${iconOf(sj)}</span><div class="grow"><b>${esc(sj.name)}</b> - ${esc(title)} ${sessionTag(s)}</div>${time}<span class="muted hrs">${fmtHTxt(s.hours)}</span>` +
-      (doneable ? `<button class="btn ghost" data-act="done" data-s="${sj.id}" data-l="${s.lectureId}">${esc(L().doneBtn)}</button>` : '') + '</div>';
+      (doneable ? doneBtns(sj.id, s.lectureId, sj.tasks.find((x) => x.id === s.lectureId), false) : '') + '</div>';
   }
 
   function busyRow(b) {
@@ -6267,7 +6279,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <span class="sicon" style="background:${colorOfS(sj)}22">${iconOf(sj)}</span>
       <div class="grow"><b>${esc(sj.name || '')}</b>${title ? ' - ' + esc(title) : ''}${t && t.done ? ' \u2714' : ''}</div>
       <span class="muted hrs" dir="ltr">${a != null && z != null ? esc(fmtClockRange(a, z)) : ''}</span>
-      ${t && !t.done ? `<button class="btn ghost sm" data-act="done" data-s="${b.subjectId}" data-l="${b.taskId}">${esc(L().doneBtn)}</button>` : ''}
+      ${t && !t.done ? doneBtns(b.subjectId, b.taskId, t, true) : ''}
       <button class="btn ghost sm" data-act="planEdit" data-d="${d}" data-i="${i}" title="${esc(PT().editTitle)}">\u270E</button>
       <button class="btn ghost sm" data-act="planX" data-d="${d}" data-i="${i}" aria-label="x">\u2715</button></div>`;
   }
@@ -6280,7 +6292,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     state.subjects.forEach((s) => { const ex = examOf(s); if (ex && ex.date === d) items.push({ m: Scheduler.hmToMin(ex.time) || 0, html: examRowFor(s, ex, today) }); });
     blocksForDate(d).forEach((b) => items.push({ m: b.s, html: busyRow(b) }));
     const pb = planBlocks(d);
-    pb.forEach((b, i) => items.push({ m: pMin(b.start) == null ? 1e9 : pMin(b.start), html: planRowHtml(d, b, i) }));
+    // v38.5: a finished task leaves the timeline (it shows under "Done today" instead). Past days keep it as the record.
+    pb.forEach((b, i) => {
+      const tk = b.taskId ? taskOf(b.subjectId, b.taskId) : null;
+      if (tk && tk.done && d >= today) return;
+      items.push({ m: pMin(b.start) == null ? 1e9 : pMin(b.start), html: planRowHtml(d, b, i) });
+    });
     const readonly = !!(opts && opts.readonly);
     if (!readonly && !(state.blocked || []).includes(d)) {
       const taken = pb.map((b) => [pMin(b.start), pMin(b.end)]).filter(([a, z]) => a != null && z != null).sort((x, y) => x[0] - y[0]);
@@ -7132,7 +7149,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           <span class="sicon big" style="background:${colorOfS(s)}22">${iconOf(s)}</span>
           <div class="grow"><b class="subjname">${esc(s.name)}</b>
             <div class="muted">${ex ? esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature)) + (ex.covered ? ' \u00b7 ' + esc(L().coveredShort(ex.covered)) : '') : esc(L().noExamYet)}${ex && ex.src === 'batch' ? ' \u00b7 ' + esc(L().batchFromTag) : ''}</div></div>
-          <button class="btn ghost sm" data-act="delSubject" data-s="${s.id}" title="${esc(L().delBtn)}">\u2715</button>
+          <button class="btn ghost sm" data-act="toggle" data-s="${s.id}" title="${esc(L().subjBack)}" aria-label="${esc(L().subjBack)}">\u2715</button>
         </div>
         <div class="row subj-actions">
           <button class="btn ghost grow${exOpen ? ' on' : ''}" data-act="toggleExam" data-s="${s.id}">\uD83D\uDCC5 ${exOpen ? esc(L().closeBtn) : ex ? esc(L().editExam) : esc(L().addExamBtn)}</button>
@@ -7172,8 +7189,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
             (t.src === 'est' ? ' · ' + L().estBadge : '');
           if (t.src === 'batch') estTxt += ' · ' + L().batchFromTag;
           if (t.week) estTxt += ' · ' + L().weekShort(t.week);
-          h += `<div class="lec ${t.done ? 'done' : ''}"><input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" ${t.done ? 'checked' : ''}>
-            <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span></span>
+          h += `<div class="lec ${t.done ? 'done' : ''}">${t.done ? `<input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" checked>` : ''}
+            <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
             <button class="btn ghost sm" data-act="noteT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().noteBtn)}">🗒</button>
             <button class="btn ghost sm" data-act="aiT" data-l="${t.id}" title="${esc(L().aiBtn)}">✨</button>
@@ -7187,6 +7204,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         });
       }
       h += '</div>';
+      // v38.5: deleting a subject is a separate red button at the bottom (the X above only closes the page)
+      h += `<div class="delsubjwrap"><button class="delsubj" data-act="delSubject" data-s="${s.id}">\uD83D\uDDD1 ${esc(L().delSubjBtn)}</button></div>`;
     }
     return h;
   }
@@ -7582,18 +7601,19 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }).join('');
     // heatmap: last 12 weeks x 7 weekdays
     const todayW = Scheduler.weekday(today);
-    let heat = '';
-    for (let col = 11; col >= 0; col--) {
-      heat += '<div class="hcol">';
-      for (let row = 0; row < 7; row++) {
+    let heat = '<div class="hgrid" dir="ltr"><span></span>';
+    for (let col = 11; col >= 0; col--) heat += '<span class="hlab">' + (12 - col) + '</span>';
+    for (let row = 0; row < 7; row++) {
+      heat += '<span class="hlab hrow">' + esc(L().daysShort[row]) + '</span>';
+      for (let col = 11; col >= 0; col--) {
         const d = Scheduler.addDays(today, -(col * 7 + (todayW - row)));
         const future = d > today;
         const m = future ? -1 : (perDay[d] || 0);
         const lv = m < 0 ? 'hx' : m === 0 ? 'h0' : m < 30 ? 'h1' : m < 90 ? 'h2' : 'h3';
         heat += `<i class="hcell ${lv}" title="${d}"></i>`;
       }
-      heat += '</div>';
     }
+    heat += '</div>';
     const ringOffW = (CC * (1 - weekPct / 100)).toFixed(1);
     let h = `<div class="day">${esc(L().dashTitle)}</div>`;
     h += `<div class="dashrow">
@@ -7616,7 +7636,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <svg class="barch" viewBox="0 0 ${W} ${H}">${bars}</svg>
       <div class="row" style="justify-content:space-between">${last7.map((x) => `<span class="muted sml">${esc(L().daysShort[Scheduler.weekday(x.d)])}</span>`).join('')}</div></div>`;
     h += `<div class="card"><div class="muted">${esc(L().dashHeat)}</div>
-      <div class="heat" dir="ltr">${heat}</div>
+      ${heat}
       <div class="row" style="justify-content:flex-end;gap:4px;align-items:center;margin-top:6px"><span class="muted sml">${esc(L().dashLess)}</span><i class="hcell h0"></i><i class="hcell h1"></i><i class="hcell h2"></i><i class="hcell h3"></i><span class="muted sml">${esc(L().dashMore)}</span></div></div>`;
     return h;
   }
@@ -8331,7 +8351,21 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { fitBrand(); } catch (e) {} });
 
+  // v38.5: weekly board. A task that was added before the current board week (Saturday, Cairo)
+  // is "old": the student chooses "finished this week" (earns points) or "already finished before"
+  // (counts in his own progress, not on the board). A task added this week has one button.
+  function stampTasks() {
+    state.subjects.forEach((s) => (s.tasks || []).forEach((t) => { if (t && !t.addedAt) t.addedAt = todayStr(); }));
+    state.lbAdded = 1;
+  }
+  function isOldTask(t) { return !!(t && t.addedAt && t.addedAt < Scheduler.boardWeekKey()); }
+  function doneBtns(sid, lid, t, sm) {
+    const c = sm ? ' sm' : '';
+    if (isOldTask(t)) return `<span class="donepair"><button class="btn${c}" data-act="done" data-c="1" data-s="${sid}" data-l="${lid}">${esc(L().doneWeek)}</button><button class="btn ghost${c}" data-act="done" data-c="0" data-s="${sid}" data-l="${lid}">${esc(L().doneBefore)}</button></span>`;
+    return `<button class="btn${c}" data-act="done" data-c="1" data-s="${sid}" data-l="${lid}">${esc(L().doneNew)}</button>`;
+  }
   function render() {
+    stampTasks();
     if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped)) tourStep = 0; // v21 first-run tour
     if (tourStep != null) tab = TOUR_TABS[tourStep];
     if (focusRun && !taskOf(focusRun.subjectId, focusRun.taskId)) { focusRun = null; persistFocus(); }
@@ -8389,7 +8423,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (mSl) { commitSleep(+mSl[1]); return; }
     if (a === 'attFile') { const fl = Array.from(t.files || []); t.value = ''; if (fl.length) attAdd(t.dataset.l, t.dataset.s, fl).catch(() => toast(L().attFull)); return; }
     if (!a) return;
-    if (a === 'check') { const x = taskOf(t.dataset.s, t.dataset.l); x.done = t.checked; if (t.checked) { x.doneAt = todayStr(); if (!x.ptsAt) x.ptsAt = todayStr(); mascotDoneAt = Date.now(); } else { x.confidence = 0; delete x.doneAt; } }
+    if (a === 'check') { const x = taskOf(t.dataset.s, t.dataset.l); x.done = t.checked; if (t.checked) { x.doneAt = todayStr(); if (!x.ptsAt && !x.noPts) x.ptsAt = todayStr(); mascotDoneAt = Date.now(); } else { x.confidence = 0; delete x.doneAt; } }
     else if (a === 'conf') taskOf(t.dataset.s, t.dataset.l).confidence = +t.value;
     else if (a === 'tdiff') { /* difficulty select re-renders chip */ const el = $('est-' + t.dataset.s); if (el) el.textContent = estChipText(t.dataset.s); return; }
     else if (a === 'note') { const tk = taskOf(t.dataset.s, t.dataset.l); if (tk) tk.note = t.value; }
@@ -8761,7 +8795,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       save(); return render();
     }
     if (a === 'delTask') { attDeleteMany((m) => m.taskId === l); const sj = subj(s); sj.tasks = sj.tasks.filter((x) => x.id !== l); save(); return render(); }
-    if (a === 'done') { const x = taskOf(s, l); if (x) { x.done = true; x.doneAt = todayStr(); mascotDoneAt = Date.now(); } save(); return render(); }
+    if (a === 'done') { const x = taskOf(s, l); if (x) { x.done = true; x.doneAt = todayStr(); if (t.dataset.c === '0') { x.noPts = 1; } else { delete x.noPts; if (!x.ptsAt) x.ptsAt = todayStr(); } mascotDoneAt = Date.now(); } save(); return render(); }
     if (a === 'undone') { const x = taskOf(s, l); if (x) { x.done = false; delete x.doneAt; delete x.confidence; } save(); return render(); }
   });
 
