@@ -1,7 +1,7 @@
 {
-  "name": "سِنّي · Senny",
-  "short_name": "سِنّي",
-  "description": "Dental student planner - lectures, exams, schedule and focus.",
+  "name": "Senny · سِنّي",
+  "short_name": "Senny",
+  "description": "Senny: the dental student planner. Lectures, exams, schedule and focus time. مخطط طالب طب الأسنان.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
@@ -9,17 +9,19 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b1416",
-  "theme_color": "#0d9488",
+  "theme_color": "#0f766e",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512-maskable.png",
