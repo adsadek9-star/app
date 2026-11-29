@@ -3837,11 +3837,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       tourDone: 'يلا نبدأ',
       tourBtn: 'إزاي أستخدم التطبيق',
       tour: [
-        ['يومي', 'هنا يومك: جدول النهارده، وزرار "ابدأ المذاكرة" بيفتحلك اللي في خطتك، وتدوس "خلصت" لما تخلص. وتحت "ايه الجديد؟" لقناة التحديثات.'],
-        ['الجدول', 'ابني جدولك: دوس على أي وقت فاضي واختار مادة وتاسك، أو دوس "اقترح جدول تلقائي". فوق الأيام، وتقدر تعدل أي بلوك بالقلم.'],
-        ['المواد', 'مواد سنتك جاهزة. دوس على مادة تفتحلك شاشتها، وضيف امتحانها ومحاضراتها، وجنب كل محاضرة نوتس وملفات ومساعد AI.'],
+        ['يومي', 'هنا يومك: جدول النهارده، وزرار "ابدأ المذاكرة" بيفتحلك اللي في خطتك. لما تخلص حاجة بتنزل في "خلصت النهارده". وتحت "ايه الجديد؟" لقناة التحديثات.'],
+        ['الجدول', 'ابني جدولك: دوس على أي وقت فاضي واختار مادة وتاسك، أو دوس "اقترح جدول تلقائي". وتقدر تعدل أي بلوك بالقلم، وتعدّل فترات الكلية والغدا بزرار ✎ من الملف الشخصي.'],
+        ['المواد', 'مواد سنتك جاهزة. دوس على مادة تفتحلك شاشتها وضيف امتحانها ومحاضراتها. المحاضرة القديمة فيها "خلصتها الأسبوع دا" و"كنت مخلصها" عشان لوحة الشطار تبقى عادلة. والـ X بيقفل المادة بس، والحذف زرار أحمر تحت.'],
         ['الامتحانات', 'مواعيد الامتحانات والعد التنازلي. كل ما الامتحان يقرب الخطة بتركز على المحاضرات اللي لسه مخلصتهاش.'],
-        ['البروفايل', 'اسمك ونومك ومواعيدك وحسابك. التحدي والأصدقاء بقوا في تاب الأصدقاء. ومن هنا تفتح الشرح الكامل في أي وقت.'],
+        ['البروفايل', 'اسمك وأيامك وتطورك متقسمين وراء بعض. وزرار ⚙ الإعدادات فيه التذكير والمؤثرات والأفتار الصغير ومحاضرات الدفعة والشرح. والأصدقاء ولوحة الشطار في تاب الأصدقاء.'],
       ],
       aiBtn: 'اسأل AI',
       aiTitle: 'اسأل AI عن المحاضرة دي',
@@ -4327,11 +4327,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       tourDone: 'Let\'s start',
       tourBtn: 'How to use the app',
       tour: [
-        ['My Day', 'Your day: today\'s schedule, and "Start studying" opens what is on your plan. Tap Done when you finish. "What\'s new?" links to the updates channel.'],
-        ['Schedule', 'Build your schedule: tap a free time, pick a subject and a task, or tap "Suggest a schedule". The days are at the top, and you can edit any block with the pencil.'],
-        ['Subjects', 'Your year\'s subjects are ready. Tap one to open its own screen, add its exam and lectures. Each lecture has notes, files and an AI helper.'],
+        ['My Day', 'Your day: today\'s schedule, and "Start studying" opens what is on your plan. When you finish something it moves to "Done today". "What\'s new?" links to the updates channel.'],
+        ['Schedule', 'Build your schedule: tap a free time, pick a subject and a task, or tap "Suggest a schedule". You can edit any block with the pencil, and change your college and lunch blocks with the ✎ button in Profile.'],
+        ['Subjects', 'Your year\'s subjects are ready. Tap one to open its own screen and add its exam and lectures. An older lecture has "Finished this week" and "Already finished before" so the leaderboard stays fair. The X only closes the subject, and delete is the red button at the bottom.'],
         ['Exams', 'Exam dates and countdowns. As an exam gets closer the plan focuses on the lectures you have not finished.'],
-        ['Profile', 'Your name, sleep, fixed times and account. The challenge and friends moved to the Friends tab. Open the full guide from here any time.'],
+        ['Profile', 'Your details, your day and your progress are grouped. The ⚙ Settings button holds the reminder, effects, little mascot, class lectures and the guide. Friends and the leaderboard are in the Friends tab.'],
       ],
       aiBtn: 'Ask AI',
       aiTitle: 'Ask AI about this lecture',
@@ -6498,6 +6498,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn: 'افتح قناة التحديثات',
       latest: 'آخر اللي اتغير',
       latestList: [
+        "جديد: لوحة الشطار الأسبوعية بتحسب اللي خلصته الأسبوع ده بس. المحاضرة القديمة فيها زرارين: \"خلصتها الأسبوع دا\" (بتدخل الترتيب) و\"كنت مخلصها\" (بتتسجل في تقدمك بس). والمحاضرة الجديدة زرار واحد \"خلصتها\".",
+        "جديد: المهمة اللي تخلصها بتنزل في \"خلصت النهارده\" بس وبتختفي من جدول اليوم.",
+        "جديد: زرار ✎ في الجدول تعدّل بيه اسم وميعاد أي فترة (كلية، غدا...) من غير ما تمسحها وتضيفها تاني.",
+        "جديد: الملف الشخصي اتقسم (الشخصية، يومك، تطورك) وجنبه زرار ⚙ الإعدادات: محاضرات الدفعة، تذكير المذاكرة، الأفتار الصغير، المؤثرات، والشرح. وزرار اللغة بقى EN / ع.",
+        "جديد: الـ X جوه المادة بيقفلها بس، والحذف بقى زرار أحمر \"حذف المادة\" تحت. وشبكة الانتظام أكبر وعليها أرقام الأسابيع وأسماء الأيام.",
+        "جديد: اسم وشعار سنّي الجديد، وأيقونة تتثبت على شاشة الموبايل.",
         "جديد: تأكيد الإيميل. أي حساب بإيميل لازم يأكّد إيميله بلينك بيوصله قبل ما يستخدم التطبيق. وتقدر تكمّل كضيف من غير حساب (على الموبايل ده بس: من غير مزامنة ومن غير أصدقاء).",
         "جديد: صفحة الخصوصية، وزرار \"امسح حسابي\" بيمسح حسابك وبياناتك، والباسورد الجديد لازم 8 حروف أو أرقام على الأقل، و\"نسيت الباسورد؟\" في شاشة الدخول.",
         "جديد: شكل غامق فخم وشريط تنقل تحت ثابت. وفي الملف الشخصي كارت \"المؤثرات\": خفيف (الافتراضي، أسرع وبيوفر بطارية) أو كامل.",
@@ -6517,11 +6523,27 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "✅", t: "خلصتها الأسبوع دا / كنت مخلصها",
+          steps: ["أي محاضرة أو مهمة اتضافت قبل أسبوع الليدربورد الحالي (بيبدأ السبت) وماخلصتهاش، هتلاقي جنبها زرارين.", "\"خلصتها الأسبوع دا\": بتتحسب في تقدمك وفي نقط لوحة الشطار.", "\"كنت مخلصها\": بتتحسب في تقدمك بس ومش بتدخل الترتيب، لو كنت خلصتها من زمان.", "المحاضرة اللي اتضافت الأسبوع ده فيها زرار واحد \"خلصتها\" وبتتحسب عادي. وكل سبت اللي لسه ماتخلصش بيبقى بزرارين.", "أي حاجة تخلصها بتنزل في \"خلصت النهارده\" وتختفي من جدول اليوم، وتقدر تدوس \"رجّعها\"."],
+          why: "عشان لوحة الشطار تبقى عادلة: اللي بيذاكر الأسبوع ده هو اللي فوق، مش اللي خلص حاجات قديمة.",
+          fix: "لو دوست \"كنت مخلصها\" بالغلط، دوس رجّعها وخلّصها تاني بالزرار الصح." },
+        { i: "⚙️", t: "الملف الشخصي والإعدادات",
+          steps: ["الملف الشخصي مقسّم: \"الشخصية\" (الاسم والسنة والأفتار والحساب)، \"يومك\" (أيام الأسبوع والنوم والتمرين)، \"تطورك\" (الأرقام والشبكة).", "زرار ⚙ الإعدادات فوق جنب العنوان بيفتحلك: محاضرات الدفعة، تذكير المذاكرة، الأفتار الصغير، المؤثرات، وإزاي أستخدم التطبيق.", "زرار الشمس بيبدّل الغامق والفاتح، وزرار EN / ع بيبدّل اللغة، وهما فوق في أي صفحة."],
+          why: "كل حاجة في مكانها، والحاجات اللي بتغيرها نادرا في الإعدادات.",
+          fix: "ماشفتش حاجة؟ دوس ⚙ الإعدادات، التذكير والمؤثرات والأفتار الصغير اتنقلوا هناك." },
+        { i: "✏️", t: "تعديل فترات الجدول",
+          steps: ["من الملف الشخصي > \"يومك\" افتح اليوم، وجنب كل فترة (كلية، غدا...) دوس ✎.", "غيّر الاسم أو النوع أو الميعاد، ودوس \"حفظ التعديل\". أو \"إلغاء\" عشان تسيبها زي ما هي.", "الفترات اللي بمرة واحدة ليها ✎ كمان، وتقدر تغيّر تاريخها."],
+          why: "من غير ما تمسح الفترة وتضيفها من الأول.",
+          fix: "لو قالك فيه تداخل، الميعاد الجديد بيصطدم بفترة تانية في اليوم، غيّره." },
+        { i: "🗑", t: "حذف المادة",
+          steps: ["الـ X فوق في صفحة المادة بيقفلها وبيرجعك لقايمة المواد، مش بيمسح حاجة.", "عشان تحذف المادة: انزل لآخر صفحة المادة ودوس الزرار الأحمر \"حذف المادة\"، وأكّد.", "الحذف بيمسح المادة بكل مهامها."],
+          why: "عشان مفيش حاجة تتمسح بالغلط وانت بتقفل الصفحة.",
+          fix: "لو مسحت بالغلط ماعندناش رجوع، فاقرأ رسالة التأكيد." },
         {"i": "✉️", "t": "تأكيد الإيميل", "steps": ["لما تسجل بإيميل جديد بنبعتلك إيميل فيه لينك تأكيد. افتحه واضغط على اللينك.", "ارجع للتطبيق واضغط \"أكدت\". لو لسه ما اتأكدش هيقولك.", "ماوصلكش؟ بص في السبام (Junk)، وبعدين اضغط \"ابعت تاني\" (مرة كل دقيقة).", "الإيميل غلط؟ اضغط \"الإيميل غلط؟ اخرج\" وسجل من جديد بالإيميل الصح.", "الحسابات القديمة بإيميل لازم تأكّد برضه: هتظهرلك نفس الشاشة أول ما تفتح التطبيق."], "why": "عشان محدش يسجل بإيميل مش بتاعه، وعشان بياناتك وأصحابك يفضلوا مرتبطين بحسابك انت.", "fix": "التأكيد بلينك مش بكود. لو الإيميل مش بيوصل جرّب بعد شوية. بياناتك المحفوظة على حسابك مش بتتمسح وبترجعلك أول ما تأكّد."},
         {"i": "🙋", "t": "حساب ولا ضيف", "steps": ["في شاشة الدخول اختار \"كمل من غير حساب\" لو مش عايز حساب. هتشتغل على الموبايل ده بس.", "الضيف من غير مزامنة بين الأجهزة ومن غير أصدقاء، بس اللوحة والتحديات شغالة.", "في شاشة تأكيد الإيميل تقدر تضغط \"كمّل كضيف\". هتخرج من الحساب ويتمسح اللي على الموبايل ده بس، وبيانات حسابك على السيرفر بتفضل موجودة.", "عايز حساب بعدين؟ من الملف الشخصي اربط إيميل وأكّده."], "why": "تجرب التطبيق بسرعة من غير ما تسجل وتقرر بعدين.", "fix": "اللي على الموبايل بيضيع لو مسحت بيانات المتصفح، فاربط إيميل لو بياناتك مهمة. الأصدقاء محتاجين إيميل مؤكد."},
         {"i": "🔑", "t": "الباسورد", "steps": ["الباسورد الجديد (تسجيل جديد أو ربط إيميل) لازم 8 حروف أو أرقام على الأقل.", "الحسابات القديمة بتدخل بباسورداتها زي ما هي، مفيش حاجة اتغيرت.", "نسيت الباسورد؟ اكتب إيميلك في شاشة الدخول واضغط \"نسيت الباسورد؟\". هيوصلك لينك تختار منه باسورد جديد (8 أو أكتر)."], "why": "الباسورد الأطول أصعب في التخمين وبيحمي حسابك.", "fix": "لو اللينك مجاش بص في السبام. التطبيق بيرد بنفس الرد لأي إيميل، عشان محدش يعرف مين عنده حساب."},
         {"i": "🔒", "t": "الخصوصية ومسح الحساب", "steps": ["صفحة \"الخصوصية\" في شاشة الدخول وفي الملف الشخصي: بتقولك إيه اللي بنجمعه وليه ومين يشوفه.", "عايز تمسح كل حاجة؟ من الملف الشخصي اضغط \"امسح حسابي\"، اكتب الباسورد (لو بإيميل) واضغط \"امسح نهائي\".", "بنمسح بياناتك على السيرفر والأصدقاء واسمك من اللوحة وحسابك، وبعدين اللي على الموبايل.", "مفيش رجوع بعد المسح."], "why": "بياناتك بتاعتك، وتقدر تمسحها في أي وقت.", "fix": "لو ظهرت رسالة إن المسح فشل، حسابك لسه موجود: جرّب تاني بنت كويس. لو قالك سجل دخول تاني، اخرج وادخل وجرّب."},
-        {"i": "🎨", "t": "الشكل والمؤثرات", "steps": ["الشكل الجديد غامق فخم، وزرار الشمس فوق بيبدل بين الغامق والفاتح.", "الشريط التحتاني ثابت: يومي، الجدول، الامتحانات، المواد، الأصدقاء. وزرار + الدايري لإضافة سريعة.", "من الملف الشخصي كارت \"المؤثرات\": خفيف (الافتراضي) أو كامل.", "\"كامل\" بيضيف خلفية بتتحرك ببطء وشوية تغبيش على الشريط."], "why": "الخفيف أسرع وبيوفر بطارية على الموبايلات الضعيفة.", "fix": "لو التطبيق تقيل أو الموبايل بيسخن خليه \"خفيف\". الإعداد ده على كل جهاز لوحده."},
+        {"i": "🎨", "t": "الشكل والمؤثرات", "steps": ["الشكل الجديد غامق فخم، وزرار الشمس فوق بيبدل بين الغامق والفاتح.", "الشريط التحتاني ثابت: يومي، الجدول، الامتحانات، المواد، الأصدقاء. وزرار + الدايري لإضافة سريعة.", "من الملف الشخصي > ⚙ الإعدادات كارت \"المؤثرات\": خفيف (الافتراضي) أو كامل.", "\"كامل\" بيضيف خلفية بتتحرك ببطء وشوية تغبيش على الشريط."], "why": "الخفيف أسرع وبيوفر بطارية على الموبايلات الضعيفة.", "fix": "لو التطبيق تقيل أو الموبايل بيسخن خليه \"خفيف\". الإعداد ده على كل جهاز لوحده."},
         { i: '👫', t: 'الأصدقاء والنقط',
           steps: ['افتح تاب "الأصدقاء" (آخر تاب) وفعّل الأصدقاء، هيطلعلك كود قصير. ابعته لصاحبك.', 'اكتب كود صاحبك واضغط "ابعت طلب". لما يقبل بتظهروا لبعض. قبل القبول محدش بيشوف أي حاجة عن التاني.', 'القايمة بتعرض دقايق النهارده والأسبوع والستريك والنقط، ومترتبة بدقايق الأسبوع. تقدر تشجع صاحبك بـ 👏 أو 🔥.', 'من "مين يشوف إيه" اختار كل الأرقام أو الدقايق بس أو وقّف المشاركة. تقدر تشيل أي صاحب في أي وقت.', "النقط نوعين: كل دقيقة تركيز نقطة (لحد 480 في اليوم)، وكل مهمة بتتخلص أول مرة بـ 10 نقط ومش بتتحسب تاني. الوقت بيتحسب والتطبيق مفتوح قدامك بس."],
           why: 'منافسة خفيفة بين الصحاب بالأرقام بس. المواد وتفاصيل المهام عمرها ما بتتشارك.',
@@ -6625,9 +6647,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn: 'Open the updates channel',
       latest: 'Latest changes',
       latestList: [
+        "New: the weekly leaderboard counts only what you finish this week. An older lecture has two buttons: \"Finished this week\" (counts on the board) and \"Already finished before\" (counts in your own progress only). A lecture added this week has one button, \"Done\".",
+        "New: a task you finish goes to \"Done today\" only and leaves the day timeline.",
+        "New: a pencil button in the schedule edits the name and times of any block (college, lunch...) so you do not delete and re-add it.",
+        "New: Profile is now grouped (Personal, Your day, Your progress) with a Settings button beside it: class lectures, study reminder, little mascot, effects and the guide. The language button is now EN / ع.",
+        "New: the X inside a subject only closes it, and deleting is a red \"Delete subject\" button at the bottom. The consistency grid is bigger with week numbers and day names.",
+        "New: the new Senny name and logo, and an icon you can install on your phone.",
         "New: email verification. Every email account must verify its email with a link before using the app. You can also continue as a guest with no account (this phone only: no sync and no friends).",
         "New: a Privacy page, a \"Delete my account\" button that removes your account and data, new passwords need at least 8 characters, and \"Forgot password?\" on the sign-in screen.",
-        "New: a dark premium look with a fixed bottom navigation bar. In Profile a \"Visual effects\" card: Light (default, faster and saves battery) or Full.",
+        "New: a dark premium look with a fixed bottom navigation bar. In Profile > Settings a \"Visual effects\" card: Light (default, faster and saves battery) or Full.",
         "New: a @username friends can add you with, a weekly top-10 leaderboard that resets Saturday midnight Cairo time, task points (10 per task, first completion only) next to study points, and Let's Challenge duels with no expiry.",
         'New: the Friends tab. Add friends with a short code, see study minutes, streak and points, and cheer each other with 👏 and 🔥. Points are now time based: 1 focus minute = 1 point. In challenge rooms your name shows to the members (we ask before you join).',
         'New: 25 avatars (the first 15 were redrawn, 10 are new) and a little mascot: your avatar peeks from the screen edge with a short encouraging line now and then. Set how often, or turn it off, in Profile.',
@@ -6644,11 +6672,27 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "✅", t: "Finished this week / Already finished",
+          steps: ["Any lecture or task added before the current leaderboard week (it starts Saturday) and not finished shows two buttons.", "\"Finished this week\": counts in your progress and on the leaderboard.", "\"Already finished before\": counts in your own progress only, not on the leaderboard. Use it for things you did long ago.", "A lecture added this week has one button, \"Done\", and counts normally. Every Saturday, anything still unfinished gets the two buttons.", "Anything you finish goes to \"Done today\" and leaves the day timeline. You can tap Undo."],
+          why: "So the leaderboard is fair: the one studying this week is on top, not the one who ticked old things.",
+          fix: "If you tapped \"Already finished before\" by mistake, tap Undo and finish it again with the right button." },
+        { i: "⚙️", t: "Profile and Settings",
+          steps: ["Profile is grouped: \"Personal\" (name, year, avatar, account), \"Your day\" (week days, sleep, workout), \"Your progress\" (numbers and grid).", "The ⚙ Settings button at the top opens: class lectures, study reminder, little mascot, visual effects, and how to use the app.", "The sun button switches dark and light, and EN / ع switches the language. Both are at the top of every page."],
+          why: "Everything has a place, and the things you rarely change sit in Settings.",
+          fix: "Cannot find something? Tap ⚙ Settings: the reminder, effects and little mascot moved there." },
+        { i: "✏️", t: "Edit schedule blocks",
+          steps: ["In Profile > \"Your day\" open a day and tap ✎ beside any block (college, lunch...).", "Change the name, type or times and tap \"Save changes\". Tap Cancel to leave it as is.", "One-time blocks have ✎ too, and you can change their date."],
+          why: "No need to delete the block and add it again.",
+          fix: "If it says there is an overlap, the new time clashes with another block that day. Change it." },
+        { i: "🗑", t: "Delete a subject",
+          steps: ["The X at the top of a subject page only closes it and goes back to the subjects list. Nothing is deleted.", "To delete: scroll to the bottom of the subject page, tap the red \"Delete subject\" button, and confirm.", "Deleting removes the subject with all its tasks."],
+          why: "So nothing is deleted by accident when you close the page.",
+          fix: "A deleted subject cannot be restored, so read the confirmation." },
         {"i": "✉️", "t": "Verify your email", "steps": ["When you sign up with a new email we send you an email with a confirmation link. Open it and tap the link.", "Come back to the app and tap \"I verified\". If it is not verified yet it tells you.", "Did not get it? Check spam (Junk), then tap \"Send again\" (once a minute).", "Wrong email? Tap \"Wrong email? Sign out\" and sign up again with the right one.", "Old email accounts must verify too: you see the same screen when you open the app."], "why": "So nobody can sign up with an email that is not theirs, and your data and friends stay tied to your own account.", "fix": "Verification is by link, not by code. If the email does not arrive, try again in a bit. Data saved on your account is not deleted and comes back as soon as you verify."},
         {"i": "🙋", "t": "Account or guest", "steps": ["On the sign-in screen choose \"Continue without an account\" if you do not want one. It works on this phone only.", "A guest has no sync between devices and no friends, but the leaderboard and challenges work.", "On the verify screen you can tap \"Continue as guest\". You leave the account and only what is on this phone is wiped; your account data on the server stays.", "Want an account later? Link an email in Profile and verify it."], "why": "Try the app quickly without signing up, and decide later.", "fix": "What is on the phone is lost if you clear browser data, so link an email if your data matters. Friends need a verified email."},
         {"i": "🔑", "t": "Password", "steps": ["A new password (sign-up or linking an email) needs at least 8 characters.", "Old accounts sign in with their passwords as before, nothing changed.", "Forgot it? Type your email on the sign-in screen and tap \"Forgot password?\". You get a link to choose a new one (8 or more characters)."], "why": "A longer password is harder to guess and protects your account.", "fix": "If the link does not arrive, check spam. The app gives the same answer for any email, so nobody can tell who has an account."},
         {"i": "🔒", "t": "Privacy and deleting your account", "steps": ["The \"Privacy\" page is on the sign-in screen and in Profile: what we collect, why, and who can see it.", "Want to delete everything? In Profile tap \"Delete my account\", type your password (email accounts) and tap \"Delete for good\".", "We delete your server data, friends, your leaderboard name and your account, then what is on the phone.", "There is no undo after deleting."], "why": "Your data is yours, and you can delete it any time.", "fix": "If a message says deleting failed, your account still exists: try again with a good connection. If it asks you to sign in again, sign out, sign in and try again."},
-        {"i": "🎨", "t": "Look and effects", "steps": ["The new look is dark and premium, and the sun button at the top switches dark and light.", "The bottom bar stays fixed: Today, Schedule, Exams, Subjects, Friends. The round + button adds things quickly.", "In Profile the \"Visual effects\" card: Light (default) or Full.", "\"Full\" adds a slowly moving background and a little blur on the bar."], "why": "Light is faster and saves battery on weaker phones.", "fix": "If the app feels heavy or your phone gets warm, keep it on \"Light\". This setting is per device."},
+        {"i": "🎨", "t": "Look and effects", "steps": ["The new look is dark and premium, and the sun button at the top switches dark and light.", "The bottom bar stays fixed: Today, Schedule, Exams, Subjects, Friends. The round + button adds things quickly.", "In Profile > Settings the \"Visual effects\" card: Light (default) or Full.", "\"Full\" adds a slowly moving background and a little blur on the bar."], "why": "Light is faster and saves battery on weaker phones.", "fix": "If the app feels heavy or your phone gets warm, keep it on \"Light\". This setting is per device."},
         { i: '👫', t: 'Friends and points',
           steps: ['Open the Friends tab (the last one) and turn Friends on. You get a short code. Send it to your friend.', 'Type your friend\'s code and tap Send request. Once they accept you see each other. Before that nobody sees anything about the other.', 'The list shows today and week minutes, streak and points, sorted by this week\'s minutes. Cheer a friend with 👏 or 🔥.', 'Under Who sees what choose all numbers, minutes only, or pause sharing. You can remove any friend any time.', "Points come in two kinds: 1 per focus minute (up to 480 a day), and 10 per task the first time you finish it, never twice. Time counts only while the app is open in front of you."],
           why: 'Light friendly competition with numbers only. Subjects and task details are never shared.',
@@ -6687,7 +6731,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "A clear goal with friends studying alongside you: one on one, or a whole group by code.",
           fix: "If the button does nothing or you see a permission message, the new server rules are not published yet: tell us on the updates channel. A weak connection also stops a challenge from being created." },
         { i: '🦷', t: 'The little mascot and avatars',
-          steps: ['In Profile pick the avatar that is you, from 25.', 'Your avatar sometimes peeks in from the screen edge (right, left or top) with a short line and leaves after about 10 seconds.', 'Tap it to dismiss, or just ignore it.', 'In Profile > Little mascot choose every 5, 10 or 20 minutes, or turn it off. There is also a Try it now button.'],
+          steps: ['In Profile pick the avatar that is you, from 25.', 'Your avatar sometimes peeks in from the screen edge (right, left or top) with a short line and leaves after about 10 seconds.', 'Tap it to dismiss, or just ignore it.', 'In Profile > Settings > Little mascot choose every 5, 10 or 20 minutes, or turn it off. There is also a Try it now button.'],
           why: 'A light nudge to start or to rest, without pressure. The lines change with the time of day, your studying and your exams.',
           fix: 'It does not show while the study timer runs, at night (12 to 6 AM) or while the app is closed, on purpose. If you do not want it, turn it off in the same place. The setting is per device.' },
         { i: '🕘', t: 'Your day: sleep, college and study hours',
@@ -8798,7 +8842,19 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'tourEnd') { tourClose(); return render(); }
     if (a === 'guideOpen') { guideOpen = true; guideTopic = null; return render(); }
     if (a === 'guideClose') { guideOpen = false; return render(); }
-    if (a === 'guideTopic') { const gi = +t.dataset.i; guideTopic = guideTopic === gi ? null : gi; return render(); }
+    if (a === 'guideTopic') {
+      const gi = +t.dataset.i;
+      const sh0 = document.querySelector('.guidesheet'), top0 = sh0 ? sh0.scrollTop : 0;
+      guideTopic = guideTopic === gi ? null : gi;
+      render();
+      const sh = document.querySelector('.guidesheet');
+      if (sh) {
+        const card = sh.querySelector('.gtopic.on');
+        if (card) sh.scrollTop = Math.max(0, card.offsetTop - sh.offsetTop - 8); // v38.7: jump to the start of the opened topic
+        else sh.scrollTop = top0; // closed: stay where you were
+      }
+      return;
+    }
     if (a === 'tourOpen') { guideOpen = false; tourStep = 0; return render(); }
     if (a === 'aiT') { aiOpen = aiOpen === l ? null : l; return render(); }
     if (a === 'aiGo') { aiGo(s, l, t.dataset.w); return; }
