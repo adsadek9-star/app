@@ -284,6 +284,7 @@ button.danger:hover { background: #fbdcdc; filter: none; }
   border-radius: 999px;
   transition: width 0.4s ease;
 }
+.secthead { font-weight: 800; font-size: 15px; margin: 20px 2px 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .day { font-weight: 800; font-size: 15px; margin: 18px 2px 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .day .muted { font-weight: 600; }
 .today { color: var(--primary-d); }
@@ -1110,7 +1111,7 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
     <div id="todayLbl"></div>
     <button id="profileBtn" type="button" data-act="openProfile" title="profile">👤</button>
     <button id="themeBtn" type="button" data-act="theme" title="theme">☀</button>
-    <button id="langBtn" type="button" data-act="lang">English</button>
+    <button id="langBtn" type="button" data-act="lang">EN</button>
   </div>
 </header>
 <nav id="tabs">
@@ -3564,7 +3565,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
       appTitle: 'سِنّي',
       appTag: 'مخطط طالب طب الأسنان',
-      langBtn: 'English',
+      langBtn: 'EN',
       tabs: { day: 'يومي', schedule: 'الجدول', exams: 'الامتحانات', subjects: 'المواد', friends: 'الأصدقاء' },
       greetingAm: (n) => 'صباح الفل' + (n ? ' يا ' + n : ''),
       greetingPm: (n) => 'مساء الفل' + (n ? ' يا ' + n : ''),
@@ -3903,7 +3904,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dayFree: (h) => 'فاضل للمذاكرة حوالي ' + h,
       kindWord: { class: 'لكتشر/سكشن', gym: 'ورك أوت', sleep: 'نوم', other: 'حاجة تانية' },
       sleepTag: '6 س ثابتة',
-      saveDay: 'حفظ اليوم',
+      saveDay: 'حفظ اليوم', settingsTitle: 'الإعدادات', secPersonal: '👤 الشخصية', secDay: '📅 يومك', secProgress: '📈 تطورك', editBlk: 'تعديل', editSave: 'حفظ التعديل',
       capLbl: 'ساعات المذاكرة في اليوم ده', capNone: 'من غير حد', capH: (h) => h + ' ساعة', capHint: 'الاقتراح مش هيزوّد عن كده.',
       collTitle: 'جدول الكلية', collSub: 'اختار الأيام ومن أول محاضرة لآخر واحدة، وهنضيفها كبلوك "كلية" في كل يوم. مفيش حاجة بتتمسح.', collBtn: 'ضيف للأيام المختارة', collNone: 'اختار يوم واحد على الأقل', collDone: (n) => 'اتضاف على ' + n + ' يوم', collName: 'كلية',
       draftTag: 'لسه مترحفظش',
@@ -4041,7 +4042,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       appTitle: 'Senny',
       appTag: 'DENTAL STUDENT PLANNER',
-      langBtn: 'عربي',
+      langBtn: 'ع',
       tabs: { day: 'My Day', schedule: 'Schedule', exams: 'Exams', subjects: 'Subjects', friends: 'Friends' },
       greetingAm: (n) => 'Good morning' + (n ? ', ' + n : ''),
       greetingPm: (n) => 'Good evening' + (n ? ', ' + n : ''),
@@ -4393,7 +4394,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dayFree: (h) => 'About ' + h + ' free for study',
       kindWord: { class: 'Lecture/section', gym: 'Workout', sleep: 'Sleep', other: 'Other' },
       sleepTag: 'fixed 6 h',
-      saveDay: 'Save day',
+      saveDay: 'Save day', settingsTitle: 'Settings', secPersonal: '👤 Personal', secDay: '📅 Your day', secProgress: '📈 Your progress', editBlk: 'Edit', editSave: 'Save changes',
       capLbl: 'Study hours on this day', capNone: 'No limit', capH: (h) => h + ' h', capHint: 'The suggestion will not go over this.',
       collTitle: 'College timetable', collSub: 'Pick the days and the first to last lecture time. A "College" block is added to each day. Nothing is deleted.', collBtn: 'Add to selected days', collNone: 'Pick at least one day', collDone: (n) => 'Added to ' + n + ' day(s)', collName: 'College',
       draftTag: 'not saved yet',
@@ -4779,6 +4780,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* ---- 12-hour time picker (hour / minutes / AM-PM) ---- */
   const H12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const hmOf = (v) => (typeof v === 'number' ? Scheduler.fmtMin(v) : v);
+  function blockEditHtml(b, w, i, d) {
+    const kinds = ['class', 'gym', 'other'];
+    return `<div class="lec editrow"><div class="grow">
+      <div class="row">${w === 'w' ? `<select id="ek">${kinds.map((k) => `<option value="${k}"${k === b.kind ? ' selected' : ''}>${KIND_ICON[k]} ${esc(L().kindWord[k])}</option>`).join('')}</select>` : `<input id="ed" type="date" value="${esc(d)}">`}
+      <input id="el" class="grow" value="${esc(b.label || '')}" placeholder="${esc(L().blockLabelPh)}"></div>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">${esc(L().fromPh)}</span>${tpHTML('ebs', hmOf(b.start))}<span class="muted">${esc(L().toPh)}</span>${tpHTML('ebe', hmOf(b.end))}</div>
+      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="editBlkSave">${esc(L().editSave)}</button><button class="btn ghost grow" data-act="editBlkCancel">${esc(L().outCancel)}</button></div></div></div>`;
+  }
   function tpHTML(id, val, allowEmpty) {
     let h12 = null, ap = 'AM', mm = '00';
     const v = Scheduler.hmToMin(val);
@@ -4875,6 +4885,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
      and does not sync. It can verify, resend the email, sign out, or continue as a local-only guest. (false = skippable prompt.) */
   const VERIFY_REQUIRED = true;
   const MIN_PASS = 8; // v38.2: for NEW passwords only; signing in never checks length, so old accounts are not locked out
+  let profSettings = false; // v38.6: profile screen vs its settings page
+  let editBlk = null; // v38.6: {w:'w'|'o', i, d, id} while a schedule block is being edited
   let privacyOpen = false, delOpen = false, delBusy = false, deleting = false, delMsg = '', resetBusy = false;
   let outGuest = false, verifyLater = false, verifySentAt = 0, verifyBusy = false, verifyNote = '';
   const hasEmail = () => !!(session && session.email);
@@ -7251,8 +7263,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         const capV = +((state.studyCap || {})[i]) || 0;
         h += `<div class="row" style="margin:8px 0"><span class="muted grow">${esc(L().capLbl)}</span><select id="cap${i}" data-act="cap" data-i="${i}"><option value="0">${esc(L().capNone)}</option>${[1,2,3,4,5,6,7,8,9,10].map((k) => `<option value="${k * 60}"${capV === k * 60 ? ' selected' : ''}>${esc(L().capH(k))}</option>`).join('')}</select></div>`;
         blocks.forEach((b) => {
+          if (editBlk && editBlk.w === 'w' && editBlk.i === i && editBlk.id === b.id) { h += blockEditHtml(b, 'w', i); return; }
           h += `<div class="lec"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind]}</span>
             <span class="t grow">${esc(b.label || L().kindWord[b.kind])}<br><span class="muted" dir="ltr">${fmtClockRange(b.start, b.end)}</span></span>
+            <button class="btn ghost sm" data-act="editBlk" data-w="w" data-i="${i}" data-b="${esc(b.id)}" title="${esc(L().editBlk)}" aria-label="${esc(L().editBlk)}">\u270E</button>
             <button class="btn ghost" data-act="delBlock" data-i="${i}" data-b="${esc(b.id)}">x</button></div>`;
         });
         draft.forEach((b, di) => {
@@ -7284,8 +7298,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     Object.keys(state.busyOnce).sort().forEach((d) => {
       (state.busyOnce[d] || []).forEach((raw) => {
         const b = Scheduler.normBlock(raw);
+        if (editBlk && editBlk.w === 'o' && editBlk.d === d && editBlk.id === b.id) { h += blockEditHtml(b, 'o', 0, d); return; }
         h += `<div class="lec"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind]}</span>
           <span class="t grow">${d} &middot; ${esc(b.label || L().kindWord[b.kind])}<br><span class="muted" dir="ltr">${fmtClockRange(b.start, b.end)}</span></span>
+          <button class="btn ghost sm" data-act="editBlk" data-w="o" data-d="${d}" data-b="${esc(b.id)}" title="${esc(L().editBlk)}" aria-label="${esc(L().editBlk)}">\u270E</button>
           <button class="btn ghost" data-act="delBusyOnce" data-d="${d}" data-b="${esc(b.id)}">x</button></div>`;
       });
     });
@@ -7294,7 +7310,28 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   function viewProfile() {
     const p = state.profile;
-    let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">&#8592;</button><b style="font-size:17px">${esc(L().profileTitle)}</b></div>`;
+    if (profSettings) {
+      let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="closeSettings" title="${esc(L().backBtn)}">&#8592;</button><b style="font-size:17px">\u2699\uFE0F ${esc(L().settingsTitle)}</b></div>`;
+    const bs = state.batchSync || {};
+    h += `<div class="card"><b>\uD83D\uDCC4 ${esc(L().batchTitle)}</b>
+      <div class="muted" style="margin-top:4px">${esc(L().batchSub)}</div>
+      <div class="muted" style="margin-top:4px">${esc(L().batchCols)}</div>
+      <div class="row" style="margin-top:10px"><span class="grow batchstatus${bs.error ? ' err' : ''}">${esc(batchStatusText())}</span>
+      ${lecturesYear() ? `<button class="btn ghost sm" data-act="batchSync">${esc(L().batchSyncBtn)}</button>` : ''}</div></div>`;
+    // v19: study reminder (in-app notifications while the app is open)
+    h += `<div class="card"><b>🔔 ${esc(L().remTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().remSub)}</div>
+      <div class="row" style="margin-top:8px"><input type="time" data-act="remTime" value="${esc(state.remind.time || '20:00')}" style="width:110px">
+      <button class="btn ${state.remind.on ? '' : 'ghost'} grow" data-act="remToggle">${state.remind.on ? esc(L().remOn) : esc(L().remOff)}</button></div></div>`;
+    h += `<div class="card"><b>\uD83E\uDDB7 ${esc(L().mascotTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().mascotSub)}</div>
+      <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${Mascot.FREQS.map((m) => `<button class="btn ${mascotFreq() === m ? '' : 'ghost'} sm grow" data-act="mascotFreq" data-m="${m}">${esc(m ? L().mascotEvery(m) : L().mascotOff)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost sm grow" data-act="mascotTry">${esc(L().mascotTry)}</button></div></div>`;
+    h += `<div class="card"><b>\u2728 ${state.lang === 'en' ? 'Visual effects' : 'المؤثرات'}</b><div class="muted" style="margin-top:4px">${state.lang === 'en' ? 'Light is faster and saves battery. Full adds a slowly moving background.' : 'الخفيف أسرع وبيوفر بطارية. الكامل بيضيف خلفية بتتحرك ببطء.'}</div>
+      <div class="row" style="margin-top:8px;gap:6px"><button class="btn ${fxMode() === 'light' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="light">${state.lang === 'en' ? 'Light' : 'خفيف'}</button><button class="btn ${fxMode() === 'full' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="full">${state.lang === 'en' ? 'Full' : 'كامل'}</button></div></div>`;
+    h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="guideOpen" style="width:100%">❓ ${esc(L().tourBtn)}</button></div>`;
+      return h;
+    }
+    let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">&#8592;</button><b class="grow" style="font-size:17px">${esc(L().profileTitle)}</b><button class="btn ghost sm" data-act="openSettings" aria-label="${esc(L().settingsTitle)}">\u2699\uFE0F ${esc(L().settingsTitle)}</button></div>`;
+    h += `<div class="secthead">${esc(L().secPersonal)}</div>`;
     h += `<div class="card"><b>${esc(L().profileTitle)}</b>
       <div class="row" style="margin-top:10px"><label class="muted">${esc(L().nameLbl)}</label><input id="pName" class="grow" value="${esc(p.name || '')}"></div>
       <div style="margin-top:10px"><label class="muted">${esc(L().yearLbl)}</label><div class="yeargrid" style="margin-top:6px">`;
@@ -7313,19 +7350,6 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         AVATARS.map((a) => `<button class="avpick${(state.profile.avatar || 'av01') === a.id ? ' on' : ''}" data-act="pickAv" data-v="${a.id}" title="${a.id}">${a.svg}</button>`).join('') +
         `</div></div>`;
     }
-    const bs = state.batchSync || {};
-    h += `<div class="card"><b>\uD83D\uDCC4 ${esc(L().batchTitle)}</b>
-      <div class="muted" style="margin-top:4px">${esc(L().batchSub)}</div>
-      <div class="muted" style="margin-top:4px">${esc(L().batchCols)}</div>
-      <div class="row" style="margin-top:10px"><span class="grow batchstatus${bs.error ? ' err' : ''}">${esc(batchStatusText())}</span>
-      ${lecturesYear() ? `<button class="btn ghost sm" data-act="batchSync">${esc(L().batchSyncBtn)}</button>` : ''}</div></div>`;
-    h += `<div class="day">${esc(L().daysSecTitle)}</div>` + daysEditorHTML();
-    // v20: workout days (renamed from gym everywhere in the app)
-    const woDays = Scheduler.workoutDays(state);
-    h += `<div class="card"><b>💪 ${esc(L().woTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().woSub)}</div>
-      <div class="muted sml" style="margin-top:8px">${esc(L().woDaysLbl)}</div>
-      <div class="wopick">` + [6, 0, 1, 2, 3, 4, 5].map((wd) => `<button class="wopickbtn${woDays.indexOf(wd) !== -1 ? ' on' : ''}" data-act="woDay" data-wd="${wd}">${esc(L().daysShort[wd])}</button>`).join('') + `</div>
-      <div class="muted sml" style="margin-top:6px">${esc(L().woAddBlock)}</div></div>`;
     h += `<div class="card"><b>${esc(L().accountSec)}</b>`;
     if (!cloudEnabled()) h += `<p class="muted" style="margin:8px 0 0">${esc(L().localMode)}</p><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button>`;
     else if (session && !session.email) h += `<div style="margin-top:8px"><b>${esc(L().anonAccTitle)}</b>
@@ -7340,16 +7364,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       + (needsVerify() ? `<div class="vfbanner"><b>⚠️ ${esc(L().vfBanner)}</b><div class="muted sml" style="margin-top:4px">${esc(L().vfBannerSub)}</div><button class="btn sm" style="margin-top:8px" data-act="verifyOpen">${esc(L().vfBtnOpen)}</button></div>` : `<div class="muted sml" style="margin-top:6px">✅ ${esc(L().vfOk)}</div>`);
     else h += `<p class="muted" style="margin:8px 0 6px">${esc(L().authSub)}</p><button class="btn" data-act="showAuth">${esc(L().authTitle)}</button>`;
     h += '</div>';
-    // v19: study reminder (in-app notifications while the app is open)
-    h += `<div class="card"><b>🔔 ${esc(L().remTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().remSub)}</div>
-      <div class="row" style="margin-top:8px"><input type="time" data-act="remTime" value="${esc(state.remind.time || '20:00')}" style="width:110px">
-      <button class="btn ${state.remind.on ? '' : 'ghost'} grow" data-act="remToggle">${state.remind.on ? esc(L().remOn) : esc(L().remOff)}</button></div></div>`;
-    h += `<div class="card"><b>\uD83E\uDDB7 ${esc(L().mascotTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().mascotSub)}</div>
-      <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${Mascot.FREQS.map((m) => `<button class="btn ${mascotFreq() === m ? '' : 'ghost'} sm grow" data-act="mascotFreq" data-m="${m}">${esc(m ? L().mascotEvery(m) : L().mascotOff)}</button>`).join('')}</div>
-      <div class="row" style="margin-top:8px"><button class="btn ghost sm grow" data-act="mascotTry">${esc(L().mascotTry)}</button></div></div>`;
-    h += `<div class="card"><b>\u2728 ${state.lang === 'en' ? 'Visual effects' : 'المؤثرات'}</b><div class="muted" style="margin-top:4px">${state.lang === 'en' ? 'Light is faster and saves battery. Full adds a slowly moving background.' : 'الخفيف أسرع وبيوفر بطارية. الكامل بيضيف خلفية بتتحرك ببطء.'}</div>
-      <div class="row" style="margin-top:8px;gap:6px"><button class="btn ${fxMode() === 'light' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="light">${state.lang === 'en' ? 'Light' : 'خفيف'}</button><button class="btn ${fxMode() === 'full' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="full">${state.lang === 'en' ? 'Full' : 'كامل'}</button></div></div>`;
-    h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="guideOpen" style="width:100%">❓ ${esc(L().tourBtn)}</button></div>`;
+    h += `<div class="secthead">${esc(L().secDay)}</div>`;
+    h += `<div class="day">${esc(L().daysSecTitle)}</div>` + daysEditorHTML();
+    // v20: workout days (renamed from gym everywhere in the app)
+    const woDays = Scheduler.workoutDays(state);
+    h += `<div class="card"><b>💪 ${esc(L().woTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().woSub)}</div>
+      <div class="muted sml" style="margin-top:8px">${esc(L().woDaysLbl)}</div>
+      <div class="wopick">` + [6, 0, 1, 2, 3, 4, 5].map((wd) => `<button class="wopickbtn${woDays.indexOf(wd) !== -1 ? ' on' : ''}" data-act="woDay" data-wd="${wd}">${esc(L().daysShort[wd])}</button>`).join('') + `</div>
+      <div class="muted sml" style="margin-top:6px">${esc(L().woAddBlock)}</div></div>`;
+    h += `<div class="secthead">${esc(L().secProgress)}</div>`;
     h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="shareProg" style="width:100%">📤 ${esc(L().shareBtn)}</button></div>`;
     h += subjStatsHtml(); // v20: real minutes per subject
     h += dashHTML(); // v14: progress dashboard at the very bottom of the profile
@@ -8447,8 +8470,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
     if (a === 'lang') { state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); }
     if (a === 'theme') { state.theme = state.theme === 'light' ? 'dark' : 'light'; save({ local: true }); return render(); }
-    if (a === 'openProfile') { prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
-    if (a === 'backFromProfile') { tab = prevTab || 'day'; return render(); }
+    if (a === 'openProfile') { profSettings = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
+    if (a === 'backFromProfile') { profSettings = false; tab = prevTab || 'day'; return render(); }
+    if (a === 'openSettings') { profSettings = true; return render(); }
+    if (a === 'closeSettings') { profSettings = false; return render(); }
     if (a === 'focusOpen') { focusOpen = true; return render(); }
     if (a === 'focusTask') { focusSel = { s, l }; focusOpen = true; return render(); }
     if (a === 'focusAddPlan') { focusOpen = false; tab = 'schedule'; schedOff = 0; schedDate = todayStr(); window.scrollTo(0, 0); return render(); }
@@ -8520,6 +8545,28 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'addOff') { const d = $('offDate').value; if (!d) return; if (!(state.blocked || []).includes(d)) { state.blocked.push(d); (state.blockedAt = state.blockedAt || {})[d] = Date.now(); save(); } return render(); }
     if (a === 'delOff') { const d = t.dataset.d; state.blocked = (state.blocked || []).filter((x) => x !== d); (state.unblocked = state.unblocked || {})[d] = Date.now(); save(); return render(); }
+    if (a === 'editBlk') { editBlk = { w: t.dataset.w, i: +t.dataset.i, d: t.dataset.d, id: t.dataset.b }; return render(); }
+    if (a === 'editBlkCancel') { editBlk = null; return render(); }
+    if (a === 'editBlkSave') {
+      const eb = editBlk; if (!eb) return;
+      const s0 = tpRead('ebs'), e0 = tpRead('ebe');
+      const sm = Scheduler.hmToMin(s0), em = Scheduler.hmToMin(e0);
+      if (s0 == null || e0 == null || sm == null || em == null || sm === em) return alert(L().errTime);
+      const label = $('el').value.trim();
+      if (eb.w === 'w') {
+        const arr = state.busy[eb.i] || [], cur = arr.find((b) => b.id === eb.id);
+        if (!cur) { editBlk = null; return render(); }
+        if (Scheduler.blockClashes(Scheduler.blocksForWd(state, eb.i).filter((b) => b.id !== eb.id), sm, em)) return alert(L().errOverlap);
+        cur.label = label; cur.kind = $('ek').value; cur.start = s0; cur.end = e0;
+      } else {
+        const nd = $('ed').value || eb.d, arr = state.busyOnce[eb.d] || [], cur = arr.find((b) => b.id === eb.id);
+        if (!cur) { editBlk = null; return render(); }
+        if (Scheduler.blockClashes((state.busyOnce[nd] || []).filter((b) => b.id !== eb.id), sm, em)) return alert(L().errOverlap);
+        cur.label = label; cur.start = s0; cur.end = e0;
+        if (nd !== eb.d) { state.busyOnce[eb.d] = arr.filter((b) => b.id !== eb.id); if (!state.busyOnce[eb.d].length) delete state.busyOnce[eb.d]; (state.busyOnce[nd] = state.busyOnce[nd] || []).push(cur); }
+      }
+      editBlk = null; save(); toast(L().savedOk); return render();
+    }
     if (a === 'delBlock') { const i = +t.dataset.i; state.busy[i] = (state.busy[i] || []).filter((b) => b.id !== t.dataset.b); save(); return render(); }
     if (a === 'addBusyOnce') {
       const d = $('o1Date').value, label = $('o1Label').value.trim();
