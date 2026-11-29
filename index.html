@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="سِنّي">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&display=swap" rel="stylesheet">
 <style>:root {
   /* dark is the default theme */
   --bg: #0b1416;
@@ -1070,11 +1070,32 @@ html[data-fx="full"][data-theme="light"] nav { background: rgba(255, 255, 255, 0
 /* cheap wins on every card */
 .card, .statcard, .subjcard { contain: layout style; }
 
+
+/* v38.4: Senny brand identity (Cairo 900 Arabic, Manrope 800 English, brand teal) */
+:root { --brand-1: #2dd4bf; --brand-2: #14b8a6; --brand-3: #0f766e; --brand-mint: #5eead4; }
+header h1 { gap: 11px; }
+header .brand { width: 38px; height: 38px; }
+header .brand svg { border-radius: 11px; box-shadow: 0 0 0 1.5px rgba(153, 246, 228, 0.35), 0 6px 14px -6px rgba(4, 47, 46, 0.7); }
+.brandtxt { align-items: flex-start; }
+header #appTitle { font-family: "Cairo", "Inter", system-ui, sans-serif; font-weight: 900; font-size: 29px; line-height: 1.4; padding-top: 2px; letter-spacing: 0; }
+html[lang="en"] header #appTitle { font-family: "Manrope", "Inter", system-ui, sans-serif; font-weight: 800; font-size: 30px; line-height: 1.1; padding-top: 0; letter-spacing: -0.5px; }
+header .tagline { font-family: "Cairo", system-ui, sans-serif; font-weight: 600; font-size: 10.5px; letter-spacing: 0; margin-top: 3px; white-space: nowrap; color: #99f6e4; opacity: .9; }
+html[lang="en"] header .tagline { font-family: "Manrope", "Inter", system-ui, sans-serif; font-weight: 800; font-size: 7.5px; margin-top: 4px; }
+[data-theme="light"] header .tagline { color: #0d9488; }
+header #appTitle { background: linear-gradient(100deg, #ffffff, #99f6e4 60%, #5eead4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+[data-theme="light"] header #appTitle { background: linear-gradient(100deg, #0f766e, #14b8a6 70%, #2dd4bf); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.brandhero { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 2px 0 14px; padding: 12px 10px; border-radius: 16px; background: linear-gradient(135deg, rgba(45, 212, 191, 0.18), rgba(15, 118, 110, 0.12)); border: 1px solid rgba(94, 234, 212, 0.25); }
+.brandhero svg { width: 52px; height: 52px; flex: none; }
+.brandhero .bh { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.brandhero .bhn { font-family: "Cairo", system-ui, sans-serif; font-weight: 900; font-size: 26px; line-height: 1.4; color: var(--teal-ink, #2dd4bf); }
+html[lang="en"] .brandhero .bhn { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; font-size: 27px; line-height: 1.1; letter-spacing: -0.5px; }
+.brandhero .bht { font-family: "Cairo", system-ui, sans-serif; font-weight: 600; font-size: 11px; color: var(--muted); }
+html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; font-size: 8.5px; letter-spacing: 1.6px; margin-top: 4px; }
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="brand"><svg id="brandSvg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bgs)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#ffffff"/><circle cx="212" cy="216" r="15" fill="#0f766e"/><circle cx="300" cy="216" r="15" fill="#0f766e"/><path d="M220 262q36 40 72 0" stroke="#0f766e" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/></svg></span><span class="brandtxt"><span id="appTitle">سِنّي</span><span class="tagline" id="appTag">Dental Student Planner</span></span></h1>
+  <h1><span class="brand"><svg id="brandSvg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bgs)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#042f2e" opacity=".25" transform="translate(0 14)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#ffffff"/><circle cx="212" cy="216" r="15" fill="#0f766e"/><circle cx="300" cy="216" r="15" fill="#0f766e"/><path d="M220 262q36 40 72 0" stroke="#0f766e" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/></svg></span><span class="brandtxt"><span id="appTitle">سِنّي</span><span class="tagline" id="appTag"></span></span></h1>
   <div class="hrow">
     <span id="syncLbl" class="sync"></span>
     <div id="todayLbl"></div>
@@ -3533,6 +3554,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       daysShort: ['أحد', 'اتنين', 'تلات', 'اربع', 'خميس', 'جمعة', 'سبت'],
       months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
       appTitle: 'سِنّي',
+      appTag: 'مخطط طالب طب الأسنان',
       langBtn: 'English',
       tabs: { day: 'يومي', schedule: 'الجدول', exams: 'الامتحانات', subjects: 'المواد', friends: 'الأصدقاء' },
       greetingAm: (n) => 'صباح الفل' + (n ? ' يا ' + n : ''),
@@ -4008,6 +4030,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       appTitle: 'Senny',
+      appTag: 'DENTAL STUDENT PLANNER',
       langBtn: 'عربي',
       tabs: { day: 'My Day', schedule: 'Schedule', exams: 'Exams', subjects: 'Subjects', friends: 'Friends' },
       greetingAm: (n) => 'Good morning' + (n ? ', ' + n : ''),
@@ -8107,12 +8130,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <button class="btn ghost grow" data-act="delCancel"${delBusy ? ' disabled' : ''}>${esc(L().outCancel)}</button></div></div></div>`;
   }
 
+const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bgh)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#042f2e" opacity=".25" transform="translate(0 14)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#ffffff"/><circle cx="212" cy="216" r="15" fill="#0f766e"/><circle cx="300" cy="216" r="15" fill="#0f766e"/><path d="M220 262q36 40 72 0" stroke="#0f766e" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/></svg>`;
+  const brandHero = () => `<div class="brandhero">${BRAND_SVG()}<div class="bh"><span class="bhn">${esc(L().appTitle)}</span><span class="bht">${esc(L().appTag)}</span></div></div>`;
   function overlays() {
     let h = '';
     if (privacyOpen) return privacyHtml();
     if (delOpen && session) return delHtml();
     if (cloudEnabled() && !session && !authSkipped) {
-      h += `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().authTitle)}</b>
+      h += `<div class="overlay"><div class="sheet">${brandHero()}<b style="font-size:17px">${esc(L().authTitle)}</b>
         <p class="muted">${esc(L().authSub)}</p>
         <p class="muted sml">${esc(L().authTwoDevices)}</p>
         <input id="aEmail" type="email" placeholder="${esc(L().emailPh)}" dir="ltr">
@@ -8271,6 +8296,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     document.documentElement.dataset.theme = state.theme === 'light' ? 'light' : '';
     document.documentElement.dataset.fx = fxMode(); // v37.1
     $('appTitle').textContent = l.appTitle;
+    $('appTag').textContent = l.appTag;
+    fitBrand();
     $('langBtn').textContent = l.langBtn;
     $('themeBtn').textContent = state.theme === 'light' ? '☾' : '☀';
     const TAB_ICON = {
@@ -8282,6 +8309,27 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     };
     document.querySelectorAll('#tabs button').forEach((b) => { b.innerHTML = (TAB_ICON[b.dataset.tab] || '') + '<span>' + esc(l.tabs[b.dataset.tab]) + '</span>'; });
   }
+
+  // v38.4: the tagline sits under the word only: English is letter-spaced to the word width, Arabic is 84% of it
+  function fitBrand() {
+    try {
+      const t = $('appTitle'), g = $('appTag');
+      if (!t || !g) return;
+      g.style.letterSpacing = '0'; g.style.fontSize = '';
+      const w = t.getBoundingClientRect().width;
+      let gw = g.getBoundingClientRect().width;
+      if (!w || !gw) return;
+      if (state.lang === 'en') {
+        const n = g.textContent.length - 1;
+        const ls = (w - gw) / n;
+        g.style.letterSpacing = Math.max(0, ls).toFixed(2) + 'px';
+        if (ls < 0) g.style.fontSize = (parseFloat(getComputedStyle(g).fontSize) * (w / gw)).toFixed(2) + 'px';
+      } else {
+        g.style.fontSize = Math.max(9, parseFloat(getComputedStyle(g).fontSize) * 0.84 * w / gw).toFixed(2) + 'px';
+      }
+    } catch (e) { /* cosmetic only */ }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { fitBrand(); } catch (e) {} });
 
   function render() {
     if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped)) tourStep = 0; // v21 first-run tour
