@@ -1,4 +1,4 @@
-/* Dental Student Planner service worker (v17)
+/* Senny service worker (v38.5: fresh manifest and icons)
    Lives next to index.html, so its scope is the site's own folder (/app/).
    All paths are relative so nothing depends on the domain or subpath.
 
@@ -11,8 +11,8 @@
      fallback - offline students see the last lectures/exams they synced.
    - Firebase/font CDNs (versioned files): cache-first so the app boots fast;
      Firestore/Auth calls themselves always go to the network. */
-const CACHE = 'dsp-v17-1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CACHE = 'dsp-v38-5';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -83,15 +83,19 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // everything else on our origin (icons, manifest): cache-first, then network
+  // v38.5: manifest and icons are network-first (revalidated), so a new name or icon reaches
+  // installed copies. Offline they still come from the cache.
   if (url.origin === location.origin) {
     e.respondWith(
-      caches.match(req).then((m) => m || fetch(req).then((res) => {
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
         }
         return res;
+      }).catch(() => caches.match(req).then((m) => {
+        if (m) return m;
+        throw new Error('offline and not cached');
       }))
     );
   }
