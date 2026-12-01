@@ -6903,7 +6903,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       latest: 'آخر اللي اتغير',
       latestList: [
         'جديد: 5 ثيمات لشكل التطبيق في المتجر، كل ثيم بـ 1000 نجمة: عاين قبل ما تشتري، والشراء بيسألك تتأكد الأول.',
-        'تحسين: لو النت قطع أو المزامنة وقفت، رصيد نجومك بيلحق نفسه لوحده خطوة خطوة، ومفيش حاجة بتضيع.',
+        'تحسين: لو النت قطع أو المزامنة وقفت، رصيد نجومك بيلحق نفسه لوحده خطوة خطوة، حتى تلميحات سودوكو، ومفيش حاجة بتضيع.',
         'جديد: تاب "الألعاب": سودوكو، ووقت لعب بتكسبه من مذاكرتك.',
       ],
       steps: 'الخطوات',
@@ -6915,7 +6915,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "تجرّب قبل ما تصرف نجومك، ومفيش شراء بالغلط.",
           fix: "لو فيه مشكلة في عملية شراء، كلمنا من لينك الدعم." },
         { i: "⭐", t: "النجوم والمزامنة",
-          steps: ["نجومك بتتحفظ على موبايلك الأول وبعدين بتتزامن مع حسابك. لو النت قطع أو المزامنة اتأخرت، الرصيد بيلحق نفسه لوحده خطوة خطوة مع أول تغيير. لو ظهرت رسالة 'النجوم مش بتتزامن'، افتح النت وكمّل عادي."],
+          steps: ["نجومك بتتحفظ على موبايلك الأول وبعدين بتتزامن مع حسابك. لو النت قطع أو المزامنة اتأخرت، الرصيد بيلحق نفسه لوحده خطوة خطوة مع أول تغيير، والتلميحات بترجع واحدة واحدة. لو ظهرت رسالة 'النجوم مش بتتزامن'، افتح النت وكمّل عادي."],
           why: "رصيدك محفوظ محليًا دايمًا، والمزامنة بتكمّل من آخر نقطة من غير ما تضيع حاجة.",
           fix: "لو الرسالة فضلت تظهر كتير، كلمنا من لينك الدعم." },
         { i: "✅", t: "خلصتها الأسبوع دا / كنت مخلصها",
@@ -7046,7 +7046,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       latest: 'Latest changes',
       latestList: [
         'New: 5 app themes in the Store, 1000 stars each: preview before you buy, and every purchase asks for confirmation first.',
-        'Improved: if syncing stops or your connection drops, your star wallet catches itself up step by step - nothing is lost.',
+        'Improved: if syncing stops or your connection drops, your star wallet catches itself up step by step, Sudoku hints included - nothing is lost.',
         'New: a Games tab with Sudoku, and play time you earn by studying.',
       ],
       steps: 'Steps',
@@ -7058,7 +7058,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "Try before you spend, and no accidental buys.",
           fix: "Problem with a purchase? Reach us from the support link." },
         { i: "⭐", t: "Stars and syncing",
-          steps: ["Your stars save on this phone first, then sync to your account. If your connection drops or syncing falls behind, the wallet catches itself up step by step on the next change. If you see 'Stars are not syncing', just get back online and carry on."],
+          steps: ["Your stars save on this phone first, then sync to your account. If your connection drops or syncing falls behind, the wallet catches itself up step by step on the next change, hints one at a time too. If you see 'Stars are not syncing', just get back online and carry on."],
           why: "Your balance is always safe locally, and syncing resumes from where it stopped without losing anything.",
           fix: "If the message keeps showing, reach us from the support link." },
         { i: "✅", t: "Finished this week / Already finished",
@@ -9875,7 +9875,14 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
       }
       if (cur.owned.length < S.owned.length) return false;
-      await write({ claims: S.claims, bonus: S.bonus, hintsUsed: S.hintsUsed, spent: Math.min(S.spent, cur.earned + S.bonus) });
+      // v41.8: hints follow the same one-per-write rule (each paid hint in its own write).
+      // Skipping this wedged the whole catch-up: the final write jumped hintsUsed by many.
+      while (cur.hintsUsed < S.hintsUsed) {
+        const n = cur.hintsUsed + 1, cost = hintCost(n);
+        if (cur.earned + cur.bonus < cur.spent + cost) break; // converges as earnings catch up
+        await write({ hintsUsed: n, spent: cur.spent + cost });
+      }
+      await write({ claims: S.claims, bonus: S.bonus, spent: Math.min(S.spent, cur.earned + S.bonus) });
       return true;
     }
     async function push() {
