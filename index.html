@@ -417,6 +417,26 @@ button.sm { padding: 5px 12px; font-size: 13px; }
 .wlfeat .f { display: flex; gap: 10px; align-items: flex-start; background: var(--ghost-bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .wlfeat .f b { font-size: 13px; display: block; }
 .wlfeat .f span { font-size: 12px; color: var(--muted); }
+/* v47: welcome page comes alive - staggered entrance, floating chips, inviting tidy button */
+@keyframes wlIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.wlin > * { animation: wlIn .55s cubic-bezier(.2,.8,.3,1) both; }
+.wlin > *:nth-child(2) { animation-delay: .08s; } .wlin > *:nth-child(3) { animation-delay: .14s; }
+.wlin > *:nth-child(4) { animation-delay: .2s; } .wlin > *:nth-child(5) { animation-delay: .26s; }
+.wlin > *:nth-child(6) { animation-delay: .32s; } .wlin > *:nth-child(7) { animation-delay: .38s; }
+.wlin > *:nth-child(8) { animation-delay: .44s; } .wlin > *:nth-child(9) { animation-delay: .5s; }
+.wlin > *:nth-child(n+10) { animation-delay: .55s; }
+@keyframes wlFloat { from { translate: 0 0; } to { translate: 0 -5px; } }
+.wlcards:not(.tidy) .wlcard { animation: wlFloat 2.8s ease-in-out infinite alternate; }
+.wlcards:not(.tidy) .wlcard:nth-child(odd) { animation-duration: 3.4s; }
+.wlcards:not(.tidy) .wlcard:nth-child(3n) { animation-delay: .6s; }
+.wlcards:not(.tidy) .wlcard:nth-child(4n) { animation-delay: 1.1s; }
+.wlcards.tidy .wlcard { animation: none; }
+.wlfeat .f { animation: wlIn .5s cubic-bezier(.2,.8,.3,1) both; }
+.wlfeat .f:nth-child(2) { animation-delay: .06s; } .wlfeat .f:nth-child(3) { animation-delay: .12s; }
+.wlfeat .f:nth-child(4) { animation-delay: .18s; } .wlfeat .f:nth-child(5) { animation-delay: .24s; }
+@keyframes wlPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(20,184,166,.45); } 50% { box-shadow: 0 0 0 9px rgba(20,184,166,0); } }
+#wlTidyBtn { animation: wlPulse 2.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .wlin > *, .wlfeat .f, #wlTidyBtn, .wlcards .wlcard { animation: none !important; } }
 .splash { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 .splash.out { opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
 .splash .stage { position: relative; width: 168px; height: 168px; }
@@ -4371,9 +4391,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       passRule: 'الباسورد الجديد لازم 8 حروف أو أرقام على الأقل.', authTabUp: 'أول مرة', authTabIn: 'عندي حساب', pass2Ph: 'تأكيد الباسورد', passMismatch: 'الباسوردين مش متطابقين.',
       wlTitle: 'المذاكرة مش لازم تبقى فوضى', wlSub: 'سِنّي بيرتبلك موادك وجدولك وامتحاناتك في مكان واحد.',
       wlDays: ['السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'],
-      wlDemo: [['🦷', 'أناتومي', 'lecture'], ['🧬', 'بايوكيم', 'review'], ['💊', 'فارما', 'section'], ['🧫', 'هيستو', 'exam'], ['💪', 'جيم', 'gym'], ['🦠', 'مايكرو', 'lecture'], ['📚', 'فيزيو', 'review'], ['🧠', 'نيورو', 'section'], ['🩺', 'باثو', 'exam'], ['🦴', 'أورثو', 'lecture'], ['🏃', 'كارديو', 'gym'], ['🧪', 'كيميا', 'review']],
+      wlDemo: [['🦷', 'محاضرة أناتومي', 'lecture'], ['💊', 'سكشن فارما', 'section'], ['🦠', 'محاضرة مايكرو', 'lecture'], ['💪', 'جيم', 'gym'], ['🧠', 'سكشن نيورو', 'section'], ['🩺', 'محاضرة باثو', 'lecture'], ['🦴', 'محاضرة أورثو', 'lecture'], ['🏃', 'كارديو', 'gym'], ['🧪', 'مراجعة كيميا', 'review'], ['🧬', 'مراجعة بايوكيم', 'review'], ['📚', 'مراجعة فيزيو', 'review'], ['🧫', 'امتحان هيستو', 'exam']],
       wlTy: { exam: 'امتحان', review: 'مراجعة', lecture: 'محاضرة', gym: 'جيم', section: 'سكشن' },
-      wlTidy: 'رتّبهالي', wlUndo: 'تراجع', wlTidyHint: 'دوس وشوف المهام بترتب نفسها في أيام الأسبوع',
+      wlTidy: 'رتّبهالي', wlUndo: 'تراجع',
       wlFeatT: 'سِنّي بيعمل إيه؟',
       wlFeats: [
         ['📅', 'جدول أسبوعك بيتبني لوحده', 'دوس "اقترح جدول تلقائي" وسِنّي يوزع موادك ومهامك على أسبوعك.'],
@@ -4891,9 +4911,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       passRule: 'A new password needs at least 8 characters.', authTabUp: 'First time', authTabIn: 'I have an account', pass2Ph: 'Confirm password', passMismatch: 'The two passwords do not match.',
       wlTitle: 'Studying does not have to be chaos', wlSub: 'Senny keeps your subjects, schedule and exams in one place.',
       wlDays: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-      wlDemo: [['🦷', 'Anatomy', 'lecture'], ['🧬', 'Biochem', 'review'], ['💊', 'Pharma', 'section'], ['🧫', 'Histo', 'exam'], ['💪', 'Gym', 'gym'], ['🦠', 'Micro', 'lecture'], ['📚', 'Physio', 'review'], ['🧠', 'Neuro', 'section'], ['🩺', 'Patho', 'exam'], ['🦴', 'Ortho', 'lecture'], ['🏃', 'Cardio', 'gym'], ['🧪', 'Chem', 'review']],
+      wlDemo: [['🦷', 'Anatomy lecture', 'lecture'], ['💊', 'Pharma section', 'section'], ['🦠', 'Micro lecture', 'lecture'], ['💪', 'Gym', 'gym'], ['🧠', 'Neuro section', 'section'], ['🩺', 'Patho lecture', 'lecture'], ['🦴', 'Ortho lecture', 'lecture'], ['🏃', 'Cardio', 'gym'], ['🧪', 'Chem review', 'review'], ['🧬', 'Biochem review', 'review'], ['📚', 'Physio review', 'review'], ['🧫', 'Histo exam', 'exam']],
       wlTy: { exam: 'exam', review: 'review', lecture: 'lecture', gym: 'gym', section: 'section' },
-      wlTidy: 'Tidy it up', wlUndo: 'Undo', wlTidyHint: 'Tap and watch the tasks sort themselves into the week',
+      wlTidy: 'Tidy it up', wlUndo: 'Undo',
       wlFeatT: 'What does Senny do?',
       wlFeats: [
         ['📅', 'Your week builds itself', 'Tap "Suggest schedule" and Senny spreads your subjects and tasks over your week.'],
@@ -7075,9 +7095,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: صفحة الترحيب بقت أشيك وأحيا: كارت "رتّبهالي" بقى فيه مهام حقيقية مفهومة (محاضرات وسكاشن أول الأسبوع، مراجعات آخره، وامتحان يوم الجمعة)، وحركات ناعمة في الصفحة كلها. وإصلاح: الأفتار الصغير مبقاش يغطي زرار اقتراح الجدول وهو طالع.',
         'جديد: زرار "اقترح جدول الأسبوع" في تاب الجدول بيجهز الأسبوع كله بضغطة (بيحترم إجازتك وأيامك المقفولة ومبيمسش حاجة انت حاططها)، وزرار "اقترح جدول تلقائي" في "يومي" للنهارده بس. وجديد: الجولة السريعة بقت شرح عملي بنورلك المكان المهم جوه التطبيق نفسه خطوة خطوة.',
         'جديد: تاب الأيام بقى أخف: 7 مربعات (السبت للجمعة) بدل القايمة الطويلة، واليوم بتاعك بيفتح لوحده وأي مربع بضغطة. وتحت في "الأجازات والمناسبات": إجازة أسبوعية تختارها بيوم (زي السبت) ويوم مقفول بتاريخ للمناسبات.',
-        'تحسين: شاشة "ظبط أيامك" في أول مرة مبقتش بترجعك لفوق كل ما تدوس أو تختار حاجة، بتفضل واقف مكانك. ونفس الإصلاح اتعمل لأي شاشة تانية كان فيها نفس المشكلة.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -7112,7 +7132,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "عشان محدش يسجل بإيميل مش بتاعه.",
           fix: "الإيميل غلط؟ دوس \"الإيميل غلط؟ اخرج\" وسجل من جديد." },
         { i: "🙋", t: "حساب ولا ضيف",
-          steps: ["أول ما تفتح التطبيق من غير حساب بتقابلك صفحة ترحيب فيها شرح سريع لسِنّي وكارت \"رتّبهالي\" تجربه بنفسك، ومنها تختار: تعمل حساب، تسجل دخول، أو تكمل كضيف. شاشة الدخول فيها تبويبين فوق: \"أول مرة\" لو لسه معملتش حساب، و\"عندي حساب\" لو عندك حساب بالفعل، والزرار اللي تحت بيتغير لوحده: \"إنشاء حساب\" أو \"دخول\". الضيف على الموبايل ده بس، من غير مزامنة ولا أصدقاء."],
+          steps: ["أول ما تفتح التطبيق من غير حساب بتقابلك صفحة ترحيب حيوية فيها شرح سريع لسِنّي وكارت \"رتّبهالي\" بمهام حقيقية تجربه بنفسك، ومنها تختار: تعمل حساب، تسجل دخول، أو تكمل كضيف. شاشة الدخول فيها تبويبين فوق: \"أول مرة\" لو لسه معملتش حساب، و\"عندي حساب\" لو عندك حساب بالفعل، والزرار اللي تحت بيتغير لوحده: \"إنشاء حساب\" أو \"دخول\". الضيف على الموبايل ده بس، من غير مزامنة ولا أصدقاء."],
           why: "جرّب بسرعة وقرر بعدين.",
           fix: "اللي على الموبايل بيضيع لو مسحت بيانات المتصفح، فاربط إيميل لو بياناتك مهمة." },
         { i: "🔑", t: "الباسورد",
@@ -7218,9 +7238,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: the welcome page is livelier: the "Tidy it up" card now shows realistic tasks a student really has (lectures and sections early week, reviews later, an exam on Friday), with smooth motion across the whole page. Fixed: the little mascot no longer covers the suggest-schedule button when it peeks in.',
         'New: the "Suggest the week" button in the Schedule tab prepares the whole week in one tap (respects your days off and closed dates and never touches what you placed), while "Suggest a schedule" in My Day stays for today only. New: the quick tour is now a hands-on walkthrough that lights up the important spot inside the app, step by step.',
         'New: the Days tab is lighter: 7 squares (Saturday to Friday) instead of the long list, your day opens on its own and any square opens with one tap. Below in "Days off & occasions": a weekly day off you pick by weekday (like Saturday) and a closed day by date for occasions.',
-        'Improved: the "Set up your days" screen no longer jumps you back to the top on every tap - you stay where you were. The same fix was applied to any other screen that had this problem.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -8420,7 +8440,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const el = document.createElement('div');
     el.id = 'mascot'; el.className = 'mascot m-' + sd; el.setAttribute('role', 'status');
     // vertical spot for the side peeks: somewhere in the middle band, away from the header and the bottom bar
-    const topPx = Math.round(window.innerHeight * (0.34 + Math.random() * 0.22));
+    let topPx = Math.round(window.innerHeight * (0.34 + Math.random() * 0.22));
+    // v47: never cover the main suggest button: if the mascot would land on it, drop just below it
+    try { const cta = document.querySelector('[data-act="planSuggestWeek"], [data-act="planSuggest"]'); if (cta) { const br = cta.getBoundingClientRect(); if (topPx < br.bottom + 8 && topPx + 96 > br.top) topPx = Math.min(Math.round(br.bottom + 10), Math.round(window.innerHeight * 0.72)); } } catch (e) {}
     if (sd !== 't') el.style.top = topPx + 'px';
     else { const hd = document.querySelector('header'); el.style.top = (hd ? Math.round(hd.getBoundingClientRect().bottom) - 4 : 56) + 'px'; el.style.left = Math.round(window.innerWidth * (0.3 + Math.random() * 0.25)) + 'px'; }
     el.innerHTML = `<div class="mbody"><span class="mav">${avatarSvg(state.profile.avatar)}</span><span class="mbub" dir="auto">${esc(pk.text)}</span></div>`;
@@ -8873,7 +8895,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   const WL_TYPES = ['exam', 'review', 'lecture', 'gym', 'section'];
   const WL_TYPE_DOT = { exam: '#f97316', review: '#fb923c', lecture: '#14b8a6', gym: '#22c55e', section: '#a78bfa' };
   const WL_SCATTER = [[1, 6, -8], [58, 0, 7], [26, 42, -5], [72, 56, 10], [4, 94, 8], [44, 102, -10], [74, 130, 5], [14, 150, -7], [50, 184, 9], [0, 200, -6], [70, 224, -9], [26, 248, 6]];
-  const WL_DAYS = [3, 0, 5, 1, 4, 2, 6, 0, 3, 5, 1, 6];
+  const WL_DAYS = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6]; // v47: realistic week - lectures/sections first, reviews later, exam on Friday
   function wlLayout(tidy) {
     const wc = $('wlCards'); if (!wc) return;
     const cards = [...wc.querySelectorAll('.wlcard')];
@@ -8903,11 +8925,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     <div class="wlcardbox">
       <div class="wlcards" id="wlCards">
         <div class="wldays">${L().wlDays.map((d, i) => `<div class="wlday" style="top:${i * 42}px"><span>${esc(d)}</span></div>`).join('')}</div>
-        ${L().wlDemo.map((c, i) => `<span class="wlcard t-${c[2]}" style="left:${WL_SCATTER[i][0]}%;top:${WL_SCATTER[i][1]}px;transform:rotate(${WL_SCATTER[i][2]}deg)"><i class="dot"></i>${esc(c[0] + ' ' + c[1] + ' · ' + L().wlTy[c[2]])}</span>`).join('')}
+        ${L().wlDemo.map((c, i) => `<span class="wlcard t-${c[2]}" style="left:${WL_SCATTER[i][0]}%;top:${WL_SCATTER[i][1]}px;transform:rotate(${WL_SCATTER[i][2]}deg)"><i class="dot"></i>${esc(c[0] + ' ' + c[1])}</span>`).join('')}
       </div>
       <div class="wllegend">${WL_TYPES.map((k) => `<span><i class="dot" style="background:${WL_TYPE_DOT[k]}"></i>${esc(L().wlTy[k])}</span>`).join('')}</div>
       <div style="margin-top:10px"><button class="btn" data-act="wlTidy" id="wlTidyBtn">${esc(L().wlTidy)}</button></div>
-      <div class="muted sml" style="margin-top:4px">${esc(L().wlTidyHint)}</div>
     </div>
     <b style="font-size:14px">${esc(L().wlFeatT)}</b>
     <div class="wlfeat">${L().wlFeats.map((f) => `<div class="f"><div style="font-size:18px">${f[0]}</div><div><b>${esc(f[1])}</b><span>${esc(f[2])}</span></div></div>`).join('')}</div>
