@@ -709,6 +709,18 @@ a.btn { display: inline-block; text-decoration: none; }
 .tourdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-soft); }
 .tourdots i.on { background: var(--primary); width: 22px; border-radius: 6px; }
 
+/* v46: spotlight tour (light dim, the rest stays visible; the highlighted spot is brighter) */
+.tourhl { position: fixed; z-index: 9990; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(4, 10, 12, .45), 0 0 0 3px var(--primary), 0 0 26px rgba(45, 212, 191, .6);
+  transition: top .3s ease, left .3s ease, width .3s ease, height .3s ease; }
+.tourtip { position: fixed; z-index: 9991; left: 14px; right: 14px; max-width: 430px; margin: 0 auto;
+  background: var(--bg, #0b1517); border: 1px solid var(--primary); border-radius: 16px; padding: 14px;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, .5); }
+.tourtip b { display: block; font-size: 16px; margin-bottom: 4px; }
+.tourtip p { margin: 0 0 10px; line-height: 1.8; font-size: 14px; opacity: .85; }
+
+
+
 /* v21.3: the name sits on top with the plain-English descriptor under it */
 .brandtxt { display: flex; flex-direction: column; line-height: 1.05; }
 /* v22: the Arabic wordmark carries a kasra and a shadda, so it needs its own
@@ -4202,12 +4214,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       tourSkip: 'تخطي',
       tourDone: 'يلا نبدأ',
       tourBtn: 'إزاي أستخدم التطبيق',
-      tour: [
-        ['يومي', 'هنا يومك: جدول النهارده، وزرار "ابدأ المذاكرة" بيفتحلك اللي في خطتك. لما تخلص حاجة بتنزل في "خلصت النهارده". وتحت "ايه الجديد؟" لينك انستجرام وقناة التحديثات.'],
-        ['الجدول', 'ابني جدولك: دوس على أي وقت فاضي واختار مادة وتاسك، أو دوس "اقترح جدول تلقائي". وتقدر تعدل أي بلوك بالقلم، وتعدّل فترات الكلية والغدا بزرار ✎ من الملف الشخصي.'],
-        ['المواد', 'مواد سنتك جاهزة. دوس على مادة تفتحلك شاشتها وضيف امتحانها ومحاضراتها. المحاضرة القديمة فيها "خلصتها الأسبوع دا" و"كنت مخلصها" عشان لوحة الشطار تبقى عادلة. والـ X بيقفل المادة بس، والحذف زرار أحمر تحت. ومش في قايمة كليتك؟ ضيف أي مادة بنفسك من كارت "ضيف مادة بنفسك" في نفس التاب.'],
-        ['الامتحانات', 'مواعيد الامتحانات والعد التنازلي. كل ما الامتحان يقرب الخطة بتركز على المحاضرات اللي لسه مخلصتهاش.'],
-        ['البروفايل', 'اسمك وأيامك وتطورك متقسمين وراء بعض. وزرار ⚙ الإعدادات فيه التذكير والمؤثرات والأفتار الصغير ومحاضرات الدفعة والشرح. والأصدقاء ولوحة الشطار في تاب الأصدقاء.'],
+      tour2: [
+        ['ضيف موادك الأول', 'من تاب "المواد" دوس ＋ وضيف كل مادة ومحاضراتها وتاسكاتها.'],
+        ['ظبط يومك', 'من الملف الشخصي > "يومك": حدد نومك ومواعيدك وجدول الكلية وإجازتك الأسبوعية.'],
+        ['اقترح جدول الأسبوع', 'في تاب "الجدول" دوس "اقترح جدول الأسبوع" وسِنّي يملى أسبوعك مذاكرة من غير ما يمس حاجة انت حاططها.'],
+        ['ابدأ المذاكرة', 'من "يومي" دوس "ابدأ المذاكرة" والعداد يشتغل ونقطك تتحسب.'],
+        ['حط امتحاناتك', 'في تاب "الامتحانات" ضيف تاريخ كل امتحان عشان الخطة تركز عليه كل ما يقرب.'],
       ],
       aiBtn: 'اسأل AI',
       aiTitle: 'اسأل AI عن المحاضرة دي',
@@ -4722,12 +4734,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       tourSkip: 'Skip',
       tourDone: 'Let\'s start',
       tourBtn: 'How to use the app',
-      tour: [
-        ['My Day', 'Your day: today\'s schedule, and "Start studying" opens what is on your plan. When you finish something it moves to "Done today". "What\'s new?" links to Instagram and the updates channel.'],
-        ['Schedule', 'Build your schedule: tap a free time, pick a subject and a task, or tap "Suggest a schedule". You can edit any block with the pencil, and change your college and lunch blocks with the ✎ button in Profile.'],
-        ['Subjects', 'Your year\'s subjects are ready. Tap one to open its own screen and add its exam and lectures. An older lecture has "Finished this week" and "Already finished before" so the leaderboard stays fair. The X only closes the subject, and delete is the red button at the bottom. Not in the list for your college? Add any subject yourself from the "Add your own subject" card in the same tab.'],
-        ['Exams', 'Exam dates and countdowns. As an exam gets closer the plan focuses on the lectures you have not finished.'],
-        ['Profile', 'Your details, your day and your progress are grouped. The ⚙ Settings button holds the reminder, effects, little mascot, class lectures and the guide. Friends and the leaderboard are in the Friends tab.'],
+      tour2: [
+        ['Add your subjects first', 'In the Subjects tab tap ＋ and add each subject with its lectures and tasks.'],
+        ['Set up your day', 'In Profile > "Your day": set your sleep, fixed appointments, college timetable and weekly day off.'],
+        ['Suggest the week', 'In the Schedule tab tap "Suggest the week" and Senny fills your week with study without touching anything you placed.'],
+        ['Start studying', 'In My Day tap "Start Studying" and the timer runs and your points count.'],
+        ['Add your exams', 'In the Exams tab add each exam date so the plan focuses on it as it gets closer.'],
       ],
       aiBtn: 'Ask AI',
       aiTitle: 'Ask AI about this lecture',
@@ -6655,8 +6667,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       weekTitle: 'الأسبوع', weekOverview: 'نظرة على الأسبوع',
       planned: 'المخطط', tasksLeft: 'تاسكات فاضلة', examsWeek: 'امتحانات',
       focusNoPlan: 'مفيش بلان لليوم. ضيف مذاكرة لجدولك الأول.', addToDay: 'ضيف بنفسي', movedFrom: 'اتأجلت من', movedTo: 'اتأجلت لـ', todayWord: 'النهارده',
-      suggest: 'اقترح جدول تلقائي', wipe: 'امسح اليوم', suggested: 'اتضاف الاقتراح', suggestNone: 'مفيش اقتراح يتضاف', crowded: (n) => 'اليوم زحمة: ' + n + ' مذاكرة مش لاقيلها مكان أو ساعات المذاكرة خلصت',
+      suggest: 'اقترح جدول تلقائي', suggestWeek: 'اقترح جدول الأسبوع', wipe: 'امسح اليوم', suggested: 'اتضاف الاقتراح', suggestNone: 'مفيش اقتراح يتضاف', crowded: (n) => 'اليوم زحمة: ' + n + ' مذاكرة مش لاقيلها مكان أو ساعات المذاكرة خلصت',
         sugAdded: (n) => 'اتضاف ' + n + (n === 1 ? ' مذاكرة' : ' مذاكرات') + ' على اليوم',
+        sugWeekAdded: (n, dy) => 'اتضاف ' + n + (n === 1 ? ' مذاكرة' : ' مذاكرات') + ' على ' + dy + (dy === 1 ? ' يوم' : ' أيام') + ' من الأسبوع',
+        sugWeekLeft: (n) => 'فاضل ' + n + (n === 1 ? ' مذاكرة' : ' مذاكرات') + ' مش لاقيلهم مكان في الأسبوع كله',
         sugLeft: (n, why) => 'فاضل ' + n + (n === 1 ? ' مذاكرة' : ' مذاكرات') + ' من اليوم ده مش لاقيلهم مكان: ' + why,
         sugWhyCap: 'ساعات المذاكرة اللي حددتها للنهارده خلصت (غيّرها من الملف الشخصي > يومك لو عايز تزود)',
         sugWhyGap: 'مفيش وقت فاضي كفاية في اليوم',
@@ -6674,8 +6688,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       weekTitle: 'Week', weekOverview: 'Week overview',
       planned: 'Planned', tasksLeft: 'Tasks left', examsWeek: 'Exams',
       focusNoPlan: 'Nothing on your plan today. Add some study to your day first.', addToDay: 'Add it myself', movedFrom: 'Moved from', movedTo: 'Moved to', todayWord: 'today',
-      suggest: 'Suggest a schedule', wipe: 'Clear the day', suggested: 'Suggestion added', suggestNone: 'Nothing to suggest', crowded: (n) => 'This day is too crowded: ' + n + ' task(s) did not fit (no gap or study limit reached)',
+      suggest: 'Suggest a schedule', suggestWeek: 'Suggest the week', wipe: 'Clear the day', suggested: 'Suggestion added', suggestNone: 'Nothing to suggest', crowded: (n) => 'This day is too crowded: ' + n + ' task(s) did not fit (no gap or study limit reached)',
         sugAdded: (n) => n + ' study block' + (n === 1 ? '' : 's') + ' added to the day',
+        sugWeekAdded: (n, dy) => n + ' study block' + (n === 1 ? '' : 's') + ' added across ' + dy + ' day' + (dy === 1 ? '' : 's') + ' of the week',
+        sugWeekLeft: (n) => n + ' task' + (n === 1 ? '' : 's') + ' did not fit anywhere this week',
         sugLeft: (n, why) => n + ' task' + (n === 1 ? '' : 's') + ' for this day did not fit: ' + why,
         sugWhyCap: 'the study hours you set for today are used up (change them in Profile > Your day)',
         sugWhyGap: 'there is not enough free time in the day',
@@ -6840,6 +6856,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       ${n ? `<button class="btn ghost" data-act="planWipe" data-d="${d}" title="${esc(PT().wipe)}" aria-label="x">\u2715</button>` : ''}</div>`;
   }
 
+  // v46: the Schedule tab suggests the whole week; the per-day wipe stays.
+  function weekControlsHtml(sel) {
+    const n = sel >= todayStr() ? planBlocks(sel).length : 0;
+    return `<div class="row dayctl"><button class="btn grow" data-act="planSuggestWeek">\u2728 ${esc(PT().suggestWeek)}</button>
+      ${n ? `<button class="btn ghost" data-act="planWipe" data-d="${sel}" title="${esc(PT().wipe)}" aria-label="x">\u2715</button>` : ''}</div>`;
+  }
+
   // The task is already on some other day's plan (today or later).
   function plannedElsewhere(sid, tid, d) {
     const today = todayStr();
@@ -6860,16 +6883,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // v26: each suggested task gets its usual time (his pace), whole, never a 15 or 30
   // minute scrap. Tasks already on another day's plan are skipped.
-  function planSuggest(d) {
-    if (d < todayStr()) return;
+  function suggestIntoDay(d, targetMin, queue) {
+    if (d < todayStr()) return { added: 0, left: 0, capHit: false, gapHit: false };
     ensurePlanDay(d);
     const have = state.plans[d];
     const taken = {};
     have.forEach((b) => { if (b.taskId) taken[b.subjectId + '|' + b.taskId] = 1; });
     let r = { sessions: [] };
     try { const n = new Date(); r = Scheduler.generate(state, todayStr(), { nowMin: n.getHours() * 60 + n.getMinutes() }); } catch (e) { r = { sessions: [] }; }
-    const sess = r.sessions.filter((x) => x.date >= d && x.date <= Scheduler.addDays(d, 6)).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : (x.startMin || 0) - (y.startMin || 0)));
-    const target = Math.round(sess.filter((x) => x.date === d).reduce((a, x) => a + (x.hours || 0), 0) * 60);
+    const sess = queue || r.sessions.filter((x) => x.date >= d && x.date <= Scheduler.addDays(d, 6)).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : (x.startMin || 0) - (y.startMin || 0)));
+    const target = targetMin != null ? targetMin : Math.round(sess.filter((x) => x.date === d).reduce((a, x) => a + (x.hours || 0), 0) * 60);
     let got = 0, added = 0, skipped = 0, leftToday = 0, capHit = false, gapHit = false;
     const tried = {};
     const capMin = +((state.studyCap || {})[Scheduler.weekday(d)]) || 0;
@@ -6905,10 +6928,58 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
     sortPlan(d);
     save();
+    return { added, left: leftToday, capHit, gapHit };
+  }
+
+  // v46: the My Day button stays today-only.
+  function planSuggest(d) {
+    const r = suggestIntoDay(d);
     // v38.8: say what really happened. Only tasks meant for THIS day count as "left"; the ones from
     // later days are just filler and never counted as not fitting.
-    if (leftToday > 0) toast((added ? PT().sugAdded(added) + '. ' : '') + PT().sugLeft(leftToday, capHit ? PT().sugWhyCap : PT().sugWhyGap));
-    else toast(added ? PT().sugAdded(added) : (capHit ? PT().sugNone(PT().sugWhyCap) : (gapHit ? PT().sugNone(PT().sugWhyGap) : PT().suggestNone)));
+    if (r.left > 0) toast((r.added ? PT().sugAdded(r.added) + '. ' : '') + PT().sugLeft(r.left, r.capHit ? PT().sugWhyCap : PT().sugWhyGap));
+    else toast(r.added ? PT().sugAdded(r.added) : (r.capHit ? PT().sugNone(PT().sugWhyCap) : (r.gapHit ? PT().sugNone(PT().sugWhyGap) : PT().suggestNone)));
+    render();
+  }
+
+  // v46: the Schedule tab button plans the whole shown week in one tap. It only ever
+  // ADDS suggested blocks: what the student already put on any day stays untouched.
+  // Weekly days off, closed dates, past days and full days are skipped; each task is
+  // placed once (plannedElsewhere keeps later days from re-adding what an earlier day got).
+  function planSuggestWeek() {
+    const today = todayStr();
+    const weekStart = Scheduler.addDays(today, -1 + 7 * schedOff);
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = Scheduler.addDays(weekStart, i);
+      if (d >= today && !Scheduler.dayOff(state, d)) days.push(d);
+    }
+    // Work left to place this week: unfinished tasks not already on any day.
+    // Each day gets up to its study-hours cap; without a cap the remaining work
+    // is shared evenly over the open days, so one day never takes everything.
+    let workMin = 0;
+    state.subjects.forEach((s) => s.tasks.forEach((t) => {
+      if (t.done || plannedElsewhere(s.id, t.id, null)) return;
+      workMin += Math.max(15, Scheduler.taskRemainingMin(t));
+    }));
+    // One priority-ordered queue for the whole week: when the planner engine
+    // stacks everything on the first open day, later days still take the next
+    // most urgent task instead of going empty.
+    let queue = [];
+    try { const n0 = new Date(); const g = Scheduler.generate(state, today, { nowMin: n0.getHours() * 60 + n0.getMinutes() }); queue = g.sessions.filter((x) => x.lectureId); } catch (e) { queue = []; }
+    let added = 0, left = 0, capHit = false, gapHit = false, used = 0;
+    days.forEach((d, i) => {
+      const openLeft = days.length - i;
+      const capMin = +((state.studyCap || {})[Scheduler.weekday(d)]) || 0;
+      const freeMin = openWindows(d).reduce((a, [s2, z2]) => a + Math.max(0, z2 - s2), 0);
+      const target = capMin ? Math.min(capMin, freeMin) : Math.min(freeMin, Math.ceil(workMin / openLeft));
+      const r = suggestIntoDay(d, target, queue);
+      if (r.added) used++;
+      added += r.added; left += r.left; capHit = capHit || r.capHit; gapHit = gapHit || r.gapHit;
+      workMin = Math.max(0, workMin - r.added);
+    });
+    const days2 = used;
+    if (added) toast(PT().sugWeekAdded(added, days2) + (left ? '. ' + PT().sugWeekLeft(left) : ''));
+    else toast(left ? PT().sugWeekLeft(left) : (capHit ? PT().sugNone(PT().sugWhyCap) : (gapHit ? PT().sugNone(PT().sugWhyGap) : PT().suggestNone)));
     render();
   }
 
@@ -7004,9 +7075,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: زرار "اقترح جدول الأسبوع" في تاب الجدول بيجهز الأسبوع كله بضغطة (بيحترم إجازتك وأيامك المقفولة ومبيمسش حاجة انت حاططها)، وزرار "اقترح جدول تلقائي" في "يومي" للنهارده بس. وجديد: الجولة السريعة بقت شرح عملي بنورلك المكان المهم جوه التطبيق نفسه خطوة خطوة.',
         'جديد: تاب الأيام بقى أخف: 7 مربعات (السبت للجمعة) بدل القايمة الطويلة، واليوم بتاعك بيفتح لوحده وأي مربع بضغطة. وتحت في "الأجازات والمناسبات": إجازة أسبوعية تختارها بيوم (زي السبت) ويوم مقفول بتاريخ للمناسبات.',
         'تحسين: شاشة "ظبط أيامك" في أول مرة مبقتش بترجعك لفوق كل ما تدوس أو تختار حاجة، بتفضل واقف مكانك. ونفس الإصلاح اتعمل لأي شاشة تانية كان فيها نفس المشكلة.',
-        'جديد: صفحة الترحيب بقت صفحة كاملة بروحها، وكارت "رتّبهالي" اتطوّر: كروت مهام كتير متبعترة بالألوان (امتحان ومراجعة ومحاضرة وجيم وسكشن)، وبدوسة واحدة بترتب نفسها في أيام الأسبوع من السبت للجمعة.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -7085,7 +7156,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "منافسة عادلة مع دفعتك.",
           fix: "جامعتك مش موجودة؟ ابعتلنا على الإيميل." },
         { i: "🕘", t: "يومك: النوم والكلية وساعات المذاكرة",
-          steps: ["من \"يومك\" في الملف الشخصي حدد نومك ومواعيدك الثابتة وجدول الكلية، وبعدين دوس \"اقترح جدول تلقائي\" في الجدول يملى الأوقات الفاضية."],
+          steps: ["من \"يومك\" في الملف الشخصي حدد نومك ومواعيدك الثابتة وجدول الكلية، وبعدين دوس \"اقترح جدول الأسبوع\" في تاب الجدول يملى الأوقات الفاضية في الأسبوع كله."],
           why: "الاقتراح بيشتغل على وقتك الفاضي الحقيقي.",
           fix: "مفيش اقتراح؟ يبقى مفيش وقت فاضي يكفي في اليوم ده." },
         { i: "🚀", t: "ابدأ من هنا (٣ دقايق)",
@@ -7097,7 +7168,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "الجدول بتاعك إنت.",
           fix: "مفيش أماكن فاضية؟ راجع مواعيدك في \"يومك\"." },
         { i: "✨", t: "الاقتراح التلقائي",
-          steps: ["دوس \"اقترح جدول تلقائي\" والتطبيق يملى الأوقات الفاضية بمذاكرة على حسب امتحاناتك وصعوبة موادك."],
+          steps: ["دوس \"اقترح جدول الأسبوع\" في تاب الجدول والتطبيق يملى الأوقات الفاضية في الأسبوع كله بمذاكرة على حسب امتحاناتك وصعوبة موادك، وبيحترم إجازاتك وأيامك المقفولة."],
           why: "يوم كامل جاهز على قد وقتك.",
           fix: "اقتراح فاضي؟ كل مهامك مخلصة أو متحطة في أيام تانية." },
         { i: "⏭", t: "لو مذاكرتش حاجة كنت حاططها",
@@ -7147,9 +7218,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: the "Suggest the week" button in the Schedule tab prepares the whole week in one tap (respects your days off and closed dates and never touches what you placed), while "Suggest a schedule" in My Day stays for today only. New: the quick tour is now a hands-on walkthrough that lights up the important spot inside the app, step by step.',
         'New: the Days tab is lighter: 7 squares (Saturday to Friday) instead of the long list, your day opens on its own and any square opens with one tap. Below in "Days off & occasions": a weekly day off you pick by weekday (like Saturday) and a closed day by date for occasions.',
         'Improved: the "Set up your days" screen no longer jumps you back to the top on every tap - you stay where you were. The same fix was applied to any other screen that had this problem.',
-        'New: the welcome screen is now its own full page, and the "Tidy it up" card grew: lots of scattered color-coded tasks (exam, review, lecture, gym, section) that sort themselves into the week days, Saturday to Friday, with one tap.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -7228,7 +7299,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "A fair race with your own batch.",
           fix: "Your university missing? Email us." },
         { i: "🕘", t: "Your day: sleep, college and study hours",
-          steps: ["In \"Your day\" in Profile set your sleep, fixed appointments and college timetable, then tap \"Suggest a schedule\" in the Schedule tab to fill the free gaps."],
+          steps: ["In \"Your day\" in Profile set your sleep, fixed appointments and college timetable, then tap \"Suggest the week\" in the Schedule tab to fill the free gaps of the whole week."],
           why: "Suggestions work on your real free time.",
           fix: "No suggestion? There is no gap big enough that day." },
         { i: "🚀", t: "Start here (3 minutes)",
@@ -7240,7 +7311,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "The schedule is yours.",
           fix: "No free gaps? Review your fixed times in \"Your day\"." },
         { i: "✨", t: "The automatic suggestion",
-          steps: ["Tap \"Suggest a schedule\" and the app fills the free gaps with study, based on your exams and subject difficulty."],
+          steps: ["Tap \"Suggest the week\" in the Schedule tab and the app fills the free gaps of the whole week with study, based on your exams and subject difficulty, respecting your days off and closed dates."],
           why: "A full day ready for the time you have.",
           fix: "Empty suggestion? All tasks are done or placed on other days." },
         { i: "⏭", t: "If you skip something you planned",
@@ -7611,7 +7682,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }).join('') + '</div>';
     h += overdueHtml();
     h += `<div class="day ${sel === today ? 'today' : ''}">${esc(dayLabel(sel, today))}</div>`;
-    h += dayControlsHtml(sel);
+    h += weekControlsHtml(sel);
     h += `<div class="card">${timelineHtml(sel, { readonly: sel < today })}</div>`;
     h += weekOverviewHtml(days);
     return h;
@@ -8568,10 +8639,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="muted sml" style="margin-top:6px">${esc(L().aiNote)}</div></div>`;
   }
 
-  /* ---------------- v21: first-run tour (5 short cards, reopen from the profile) ---------------- */
+  /* ---------------- v46: spotlight tour (replaces the old card tour) ---------------- */
   const TOUR_KEY = KEY + '.tour';
-  const TOUR_TABS = ['day', 'schedule', 'subjects', 'exams', 'profile'];
-  const TOUR_ICON = ['☀️', '🗓', '📚', '📝', '👤'];
+  const TOUR_TABS = ['subjects', 'profile', 'schedule', 'day', 'exams'];
+  const TOUR_SEL = ['button[data-tab="subjects"]', '#profileBtn', '[data-act="planSuggestWeek"]', '[data-act="focusOpen"]', '[data-act="examAddToggle"]'];
   let tourStep = null, tourDone = false;
   try { tourDone = localStorage.getItem(TOUR_KEY) === '1'; } catch (e) { /* ignore */ }
   function tourClose() {
@@ -8580,20 +8651,43 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     tab = 'day';
   }
   function tourHtml() {
-    const c = L().tour[tourStep]; if (!c) return '';
+    const c = (L().tour2 || [])[tourStep]; if (!c) return '';
     const last = tourStep === TOUR_TABS.length - 1;
-    return `<div class="overlay tour"><div class="sheet tourcard">
-      <div class="tourico">${TOUR_ICON[tourStep]}</div>
-      <b class="tourtitle">${esc(c[0])}</b>
-      <p class="tourtext">${esc(c[1])}</p>
+    return `<div class="tourhl" id="tourHl" style="top:35vh;left:16px;right:16px;height:56px"></div>
+    <div class="tourtip" id="tourTip" style="top:55vh">
+      <b>${esc(c[0])}</b>
+      <p>${esc(c[1])}</p>
       <div class="tourdots">${TOUR_TABS.map((x, i) => `<i class="${i === tourStep ? 'on' : ''}"></i>`).join('')}</div>
       <div class="row" style="margin-top:12px">
         ${tourStep > 0 ? `<button class="btn ghost" data-act="tourPrev">${esc(L().tourBack)}</button>` : ''}
         <button class="btn grow" data-act="${last ? 'tourEnd' : 'tourNext'}">${esc(last ? L().tourDone : L().tourNext)}</button>
       </div>
       ${last ? '' : `<div style="text-align:center;margin-top:8px"><button class="linklike" data-act="tourEnd">${esc(L().tourSkip)}</button></div>`}
-    </div></div>`;
+    </div>`;
   }
+
+  // Put the highlight box on the step's element and the tip next to it. The dim
+  // stays light (.45) so the rest of the screen is still clearly visible.
+  let tourPosTries = 0;
+  function positionTour() {
+    if (tourStep == null) return;
+    const hl = $('tourHl'), tip = $('tourTip');
+    if (!hl || !tip) return;
+    let el = document.querySelector(TOUR_SEL[tourStep]);
+    if (!el) el = document.querySelector(`button[data-tab="${TOUR_TABS[tourStep]}"]`);
+    if (!el) { if (tourPosTries++ < 10) requestAnimationFrame(positionTour); return; }
+    tourPosTries = 0;
+    el.scrollIntoView({ block: 'center', behavior: 'auto' });
+    const r = el.getBoundingClientRect();
+    const pad = 6;
+    hl.style.top = (r.top - pad) + 'px'; hl.style.left = (r.left - pad) + 'px';
+    hl.style.width = (r.width + pad * 2) + 'px'; hl.style.height = (r.height + pad * 2) + 'px';
+    hl.style.right = 'auto';
+    const tipH = tip.offsetHeight || 190;
+    const below = r.bottom + 14;
+    tip.style.top = (below + tipH < innerHeight - 8 ? below : Math.max(8, r.top - tipH - 14)) + 'px';
+  }
+  addEventListener('resize', () => { if (tourStep != null) positionTour(); });
 
   // v21: hand a generated image to the share sheet, or download it when sharing is unavailable.
   async function sendBlob(blob, filename, okMsg) {
@@ -9058,7 +9152,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function render() {
     stampTasks();
     if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped)) tourStep = 0; // v21 first-run tour
-    if (tourStep != null) tab = TOUR_TABS[tourStep];
+    if (tourStep != null) { tab = TOUR_TABS[tourStep] === 'profile' ? tab : TOUR_TABS[tourStep]; if (TOUR_TABS[tourStep] === 'profile' && tab !== 'profile') { prevTab = tab; tab = 'profile'; } }
     if (focusRun && !taskOf(focusRun.subjectId, focusRun.taskId)) { focusRun = null; persistFocus(); }
     if (!sharedData && state.subjects.length) rolloverPlans(); // v26
     applyChrome();
@@ -9078,6 +9172,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const prevScrTop = prevScr ? prevScr.scrollTop : 0;
     $('view').innerHTML = sharedData ? sharedView() : { day: viewDay, schedule: viewSchedule, exams: viewExams, subjects: viewSubjects, profile: viewProfile, friends: viewFriends, games: viewGames }[tab]() + footerHtml();
     $('overlays').innerHTML = sharedData ? '' : overlays();
+    if (tourStep != null) { tourPosTries = 0; requestAnimationFrame(positionTour); }
     const newScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
     if (newScr && prevScrKey !== null) {
       const newScrKey = newScr.classList.contains('wlpage') ? 'wlpage' : ((newScr.querySelector('b') || {}).textContent || '');
@@ -9536,6 +9631,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'planDown') return planMove(1);
     if (a === 'planDel') return planDelete();
     if (a === 'planSuggest') return planSuggest(t.dataset.d);
+    if (a === 'planSuggestWeek') return planSuggestWeek();
     if (a === 'planWipe') { const wd = t.dataset.d; if (!state.plans) state.plans = {}; state.plans[wd] = []; save(); return render(); }
     if (a === 'planX') { const xd = t.dataset.d, xi = +t.dataset.i; const xl = (state.plans || {})[xd]; if (xl && xl[xi]) { xl.splice(xi, 1); save(); } return render(); }
     if (a === 'planClear') { const cd = t.dataset.d; if (!state.plans) state.plans = {}; state.plans[cd] = []; save(); return render(); }
