@@ -1051,8 +1051,8 @@ nav button.on {
   border-color: rgba(10, 40, 44, 0.12);
   color: #10282b;
 }
-[data-theme="light"] .card,
 [data-theme="light"] .statcard .sc-num { color: var(--ink); }
+[data-theme="light"] .card,
 [data-theme="light"] .statcard,
 [data-theme="light"] .subjcard {
   background:
@@ -1061,6 +1061,11 @@ nav button.on {
 }
 [data-theme="light"] .sheet { background: #ffffff; }
 [data-theme="light"] .overlay { background: rgba(6, 30, 32, 0.35); }
+/* v41.6: light-mode contrast fixes (pale-on-pale elements) */
+[data-theme="light"] #todayLbl { background: #ffffff; border-color: var(--line); color: var(--ink); }
+[data-theme="light"] .motiv { background: var(--teal-bg); color: var(--teal-ink); border-color: var(--line); }
+[data-theme="light"] .sync { color: var(--teal-ink); }
+[data-theme="light"] .prem40h { color: #92600a; }
 
 /* v37: tab bar stays at the bottom, clear of the phone's bottom edge */
 nav { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; }
@@ -1202,9 +1207,13 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 #skinfx{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 @keyframes skTw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
 @keyframes skFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}8%{opacity:.85}92%{opacity:.85}100%{transform:translate3d(6vw,108vh,0) rotate(300deg);opacity:0}}
-@keyframes skScan{0%{transform:translateY(0)}100%{transform:translateY(100vh)}}
+@keyframes skBlink{0%,49%{opacity:.9}50%,100%{opacity:0}}
 @keyframes skDust{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:.55}85%{opacity:.55}100%{transform:translate3d(9vw,-106vh,0);opacity:0}}
 @media (prefers-reduced-motion: reduce){#skinfx{display:none !important}}
+#pv41{position:fixed;inset:0;z-index:400}
+#pv41 .pvhit{position:absolute;inset:0;background:transparent;cursor:pointer}
+#pv41 .pvbar{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(6,13,15,.92);color:#eafffb;border:1px solid rgba(94,234,212,.35);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#pv41 .pvbar span{font-size:12px;opacity:.85}
 /* ---- midnight ---- */
 html[data-th="midnight"]{background:#070d1f}
 html[data-th="midnight"] body{background:radial-gradient(900px 520px at 72% -8%, rgba(76,110,245,.28), transparent 60%), radial-gradient(700px 480px at 6% 8%, rgba(242,201,76,.10), transparent 58%), linear-gradient(180deg,#0a1226 0%,#070d1f 55%,#04081a 100%)}
@@ -1293,8 +1302,9 @@ html[data-th="retro"][data-theme="light"] .focuscard{background:linear-gradient(
 html[data-th="retro"][data-theme="light"] .focuscard .fc-sub{color:#4f7a5e}
 html[data-th="retro"][data-theme="light"] .brandhero{background:linear-gradient(135deg, rgba(34,197,94,.13), rgba(163,230,53,.08));border-color:rgba(34,197,94,.25)}
 html[data-th="retro"][data-fx="full"] #skinfx{display:block}
+html[data-th="retro"][data-fx="full"] #skinfx{background:repeating-linear-gradient(0deg, rgba(74,222,128,.05) 0 1px, transparent 1px 3px)} /* v41.6: static CRT texture instead of the moving scanline */
 html[data-th="retro"] #skinfx i{display:none}
-html[data-th="retro"] #skinfx i:first-child{display:block;position:absolute;left:0;right:0;top:-2px;height:2px;background:rgba(74,222,128,.14);animation:skScan 7s linear infinite}
+html[data-th="retro"] #skinfx i:first-child{display:block;position:absolute;top:16px;inset-inline-start:18px;width:9px;height:16px;border-radius:2px;background:rgba(74,222,128,.55);box-shadow:0 0 8px 1px rgba(74,222,128,.35);animation:skBlink 1.1s steps(1) infinite}
 /* ---- gold ---- */
 html[data-th="gold"]{background:#0a0805}
 html[data-th="gold"] body{background:radial-gradient(900px 520px at 72% -8%, rgba(212,175,55,.18), transparent 60%), radial-gradient(700px 480px at 6% 8%, rgba(245,224,160,.07), transparent 58%), linear-gradient(180deg,#141008 0%,#0a0805 55%,#050403 100%)}
@@ -4913,15 +4923,28 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   } catch (e) { state = empty(); }
   /* v41.5: the five store themes. 1000 stars each, approved by Ahmed (2:49 voice note).
      Rules already price theme_* at 1000 (FIRESTORE_RULES v41.2 itemPrice), so no rules change. */
-  const SKINS41 = {
-    senny:    { em: '🦷', ar: 'سِنّي (دارك / لايت)', en: 'Senny (Dark / Light)', free: true },
-    midnight: { em: '🌙', ar: 'مذاكرة نص الليل', en: 'Midnight Study' },
-    sakura:   { em: '🌸', ar: 'ساكورا', en: 'Sakura' },
-    retro:    { em: '🕹️', ar: 'ريترو تيرمينال', en: 'Retro Terminal' },
-    gold:     { em: '🏅', ar: 'الجرّاح الذهبي', en: 'Gold Surgeon' },
-    desert:   { em: '🏜️', ar: 'رمال الصحراء', en: 'Desert Sand' },
+  const SKINS41 = { // v41.6: premium skins are locked to one mode (Ahmed's decision); senny keeps the dark/light toggle
+    senny:    { em: '🦷', ar: 'سِنّي (دارك / لايت)', en: 'Senny (Dark / Light)', free: true, mode: null },
+    midnight: { em: '🌙', ar: 'مذاكرة نص الليل (دارك)', en: 'Midnight Study (Dark)', mode: 'dark' },
+    sakura:   { em: '🌸', ar: 'ساكورا (لايت)', en: 'Sakura (Light)', mode: 'light' },
+    retro:    { em: '🕹️', ar: 'ريترو تيرمينال (دارك)', en: 'Retro Terminal (Dark)', mode: 'dark' },
+    gold:     { em: '🏅', ar: 'الجرّاح الذهبي (دارك)', en: 'Gold Surgeon (Dark)', mode: 'dark' },
+    desert:   { em: '🏜️', ar: 'رمال الصحراء (لايت)', en: 'Desert Sand (Light)', mode: 'light' },
   };
   const SKIN41_PRICE = 1000;
+  const skinLockMode = (id) => (SKINS41[id] && SKINS41[id].mode) || null;
+  function applySkinMode() { // v41.6: premium skin forces its mode; back on senny the saved default mode returns
+    const lock = skinLockMode(state.skin);
+    if (lock) {
+      if (state.theme !== lock) {
+        if (state.skinPrevTheme !== 'dark' && state.skinPrevTheme !== 'light') state.skinPrevTheme = state.theme === 'light' ? 'light' : 'dark';
+        state.theme = lock;
+      }
+    } else if (state.skinPrevTheme === 'dark' || state.skinPrevTheme === 'light') {
+      state.theme = state.skinPrevTheme;
+      delete state.skinPrevTheme;
+    }
+  }
   const skinName = (id) => SKINS41[id][state.lang === 'en' ? 'en' : 'ar'];
 
   function normalizeState() {
@@ -4964,6 +4987,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (state.overrides) delete state.overrides; // the manual per-date cap was removed
     if (state.theme !== 'light') state.theme = 'dark';
     if (!SKINS41[state.skin]) state.skin = 'senny';
+    applySkinMode(); // v41.6
     // v10 -> v11: the per-student Google Sheet link was replaced by the
     // lectures-N.csv file shipped with the app; keep the old counters.
     if (state.batchSheet && typeof state.batchSheet === 'object') {
@@ -6878,7 +6902,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
-        'جديد: 5 سمات لشكل التطبيق في المتجر: غيّر شكل سِنّي كله بـ 1000 نجمة للسمة.',
+        'جديد: 5 ثيمات لشكل التطبيق في المتجر، كل ثيم بـ 1000 نجمة: عاين قبل ما تشتري، والشراء بيسألك تتأكد الأول.',
         'جديد: تاب "الألعاب": سودوكو، ووقت لعب بتكسبه من مذاكرتك.',
         'جديد: النجوم والمتجر: اكسب نجوم من المذاكرة وافتح بيها 15 شخصية جديدة.',
       ],
@@ -6886,6 +6910,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🎨", t: "الثيمات: معاينة وشراء",
+          steps: ["في الملف الشخصي أو المتجر تلاقي 5 ثيمات جديدة. دوس 👁 معاينة تشوف شكل الثيم من غير ما يتغير ثيمك، ودوس في أي حتة تقفل المعاينة. الشراء من المتجر: بيسألك تتأكد الأول، وبعدين بتتخصم 1000 نجمة والثيم بيشتغل على طول. كل ثيم ليه وضع واحد ثابت (دارك أو لايت)، وزرار ☀️/☾ بيرجع مع ثيم سِنّي العادي."],
+          why: "تجرّب قبل ما تصرف نجومك، ومفيش شراء بالغلط.",
+          fix: "لو فيه مشكلة في عملية شراء، كلمنا من لينك الدعم." },
         { i: "✅", t: "خلصتها الأسبوع دا / كنت مخلصها",
           steps: ["أي مهمة قديمة ليها زرارين: \"خلصتها الأسبوع دا\" بتدخل لوحة الشطار، و\"كنت مخلصها\" بتتسجل في تقدمك بس. المهمة الجديدة ليها زرار واحد \"خلصتها\" وبتتحسب عادي."],
           why: "عشان اللوحة تبقى عادلة: اللي بيذاكر الأسبوع ده هو اللي فوق.",
@@ -7013,7 +7041,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
-        'New: 5 app themes in the store: restyle all of Senny for 1000 stars each.',
+        'New: 5 app themes in the Store, 1000 stars each: preview before you buy, and every purchase asks for confirmation first.',
         'New: a Games tab with Sudoku, and play time you earn by studying.',
         'New: stars and the Store: earn stars from studying and unlock 15 new characters.',
       ],
@@ -7021,6 +7049,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🎨", t: "Themes: preview and buy",
+          steps: ["In Profile or the Store you will find 5 new themes. Tap 👁 Preview to see a theme without changing yours, and tap anywhere to close the preview. Buying happens in the Store: you confirm first, then 1000 stars are spent and the theme applies right away. Each theme has one fixed mode (dark or light); the ☀️/☾ toggle returns with the default Senny theme."],
+          why: "Try before you spend, and no accidental buys.",
+          fix: "Problem with a purchase? Reach us from the support link." },
         { i: "✅", t: "Finished this week / Already finished",
           steps: ["An old task has two buttons: \"Finished this week\" counts on the leaderboard, \"Already finished\" only records your progress. A new task has one \"Done\" button and counts normally."],
           why: "Keeps the board fair: the one studying this week is on top.",
@@ -7502,7 +7534,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       const col = sj ? colorOfS(sj) : 'var(--primary)';
       h += `<div class="card pcard" style="border-inline-start-color:${col}"><div class="muted">${esc(L().nextExamTitle)}</div>
         <div class="row" style="margin-top:6px"><span class="sicon" style="background:${col}22">${sj ? iconOf(sj) : '📝'}</span>
-        <b class="grow">${esc(nx.name)}</b><span class="muted">${esc(L().examLine(nx.kind, nx.date, fmtClock(nx.time), L().natureWord[nx.nature] || nx.nature))}</span></div>
+        <div class="grow"><b>${esc(nx.name)}</b><div class="muted" style="margin-top:2px">${esc(L().examLine(nx.kind, nx.date, fmtClock(nx.time), L().natureWord[nx.nature] || nx.nature))}</div></div></div>
         <div class="cdnum" data-cd="${target}" dir="auto">${esc(cdText(target))}</div></div>`;
     }
     if (ups.length) {
@@ -8753,18 +8785,28 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   // v37.1: 'light' (default, cheap) or 'full' (slow animated background)
   const FX_KEY = 'senny.fx';
   const fxMode = () => { try { return localStorage.getItem(FX_KEY) === 'full' ? 'full' : 'light'; } catch (e) { return 'light'; } };
+  let pvSkin = null; // v41.6: theme preview (view-only; never saved, never touches state)
+  function pvShow(id) {
+    pvSkin = id; applyChrome();
+    const T = T40[state.lang === 'en' ? 'en' : 'ar'];
+    let o = document.getElementById('pv41');
+    if (!o) { o = document.createElement('div'); o.id = 'pv41'; document.body.appendChild(o); }
+    o.innerHTML = `<div class="pvhit" data-act="pvClose"></div><div class="pvbar"><b>👁 ${esc(skinName(id))}</b><span class="grow">${esc(T.pvNote)}</span><button class="btn sm" data-act="pvClose">${esc(T.close)}</button></div>`;
+  }
+  function pvHide() { pvSkin = null; const o = document.getElementById('pv41'); if (o) o.remove(); applyChrome(); }
   function applyChrome() {
     const l = L();
     document.documentElement.lang = state.lang === 'en' ? 'en' : 'ar';
     document.documentElement.dir = l.dir;
-    document.documentElement.dataset.theme = state.theme === 'light' ? 'light' : '';
+    document.documentElement.dataset.theme = pvSkin ? (skinLockMode(pvSkin) || 'dark') : (state.theme === 'light' ? 'light' : ''); // v41.6: preview overrides the look only
     document.documentElement.dataset.fx = fxMode(); // v37.1
-    document.documentElement.dataset.th = (state.skin && SKINS41[state.skin]) ? state.skin : 'senny'; // v41.5
+    document.documentElement.dataset.th = pvSkin || ((state.skin && SKINS41[state.skin]) ? state.skin : 'senny'); // v41.5/v41.6
     $('appTitle').textContent = l.appTitle;
     $('appTag').textContent = l.appTag;
     fitBrand();
     $('langBtn').textContent = l.langBtn;
     $('themeBtn').textContent = state.theme === 'light' ? '☾' : '☀';
+    $('themeBtn').style.display = skinLockMode(state.skin) ? 'none' : ''; // v41.6
     const TAB_ICON = {
       day: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/></svg>',
       schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -8896,12 +8938,27 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
 
     if (a === 'lang') { state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); }
-      if (a === 'theme') { state.theme = state.theme === 'light' ? 'dark' : 'light'; save({ local: true }); return render(); }
-      if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; save({ local: true }); } return render(); } // v41.5
-      if (a === 'thBuy') { // v41.5
-        const v = t.dataset.v;
+      if (a === 'theme') { if (skinLockMode(state.skin)) return render(); state.theme = state.theme === 'light' ? 'dark' : 'light'; save({ local: true }); return render(); } // v41.6: premium skins lock the mode
+      if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
+      if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
-        if (ST40.buyTheme(v)) { state.skin = v; save({ local: true }); toast(TT.done); }
+        toast(TT.thLockedGo(SKIN41_PRICE));
+        g40.view = 'store'; g40.storeTab = 't'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
+      }
+      if (a === 'thPrev') { const v = t.dataset.v; if (SKINS41[v] && !SKINS41[v].free) pvShow(v); return; } // v41.6: view-only preview
+      if (a === 'pvClose') { pvHide(); return; }
+      if (a === 'thBuy') { // v41.6: ask before spending
+        const v = t.dataset.v;
+        if (!SKINS41[v] || SKINS41[v].free || ST40.ownsTheme(v)) return render();
+        g40.pendingTh = v; $('buy40') && ($('buy40').innerHTML = thBuySheetHtml());
+        return;
+      }
+      if (a === 'thBuyNo') { g40.pendingTh = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
+      if (a === 'thBuyYes') {
+        const v = g40.pendingTh; g40.pendingTh = null;
+        const b = $('buy40'); if (b) b.innerHTML = '';
+        const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
+        if (v && ST40.buyTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); toast(TT.done); }
         else toast(TT.thLockedGo(SKIN41_PRICE));
         return render();
       }
@@ -9662,8 +9719,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       lvWarnT: 'تغيّر المستوى؟', lvWarnB: 'تقدمك في اللعبة الحالية هيتمسح وتبدأ لعبة جديدة.', lvWarnY: 'امسح وابدأ', lvWarnN: 'إلغاء',
       howBody: '<p class="hbHint">💡 التلميح: بيكتب رقم صح في الخانة المحددة. 3 مجانية في اليوم، بعدين 25 / 50 / 100 / 200 / 400 نجمة.</p>' +
         '<p class="hbGoal">الهدف: تملا كل الخانات الفاضية بأرقام من <b>1 لـ 9</b> من غير تكرار في الصف أو العمود أو المربع الصغير (3×3).</p>',
-      profThemes: 'الثيمات', profThemesSub: 'الثيمات المتاحة عندك دلوقتي. ثيمات جديدة هتنزل في المتجر واحدة واحدة.',
-      profStore: 'افتح المتجر', lockedGo: (n) => 'الشخصية دي مقفولة. افتحها من المتجر بـ ' + n + ' نجمة.', thLockedGo: (n) => 'السمة دي مقفولة. افتحها بـ ' + n + ' نجمة.',
+      profThemes: 'الثيمات', profThemesSub: 'الثيمات المتاحة عندك. عاين أي ثيم مقفول بـ 👁، أو افتحه من المتجر.',
+      preview: 'معاينة', pvNote: 'معاينة بس، من غير ما يتغير ثيمك. دوس في أي حتة للقفل.', profStore: 'افتح المتجر', lockedGo: (n) => 'الشخصية دي مقفولة. افتحها من المتجر بـ ' + n + ' نجمة.', thLockedGo: (n) => 'السمة دي مقفولة. افتحها بـ ' + n + ' نجمة.',
       tabStore: 'المتجر', guestStars: 'النجوم بتتحفظ على الجهاز ده بس. اعمل حساب بإيميل عشان تتزامن على كل أجهزتك.',
       tabSud: 'سودوكو', tabSubj: 'ألعاب المواد',
       frStarsLbl: 'ظهور رصيد نجومك للأصدقاء', frStarsOn: 'ظاهر', frStarsOff: 'مخفي',
@@ -9706,8 +9763,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     lvWarnT: 'Change level?', lvWarnB: 'Your progress in the current game will be erased and a new game starts.', lvWarnY: 'Erase and start', lvWarnN: 'Cancel',
     howBody: '<p class="hbHint">💡 Hint: writes a correct number in the selected cell. 3 free a day, then 25 / 50 / 100 / 200 / 400 stars.</p>' +
       '<p class="hbGoal">Goal: fill every empty cell with a number from <b>1 to 9</b> with no repeats in the row, column or small box (3×3).</p>',
-    profThemes: 'Themes', profThemesSub: 'The themes available to you now. New themes land in the Store one by one.',
-    profStore: 'Open the Store', lockedGo: (n) => 'This character is locked. Unlock it in the Store for ' + n + ' stars.', thLockedGo: (n) => 'This theme is locked. Unlock it for ' + n + ' stars.',
+    profThemes: 'Themes', profThemesSub: 'Your available themes. Preview a locked theme with 👁, or unlock it in the Store.',
+    preview: 'Preview', pvNote: 'Preview only, your theme is unchanged. Tap anywhere to close.', profStore: 'Open the Store', lockedGo: (n) => 'This character is locked. Unlock it in the Store for ' + n + ' stars.', thLockedGo: (n) => 'This theme is locked. Unlock it for ' + n + ' stars.',
     tabStore: 'Store', guestStars: 'Stars are saved on this device only. Make an email account to sync them across devices.',
     tabSud: 'Sudoku', tabSubj: 'Subject games',
     frStarsLbl: 'Show your star balance to friends', frStarsOn: 'Shown', frStarsOff: 'Hidden',
@@ -9887,7 +9944,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   })();
 
   /* v40: games tab sub-state ('hub' or 'store') and the store's pending purchase. */
-  let g40 = { view: 'sudoku', storeTab: 'c', pending: null };
+  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null };
 
   const starChip = () => `<span class="starchip" data-act="gStore">⭐ ${ST40.bal()}</span>`;
 
@@ -9940,7 +9997,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
     h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button></div>`;
     if (g40.storeTab === 't') {
-      h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml()}</div>`;
+      h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml('store')}</div>`;
       return h;
     }
     const tileHtml = (c) => {
@@ -9986,23 +10043,39 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       return `<button class="avpick shop${on ? ' on' : ''}" data-act="pickShopAv" data-v="${c.id}" title="${c.id}">${ShopArt.art(c.id)}${owned ? '' : '<span class="avlock">🔒</span>'}</button>`;
     }).join('');
   }
-  function themeRowsHtml() { // v41.5: the theme picker rows (default + 5 store themes)
+  function themeRowsHtml(ctx) { // v41.5/v41.6: theme picker rows. ctx 'profile': locked tap goes to the Store (like characters); ctx 'store': buy asks for confirmation first
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const cur = SKINS41[state.skin] ? state.skin : 'senny';
     return Object.keys(SKINS41).map((id) => {
       const k = SKINS41[id], on = cur === id;
       const owned = k.free || ST40.ownsTheme(id);
+      const prev = k.free ? '' : `<button class="btn ghost sm" data-act="thPrev" data-v="${id}" style="margin-inline-end:6px">👁 ${esc(T.preview)}</button>`;
       const right = on ? `<span class="ownedpill">${esc(T.equipped)}</span>`
         : owned ? `<button class="btn ghost sm" data-act="thEq" data-v="${id}">${esc(T.equip)}</button>`
+        : ctx === 'profile' ? `<button class="btn ghost sm" data-act="thGo" data-v="${id}">🔒 ${SKIN41_PRICE} ⭐</button>`
         : `<button class="btn ghost sm" data-act="thBuy" data-v="${id}">🔒 ${SKIN41_PRICE} ⭐</button>`;
-      return `<div class="row" style="margin-top:8px;align-items:center"><span style="font-size:22px">${k.em}</span><span class="grow"><b>${esc(skinName(id))}</b></span>${right}</div>`;
+      return `<div class="row" style="margin-top:8px;align-items:center"><span style="font-size:22px">${k.em}</span><span class="grow"><b>${esc(skinName(id))}</b></span>${prev}${right}</div>`;
     }).join('');
+  }
+  function thBuySheetHtml() { // v41.6: confirm sheet before a theme purchase (mirrors the character sheet)
+    const id = g40.pendingTh, k = id && SKINS41[id];
+    if (!k) return '';
+    const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
+    return `<div class="overlay on" id="ovBuy"><div class="sheet40">
+      <div class="big40" style="font-size:44px">${k.em}</div>
+      <b style="font-size:17px">${esc(skinName(id))}</b>
+      <div class="alw"><div><span>${esc(T.cp)}</span><b>${SKIN41_PRICE} ⭐</b></div>
+      <div><span>${esc(T.cb)}</span><b>${bal} ⭐</b></div>
+      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - SKIN41_PRICE} ⭐</b></div></div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost grow" data-act="thBuyNo">${esc(T.no)}</button>
+      <button class="btn grow" data-act="thBuyYes"${bal < SKIN41_PRICE ? ' disabled' : ''}>${esc(T.yes)}</button></div>
+    </div></div>`;
   }
   function profileThemesHtml() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     return `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.profThemesSub)}</div>
-      ${themeRowsHtml()}
+      ${themeRowsHtml('profile')}
       <div class="row" style="margin-top:10px"><button class="btn ghost sm grow" data-act="gStore">🛍️ ${esc(T.profStore)}</button></div></div>`;
   }
   /* v40: Sudoku 9x9. Own overlay container (#sd40) so the app's render() never wipes it.
