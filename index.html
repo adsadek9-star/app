@@ -1071,6 +1071,10 @@ main { padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
   .card { animation: none !important; }
 }
 
+/* v40.1: premium character animations (own pz namespace; reduced-motion safe) */
+.pzWingL{transform-box:fill-box;transform-origin:100% 55%;animation:pzFlapL 2.4s ease-in-out infinite}.pzWingR{transform-box:fill-box;transform-origin:0% 55%;animation:pzFlapR 2.4s ease-in-out infinite}@keyframes pzFlapL{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-14deg)}}@keyframes pzFlapR{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(14deg)}}.pzFlame{transform-box:fill-box;transform-origin:20% 60%;animation:pzFlick .8s ease-in-out infinite}@keyframes pzFlick{0%,100%{transform:scale(1,1);opacity:.95}50%{transform:scale(1.18,1.28);opacity:1}}.pzEmber{transform-box:fill-box;animation:pzEmber 1.7s ease-out infinite}@keyframes pzEmber{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(26px,-90px) scale(.3);opacity:0}}.pzGlint{transform-box:fill-box;transform-origin:center;animation:pzTw 1.8s ease-in-out infinite}.pzTwinkle{transform-box:fill-box;transform-origin:center;animation:pzTw 1.5s ease-in-out infinite}@keyframes pzTw{0%,100%{transform:scale(.4);opacity:.15}50%{transform:scale(1.15);opacity:1}}.pzHorus{transform-box:fill-box;transform-origin:center;animation:pzPulse 2s ease-in-out infinite}@keyframes pzPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}.pzGlow{transform-box:fill-box;transform-origin:center;animation:pzGlow 2.2s ease-in-out infinite}@keyframes pzGlow{0%,100%{opacity:.18}50%{opacity:.5}}.pzRise{animation:pzRise 3s linear infinite}@keyframes pzRise{0%{transform:translateY(0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translateY(-400px);opacity:0}}.pzFloat{animation:pzFloaty 3.2s ease-in-out infinite}@keyframes pzFloaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}.pzOrbit{transform-box:view-box;transform-origin:center;animation:pzOrb 7s linear infinite}@keyframes pzOrb{to{transform:rotate(360deg)}}.pzSweep{animation:pzSweep 3.4s ease-in-out infinite}@keyframes pzSweep{0%{transform:rotate(20deg) translateX(-260px)}55%,100%{transform:rotate(20deg) translateX(320px)}}.pzBlink{transform-box:fill-box;transform-origin:center;animation:pzGlow 1.6s ease-in-out infinite}.pzSnow{transform-box:fill-box;transform-origin:center;animation:pzSnow 4.6s linear infinite}@keyframes pzSnow{0%{transform:translateY(-30px) rotate(0deg);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(460px) rotate(200deg);opacity:0}}.pzSway{transform-box:fill-box;transform-origin:50% 15%;animation:pzSway 3.4s ease-in-out infinite}@keyframes pzSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}.pzCape{transform-box:fill-box;transform-origin:50% 10%;animation:pzCape 4.2s ease-in-out infinite}@keyframes pzCape{0%,100%{transform:skewX(0deg)}50%{transform:skewX(2deg)}}.pzBreath{transform-box:fill-box;transform-origin:center;animation:pzBreath 3s ease-out infinite}@keyframes pzBreath{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.75}100%{transform:translate(52px,-20px) scale(1.5);opacity:0}}.pzFlutterL{transform-box:fill-box;transform-origin:100% 50%;animation:pzFlut .9s ease-in-out infinite}.pzFlutterR{transform-box:fill-box;transform-origin:0% 50%;animation:pzFlut .9s ease-in-out infinite}@keyframes pzFlut{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.72)}}@media (prefers-reduced-motion: reduce){.pzWingL,.pzWingR,.pzFlame,.pzEmber,.pzGlint,.pzTwinkle,.pzHorus,.pzGlow,.pzRise,.pzFloat,.pzOrbit,.pzSweep,.pzBlink,.pzSnow,.pzSway,.pzCape,.pzBreath,.pzFlutterL,.pzFlutterR{animation:none !important}}
+.prem40h{color:#f6c453;font-weight:800;margin:2px 0 8px;letter-spacing:.4px}
+
 /* full effects: a light glass blur on the bottom bar only */
 html[data-fx="full"] nav { background: rgba(6, 13, 15, 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 html[data-fx="full"][data-theme="light"] nav { background: rgba(255, 255, 255, 0.85); }
@@ -8805,7 +8809,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickShopAv') {
       const cid = t.dataset.v;
       if (ST40.ownsChar(cid)) { state.profile.avatar = cid; save(); return render(); }
-      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo);
+      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(shopPriceOf(cid)));
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
@@ -9077,6 +9081,156 @@ function spk(x,y,r,c,o){return '<polygon points="'+star(x,y,r,r*0.3,4)+'" fill="
 function kit(inner,id){return '<clipPath id="kc_'+id+'"><path d="'+TOOTH+'"/></clipPath><g clip-path="url(#kc_'+id+')">'+inner+'</g>'}
 function num(n,c){return '<text x="256" y="362" text-anchor="middle" font-size="50" font-weight="900" fill="'+c+'" font-family="Arial,Helvetica,sans-serif">'+n+'</text>'}
 function ball(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" stroke="#111827" stroke-width="5"/><polygon points="'+star(x,y,r*0.5,r*0.5,5).replace(/,/g,',')+'" fill="#111827"/>'}
+/* v40.1: the 5 premium animated characters (1000 stars). Approved round-2 previews; pure CSS/SVG. */
+function flake(x,y,r,c,op,cls,dly){var s='';for(var i=0;i<6;i++){s+='<g transform="rotate('+(i*60)+')"><path d="M0 0V-'+r+' M0 '+(-r*0.55)+' L'+(r*0.32)+' '+(-r*0.85)+' M0 '+(-r*0.55)+' L'+(-r*0.32)+' '+(-r*0.85)+'"/></g>'}return '<g class="'+(cls||'')+'" style="'+(dly?('animation-delay:'+dly+';'):'')+'" transform="translate('+x+' '+y+')" stroke="'+c+'" stroke-width="'+(r*0.16)+'" stroke-linecap="round" fill="none" opacity="'+(op||1)+'">'+s+'</g>'}
+function spkA(x,y,r,c,o,cls,dly){return '<polygon class="'+(cls||'')+'" style="'+(dly?('animation-delay:'+dly+';'):'')+'" points="'+star(x,y,r,r*0.3,4)+'" fill="'+c+'" opacity="'+(o||1)+'"/>'}
+function plP(pre,post,eyes,mouth){return '<g>'+(pre||'')+tb()+(eyes||'')+(mouth||'')+(post||'')+'</g>'}
+function shade(id){return kit('<rect x="0" y="60" width="512" height="520" fill="url(#gShade)"/><ellipse cx="176" cy="160" rx="130" ry="95" fill="url(#gSheen)"/>',id)}
+function DEFS(){return '<defs>'
++'<linearGradient id="gShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#042f2e" stop-opacity="0"/><stop offset=".7" stop-color="#042f2e" stop-opacity="0"/><stop offset="1" stop-color="#042f2e" stop-opacity=".12"/></linearGradient>'
++'<radialGradient id="gSheen" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
++'<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffedb8"/><stop offset=".45" stop-color="#f5b52e"/><stop offset="1" stop-color="#9c6a08"/></linearGradient>'
++'<linearGradient id="gGoldH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#d99a16"/></linearGradient>'
++'<radialGradient id="gWing" cx=".38" cy=".3" r=".95"><stop offset="0" stop-color="#c8f7dc"/><stop offset=".55" stop-color="#2fae5f"/><stop offset="1" stop-color="#0b5c2c"/></radialGradient>'
++'<radialGradient id="gWingP" cx=".42" cy=".32" r=".95"><stop offset="0" stop-color="#ffe3f2"/><stop offset=".5" stop-color="#ff9fd0"/><stop offset="1" stop-color="#d64b9e"/></radialGradient>'
++'<radialGradient id="gWingP2" cx=".45" cy=".35" r=".95"><stop offset="0" stop-color="#ffedf7"/><stop offset=".55" stop-color="#f7b1da"/><stop offset="1" stop-color="#c2498f"/></radialGradient>'
++'<linearGradient id="gHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset=".5" stop-color="#a5d9f5"/><stop offset="1" stop-color="#62b2e4"/></linearGradient>'
++'<linearGradient id="gIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset=".55" stop-color="#bfe6fa"/><stop offset="1" stop-color="#79c7ec"/></linearGradient>'
++'<linearGradient id="gIceD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeefc"/><stop offset="1" stop-color="#4fb3dd"/></linearGradient>'
++'<linearGradient id="gSuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4fa"/><stop offset="1" stop-color="#aebfcf"/></linearGradient>'
++'<linearGradient id="gSuitD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ecf3"/><stop offset="1" stop-color="#a9b6c5"/></linearGradient>'
++'<linearGradient id="gVisor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".45" stop-color="#9fd8ef" stop-opacity=".18"/><stop offset="1" stop-color="#0f3a52" stop-opacity=".28"/></linearGradient>'
++'<radialGradient id="gGemR" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fecaca"/><stop offset=".6" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></radialGradient>'
++'<radialGradient id="gGemB" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#dbeafe"/><stop offset=".6" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient>'
++'<radialGradient id="gGemI" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></radialGradient>'
++'<radialGradient id="gFire" cx=".4" cy=".75" r=".9"><stop offset="0" stop-color="#fff7cc"/><stop offset=".45" stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></radialGradient>'
++'</defs>'}
+var PREM={
+dragon:function(){
+ var wing='<g transform="translate(250 250) scale(1.28) translate(-250 -250)"><path d="M250 210Q140 70 18 96Q90 140 52 196Q124 206 96 266Q168 262 150 322Q214 300 246 258z" fill="url(#gWing)" stroke="#0b5c2c" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M244 240L22 98M238 252L56 198M230 268L100 268" stroke="#0b5c2c" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
+ +'<path d="M250 210Q140 70 18 96" fill="none" stroke="#7be3a8" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
+ +'<path d="M18 96l-14-12 4 20z" fill="#fbbf24" stroke="#b45309" stroke-width="3"/></g>';
+ var pre='<g class="pzWingL">'+wing+'</g><g class="pzWingR">'+mir(wing)+'</g>';
+ var scales='';for(var r=0;r<5;r++){for(var cix=0;cix<9;cix++){var sx=140+cix*26+(r%2)*13,sy=372+r*27;scales+='<path d="M'+sx+' '+sy+'q13-13 26 0" stroke="#6fd3a4" stroke-width="6" fill="none" opacity=".85"/>'}}
+ var horn='<path d="M168 102Q150 34 198 10Q192 62 210 92z" fill="url(#gGoldH)" stroke="#b45309" stroke-width="5" stroke-linejoin="round"/><path d="M178 88q6-22 16-34" stroke="#b45309" stroke-width="3" fill="none"/>';
+ var post=horn+mir(horn)
+ +'<path d="M256 34l16 30h-32zM222 52l13 24h-26zM290 52l13 24h-26z" fill="#2fae5f" stroke="#0b5c2c" stroke-width="4" stroke-linejoin="round"/>'
+ +'<ellipse cx="240" cy="246" rx="6" ry="4.5" fill="#042f2e" opacity=".5"/><ellipse cx="272" cy="246" rx="6" ry="4.5" fill="#042f2e" opacity=".5"/>'
+ +'<path d="M232 282l9 16 8-14M268 284l9 15 8-15" fill="#fff" stroke="#042f2e" stroke-width="3" stroke-linejoin="round"/>'
+ +spkA(230,196,9,'#fff',1,'pzGlint')+spkA(322,200,8,'#fff',1,'pzGlint','0.9s')
+ +'<g class="pzFlame"><g transform="translate(360 280) scale(1.35) translate(-360 -280)"><path d="M312 274Q352 232 406 248Q378 266 386 298Q354 288 338 308Q324 292 312 274z" fill="url(#gFire)" stroke="#c2410c" stroke-width="4" stroke-linejoin="round"/><path d="M326 274Q352 250 386 260Q366 272 370 290Q348 282 340 294Q332 284 326 274z" fill="#fde047"/><path d="M340 274Q356 262 372 266Q360 274 362 284Q350 280 346 286z" fill="#fff7cc"/></g></g>'
+ +'<circle class="pzEmber" cx="392" cy="240" r="6" fill="#fbbf24"/><circle class="pzEmber" style="animation-delay:.6s" cx="404" cy="256" r="5" fill="#f97316"/><circle class="pzEmber" style="animation-delay:1.2s" cx="384" cy="228" r="4" fill="#fde047"/>'
+ +kit(scales+'<path d="M226 400Q256 470 226 540M286 400Q256 470 286 540" stroke="#bfe3de" stroke-width="5" fill="none" opacity=".7"/>','dr');
+ var eyes='<path d="M184 194l54 12M328 194l-54 12" stroke="#14532d" stroke-width="11" stroke-linecap="round"/>'
+ +'<circle cx="212" cy="224" r="17" fill="#fbbf24" stroke="#78350f" stroke-width="4"/><circle cx="300" cy="224" r="17" fill="#fbbf24" stroke="#78350f" stroke-width="4"/>'
+ +'<ellipse cx="212" cy="224" rx="4.5" ry="12" fill="#1c0a00"/><ellipse cx="300" cy="224" rx="4.5" ry="12" fill="#1c0a00"/>'
+ +'<circle cx="218" cy="216" r="4.5" fill="#fff"/><circle cx="306" cy="216" r="4.5" fill="#fff"/>';
+ return plP(pre,post,eyes,mSmirk());
+},
+anubis:function(){
+ var ear='<path d="M170 124L140 -2L238 92z" fill="#111827" stroke="#030712" stroke-width="5" stroke-linejoin="round"/><path d="M178 108L160 30L216 86z" fill="url(#gGoldH)"/>';
+ var flap='<path d="M64 158Q92 140 118 152L110 348Q84 360 58 344z" fill="#1e3a8a" stroke="#0f172a" stroke-width="4"/>'
+ +'<path d="M68 178l46-10M66 206l46-10M64 234l46-10M62 262l46-10M61 290l45-10M60 318l44-10" stroke="#f5b52e" stroke-width="7"/>'
+ +'<path d="M64 158Q92 140 118 152L116 178Q90 166 66 180z" fill="url(#gGold)"/>';
+ var parts='';
+ [[186,'0s'],[226,'0.5s'],[266,'1s'],[306,'1.5s'],[346,'0.9s'],[206,'2s'],[326,'2.4s'],[256,'1.7s']].forEach(function(p,i){parts+='<circle class="pzRise" style="animation-delay:'+p[1]+'" cx="'+p[0]+'" cy="'+(430+(i%2)*26)+'" r="5" fill="#fbbf24"/>'});
+ var post=flap+mir(flap)
+ +'<g>'+ear+mir(ear)+'</g>'
+ +'<path d="M112 162Q256 118 400 162L400 196Q256 152 112 196z" fill="url(#gGold)" stroke="#92600a" stroke-width="4" stroke-linejoin="round"/>'
+ +'<path d="M244 140q12-16 24 0q-4 12-12 12t-12-12z" fill="url(#gGoldH)" stroke="#92600a" stroke-width="3"/><circle class="pzGlint" cx="256" cy="138" r="5" fill="url(#gGemR)"/>'
+ +'<path d="M186 212l-32-6M326 212l32-6" stroke="#0b0f19" stroke-width="9" stroke-linecap="round"/>'
+ +'<path d="M190 198q22-12 44-4M278 194q22-8 44 4" stroke="#f5b52e" stroke-width="6" fill="none" stroke-linecap="round"/>'
+ +'<path d="M192 186q20-10 40-4M280 182q20-6 40 2" stroke="#111827" stroke-width="7" fill="none" stroke-linecap="round"/>'
+ +'<ellipse class="pzGlow" cx="256" cy="336" rx="66" ry="40" fill="#fbbf24" opacity=".3"/>'
+ +'<g class="pzHorus"><path d="M216 332Q256 306 296 332Q256 358 216 332z" fill="url(#gGold)" stroke="#92600a" stroke-width="4"/><circle cx="256" cy="332" r="11" fill="url(#gGemB)"/><circle cx="259" cy="328" r="3.5" fill="#fff"/><path d="M242 348q-6 18 -22 24M270 348q4 16 18 22M296 332q14 2 20 14" stroke="url(#gGold)" stroke-width="7" fill="none" stroke-linecap="round"/></g>'
+ +'<path d="M142 404Q256 438 370 404L370 448Q256 482 142 448z" fill="url(#gGold)" stroke="#92600a" stroke-width="4"/>'
+ +'<path d="M160 414l12 26M192 422l10 24M256 428v28M320 422l-10 24M352 414l-12 26" stroke="#1d4ed8" stroke-width="7"/>'
+ +'<circle cx="176" cy="424" r="5" fill="#b91c1c"/><circle cx="336" cy="424" r="5" fill="#b91c1c"/>'
+ +'<path d="M246 470h20M256 460v24M250 474q6 8 12 0" stroke="#92600a" stroke-width="5" fill="none" stroke-linecap="round"/>'
+ +parts;
+ return plP('',post,eyesN(),mS());
+},
+astro:function(){
+ var pack='<rect x="52" y="246" width="408" height="336" rx="48" fill="url(#gSuitD)" stroke="#8fa0b3" stroke-width="7"/>'
+ +'<rect x="66" y="300" width="44" height="220" rx="20" fill="#cdd7e2" stroke="#8fa0b3" stroke-width="4"/><rect x="402" y="300" width="44" height="220" rx="20" fill="#cdd7e2" stroke="#8fa0b3" stroke-width="4"/>'
+ +'<path d="M66 340h44M66 380h44M66 420h44M402 340h44M402 380h44M402 420h44" stroke="#8fa0b3" stroke-width="4"/>'
+ +'<path d="M70 560l24-18M94 566l24-18M418 566l24-18M394 560l24-18" stroke="#facc15" stroke-width="9"/>'
+ +'<path d="M452 380Q494 420 448 470" stroke="#8fa0b3" stroke-width="13" fill="none"/>';
+ var suit='<rect x="56" y="372" width="400" height="210" rx="40" fill="url(#gSuit)" stroke="#8fa0b3" stroke-width="7"/>'
+  +'<path d="M150 380Q256 418 362 380" stroke="#8fa0b3" stroke-width="6" fill="none"/>'
+  +'<circle cx="116" cy="330" r="24" fill="#e2e8f0" stroke="#8fa0b3" stroke-width="4"/><polygon points="'+star(116,330,13,5.5,5)+'" fill="#f59e0b"/>'
+  +'<circle cx="396" cy="330" r="24" fill="#1d4ed8" stroke="#e2e8f0" stroke-width="4"/><path d="M384 326l12 8 12-8" stroke="#ef4444" stroke-width="5" fill="none"/><circle cx="388" cy="338" r="2.5" fill="#fff"/><circle cx="404" cy="338" r="2.5" fill="#fff"/><circle cx="396" cy="318" r="2.5" fill="#fff"/>'
+  +'<rect x="182" y="452" width="148" height="96" rx="14" fill="#c3cedb" stroke="#64748b" stroke-width="6"/>'
+  +'<rect x="194" y="462" width="124" height="32" rx="6" fill="#0b2530"/>'
+  +'<path d="M202 478h16M224 478h24M254 478h14M274 478h22" stroke="#5eead4" stroke-width="4" stroke-linecap="round"/>'
+  +'<circle cx="210" cy="516" r="10" fill="url(#gGemR)"/><circle cx="244" cy="516" r="10" fill="#22c55e"/><circle cx="278" cy="516" r="10" fill="url(#gGemB)"/>'
+  +'<rect x="300" y="506" width="16" height="24" rx="3" fill="#94a3b8"/><rect x="182" y="506" width="16" height="24" rx="3" fill="#94a3b8"/>'
+  +'<rect x="140" y="556" width="232" height="24" rx="9" fill="#c3cedb"/><rect x="240" y="553" width="32" height="30" rx="6" fill="url(#gGold)" stroke="#92600a" stroke-width="3"/>';
+ var visor='<clipPath id="pzVis"><ellipse cx="256" cy="212" rx="158" ry="140"/></clipPath>'
+ +'<ellipse cx="256" cy="212" rx="158" ry="140" fill="url(#gVisor)"/>'
+ +'<g clip-path="url(#pzVis)"><rect class="pzSweep" x="120" y="40" width="60" height="360" fill="#fff" opacity=".45" transform="rotate(20 150 220)"/></g>'
+ +'<path d="M150 120q-26 40 -22 92" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity=".65"/>'
+ +'<path d="M176 96q-14 10 -24 26" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".5"/>'
+ +'<ellipse cx="256" cy="216" rx="172" ry="154" fill="none" stroke="url(#gSuitD)" stroke-width="16"/>'
+ +'<ellipse cx="256" cy="216" rx="172" ry="154" fill="none" stroke="#7d8ea0" stroke-width="3"/>';
+ var helm='<path d="M104 340Q256 300 408 340L408 368Q256 328 104 368z" fill="url(#gSuitD)" stroke="#8fa0b3" stroke-width="4"/>'
+ +'<rect x="246" y="18" width="20" height="34" rx="8" fill="#c3cedb" stroke="#8fa0b3" stroke-width="3"/>'
+ +'<line x1="256" y1="18" x2="256" y2="-6" stroke="#8fa0b3" stroke-width="5"/><circle class="pzBlink" cx="256" cy="-12" r="10" fill="url(#gGemR)"/>'
+ +'<circle class="pzBlink" style="animation-delay:.8s" cx="428" cy="212" r="7" fill="#22c55e"/>';
+ var orbit='<g class="pzOrbit">'+spkA(256,20,13,'#fde047')+spkA(40,320,11,'#fff')+spkA(472,320,11,'#f9a8d4')+'</g>'+spkA(96,120,9,'#fff',1,'pzTwinkle','0.3s')+spkA(430,110,8,'#fde047',1,'pzTwinkle','1.1s');
+ var inner=pack+suit+tb()+eyesN()+mS()+visor+helm+shade('asS');
+ return '<g>'+orbit+'<g class="pzFloat">'+inner+'</g></g>';
+},
+ice:function(){
+ var snow='';
+ [[120,'0s'],[190,'1.1s'],[256,'2.2s'],[330,'0.7s'],[396,'1.7s'],[76,'2.9s'],[446,'3.6s'],[160,'3.2s']].forEach(function(p,i){snow+=(i%2?flake(p[0],-24,11,'#e0f2fe',1,'pzSnow',p[1]):'<circle class="pzSnow" style="animation-delay:'+p[1]+'" cx="'+p[0]+'" cy="-16" r="6" fill="#e0f2fe"/>')});
+ var cape='<path class="pzCape" d="M150 340Q60 420 34 596Q90 620 150 600L256 622 362 600Q422 620 478 596Q452 420 362 340Q256 386 150 340z" fill="url(#gIceD)" opacity=".5" stroke="#7dd3fc" stroke-width="4"/>'+flake(80,560,16,'#e0f2fe','.8')+flake(432,560,16,'#e0f2fe','.8');
+ var crown='<path d="M186 84L200 40 220 64 236 24 256 54 276 24 292 64 312 40 326 84z" fill="url(#gIce)" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round"/>'
+ +'<circle cx="200" cy="40" r="7" fill="url(#gGemI)"/><circle cx="236" cy="24" r="7" fill="url(#gGemI)"/><circle cx="276" cy="24" r="7" fill="url(#gGemI)"/><circle cx="312" cy="40" r="7" fill="url(#gGemI)"/>'
+ +'<circle cx="256" cy="66" r="11" fill="url(#gGemI)" stroke="#e0f2fe" stroke-width="3"/>'+flake(256,66,7,'#fff','.9')
+ +'<path d="M206 86q0 14 -7 20M236 88q0 12 -6 18M282 88q0 12 6 18M310 86q0 14 7 20" stroke="#bae6fd" stroke-width="6" fill="none" stroke-linecap="round"/>'
+ +spkA(256,12,13,'#fff',1,'pzGlint');
+ var backhair='<path d="M120 170Q116 84 256 72Q396 84 392 170Q400 320 372 470Q390 560 340 620Q330 520 344 440Q330 330 322 250Q300 160 256 148Q212 160 190 250Q182 330 168 440Q182 520 172 620Q122 560 140 470Q112 320 120 170z" fill="url(#gHair)" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round" opacity=".97"/>';
+ var frontl='<path d="M150 160Q142 260 158 340Q146 420 158 470Q128 400 132 300Q128 220 150 160z" fill="url(#gHair)" stroke="#38bdf8" stroke-width="3"/>';
+ var front=frontl+mir(frontl)
+ +'<path d="M196 120Q256 96 316 120" stroke="#e8f7ff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/>';
+ var braid='<g><circle cx="136" cy="500" r="17" fill="url(#gHair)" stroke="#38bdf8" stroke-width="4"/><circle cx="128" cy="540" r="15" fill="url(#gHair)" stroke="#38bdf8" stroke-width="4"/><circle cx="122" cy="576" r="13" fill="url(#gHair)" stroke="#38bdf8" stroke-width="4"/><path d="M112 592l10 26 12-24z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/><circle cx="132" cy="468" r="6" fill="url(#gGemI)"/></g>';
+ var spark=spkA(170,300,8,'#fff',.9,'pzTwinkle','0.4s')+spkA(350,320,8,'#fff',.9,'pzTwinkle','1.2s')+spkA(150,440,7,'#e0f2fe',.9,'pzTwinkle','0.8s')+spkA(368,460,7,'#e0f2fe',.9,'pzTwinkle','1.6s');
+ var dress=kit('<path d="M132 380Q256 414 380 380L404 548H108z" fill="url(#gIce)" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round"/>'
+  +'<path d="M212 384Q256 430 300 384" stroke="#f0fbff" stroke-width="7" fill="none"/>'
+  +'<path d="M120 470Q256 506 392 470M116 510Q256 548 396 510" stroke="#e0f2fe" stroke-width="6" fill="none" opacity=".85"/>'
+  +'<path d="M150 436Q256 462 362 436" stroke="#7dd3fc" stroke-width="4" fill="none"/>'
+  +'<rect x="176" y="396" width="160" height="18" rx="9" fill="url(#gIceD)"/><circle cx="256" cy="405" r="9" fill="url(#gGemI)" stroke="#e0f2fe" stroke-width="2.5"/>','ic')
+  +flake(200,470,13,'#f0fbff','.95')+flake(312,470,13,'#f0fbff','.95')+flake(256,512,15,'#f0fbff','.95');
+ var sleeves='<circle cx="128" cy="404" r="20" fill="url(#gIce)" stroke="#38bdf8" stroke-width="4"/><circle cx="384" cy="404" r="20" fill="url(#gIce)" stroke="#38bdf8" stroke-width="4"/>';
+ var breath='<ellipse class="pzBreath" cx="330" cy="296" rx="18" ry="11" fill="#fff" opacity="0"/><ellipse class="pzBreath" style="animation-delay:1.5s" cx="330" cy="300" rx="12" ry="8" fill="#fff" opacity="0"/>';
+ var eyes=eyesG()+'<path d="M190 202q22-12 44-4M278 198q22-8 44 4" stroke="#7dd3fc" stroke-width="7" fill="none" stroke-linecap="round"/>';
+ var body=cape+tb()+eyes+mS()+breath+shade('icS')+sleeves+dress+'<g class="pzSway">'+backhair+'</g>'+front+braid+spark+crown;
+ return '<g>'+snow+body+'</g>';
+},
+butterfly:function(){
+ var wing='<path d="M252 196Q130 52 30 138Q16 224 152 254Q222 264 252 234z" fill="url(#gWingP)" stroke="#9d174d" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M252 260Q150 266 92 330Q86 402 182 398Q242 382 252 318z" fill="url(#gWingP2)" stroke="#9d174d" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M246 226Q150 160 52 152M244 240Q160 220 92 236M246 300Q170 320 112 356" stroke="#be185d" stroke-width="4" fill="none" opacity=".75"/>'
+ +'<circle cx="96" cy="168" r="26" fill="#e9d5ff" stroke="#a855f7" stroke-width="4"/><circle cx="96" cy="168" r="11" fill="#a855f7"/><circle cx="100" cy="164" r="4" fill="#fff"/>'
+ +'<circle cx="150" cy="352" r="16" fill="#e9d5ff" stroke="#a855f7" stroke-width="4"/><circle cx="150" cy="352" r="6" fill="#a855f7"/>'
+ +'<circle cx="52" cy="196" r="7" fill="#fff"/><circle cx="66" cy="226" r="6" fill="#fff"/><circle cx="196" cy="120" r="7" fill="#fff"/><circle cx="160" cy="98" r="6" fill="#fff"/><circle cx="120" cy="392" r="6" fill="#fff"/><circle cx="206" cy="386" r="6" fill="#fff"/>'
+ +'<path d="M252 196Q130 52 30 138" fill="none" stroke="#fbcfe8" stroke-width="5" stroke-linecap="round" opacity=".9"/>';
+ var pre='<g class="pzFlutterL">'+wing+'</g><g class="pzFlutterR">'+mir(wing)+'</g>';
+ var ant='<path d="M228 82Q206 34 178 24" stroke="#9d174d" stroke-width="7" fill="none" stroke-linecap="round"/><circle class="pzGlow" cx="174" cy="22" r="13" fill="#f9a8d4"/><circle cx="174" cy="22" r="8" fill="#f472b6" stroke="#9d174d" stroke-width="3"/>'
+ +'<path d="M284 82Q306 34 334 24" stroke="#9d174d" stroke-width="7" fill="none" stroke-linecap="round"/><circle class="pzGlow" style="animation-delay:1s" cx="338" cy="22" r="13" fill="#f9a8d4"/><circle cx="338" cy="22" r="8" fill="#f472b6" stroke="#9d174d" stroke-width="3"/>';
+ var crown='<path d="M216 96L226 60q8 12 16 4q6-18 14-26q8 8 14 26q8 8 16-4l10 36z" fill="url(#gGold)" stroke="#92600a" stroke-width="4" stroke-linejoin="round"/><circle cx="256" cy="44" r="8" fill="url(#gGemR)" stroke="#fff" stroke-width="2.5"/><circle cx="230" cy="66" r="5" fill="url(#gGemB)"/><circle cx="282" cy="66" r="5" fill="url(#gGemB)"/>'+spkA(256,28,10,'#fff',1,'pzGlint','0.5s');
+ var curl='<path d="M168 268q-20 4 -18 26q8 14 24 8" fill="none" stroke="#7c2d4e" stroke-width="7" stroke-linecap="round"/>';
+ var dress=kit('<path d="M140 378Q256 412 372 378L386 460Q256 500 126 460z" fill="url(#gWingP)" stroke="#9d174d" stroke-width="5" stroke-linejoin="round"/>'
+  +'<path d="M126 460Q256 500 386 460L396 520Q256 566 116 520z" fill="url(#gWingP2)" stroke="#9d174d" stroke-width="5" stroke-linejoin="round"/>'
+  +'<path d="M140 452Q172 474 204 456Q236 476 268 456Q300 476 332 456Q360 470 372 458" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>'
+  +'<path d="M132 512Q164 532 196 516Q228 534 260 516Q292 534 324 516Q352 528 380 514" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>'
+  +'<rect x="180" y="392" width="152" height="16" rx="8" fill="#fbcfe8"/><circle cx="256" cy="400" r="10" fill="url(#gGemR)" stroke="#fff" stroke-width="2.5"/>','bf');
+ var sparks=spkA(84,120,13,'#fde047',1,'pzTwinkle')+spkA(432,108,12,'#fbcfe8',1,'pzTwinkle','0.5s')+spkA(452,340,11,'#fde047',1,'pzTwinkle','1s')+spkA(64,332,10,'#fbcfe8',1,'pzTwinkle','1.4s')+spkA(404,440,9,'#fff',.9,'pzTwinkle','0.8s')+spkA(108,452,9,'#fff',.9,'pzTwinkle','1.8s');
+ return '<g>'+pre+plP('',ant+curl+mir(curl)+crown+dress+sparks,eyesG(),mS())+'</g>';
+}
+};
 var NEW={
 champ:function(){
  var post='<path d="M112 170Q256 142 400 170" stroke="#ef4444" stroke-width="32" fill="none"/><path d="M112 170Q256 142 400 170" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="3 14" stroke-linecap="round" opacity=".7"/><polygon points="'+star(256,156,17,7,5)+'" fill="#fff"/><path d="M396 168l62-16-14 52z" fill="#dc2626"/><path d="M396 176l50 14" stroke="#991b1b" stroke-width="5"/><path d="M184 192l48 12M328 192l-48 12" stroke="'+TC+'" stroke-width="11" stroke-linecap="round"/><path d="M224 296L256 352L288 296" fill="#1d4ed8"/><path d="M256 352L288 296L270 296z" fill="#ef4444"/><circle cx="256" cy="362" r="32" fill="#fbbf24" stroke="#b45309" stroke-width="7"/><circle cx="256" cy="362" r="22" fill="none" stroke="#fde68a" stroke-width="3"/><polygon points="'+star(256,362,17,8,5)+'" fill="#b45309"/><path d="M400 214q8 12 0 22q-8-10 0-22z" fill="#7dd3fc"/>';
@@ -9149,8 +9303,12 @@ wizard:function(){
 };
 
 function art(id,size){if(id==='classic')return classic(size);return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 512 512">'+NEW[id]()+'</g></svg>'}
-var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,500],CAP=300,LB={1:500,2:250,3:125,4:50}; /* LB confirmed by Ahmed: top 3 keep 500/250/125, ranks 4 to 10 get 50 */    function art(id) { return NEW[id] ? '<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + NEW[id]() + '</g></svg>' : ''; }
-    return { art: art, has: function (id) { return !!NEW[id]; } };
+var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,500],CAP=300,LB={1:500,2:250,3:125,4:50}; /* LB confirmed by Ahmed: top 3 keep 500/250/125, ranks 4 to 10 get 50 */    function art(id, size) {
+      var sz = size ? ' width="' + size + '" height="' + size + '"' : '';
+      if (PREM[id]) return '<svg' + sz + ' viewBox="-30 -30 572 700" xmlns="http://www.w3.org/2000/svg">' + DEFS() + PREM[id]() + '</svg>';
+      return NEW[id] ? '<svg' + sz + ' viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + NEW[id]() + '</g></svg>' : '';
+    }
+    return { art: art, has: function (id) { return !!NEW[id] || !!PREM[id]; } };
   })();
   /* v40: the 15 store characters (500 stars each). Art lives in ShopArt. */
   const S40_PRICE_CHAR = 500, S40_SUD = [25, 50, 125, 250, 500], S40_HINT_PAID = [25, 50, 100, 200, 400], S40_CAP = 300;
@@ -9171,7 +9329,17 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     { id: 'kitty', ar: 'كيتي', en: 'Kitty', dar: 'ودان قطة وفيونكة وخدود وردي وشنب. لطيفة وبتخلّي المذاكرة أخف.', den: 'Cat ears, a bow, rosy cheeks and whiskers. Cute, and makes studying lighter.' },
     { id: 'witch', ar: 'الساحرة الصغيرة', en: 'Little Witch', dar: 'طاقية مدبّبة وقطة سودا ونجوم. ساحرة لطيفة، مش مخيفة.', den: 'A pointed hat, a little black cat and stars. A cute witch, not a scary one.' }
   ];
-  const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || null;
+  /* v40.1: the 5 premium animated characters (1000 stars each). */
+  const S40_PRICE_PREM = 1000;
+  const S40_PREM = [
+    { id: 'dragon', ar: 'التنين', en: 'Dragon', dar: 'جناحات بتخفق وعيون شرسة ونار بتطلع من بقه وشرار بيطير. أقوى سنان المتجر.', den: 'Flapping wings, fierce eyes, real fire breath and flying embers. The strongest tooth in the store.' },
+    { id: 'anubis', ar: 'أنوبيس', en: 'Anubis', dar: 'إله مصري قديم: ودان ابن آوى وياقة دهب وعين حورس بتنبض وجزيئات دهب بتطلع.', den: 'An ancient Egyptian god: jackal ears, a gold collar, a pulsing Eye of Horus and rising gold particles.' },
+    { id: 'astro', ar: 'رائد الفضاء', en: 'Astronaut', dar: 'خوذة فضاء وبدلة كاملة بشاشة وأزرار وشنطة أكسجين. بيطفو والنجوم بتلف حواليه.', den: 'A space helmet, a full suit with a screen and buttons, and an oxygen pack. Floating with stars orbiting him.' },
+    { id: 'ice', ar: 'ملكة التلج', en: 'Ice Queen', dar: 'تاج تلج وشعر طويل متجمد وعباية شفافة. التلج بينزل حواليها ونَفَسها بارد.', den: 'An ice crown, long frozen hair and a sheer cape. Snow falls around her and her breath is cold.' },
+    { id: 'butterfly', ar: 'ملكة الفراشات', en: 'Butterfly Queen', dar: 'جناحات فراشة كبيرة بترفرف وتاج دهب وخصلات على خدودها ولمعة.', den: 'Big fluttering butterfly wings, a gold crown, cheek curls and sparkle.' }
+  ];
+  const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || S40_PREM.find((c) => c.id === id) || null;
+  const shopPriceOf = (id) => S40_PREM.some((c) => c.id === id) ? S40_PRICE_PREM : S40_PRICE_CHAR;
   /* v40 texts (Arabic). */
   const T40 = {
     ar: {
@@ -9184,10 +9352,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       storeBtn: '🛍️ المتجر', storeSub: 'شخصيات جديدة بنجومك. الثيمات جاية واحدة واحدة.',
       subjSoon: '📚 ألعاب المواد', soon: 'قريبًا', soonSub: 'ألعاب على منهجك ومحاضراتك لسه بنجهزها.',
       ecoT: 'إزاي تكسب وتصرف نجوم؟',
-      eco: [['فوكس (مذاكرة)', '1 نجمة / دقيقة'], ['جلسة كاملة 25 / 50 د', '+5 / +10'], ['الحد اليومي للفوكس والبونص', '300 نجمة'], ['ليدربورد أسبوعي 1/2/3', '500 / 250 / 125'], ['ليدربورد من 4 لـ 10', '50'], ['أول حل لكل مستوى سودوكو', '25 / 50 / 125 / 250 / 500'], ['نظرة سريعة في السودوكو', 'مجانية مرة في اليوم، بعدين 50'], ['تلميحات السودوكو', '3 مجانية، بعدين 25 / 50 / 100 / 200 / 400'], ['كل شخصية', '500 نجمة']],
+      eco: [['فوكس (مذاكرة)', '1 نجمة / دقيقة'], ['جلسة كاملة 25 / 50 د', '+5 / +10'], ['الحد اليومي للفوكس والبونص', '300 نجمة'], ['ليدربورد أسبوعي 1/2/3', '500 / 250 / 125'], ['ليدربورد من 4 لـ 10', '50'], ['أول حل لكل مستوى سودوكو', '25 / 50 / 125 / 250 / 500'], ['نظرة سريعة في السودوكو', 'مجانية مرة في اليوم، بعدين 50'], ['تلميحات السودوكو', '3 مجانية، بعدين 25 / 50 / 100 / 200 / 400'], ['كل شخصية', '500 نجمة'], ['شخصيات بريميوم المتحركة', '1000 نجمة']],
       lbNote: 'جوايز الليدربورد الأسبوعية بتتضاف بعد إقفال الأسبوع.',
       storeT: '🛍️ متجر النجوم', charsT: 'الشخصيات', themesT: 'الثيمات',
       classicFree: 'شخصيات سِنّي الحالية (25) ببلاش زي ما هي من البروفايل.',
+      premT: 'شخصيات بريميوم متحركة',
       themeCur: 'سِنّي (دارك / لايت)', themeCurD: 'الثيم الحالي بتاعك. دارك ولايت من زرار ☀️/☾ فوق. ثيمات جديدة هتنزل واحدة واحدة.',
       equip: 'استخدم', equipped: 'مستخدم ✓', unlock: 'افتحها', lack: (n) => 'ناقصك ' + n + ' نجمة',
       cp: 'السعر', cb: 'رصيدك دلوقتي', ca: 'رصيدك بعدها', yes: 'تأكيد الفتح', no: 'إلغاء', done: 'اتفتحت! 🎉', back: 'رجوع',
@@ -9208,7 +9377,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       howBody: '<p class="hbHint">💡 التلميح: بيكتب رقم صح في الخانة المحددة. 3 مجانية في اليوم، بعدين 25 / 50 / 100 / 200 / 400 نجمة.</p>' +
         '<p class="hbGoal">الهدف: تملا كل الخانات الفاضية بأرقام من <b>1 لـ 9</b> من غير تكرار في الصف أو العمود أو المربع الصغير (3×3).</p>',
       profThemes: 'الثيمات', profThemesSub: 'الثيمات المتاحة عندك دلوقتي. ثيمات جديدة هتنزل في المتجر واحدة واحدة.',
-      profStore: 'افتح المتجر', lockedGo: 'الشخصية دي مقفولة. افتحها من المتجر بـ 500 نجمة.',
+      profStore: 'افتح المتجر', lockedGo: (n) => 'الشخصية دي مقفولة. افتحها من المتجر بـ ' + n + ' نجمة.',
       tabStore: 'المتجر', guestStars: 'النجوم بتتحفظ على الجهاز ده بس. اعمل حساب بإيميل عشان تتزامن على كل أجهزتك.',
       tabSud: 'سودوكو', tabSubj: 'ألعاب المواد',
       frStarsLbl: 'ظهور رصيد نجومك للأصدقاء', frStarsOn: 'ظاهر', frStarsOff: 'مخفي',
@@ -9227,10 +9396,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     storeBtn: '🛍️ Store', storeSub: 'New characters for your stars. Themes land one by one.',
     subjSoon: '📚 Subject games', soon: 'Soon', soonSub: 'Games built on your subjects and lectures are on the way.',
     ecoT: 'How do you earn and spend stars?',
-    eco: [['Focus (studying)', '1 star / minute'], ['Full 25 / 50 min session', '+5 / +10'], ['Daily focus + bonus limit', '300 stars'], ['Weekly leaderboard 1st/2nd/3rd', '500 / 250 / 125'], ['Leaderboard ranks 4 to 10', '50'], ['First finish per Sudoku level', '25 / 50 / 125 / 250 / 500'], ['Sudoku quick peek', '1 free a day, then 50'], ['Sudoku hints', '3 free, then 25 / 50 / 100 / 200 / 400'], ['Each character', '500 stars']],
+    eco: [['Focus (studying)', '1 star / minute'], ['Full 25 / 50 min session', '+5 / +10'], ['Daily focus + bonus limit', '300 stars'], ['Weekly leaderboard 1st/2nd/3rd', '500 / 250 / 125'], ['Leaderboard ranks 4 to 10', '50'], ['First finish per Sudoku level', '25 / 50 / 125 / 250 / 500'], ['Sudoku quick peek', '1 free a day, then 50'], ['Sudoku hints', '3 free, then 25 / 50 / 100 / 200 / 400'], ['Each character', '500 stars'], ['Animated premium characters', '1000 stars']],
     lbNote: 'Weekly leaderboard prizes are added after the week closes.',
     storeT: '🛍️ Stars store', charsT: 'Characters', themesT: 'Themes',
     classicFree: 'The current 25 Senny characters stay free, from your profile.',
+    premT: 'Animated premium characters',
     themeCur: 'Senny (Dark / Light)', themeCurD: 'Your current theme. Switch dark/light with the ☀️/☾ button above. New themes land one by one.',
     equip: 'Use', equipped: 'In use ✓', unlock: 'Unlock', lack: (n) => 'You need ' + n + ' more stars',
     cp: 'Price', cb: 'Your balance now', ca: 'Balance after', yes: 'Confirm unlock', no: 'Cancel', done: 'Unlocked! 🎉', back: 'Back',
@@ -9251,7 +9421,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     howBody: '<p class="hbHint">💡 Hint: writes a correct number in the selected cell. 3 free a day, then 25 / 50 / 100 / 200 / 400 stars.</p>' +
       '<p class="hbGoal">Goal: fill every empty cell with a number from <b>1 to 9</b> with no repeats in the row, column or small box (3×3).</p>',
     profThemes: 'Themes', profThemesSub: 'The themes available to you now. New themes land in the Store one by one.',
-    profStore: 'Open the Store', lockedGo: 'This character is locked. Unlock it in the Store for 500 stars.',
+    profStore: 'Open the Store', lockedGo: (n) => 'This character is locked. Unlock it in the Store for ' + n + ' stars.',
     tabStore: 'Store', guestStars: 'Stars are saved on this device only. Make an email account to sync them across devices.',
     tabSud: 'Sudoku', tabSubj: 'Subject games',
     frStarsLbl: 'Show your star balance to friends', frStarsOn: 'Shown', frStarsOff: 'Hidden',
@@ -9284,7 +9454,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const ownsChar = (id) => S.owned.indexOf('char_' + id) >= 0;
     function buyChar(id) {
       roll(); if (ownsChar(id)) return true;
-      if (!spend(S40_PRICE_CHAR)) return false;
+      if (!spend(shopPriceOf(id))) return false;
       S.owned.push('char_' + id); persist(); return true;
     }
     const hintCost = (n) => n <= 3 ? 0 : S40_HINT_PAID[Math.min(n - 4, 4)];
@@ -9458,18 +9628,22 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       h += `<div class="card"><div class="row" style="align-items:center"><span style="font-size:26px">🎨</span><span class="grow"><b>${esc(T.soon)}</b><div class="muted sml">${esc(T.themeCurD)}</div></span></div></div>`;
       return h;
     }
-    h += `<div class="muted sml" style="margin-bottom:8px">${esc(T.classicFree)}</div>`;
-    h += `<div class="chargrid">` + S40_CHARS.map((c) => {
+    const tileHtml = (c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
       const nm = state.lang === 'en' ? c.en : c.ar;
+      const pr = shopPriceOf(c.id);
       return `<div class="charcard${on ? ' on' : ''}">
         <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id)}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
         <b>${esc(nm)}</b>
         ${on ? `<span class="ownedpill">${esc(T.equipped)}</span>`
           : owned ? `<button class="btn ghost sm" data-act="gEquipChar" data-v="${c.id}">${esc(T.equip)}</button>`
-          : `<button class="btn sm" data-act="gBuyChar" data-v="${c.id}">${bal >= S40_PRICE_CHAR ? esc(T.unlock) + ' · 500 ⭐' : esc(T.lack(S40_PRICE_CHAR - bal))}</button>`}
+          : `<button class="btn sm" data-act="gBuyChar" data-v="${c.id}">${bal >= pr ? esc(T.unlock) + ' · ' + pr + ' ⭐' : esc(T.lack(pr - bal))}</button>`}
       </div>`;
-    }).join('') + `</div>`;
+    };
+    h += `<div class="prem40h">✨ ${esc(T.premT)} · 1000 ⭐</div>`;
+    h += `<div class="chargrid">` + S40_PREM.map(tileHtml).join('') + `</div>`;
+    h += `<div class="muted sml" style="margin:10px 0 8px">${esc(T.classicFree)}</div>`;
+    h += `<div class="chargrid">` + S40_CHARS.map(tileHtml).join('') + `</div>`;
     return h;
   }
 
@@ -9482,17 +9656,17 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       <div class="big40">${ShopArt.art(c.id)}</div>
       <b style="font-size:17px">${esc(state.lang === 'en' ? c.en : c.ar)}</b>
       <p class="muted sml">${esc(state.lang === 'en' ? c.den : c.dar)}</p>
-      <div class="alw"><div><span>${esc(T.cp)}</span><b>${S40_PRICE_CHAR} ⭐</b></div>
+      <div class="alw"><div><span>${esc(T.cp)}</span><b>${shopPriceOf(c.id)} ⭐</b></div>
       <div><span>${esc(T.cb)}</span><b>${bal} ⭐</b></div>
-      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - S40_PRICE_CHAR} ⭐</b></div></div>
+      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - shopPriceOf(c.id)} ⭐</b></div></div>
       <div class="row" style="margin-top:14px"><button class="btn ghost grow" data-act="gBuyNo">${esc(T.no)}</button>
-      <button class="btn grow" data-act="gBuyYes"${bal < S40_PRICE_CHAR ? ' disabled' : ''}>${esc(T.yes)}</button></div>
+      <button class="btn grow" data-act="gBuyYes"${bal < shopPriceOf(c.id) ? ' disabled' : ''}>${esc(T.yes)}</button></div>
     </div></div>`;
   }
 
   /* Profile: store characters grid (locked until bought) + the themes card. */
   function shopAvGridHtml() {
-    return S40_CHARS.map((c) => {
+    return S40_PREM.concat(S40_CHARS).map((c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
       return `<button class="avpick shop${on ? ' on' : ''}" data-act="pickShopAv" data-v="${c.id}" title="${c.id}">${ShopArt.art(c.id)}${owned ? '' : '<span class="avlock">🔒</span>'}</button>`;
     }).join('');
