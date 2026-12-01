@@ -11,7 +11,7 @@
      fallback - offline students see the last lectures/exams they synced.
    - Firebase/font CDNs (versioned files): cache-first so the app boots fast;
      Firestore/Auth calls themselves always go to the network. */
-const CACHE = 'dsp-v44';
+const CACHE = 'dsp-v46';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
