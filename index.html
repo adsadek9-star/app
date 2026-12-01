@@ -1147,7 +1147,7 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 .overlay40 .sheet40{text-align:center}
 .overlay40 .sheet40.wide{text-align:start}
 #sd40 .board{display:grid;grid-template-columns:repeat(9,1fr);gap:0;margin:12px auto;width:100%;max-width:330px;direction:ltr;border:2px solid var(--primary-d);border-radius:14px;overflow:hidden;background:var(--line)}
-#sd40 .cell{aspect-ratio:1;background:var(--soft);border:0;display:flex;align-items:center;justify-content:center;font-size:20px;padding:0;font-weight:700;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--teal-ink);position:relative;cursor:pointer;font-family:inherit;transition:background .12s}
+#sd40 .cell{min-width:0;min-height:0;aspect-ratio:1;background:var(--soft);border:0;display:flex;align-items:center;justify-content:center;font-size:20px;padding:0;font-weight:700;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--teal-ink);position:relative;cursor:pointer;font-family:inherit;transition:background .12s}
 #sd40 .cell.given{color:var(--ink);background:var(--input-bg)}
 #sd40 .cell.c3{border-right:2px solid var(--primary-d)}
 #sd40 .cell.r2{border-bottom:2px solid var(--primary-d)}
@@ -1160,7 +1160,7 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 #sd40 .nt i{font-style:normal;display:flex;align-items:center;justify-content:center}
 #sd40 .nt i.pk{color:var(--teal-ink);font-weight:800}
 #sd40 .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:330px;margin:0 auto;direction:ltr}
-#sd40 .pad button{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 0 15px;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;position:relative}
+#sd40 .pad button{min-width:0;min-height:0;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 0 15px;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;position:relative}
 #sd40 .pad button .cnt{position:absolute;bottom:3px;left:0;right:0;font-size:9px;font-weight:600;color:var(--muted)}
 #sd40 .pad button.done{opacity:.3}
 #sd40 .pad button.cur{border-color:var(--primary);background:var(--teal-bg)}
@@ -1175,6 +1175,13 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 .how40 h3{margin:14px 0 4px;font-size:15px;color:var(--teal-ink)}
 .how40 p,.how40 li{font-size:14px;line-height:1.7;margin:4px 0;color:var(--ink)}
 .how40 ul{padding-inline-start:20px}
+
+#sdConfirm{z-index:70}
+.how40 .hbHint{font-size:13px;color:var(--muted);margin:4px 0}
+.how40 .hbGoal{font-size:13px;color:var(--muted);margin:4px 0 0}
+.sheet40.wide{position:relative}
+#sd40 .hd40{padding-right:40px}
+.xbtn40{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--input-bg);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
 
 </style>
 </head>
@@ -9184,12 +9191,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       win: 'برافو! حليتها 🎉', winSub: (m) => 'خلصتها في ' + m + '.', winReward: (r) => 'جايزة أول حل للمستوى ده: +' + r + ' ⭐',
       eTitle: 'وقت اللعب خلص', eSub: 'كمّل مذاكرة وهتفتح لك استراحة جديدة. كل ساعة مذاكرة = 5 دقايق.', ok: 'تمام',
       hTitle: 'إزاي تلعب سودوكو 9×9؟',
-      howBody: '<p>الهدف: تملا كل الخانات الفاضية بأرقام من <b>1 لـ 9</b> من غير تكرار في الصف أو العمود أو المربع الصغير (3×3).</p>' +
-        '<h3>تلعب إزاي</h3><ul><li>دوس على خانة فاضية، وبعدين دوس على الرقم من الأزرار اللي تحت.</li><li>الأحمر معناه إن الرقم متكرر. الأرقام الجاهزة مبتتغيرش.</li>' +
-        '<li>✏️ ملاحظات: تكتب الاحتمالات صغيرة في الخانة.</li><li>⚡ نظرة سريعة: تظهر الاحتمالات 10 ثواني. مجانية مرة في اليوم، بعدين 50 نجمة، ومرة كل دقيقة.</li>' +
-        '<li>💡 تلميح: يكتب رقم صح في الخانة المحددة. 3 مجانية في اليوم، بعدين 25 / 50 / 100 / 200 / 400 نجمة.</li>' +
-        '<li>المستويات: بسيط، سهل، متوسط، صعب، صعب جدا. أول مرة تخلص كل مستوى تكسب 25 / 50 / 125 / 250 / 500 نجمة.</li></ul>' +
-        '<h3>⏰ قاعدة الوقت</h3><ul><li>5 دقايق في كل ساعة، مبتتراكمش.</li><li>+5 دقايق عن كل ساعة مذاكرة، بتخلص 12 بالليل.</li><li>العداد بيعد وإنت جوا اللعبة بس، وبيقف لما تقفلها أو تخرج من التطبيق.</li></ul>',
+      lvWarnT: 'تغيّر المستوى؟', lvWarnB: 'تقدمك في اللعبة الحالية هيتمسح وتبدأ لعبة جديدة.', lvWarnY: 'امسح وابدأ', lvWarnN: 'إلغاء',
+      howBody: '<p class="hbHint">💡 التلميح: بيكتب رقم صح في الخانة المحددة. 3 مجانية في اليوم، بعدين 25 / 50 / 100 / 200 / 400 نجمة.</p>' +
+        '<p class="hbGoal">الهدف: تملا كل الخانات الفاضية بأرقام من <b>1 لـ 9</b> من غير تكرار في الصف أو العمود أو المربع الصغير (3×3).</p>',
       profThemes: 'الثيمات', profThemesSub: 'الثيمات المتاحة عندك دلوقتي. ثيمات جديدة هتنزل في المتجر واحدة واحدة.',
       profStore: 'افتح المتجر', lockedGo: 'الشخصية دي مقفولة. افتحها من المتجر بـ 500 نجمة.',
       tabStore: 'المتجر', guestStars: 'النجوم بتتحفظ على الجهاز ده بس. اعمل حساب بإيميل عشان تتزامن على كل أجهزتك.'
@@ -9227,12 +9231,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     win: 'Well done! Solved 🎉', winSub: (m) => 'Finished in ' + m + '.', winReward: (r) => 'First finish of this level: +' + r + ' ⭐',
     eTitle: 'Play time is up', eSub: 'Keep studying and a new break unlocks. Every hour of study = 5 minutes.', ok: 'OK',
     hTitle: 'How to play Sudoku 9×9',
-    howBody: '<p>Goal: fill every empty cell with a number from <b>1 to 9</b> with no repeats in the row, column or small box (3×3).</p>' +
-      '<h3>How to play</h3><ul><li>Tap an empty cell, then tap a number on the pad below.</li><li>Red means the number repeats. White numbers are given and cannot change.</li>' +
-      '<li>✏️ Notes: write possibilities small in the cell.</li><li>⚡ Peek: shows possibilities for 10 seconds. Free once a day, then 50 stars, at most once a minute.</li>' +
-      '<li>💡 Hint: writes a correct number in the selected cell. 3 free a day, then 25 / 50 / 100 / 200 / 400 stars.</li>' +
-      '<li>Levels: Basic, Easy, Medium, Hard, Very hard. The first finish of each level pays 25 / 50 / 125 / 250 / 500 stars.</li></ul>' +
-      '<h3>⏰ The time rule</h3><ul><li>5 minutes every hour, never piling up.</li><li>+5 minutes per study hour, expiring at midnight.</li><li>The timer counts only while you are inside the game, and pauses when you close it or leave the app.</li></ul>',
+    lvWarnT: 'Change level?', lvWarnB: 'Your progress in the current game will be erased and a new game starts.', lvWarnY: 'Erase and start', lvWarnN: 'Cancel',
+    howBody: '<p class="hbHint">💡 Hint: writes a correct number in the selected cell. 3 free a day, then 25 / 50 / 100 / 200 / 400 stars.</p>' +
+      '<p class="hbGoal">Goal: fill every empty cell with a number from <b>1 to 9</b> with no repeats in the row, column or small box (3×3).</p>',
     profThemes: 'Themes', profThemesSub: 'The themes available to you now. New themes land in the Store one by one.',
     profStore: 'Open the Store', lockedGo: 'This character is locked. Unlock it in the Store for 500 stars.',
     tabStore: 'Store', guestStars: 'Stars are saved on this device only. Make an email account to sync them across devices.'
@@ -9439,7 +9440,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     let LV = 1, sol = [], giv = [], cur = [], selI = -1, solved = false, spent = 0, startAt = 0, lastPlaced = -1;
     let notes = new Array(81).fill(0), noteMode = false;
     const PEEK = 10, COOL = 60; let peekLeft = 0, coolLeft = 0;
-    let playing = false, tickI = null;
+    let playing = false, tickI = null, pendLv = -1;
     const fmt = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
     function ok(g, i, v) { const r = Math.floor(i / N), c = i % N; for (let k = 0; k < N; k++) { if (k !== c && g[r * N + k] === v) return false; if (k !== r && g[k * N + c] === v) return false; }
       const br = r - r % 3, bc = c - c % 3; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const j = (br + a) * N + bc + b; if (j !== i && g[j] === v) return false; } return true; }
@@ -9533,7 +9534,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const bd = $('sdBoard'); if (bd) bd.classList.toggle('peeking', peekLeft > 0); }
     function drawLv() { const el = $('sdLv'); if (!el) return;
       el.innerHTML = ''; T().levels.forEach((nm, i) => { const b = document.createElement('button'); b.textContent = nm; b.className = i === LV ? 'on' : '';
-        b.onclick = function () { LV = i; $('sdWin').style.display = 'none'; newPuzzle(); drawLv(); drawBoard(); $('sdDiff').textContent = T().lvNote; }; el.appendChild(b); }); }
+        b.onclick = function () { if (i === LV) return; if (hasProgress()) { pendLv = i; $('sdCfT').textContent = T().lvWarnT; $('sdCfB').textContent = T().lvWarnB; $('sdCfY').textContent = T().lvWarnY; $('sdCfN').textContent = T().lvWarnN; $('sdConfirm').classList.add('on'); } else switchLv(i); }; el.appendChild(b); }); }
+    function switchLv(i) { LV = i; $('sdWin').style.display = 'none'; newPuzzle(); drawLv(); drawBoard(); $('sdDiff').textContent = T().lvNote; }
+    function hasProgress() { if (solved || !cur.length) return false; for (let i = 0; i < 81; i++) { if (!giv[i] && cur[i]) return true; if (notes[i]) return true; } return false; }
     function tick() { // 1s. Only while open and visible: hidden app or closed overlay never spends.
       if (!playing || document.visibilityState !== 'visible') return;
       if (peekLeft > 0) { peekLeft--; if (peekLeft <= 0) drawBoard(); }
@@ -9546,7 +9549,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     function open(howOnly) {
       ensureDom();
       $('sdHow').classList.remove('on');
-      if (howOnly) { $('sdHowT').textContent = T().hTitle; $('sdHowB').innerHTML = T().howBody; $('sdHow').classList.add('on'); return; }
+      if (howOnly) { $('sdHowT').textContent = T().hTitle; $('sdHowBody').innerHTML = T().howBody; $('sdHow').classList.add('on'); return; }
       if (GB40.avail() < 30) { render(); return; }
       $('sd40').classList.add('on');
       const res = loadGame(); if (!res) newPuzzle();
@@ -9561,7 +9564,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if ($('sd40')) return;
       const w = document.createElement('div');
       w.innerHTML = `<div class="overlay40" id="sd40"><div class="sheet40 wide">
-        <div class="hd40"><b id="sdTitle"></b><span class="timer40" id="sdTm">0:00</span></div>
+        <div class="hd40"><b id="sdTitle"></b><span class="timer40" id="sdTm">0:00</span><button class="xbtn40" id="sdX" type="button">×</button></div>
         <div class="lv" id="sdLv"></div>
         <div class="stat40"><span id="sdDiff"></span><span id="sdLeft"></span></div>
         <div class="board" id="sdBoard"></div>
@@ -9573,7 +9576,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         <div class="win40" id="sdWin" style="display:none"><div style="font-size:38px">🎉</div><b id="sdWinT"></b><p class="muted" id="sdWinS"></p><button class="btn40" id="sdNew"></button></div>
         <button class="btn40 ghost" style="margin-top:10px" id="sdClose"></button>
       </div></div>
-      <div class="overlay40" id="sdHow"><div class="sheet40 how40"><div class="hd40"><b id="sdHowT"></b></div><div id="sdHowB"></div><button class="btn40" style="margin-top:12px" id="sdHowC"></button></div></div>
+      <div class="overlay40" id="sdHow"><div class="sheet40 how40"><div class="hd40"><b id="sdHowT"></b></div><div id="sdHowBody"></div><button class="btn40" style="margin-top:12px" id="sdHowC"></button></div></div>
+      <div class="overlay40" id="sdConfirm"><div class="sheet40" style="text-align:center"><b id="sdCfT" style="font-size:16px"></b><p class="muted" id="sdCfB"></p><div class="row" style="margin-top:12px"><button class="btn40 ghost grow" id="sdCfN"></button><button class="btn40 grow" id="sdCfY"></button></div></div></div>
       <div class="overlay40" id="ovEnd40"><div class="sheet40" style="text-align:center"><div style="font-size:42px">⏰</div><b id="sdEndT"></b><p class="muted" id="sdEndS"></p><button class="btn40" id="sdEndC"></button></div></div>
       `;
       document.body.appendChild(w);
@@ -9584,15 +9588,19 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       $('sdErase').textContent = T().erase;
       $('sdHint').onclick = hint;
       $('sdHowB').textContent = T().howBtn;
-      $('sdHowB').onclick = function () { $('sdHowT').textContent = T().hTitle; $('sdHowB').innerHTML = T().howBody; $('sdHow').classList.add('on'); };
+      $('sdHowB').onclick = function () { $('sdHowT').textContent = T().hTitle; $('sdHowBody').innerHTML = T().howBody; $('sdHow').classList.add('on'); };
       $('sdHowC').onclick = function () { $('sdHow').classList.remove('on'); };
       $('sdHowC').textContent = T().close;
       $('sdClose').textContent = T().close;
       $('sdClose').onclick = close;
+      $('sdX').setAttribute('aria-label', T().close);
+      $('sdX').onclick = close;
       $('sdNew').textContent = T().newG;
       $('sdNew').onclick = function () { $('sdWin').style.display = 'none'; newPuzzle(); drawLv(); drawBoard(); };
       $('sdEndT').textContent = T().eTitle; $('sdEndS').textContent = T().eSub; $('sdEndC').textContent = T().ok;
       $('sdEndC').onclick = function () { $('ovEnd40').classList.remove('on'); if (tab === 'games') render(); };
+      $('sdCfN').onclick = function () { pendLv = -1; $('sdConfirm').classList.remove('on'); };
+      $('sdCfY').onclick = function () { $('sdConfirm').classList.remove('on'); if (pendLv >= 0) switchLv(pendLv); pendLv = -1; };
     }
     return { open, close };
   })();
