@@ -1052,6 +1052,7 @@ nav button.on {
   color: #10282b;
 }
 [data-theme="light"] .card,
+[data-theme="light"] .statcard .sc-num { color: var(--ink); }
 [data-theme="light"] .statcard,
 [data-theme="light"] .subjcard {
   background:
@@ -1196,6 +1197,189 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 .frstars{color:var(--amber-ink)}
 
 </style>
+<style id="senny-themes-5">
+/* v41.5: the five store themes (1000 stars each) + their fx layer. */
+#skinfx{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+@keyframes skTw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes skFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}8%{opacity:.85}92%{opacity:.85}100%{transform:translate3d(6vw,108vh,0) rotate(300deg);opacity:0}}
+@keyframes skScan{0%{transform:translateY(0)}100%{transform:translateY(100vh)}}
+@keyframes skDust{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:.55}85%{opacity:.55}100%{transform:translate3d(9vw,-106vh,0);opacity:0}}
+@media (prefers-reduced-motion: reduce){#skinfx{display:none !important}}
+/* ---- midnight ---- */
+html[data-th="midnight"]{background:#070d1f}
+html[data-th="midnight"] body{background:radial-gradient(900px 520px at 72% -8%, rgba(76,110,245,.28), transparent 60%), radial-gradient(700px 480px at 6% 8%, rgba(242,201,76,.10), transparent 58%), linear-gradient(180deg,#0a1226 0%,#070d1f 55%,#04081a 100%)}
+html[data-th="midnight"] body::before{background:radial-gradient(70% 38% at 72% 0%, rgba(76,110,245,.24), transparent 70%), radial-gradient(55% 34% at 6% 6%, rgba(242,201,76,.10), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(59,91,219,.10), transparent 70%)}
+html[data-th="midnight"][data-fx="full"] body::before{background:radial-gradient(closest-side, rgba(76,110,245,.30), transparent 70%) 70% 14% / 60% 46% no-repeat, radial-gradient(closest-side, rgba(242,201,76,.12), transparent 70%) 6% 20% / 50% 40% no-repeat, radial-gradient(closest-side, rgba(59,91,219,.14), transparent 70%) 90% 88% / 56% 40% no-repeat}
+html[data-th="midnight"]{--bg:#070d1f;--card:#0e1730;--ink:#eaf0ff;--muted:#8b97b8;--line:rgba(255,255,255,.09);--line-soft:rgba(255,255,255,.05);--soft:rgba(255,255,255,.03);--input-bg:rgba(6,11,26,.85);--ghost-bg:rgba(255,255,255,.05);--ghost-hover:rgba(255,255,255,.09);--nav-bg:rgba(9,15,34,.96);--bar-bg:rgba(255,255,255,.08);--teal-bg:rgba(76,110,245,.16);--teal-ink:#91a7ff;--primary:#4c6ef5;--primary-d:#3b5bdb;--primary-2:#f2c94c;}
+html[data-th="midnight"] header{background:linear-gradient(180deg, rgba(9,15,34,.98), rgba(7,13,31,.94));border-image:linear-gradient(90deg, transparent, rgba(145,167,255,.45), rgba(242,201,76,.35), transparent) 1}
+html[data-th="midnight"] header #appTitle{background:linear-gradient(100deg, #f8f9ff, #91a7ff 48%, #ffe08a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="midnight"] header .tagline{color:#7c88ab}
+html[data-th="midnight"] .btn{background:linear-gradient(115deg, var(--primary-d), var(--primary) 46%, var(--primary-2) 130%);box-shadow:0 12px 28px -14px rgba(76,110,245,.85), 0 0 0 1px rgba(145,167,255,.16) inset}
+html[data-th="midnight"] .btn.ghost{background:var(--ghost-bg);border:1px solid var(--line);box-shadow:none}
+html[data-th="midnight"] #fab{background:linear-gradient(135deg, var(--primary), var(--primary-d) 55%, var(--primary-2));box-shadow:0 16px 32px -12px rgba(76,110,245,.85), 0 0 0 1px rgba(255,255,255,.14) inset}
+html[data-th="midnight"] nav{border-color:var(--line)}
+html[data-th="midnight"] nav button.on{background:linear-gradient(135deg, rgba(76,110,245,.92), rgba(59,91,219,.9) 55%, rgba(242,201,76,.85));box-shadow:0 10px 24px -10px rgba(76,110,245,.85)}
+html[data-th="midnight"] .bar{background:var(--bar-bg)}
+html[data-th="midnight"] .bar i{background:linear-gradient(90deg, var(--teal-ink), var(--primary) 55%, var(--primary-2))}
+html[data-th="midnight"] .focuscard{background:linear-gradient(135deg, #0a1128, #131f45 60%, #0d0f1c) padding-box, linear-gradient(140deg, rgba(145,167,255,.5), rgba(242,201,76,.3)) border-box;color:var(--ink)}
+html[data-th="midnight"] .brandhero{background:linear-gradient(135deg, rgba(76,110,245,.18), rgba(59,91,219,.12));border-color:rgba(145,167,255,.25)}
+html[data-th="midnight"][data-theme="light"]{--bg:#edf0fa;--card:#ffffff;--ink:#1b2440;--muted:#5b6584;--line:rgba(27,36,64,.12);--line-soft:rgba(27,36,64,.08);--soft:#f0f3fb;--input-bg:#ffffff;--ghost-bg:#e9edfa;--ghost-hover:#dfe5f7;--nav-bg:rgba(255,255,255,.97);--bar-bg:#e2e7f6;--teal-bg:#e3e9fb;--teal-ink:#3b5bdb;--primary:#4c6ef5;--primary-d:#3b5bdb;--primary-2:#d4a017;}
+html[data-th="midnight"][data-theme="light"] body{background:radial-gradient(900px 520px at 76% -10%, rgba(76,110,245,.14), transparent 60%), radial-gradient(700px 460px at 4% 6%, rgba(242,201,76,.10), transparent 58%), linear-gradient(180deg,#fbfcfe,#edf0fa)}
+html[data-th="midnight"][data-theme="light"] header{background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(250,250,252,.94));border-bottom:1px solid var(--line);border-image:none}
+html[data-th="midnight"][data-theme="light"] header #appTitle{background:linear-gradient(100deg, #3b5bdb, #4c6ef5 55%, #b8860b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="midnight"][data-theme="light"] header .tagline{color:#4c6ef5}
+html[data-th="midnight"][data-theme="light"] .card, html[data-th="midnight"][data-theme="light"] .statcard, html[data-th="midnight"][data-theme="light"] .subjcard{background:linear-gradient(180deg, #ffffff, #fdfefe) padding-box, linear-gradient(150deg, rgba(76,110,245,.35), rgba(242,201,76,.16) 45%, rgba(0,0,0,.04) 75%) border-box}
+html[data-th="midnight"][data-theme="light"] .focuscard{background:linear-gradient(135deg,#eef2ff,#e4eafc 60%,#f4f0da) padding-box, linear-gradient(140deg, rgba(76,110,245,.45), rgba(212,160,23,.3)) border-box;color:var(--ink)}
+html[data-th="midnight"][data-theme="light"] .focuscard .fc-sub{color:#5b6584}
+html[data-th="midnight"][data-theme="light"] .brandhero{background:linear-gradient(135deg, rgba(76,110,245,.14), rgba(242,201,76,.08));border-color:rgba(76,110,245,.25)}
+html[data-th="midnight"][data-fx="full"] #skinfx{display:block}
+html[data-th="midnight"] #skinfx i{position:absolute;width:4px;height:4px;border-radius:50%;background:#dbe7ff;box-shadow:0 0 6px 1px rgba(145,167,255,.8);animation:skTw 3.2s ease-in-out infinite}
+html[data-th="midnight"][data-theme="light"] #skinfx i{background:#8fa4e8;box-shadow:0 0 5px 1px rgba(76,110,245,.5)}
+/* ---- sakura ---- */
+html[data-th="sakura"]{background:#160d12}
+html[data-th="sakura"] body{background:radial-gradient(900px 520px at 72% -8%, rgba(236,72,153,.20), transparent 60%), radial-gradient(700px 480px at 6% 8%, rgba(167,139,250,.12), transparent 58%), linear-gradient(180deg,#1c1017 0%,#160d12 55%,#0e080c 100%)}
+html[data-th="sakura"] body::before{background:radial-gradient(70% 38% at 72% 0%, rgba(236,72,153,.18), transparent 70%), radial-gradient(55% 34% at 6% 6%, rgba(167,139,250,.12), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(244,114,182,.08), transparent 70%)}
+html[data-th="sakura"][data-fx="full"] body::before{background:radial-gradient(closest-side, rgba(236,72,153,.24), transparent 70%) 70% 14% / 60% 46% no-repeat, radial-gradient(closest-side, rgba(167,139,250,.14), transparent 70%) 6% 20% / 50% 40% no-repeat, radial-gradient(closest-side, rgba(244,114,182,.10), transparent 70%) 90% 88% / 56% 40% no-repeat}
+html[data-th="sakura"]{--bg:#160d12;--card:#221420;--ink:#fdf2f8;--muted:#a58a99;--line:rgba(255,255,255,.09);--line-soft:rgba(255,255,255,.05);--soft:rgba(255,255,255,.03);--input-bg:rgba(22,10,17,.85);--ghost-bg:rgba(255,255,255,.05);--ghost-hover:rgba(255,255,255,.09);--nav-bg:rgba(26,15,22,.96);--bar-bg:rgba(255,255,255,.08);--teal-bg:rgba(236,72,153,.15);--teal-ink:#f9a8d4;--primary:#ec4899;--primary-d:#be185d;--primary-2:#a78bfa;}
+html[data-th="sakura"] header{background:linear-gradient(180deg, rgba(26,15,22,.98), rgba(22,13,18,.94));border-image:linear-gradient(90deg, transparent, rgba(249,168,212,.45), rgba(196,181,253,.35), transparent) 1}
+html[data-th="sakura"] header #appTitle{background:linear-gradient(100deg, #fff1f2, #f9a8d4 48%, #c4b5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="sakura"] header .tagline{color:#977e8d}
+html[data-th="sakura"] .btn{background:linear-gradient(115deg, var(--primary-d), var(--primary) 46%, var(--primary-2) 130%);box-shadow:0 12px 28px -14px rgba(236,72,153,.8), 0 0 0 1px rgba(249,168,212,.16) inset}
+html[data-th="sakura"] .btn.ghost{background:var(--ghost-bg);border:1px solid var(--line);box-shadow:none}
+html[data-th="sakura"] #fab{background:linear-gradient(135deg, var(--primary), var(--primary-d) 55%, var(--primary-2));box-shadow:0 16px 32px -12px rgba(236,72,153,.8), 0 0 0 1px rgba(255,255,255,.14) inset}
+html[data-th="sakura"] nav{border-color:var(--line)}
+html[data-th="sakura"] nav button.on{background:linear-gradient(135deg, rgba(236,72,153,.9), rgba(190,24,93,.88) 55%, rgba(167,139,250,.8));box-shadow:0 10px 24px -10px rgba(236,72,153,.8)}
+html[data-th="sakura"] .bar{background:var(--bar-bg)}
+html[data-th="sakura"] .bar i{background:linear-gradient(90deg, var(--teal-ink), var(--primary) 55%, var(--primary-2))}
+html[data-th="sakura"] .focuscard{background:linear-gradient(135deg, #1d1019, #33152b 60%, #160f18) padding-box, linear-gradient(140deg, rgba(249,168,212,.5), rgba(196,181,253,.3)) border-box;color:var(--ink)}
+html[data-th="sakura"] .brandhero{background:linear-gradient(135deg, rgba(236,72,153,.16), rgba(167,139,250,.1));border-color:rgba(249,168,212,.25)}
+html[data-th="sakura"][data-theme="light"]{--bg:#fdf1f6;--card:#ffffff;--ink:#40202f;--muted:#96677d;--line:rgba(64,32,47,.12);--line-soft:rgba(64,32,47,.08);--soft:#faedf3;--input-bg:#ffffff;--ghost-bg:#f9e8f0;--ghost-hover:#f5dbe8;--nav-bg:rgba(255,255,255,.97);--bar-bg:#f4dfe9;--teal-bg:#fbdce9;--teal-ink:#be185d;--primary:#ec4899;--primary-d:#be185d;--primary-2:#7c3aed;}
+html[data-th="sakura"][data-theme="light"] body{background:radial-gradient(900px 520px at 76% -10%, rgba(236,72,153,.13), transparent 60%), radial-gradient(700px 460px at 4% 6%, rgba(167,139,250,.10), transparent 58%), linear-gradient(180deg,#fffdfe,#fbeef4)}
+html[data-th="sakura"][data-theme="light"] header{background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(250,250,252,.94));border-bottom:1px solid var(--line);border-image:none}
+html[data-th="sakura"][data-theme="light"] header #appTitle{background:linear-gradient(100deg, #be185d, #ec4899 55%, #7c3aed);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="sakura"][data-theme="light"] header .tagline{color:#be185d}
+html[data-th="sakura"][data-theme="light"] .card, html[data-th="sakura"][data-theme="light"] .statcard, html[data-th="sakura"][data-theme="light"] .subjcard{background:linear-gradient(180deg, #ffffff, #fdfefe) padding-box, linear-gradient(150deg, rgba(236,72,153,.32), rgba(167,139,250,.16) 45%, rgba(0,0,0,.04) 75%) border-box}
+html[data-th="sakura"][data-theme="light"] .focuscard{background:linear-gradient(135deg,#fdeef5,#f9dbe9 60%,#efe4fb) padding-box, linear-gradient(140deg, rgba(236,72,153,.45), rgba(124,58,237,.28)) border-box;color:var(--ink)}
+html[data-th="sakura"][data-theme="light"] .focuscard .fc-sub{color:#96677d}
+html[data-th="sakura"][data-theme="light"] .brandhero{background:linear-gradient(135deg, rgba(236,72,153,.13), rgba(167,139,250,.08));border-color:rgba(236,72,153,.25)}
+html[data-th="sakura"][data-fx="full"] #skinfx{display:block}
+html[data-th="sakura"] #skinfx i{position:absolute;top:-4vh;width:11px;height:8px;border-radius:62% 38% 60% 40%;background:#f9a8d4;opacity:.85;animation:skFall 11s linear infinite}
+html[data-th="sakura"][data-theme="light"] #skinfx i{background:#f3a3c6;opacity:.9}
+/* ---- retro ---- */
+html[data-th="retro"]{background:#020503}
+html[data-th="retro"] body{background:radial-gradient(900px 520px at 72% -8%, rgba(34,197,94,.16), transparent 60%), radial-gradient(700px 480px at 6% 8%, rgba(163,230,53,.08), transparent 58%), linear-gradient(180deg,#041007 0%,#020803 55%,#010402 100%)}
+html[data-th="retro"] body::before{background:radial-gradient(70% 38% at 72% 0%, rgba(34,197,94,.15), transparent 70%), radial-gradient(55% 34% at 6% 6%, rgba(163,230,53,.08), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(34,197,94,.07), transparent 70%)}
+html[data-th="retro"][data-fx="full"] body::before{background:radial-gradient(closest-side, rgba(34,197,94,.20), transparent 70%) 70% 14% / 60% 46% no-repeat, radial-gradient(closest-side, rgba(163,230,53,.10), transparent 70%) 6% 20% / 50% 40% no-repeat, radial-gradient(closest-side, rgba(34,197,94,.10), transparent 70%) 90% 88% / 56% 40% no-repeat}
+html[data-th="retro"]{--bg:#020503;--card:#06130a;--ink:#d9ffe4;--muted:#6f9c7d;--line:rgba(74,222,128,.16);--line-soft:rgba(74,222,128,.08);--soft:rgba(74,222,128,.04);--input-bg:rgba(2,10,5,.9);--ghost-bg:rgba(74,222,128,.07);--ghost-hover:rgba(74,222,128,.12);--nav-bg:rgba(3,12,6,.96);--bar-bg:rgba(74,222,128,.12);--teal-bg:rgba(34,197,94,.14);--teal-ink:#4ade80;--primary:#22c55e;--primary-d:#15803d;--primary-2:#a3e635;}
+html[data-th="retro"] header{background:linear-gradient(180deg, rgba(3,12,6,.98), rgba(2,8,3,.94));border-image:linear-gradient(90deg, transparent, rgba(74,222,128,.5), rgba(163,230,53,.35), transparent) 1}
+html[data-th="retro"] header #appTitle{background:linear-gradient(100deg, #f0fdf4, #4ade80 48%, #a3e635);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="retro"] header .tagline{color:#5d8a6b}
+html[data-th="retro"] .btn{background:linear-gradient(115deg, var(--primary-d), var(--primary) 46%, var(--primary-2) 130%);box-shadow:0 12px 28px -14px rgba(34,197,94,.8), 0 0 0 1px rgba(74,222,128,.16) inset}
+html[data-th="retro"] .btn.ghost{background:var(--ghost-bg);border:1px solid var(--line);box-shadow:none}
+html[data-th="retro"] #fab{background:linear-gradient(135deg, var(--primary), var(--primary-d) 55%, var(--primary-2));box-shadow:0 16px 32px -12px rgba(34,197,94,.8), 0 0 0 1px rgba(255,255,255,.14) inset}
+html[data-th="retro"] nav{border-color:var(--line)}
+html[data-th="retro"] nav button.on{background:linear-gradient(135deg, rgba(34,197,94,.9), rgba(21,128,61,.88) 55%, rgba(163,230,53,.8));box-shadow:0 10px 24px -10px rgba(34,197,94,.8)}
+html[data-th="retro"] .bar{background:var(--bar-bg)}
+html[data-th="retro"] .bar i{background:linear-gradient(90deg, var(--teal-ink), var(--primary) 55%, var(--primary-2))}
+html[data-th="retro"] .focuscard{background:linear-gradient(135deg, #03120a, #082512 60%, #04140b) padding-box, linear-gradient(140deg, rgba(74,222,128,.5), rgba(163,230,53,.3)) border-box;color:var(--ink)}
+html[data-th="retro"] .brandhero{background:linear-gradient(135deg, rgba(34,197,94,.15), rgba(163,230,53,.08));border-color:rgba(74,222,128,.25)}
+html[data-th="retro"][data-theme="light"]{--bg:#effaf2;--card:#ffffff;--ink:#0c3a1e;--muted:#4f7a5e;--line:rgba(12,58,30,.14);--line-soft:rgba(12,58,30,.09);--soft:#ecf7ef;--input-bg:#ffffff;--ghost-bg:#e4f5e9;--ghost-hover:#d7efdf;--nav-bg:rgba(255,255,255,.97);--bar-bg:#d9efe0;--teal-bg:#dcf5e4;--teal-ink:#15803d;--primary:#16a34a;--primary-d:#15803d;--primary-2:#65a30d;}
+html[data-th="retro"][data-theme="light"] body{background:radial-gradient(900px 520px at 76% -10%, rgba(34,197,94,.12), transparent 60%), radial-gradient(700px 460px at 4% 6%, rgba(163,230,53,.10), transparent 58%), linear-gradient(180deg,#fbfefc,#eef8f0)}
+html[data-th="retro"][data-theme="light"] header{background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(250,250,252,.94));border-bottom:1px solid var(--line);border-image:none}
+html[data-th="retro"][data-theme="light"] header #appTitle{background:linear-gradient(100deg, #15803d, #16a34a 55%, #65a30d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="retro"][data-theme="light"] header .tagline{color:#15803d}
+html[data-th="retro"][data-theme="light"] .card, html[data-th="retro"][data-theme="light"] .statcard, html[data-th="retro"][data-theme="light"] .subjcard{background:linear-gradient(180deg, #ffffff, #fdfefe) padding-box, linear-gradient(150deg, rgba(34,197,94,.35), rgba(163,230,53,.16) 45%, rgba(0,0,0,.04) 75%) border-box}
+html[data-th="retro"][data-theme="light"] .focuscard{background:linear-gradient(135deg,#eafaf0,#d9f5e3 60%,#f0fadf) padding-box, linear-gradient(140deg, rgba(34,197,94,.45), rgba(163,230,53,.3)) border-box;color:var(--ink)}
+html[data-th="retro"][data-theme="light"] .focuscard .fc-sub{color:#4f7a5e}
+html[data-th="retro"][data-theme="light"] .brandhero{background:linear-gradient(135deg, rgba(34,197,94,.13), rgba(163,230,53,.08));border-color:rgba(34,197,94,.25)}
+html[data-th="retro"][data-fx="full"] #skinfx{display:block}
+html[data-th="retro"] #skinfx i{display:none}
+html[data-th="retro"] #skinfx i:first-child{display:block;position:absolute;left:0;right:0;top:-2px;height:2px;background:rgba(74,222,128,.14);animation:skScan 7s linear infinite}
+/* ---- gold ---- */
+html[data-th="gold"]{background:#0a0805}
+html[data-th="gold"] body{background:radial-gradient(900px 520px at 72% -8%, rgba(212,175,55,.18), transparent 60%), radial-gradient(700px 480px at 6% 8%, rgba(245,224,160,.07), transparent 58%), linear-gradient(180deg,#141008 0%,#0a0805 55%,#050403 100%)}
+html[data-th="gold"] body::before{background:radial-gradient(70% 38% at 72% 0%, rgba(212,175,55,.16), transparent 70%), radial-gradient(55% 34% at 6% 6%, rgba(245,224,160,.07), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(212,175,55,.08), transparent 70%)}
+html[data-th="gold"][data-fx="full"] body::before{background:radial-gradient(closest-side, rgba(212,175,55,.22), transparent 70%) 70% 14% / 60% 46% no-repeat, radial-gradient(closest-side, rgba(245,224,160,.09), transparent 70%) 6% 20% / 50% 40% no-repeat, radial-gradient(closest-side, rgba(212,175,55,.10), transparent 70%) 90% 88% / 56% 40% no-repeat}
+html[data-th="gold"]{--bg:#0a0805;--card:#171208;--ink:#faf3e3;--muted:#a3937a;--line:rgba(236,210,122,.14);--line-soft:rgba(236,210,122,.07);--soft:rgba(236,210,122,.04);--input-bg:rgba(14,10,4,.9);--ghost-bg:rgba(236,210,122,.06);--ghost-hover:rgba(236,210,122,.11);--nav-bg:rgba(16,12,5,.96);--bar-bg:rgba(236,210,122,.10);--teal-bg:rgba(212,175,55,.14);--teal-ink:#ecd27a;--primary:#d4af37;--primary-d:#9c7c1e;--primary-2:#f5e0a0;}
+html[data-th="gold"] header{background:linear-gradient(180deg, rgba(16,12,5,.98), rgba(10,8,5,.94));border-image:linear-gradient(90deg, transparent, rgba(236,210,122,.5), rgba(212,175,55,.4), transparent) 1}
+html[data-th="gold"] header #appTitle{background:linear-gradient(100deg, #fffbe8, #ecd27a 48%, #b8860b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="gold"] header .tagline{color:#93805f}
+html[data-th="gold"] .btn{background:linear-gradient(115deg, var(--primary-d), var(--primary) 46%, var(--primary-2) 130%);box-shadow:0 12px 28px -14px rgba(212,175,55,.75), 0 0 0 1px rgba(236,210,122,.18) inset}
+html[data-th="gold"] .btn.ghost{background:var(--ghost-bg);border:1px solid var(--line);box-shadow:none}
+html[data-th="gold"] #fab{background:linear-gradient(135deg, var(--primary), var(--primary-d) 55%, var(--primary-2));box-shadow:0 16px 32px -12px rgba(212,175,55,.75), 0 0 0 1px rgba(255,255,255,.14) inset}
+html[data-th="gold"] nav{border-color:var(--line)}
+html[data-th="gold"] nav button.on{background:linear-gradient(135deg, rgba(212,175,55,.92), rgba(156,124,30,.9) 55%, rgba(245,224,160,.8));box-shadow:0 10px 24px -10px rgba(212,175,55,.75)}
+html[data-th="gold"] .bar{background:var(--bar-bg)}
+html[data-th="gold"] .bar i{background:linear-gradient(90deg, var(--teal-ink), var(--primary) 55%, var(--primary-2))}
+html[data-th="gold"] .focuscard{background:linear-gradient(135deg, #120d05, #241a08 60%, #0e0b06) padding-box, linear-gradient(140deg, rgba(236,210,122,.55), rgba(212,175,55,.35)) border-box;color:var(--ink)}
+html[data-th="gold"] .brandhero{background:linear-gradient(135deg, rgba(212,175,55,.16), rgba(245,224,160,.07));border-color:rgba(236,210,122,.28)}
+html[data-th="gold"][data-theme="light"]{--bg:#faf4e4;--card:#ffffff;--ink:#3a2e0d;--muted:#8a7a4e;--line:rgba(58,46,13,.13);--line-soft:rgba(58,46,13,.08);--soft:#f7f0dd;--input-bg:#ffffff;--ghost-bg:#f3ead2;--ghost-hover:#eee1bf;--nav-bg:rgba(255,255,255,.97);--bar-bg:#eee2c2;--teal-bg:#f4e8c8;--teal-ink:#8a6508;--primary:#b8860b;--primary-d:#8a6508;--primary-2:#d4af37;}
+html[data-th="gold"][data-theme="light"] body{background:radial-gradient(900px 520px at 76% -10%, rgba(212,175,55,.16), transparent 60%), radial-gradient(700px 460px at 4% 6%, rgba(245,224,160,.12), transparent 58%), linear-gradient(180deg,#fefdf8,#f7efdc)}
+html[data-th="gold"][data-theme="light"] header{background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(250,250,252,.94));border-bottom:1px solid var(--line);border-image:none}
+html[data-th="gold"][data-theme="light"] header #appTitle{background:linear-gradient(100deg, #8a6508, #b8860b 55%, #d4af37);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="gold"][data-theme="light"] header .tagline{color:#8a6508}
+html[data-th="gold"][data-theme="light"] .card, html[data-th="gold"][data-theme="light"] .statcard, html[data-th="gold"][data-theme="light"] .subjcard{background:linear-gradient(180deg, #ffffff, #fdfefe) padding-box, linear-gradient(150deg, rgba(184,134,11,.4), rgba(212,175,55,.18) 45%, rgba(0,0,0,.04) 75%) border-box}
+html[data-th="gold"][data-theme="light"] .focuscard{background:linear-gradient(135deg,#fbf3df,#f5e7c2 60%,#faf6ea) padding-box, linear-gradient(140deg, rgba(184,134,11,.5), rgba(212,175,55,.35)) border-box;color:var(--ink)}
+html[data-th="gold"][data-theme="light"] .focuscard .fc-sub{color:#8a7a4e}
+html[data-th="gold"][data-theme="light"] .brandhero{background:linear-gradient(135deg, rgba(212,175,55,.15), rgba(245,224,160,.08));border-color:rgba(184,134,11,.3)}
+html[data-th="gold"][data-fx="full"] #skinfx{display:block}
+html[data-th="gold"] #skinfx i{position:absolute;width:5px;height:5px;background:#ecd27a;transform:rotate(45deg);box-shadow:0 0 8px 1px rgba(236,210,122,.7);animation:skTw 4s ease-in-out infinite}
+html[data-th="gold"][data-theme="light"] #skinfx i{background:#c9a227;box-shadow:0 0 6px 1px rgba(184,134,11,.45)}
+/* ---- desert ---- */
+html[data-th="desert"]{background:#120d09}
+html[data-th="desert"] body{background:radial-gradient(900px 520px at 72% -8%, rgba(217,154,91,.18), transparent 60%), radial-gradient(700px 480px at 6% 8%, rgba(157,184,154,.09), transparent 58%), linear-gradient(180deg,#1a130d 0%,#120d09 55%,#0b0806 100%)}
+html[data-th="desert"] body::before{background:radial-gradient(70% 38% at 72% 0%, rgba(217,154,91,.16), transparent 70%), radial-gradient(55% 34% at 6% 6%, rgba(157,184,154,.09), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(194,120,80,.08), transparent 70%)}
+html[data-th="desert"][data-fx="full"] body::before{background:radial-gradient(closest-side, rgba(217,154,91,.22), transparent 70%) 70% 14% / 60% 46% no-repeat, radial-gradient(closest-side, rgba(157,184,154,.10), transparent 70%) 6% 20% / 50% 40% no-repeat, radial-gradient(closest-side, rgba(194,120,80,.10), transparent 70%) 90% 88% / 56% 40% no-repeat}
+html[data-th="desert"]{--bg:#120d09;--card:#1f1710;--ink:#f5ede2;--muted:#a49381;--line:rgba(232,196,154,.13);--line-soft:rgba(232,196,154,.06);--soft:rgba(232,196,154,.04);--input-bg:rgba(20,13,7,.9);--ghost-bg:rgba(232,196,154,.06);--ghost-hover:rgba(232,196,154,.11);--nav-bg:rgba(22,15,9,.96);--bar-bg:rgba(232,196,154,.10);--teal-bg:rgba(217,154,91,.15);--teal-ink:#e8c49a;--primary:#d99a5b;--primary-d:#b06f3a;--primary-2:#9db89a;}
+html[data-th="desert"] header{background:linear-gradient(180deg, rgba(22,15,9,.98), rgba(18,13,9,.94));border-image:linear-gradient(90deg, transparent, rgba(232,196,154,.45), rgba(157,184,154,.3), transparent) 1}
+html[data-th="desert"] header #appTitle{background:linear-gradient(100deg, #fdf6ec, #e8c49a 48%, #c98a4e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="desert"] header .tagline{color:#8f7c66}
+html[data-th="desert"] .btn{background:linear-gradient(115deg, var(--primary-d), var(--primary) 46%, var(--primary-2) 130%);box-shadow:0 12px 28px -14px rgba(217,154,91,.75), 0 0 0 1px rgba(232,196,154,.16) inset}
+html[data-th="desert"] .btn.ghost{background:var(--ghost-bg);border:1px solid var(--line);box-shadow:none}
+html[data-th="desert"] #fab{background:linear-gradient(135deg, var(--primary), var(--primary-d) 55%, var(--primary-2));box-shadow:0 16px 32px -12px rgba(217,154,91,.75), 0 0 0 1px rgba(255,255,255,.14) inset}
+html[data-th="desert"] nav{border-color:var(--line)}
+html[data-th="desert"] nav button.on{background:linear-gradient(135deg, rgba(217,154,91,.92), rgba(176,111,58,.9) 55%, rgba(157,184,154,.75));box-shadow:0 10px 24px -10px rgba(217,154,91,.75)}
+html[data-th="desert"] .bar{background:var(--bar-bg)}
+html[data-th="desert"] .bar i{background:linear-gradient(90deg, var(--teal-ink), var(--primary) 55%, var(--primary-2))}
+html[data-th="desert"] .focuscard{background:linear-gradient(135deg, #181008, #2c1d0f 60%, #140f09) padding-box, linear-gradient(140deg, rgba(232,196,154,.5), rgba(157,184,154,.3)) border-box;color:var(--ink)}
+html[data-th="desert"] .brandhero{background:linear-gradient(135deg, rgba(217,154,91,.16), rgba(157,184,154,.08));border-color:rgba(232,196,154,.25)}
+html[data-th="desert"][data-theme="light"]{--bg:#f7efe3;--card:#ffffff;--ink:#3b2b18;--muted:#8d7a5e;--line:rgba(59,43,24,.13);--line-soft:rgba(59,43,24,.08);--soft:#f6eee0;--input-bg:#ffffff;--ghost-bg:#f1e6d3;--ghost-hover:#ebdcc2;--nav-bg:rgba(255,255,255,.97);--bar-bg:#ecdfc8;--teal-bg:#f3e4cd;--teal-ink:#8f5527;--primary:#b06f3a;--primary-d:#8f5527;--primary-2:#7d9c7a;}
+html[data-th="desert"][data-theme="light"] body{background:radial-gradient(900px 520px at 76% -10%, rgba(217,154,91,.15), transparent 60%), radial-gradient(700px 460px at 4% 6%, rgba(157,184,154,.10), transparent 58%), linear-gradient(180deg,#fdfaf4,#f5ecdd)}
+html[data-th="desert"][data-theme="light"] header{background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(250,250,252,.94));border-bottom:1px solid var(--line);border-image:none}
+html[data-th="desert"][data-theme="light"] header #appTitle{background:linear-gradient(100deg, #8f5527, #b06f3a 55%, #7d9c7a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="desert"][data-theme="light"] header .tagline{color:#8f5527}
+html[data-th="desert"][data-theme="light"] .card, html[data-th="desert"][data-theme="light"] .statcard, html[data-th="desert"][data-theme="light"] .subjcard{background:linear-gradient(180deg, #ffffff, #fdfefe) padding-box, linear-gradient(150deg, rgba(176,111,58,.38), rgba(157,184,154,.16) 45%, rgba(0,0,0,.04) 75%) border-box}
+html[data-th="desert"][data-theme="light"] .focuscard{background:linear-gradient(135deg,#faf1e2,#f3e2c8 60%,#eef0e4) padding-box, linear-gradient(140deg, rgba(176,111,58,.45), rgba(125,156,122,.3)) border-box;color:var(--ink)}
+html[data-th="desert"][data-theme="light"] .focuscard .fc-sub{color:#8d7a5e}
+html[data-th="desert"][data-theme="light"] .brandhero{background:linear-gradient(135deg, rgba(217,154,91,.14), rgba(157,184,154,.08));border-color:rgba(176,111,58,.28)}
+html[data-th="desert"][data-fx="full"] #skinfx{display:block}
+html[data-th="desert"] #skinfx i{position:absolute;bottom:-3vh;width:5px;height:5px;border-radius:50%;background:rgba(232,196,154,.5);animation:skDust 13s linear infinite}
+html[data-th="desert"][data-theme="light"] #skinfx i{background:rgba(176,111,58,.4)}
+#skinfx i:nth-child(1){left:8%;top:18%;animation-delay:0.0s}
+#skinfx i:nth-child(2){left:22%;top:64%;animation-delay:0.5s}
+#skinfx i:nth-child(3){left:38%;top:32%;animation-delay:0.9s}
+#skinfx i:nth-child(4){left:55%;top:74%;animation-delay:1.4s}
+#skinfx i:nth-child(5){left:68%;top:22%;animation-delay:1.8s}
+#skinfx i:nth-child(6){left:80%;top:55%;animation-delay:2.2s}
+#skinfx i:nth-child(7){left:90%;top:36%;animation-delay:2.7s}
+#skinfx i:nth-child(8){left:47%;top:12%;animation-delay:3.1s}
+html[data-th="sakura"] #skinfx i:nth-child(1){left:6%;animation-delay:0.0s;animation-duration:9s}
+html[data-th="sakura"] #skinfx i:nth-child(2){left:20%;animation-delay:1.4s;animation-duration:10s}
+html[data-th="sakura"] #skinfx i:nth-child(3){left:36%;animation-delay:2.8s;animation-duration:11s}
+html[data-th="sakura"] #skinfx i:nth-child(4){left:52%;animation-delay:4.2s;animation-duration:12s}
+html[data-th="sakura"] #skinfx i:nth-child(5){left:66%;animation-delay:5.6s;animation-duration:9s}
+html[data-th="sakura"] #skinfx i:nth-child(6){left:78%;animation-delay:7.0s;animation-duration:10s}
+html[data-th="sakura"] #skinfx i:nth-child(7){left:88%;animation-delay:8.4s;animation-duration:11s}
+html[data-th="sakura"] #skinfx i:nth-child(8){left:44%;animation-delay:9.8s;animation-duration:12s}
+html[data-th="desert"] #skinfx i:nth-child(1){top:auto;left:6%;animation-delay:0.0s;animation-duration:11s}
+html[data-th="desert"] #skinfx i:nth-child(2){top:auto;left:20%;animation-delay:1.7s;animation-duration:12s}
+html[data-th="desert"] #skinfx i:nth-child(3){top:auto;left:36%;animation-delay:3.4s;animation-duration:13s}
+html[data-th="desert"] #skinfx i:nth-child(4){top:auto;left:52%;animation-delay:5.1s;animation-duration:14s}
+html[data-th="desert"] #skinfx i:nth-child(5){top:auto;left:66%;animation-delay:6.8s;animation-duration:11s}
+html[data-th="desert"] #skinfx i:nth-child(6){top:auto;left:78%;animation-delay:8.5s;animation-duration:12s}
+html[data-th="desert"] #skinfx i:nth-child(7){top:auto;left:88%;animation-delay:10.2s;animation-duration:13s}
+html[data-th="desert"] #skinfx i:nth-child(8){top:auto;left:44%;animation-delay:11.9s;animation-duration:14s}
+</style>
 </head>
 <body>
 <header>
@@ -1220,6 +1404,7 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 <button id="fab" type="button" data-act="fabAdd" title="+" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="overlays"></div>
 <div id="toast"></div>
+<div id="skinfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <script>
 // v17: install the service worker so the app opens offline after the first
 // visit. All paths are relative so the site works from any subpath (/app/).
@@ -4684,6 +4869,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     subjects: [], savedAt: 0,
     focusLog: [],    // [{id, taskId, subjectId, date:'YYYY-MM-DD', minutes, at}]
     theme: 'dark',   // 'dark' (default) or 'light'
+    skin: 'senny',   // v41.5: store theme id ('senny' = default Noir Luxe)
     pace: { study: 60, solve: 20 }, // v13: the student's own minutes per lecture study / per question set
     motivIdx: -1, motivDate: '', // v13: which encouragement line showed, and on which day
     leaderboard: { on: true, showName: false, v32: 1 }, // v17: weekly leaderboard; v20: showName; v32: on for everyone
@@ -4725,6 +4911,19 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       }
     }
   } catch (e) { state = empty(); }
+  /* v41.5: the five store themes. 1000 stars each, approved by Ahmed (2:49 voice note).
+     Rules already price theme_* at 1000 (FIRESTORE_RULES v41.2 itemPrice), so no rules change. */
+  const SKINS41 = {
+    senny:    { em: '🦷', ar: 'سِنّي (دارك / لايت)', en: 'Senny (Dark / Light)', free: true },
+    midnight: { em: '🌙', ar: 'مذاكرة نص الليل', en: 'Midnight Study' },
+    sakura:   { em: '🌸', ar: 'ساكورا', en: 'Sakura' },
+    retro:    { em: '🕹️', ar: 'ريترو تيرمينال', en: 'Retro Terminal' },
+    gold:     { em: '🏅', ar: 'الجرّاح الذهبي', en: 'Gold Surgeon' },
+    desert:   { em: '🏜️', ar: 'رمال الصحراء', en: 'Desert Sand' },
+  };
+  const SKIN41_PRICE = 1000;
+  const skinName = (id) => SKINS41[id][state.lang === 'en' ? 'en' : 'ar'];
+
   function normalizeState() {
     if (!state.profile) state.profile = { name: '', year: null, onboarded: false };
     if (state.profile.onboarded && !state.profile.uni) state.profile.uni = 'cu'; // v41: existing students are Cairo University
@@ -4764,6 +4963,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     });
     if (state.overrides) delete state.overrides; // the manual per-date cap was removed
     if (state.theme !== 'light') state.theme = 'dark';
+    if (!SKINS41[state.skin]) state.skin = 'senny';
     // v10 -> v11: the per-student Google Sheet link was replaced by the
     // lectures-N.csv file shipped with the app; keep the old counters.
     if (state.batchSheet && typeof state.batchSheet === 'object') {
@@ -6678,9 +6878,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: 5 سمات لشكل التطبيق في المتجر: غيّر شكل سِنّي كله بـ 1000 نجمة للسمة.',
         'جديد: تاب "الألعاب": سودوكو، ووقت لعب بتكسبه من مذاكرتك.',
         'جديد: النجوم والمتجر: اكسب نجوم من المذاكرة وافتح بيها 15 شخصية جديدة.',
-        'جديد: لوحة الشطار بقت لكل جامعة وسنة لوحدها: بتنافس دفعتك بس.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -6813,9 +7013,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: 5 app themes in the store: restyle all of Senny for 1000 stars each.',
         'New: a Games tab with Sudoku, and play time you earn by studying.',
         'New: stars and the Store: earn stars from studying and unlock 15 new characters.',
-        'New: the leaderboard is now per university and year: you compete with your own batch only.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -8559,6 +8759,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     document.documentElement.dir = l.dir;
     document.documentElement.dataset.theme = state.theme === 'light' ? 'light' : '';
     document.documentElement.dataset.fx = fxMode(); // v37.1
+    document.documentElement.dataset.th = (state.skin && SKINS41[state.skin]) ? state.skin : 'senny'; // v41.5
     $('appTitle').textContent = l.appTitle;
     $('appTag').textContent = l.appTag;
     fitBrand();
@@ -8695,7 +8896,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
 
     if (a === 'lang') { state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); }
-    if (a === 'theme') { state.theme = state.theme === 'light' ? 'dark' : 'light'; save({ local: true }); return render(); }
+      if (a === 'theme') { state.theme = state.theme === 'light' ? 'dark' : 'light'; save({ local: true }); return render(); }
+      if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; save({ local: true }); } return render(); } // v41.5
+      if (a === 'thBuy') { // v41.5
+        const v = t.dataset.v;
+        const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
+        if (ST40.buyTheme(v)) { state.skin = v; save({ local: true }); toast(TT.done); }
+        else toast(TT.thLockedGo(SKIN41_PRICE));
+        return render();
+      }
     if (a === 'openProfile') { profSettings = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
     if (a === 'backFromProfile') { profSettings = false; tab = prevTab || 'day'; return render(); }
     if (a === 'openSettings') { profSettings = true; return render(); }
@@ -9429,7 +9638,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       storeBtn: '🛍️ المتجر', storeSub: 'شخصيات جديدة بنجومك. الثيمات جاية واحدة واحدة.',
       subjSoon: '📚 ألعاب المواد', soon: 'قريبًا', soonSub: 'ألعاب على منهجك ومحاضراتك لسه بنجهزها.',
       ecoT: 'إزاي تكسب وتصرف نجوم؟',
-      eco: [['فوكس (مذاكرة)', '1 نجمة / دقيقة'], ['جلسة كاملة 25 / 50 د', '+5 / +10'], ['الحد اليومي للفوكس والبونص', '300 نجمة'], ['ليدربورد أسبوعي 1/2/3', '500 / 250 / 125'], ['ليدربورد من 4 لـ 10', '50'], ['أول حل لكل مستوى سودوكو', '25 / 50 / 125 / 250 / 500'], ['نظرة سريعة في السودوكو', 'مجانية مرة في اليوم، بعدين 50'], ['تلميحات السودوكو', '3 مجانية، بعدين 25 / 50 / 100 / 200 / 400'], ['كل شخصية', '500 نجمة'], ['شخصيات بريميوم المتحركة', '1000 نجمة']],
+      eco: [['فوكس (مذاكرة)', '1 نجمة / دقيقة'], ['جلسة كاملة 25 / 50 د', '+5 / +10'], ['الحد اليومي للفوكس والبونص', '300 نجمة'], ['ليدربورد أسبوعي 1/2/3', '500 / 250 / 125'], ['ليدربورد من 4 لـ 10', '50'], ['أول حل لكل مستوى سودوكو', '25 / 50 / 125 / 250 / 500'], ['نظرة سريعة في السودوكو', 'مجانية مرة في اليوم، بعدين 50'], ['تلميحات السودوكو', '3 مجانية، بعدين 25 / 50 / 100 / 200 / 400'], ['كل شخصية', '500 نجمة'], ['شخصيات بريميوم المتحركة', '1000 نجمة'], ['كل سمة من سمات التطبيق', '1000 نجمة']],
       lbNote: 'جوايز الليدربورد الأسبوعية بتتضاف بعد إقفال الأسبوع.',
       storeT: '🛍️ متجر النجوم', charsT: 'الشخصيات', themesT: 'الثيمات',
       classicFree: 'شخصيات سِنّي الحالية (25) ببلاش زي ما هي من البروفايل.',
@@ -9454,7 +9663,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       howBody: '<p class="hbHint">💡 التلميح: بيكتب رقم صح في الخانة المحددة. 3 مجانية في اليوم، بعدين 25 / 50 / 100 / 200 / 400 نجمة.</p>' +
         '<p class="hbGoal">الهدف: تملا كل الخانات الفاضية بأرقام من <b>1 لـ 9</b> من غير تكرار في الصف أو العمود أو المربع الصغير (3×3).</p>',
       profThemes: 'الثيمات', profThemesSub: 'الثيمات المتاحة عندك دلوقتي. ثيمات جديدة هتنزل في المتجر واحدة واحدة.',
-      profStore: 'افتح المتجر', lockedGo: (n) => 'الشخصية دي مقفولة. افتحها من المتجر بـ ' + n + ' نجمة.',
+      profStore: 'افتح المتجر', lockedGo: (n) => 'الشخصية دي مقفولة. افتحها من المتجر بـ ' + n + ' نجمة.', thLockedGo: (n) => 'السمة دي مقفولة. افتحها بـ ' + n + ' نجمة.',
       tabStore: 'المتجر', guestStars: 'النجوم بتتحفظ على الجهاز ده بس. اعمل حساب بإيميل عشان تتزامن على كل أجهزتك.',
       tabSud: 'سودوكو', tabSubj: 'ألعاب المواد',
       frStarsLbl: 'ظهور رصيد نجومك للأصدقاء', frStarsOn: 'ظاهر', frStarsOff: 'مخفي',
@@ -9473,7 +9682,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     storeBtn: '🛍️ Store', storeSub: 'New characters for your stars. Themes land one by one.',
     subjSoon: '📚 Subject games', soon: 'Soon', soonSub: 'Games built on your subjects and lectures are on the way.',
     ecoT: 'How do you earn and spend stars?',
-    eco: [['Focus (studying)', '1 star / minute'], ['Full 25 / 50 min session', '+5 / +10'], ['Daily focus + bonus limit', '300 stars'], ['Weekly leaderboard 1st/2nd/3rd', '500 / 250 / 125'], ['Leaderboard ranks 4 to 10', '50'], ['First finish per Sudoku level', '25 / 50 / 125 / 250 / 500'], ['Sudoku quick peek', '1 free a day, then 50'], ['Sudoku hints', '3 free, then 25 / 50 / 100 / 200 / 400'], ['Each character', '500 stars'], ['Animated premium characters', '1000 stars']],
+    eco: [['Focus (studying)', '1 star / minute'], ['Full 25 / 50 min session', '+5 / +10'], ['Daily focus + bonus limit', '300 stars'], ['Weekly leaderboard 1st/2nd/3rd', '500 / 250 / 125'], ['Leaderboard ranks 4 to 10', '50'], ['First finish per Sudoku level', '25 / 50 / 125 / 250 / 500'], ['Sudoku quick peek', '1 free a day, then 50'], ['Sudoku hints', '3 free, then 25 / 50 / 100 / 200 / 400'], ['Each character', '500 stars'], ['Animated premium characters', '1000 stars'], ['Each app theme', '1000 stars']],
     lbNote: 'Weekly leaderboard prizes are added after the week closes.',
     storeT: '🛍️ Stars store', charsT: 'Characters', themesT: 'Themes',
     classicFree: 'The current 25 Senny characters stay free, from your profile.',
@@ -9498,7 +9707,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     howBody: '<p class="hbHint">💡 Hint: writes a correct number in the selected cell. 3 free a day, then 25 / 50 / 100 / 200 / 400 stars.</p>' +
       '<p class="hbGoal">Goal: fill every empty cell with a number from <b>1 to 9</b> with no repeats in the row, column or small box (3×3).</p>',
     profThemes: 'Themes', profThemesSub: 'The themes available to you now. New themes land in the Store one by one.',
-    profStore: 'Open the Store', lockedGo: (n) => 'This character is locked. Unlock it in the Store for ' + n + ' stars.',
+    profStore: 'Open the Store', lockedGo: (n) => 'This character is locked. Unlock it in the Store for ' + n + ' stars.', thLockedGo: (n) => 'This theme is locked. Unlock it for ' + n + ' stars.',
     tabStore: 'Store', guestStars: 'Stars are saved on this device only. Make an email account to sync them across devices.',
     tabSud: 'Sudoku', tabSubj: 'Subject games',
     frStarsLbl: 'Show your star balance to friends', frStarsOn: 'Shown', frStarsOff: 'Hidden',
@@ -9533,6 +9742,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       roll(); if (ownsChar(id)) return true;
       if (!spend(shopPriceOf(id))) return false;
       S.owned.push('char_' + id); persist(); return true;
+    }
+    const ownsTheme = (id) => S.owned.indexOf('theme_' + id) >= 0; // v41.5
+    function buyTheme(id) { // v41.5: 1000 stars, same protections as characters
+      roll(); if (!SKINS41[id] || SKINS41[id].free || ownsTheme(id)) return true;
+      if (!spend(SKIN41_PRICE)) return false;
+      S.owned.push('theme_' + id); persist(); return true;
     }
     const hintCost = (n) => n <= 3 ? 0 : S40_HINT_PAID[Math.min(n - 4, 4)];
     function useHint() { // one hint; free for the first 3 of the day, then priced
@@ -9609,7 +9824,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     // with the previous account's wallet.
     async function flush() { if (!canCloud()) return; clearTimeout(pushT); pushT = null; await push(); }
     function reset() { S = fresh(); pullDone = false; clearTimeout(pushT); pushT = null; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
-    return { bal, earn, spend, claimSudoku, ownsChar, buyChar, useHint, hintsFreeLeft, nextHintCost,
+    return { bal, earn, spend, claimSudoku, ownsChar, buyChar, ownsTheme, buyTheme, useHint, hintsFreeLeft, nextHintCost,
       peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S };
   })();
   /* v40: play-time budget. 5 fresh minutes every hour (do not pile up) plus 5 minutes per real
@@ -9725,8 +9940,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
     h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button></div>`;
     if (g40.storeTab === 't') {
-      h += `<div class="card"><div class="row" style="align-items:center"><span style="font-size:26px">🦷</span><span class="grow"><b>${esc(T.themeCur)}</b><div class="muted sml">${esc(T.themeCurD)}</div></span><span class="ownedpill">${esc(T.equipped)}</span></div></div>`;
-      h += `<div class="card"><div class="row" style="align-items:center"><span style="font-size:26px">🎨</span><span class="grow"><b>${esc(T.soon)}</b><div class="muted sml">${esc(T.themeCurD)}</div></span></div></div>`;
+      h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml()}</div>`;
       return h;
     }
     const tileHtml = (c) => {
@@ -9772,11 +9986,23 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       return `<button class="avpick shop${on ? ' on' : ''}" data-act="pickShopAv" data-v="${c.id}" title="${c.id}">${ShopArt.art(c.id)}${owned ? '' : '<span class="avlock">🔒</span>'}</button>`;
     }).join('');
   }
+  function themeRowsHtml() { // v41.5: the theme picker rows (default + 5 store themes)
+    const T = T40[state.lang === 'en' ? 'en' : 'ar'];
+    const cur = SKINS41[state.skin] ? state.skin : 'senny';
+    return Object.keys(SKINS41).map((id) => {
+      const k = SKINS41[id], on = cur === id;
+      const owned = k.free || ST40.ownsTheme(id);
+      const right = on ? `<span class="ownedpill">${esc(T.equipped)}</span>`
+        : owned ? `<button class="btn ghost sm" data-act="thEq" data-v="${id}">${esc(T.equip)}</button>`
+        : `<button class="btn ghost sm" data-act="thBuy" data-v="${id}">🔒 ${SKIN41_PRICE} ⭐</button>`;
+      return `<div class="row" style="margin-top:8px;align-items:center"><span style="font-size:22px">${k.em}</span><span class="grow"><b>${esc(skinName(id))}</b></span>${right}</div>`;
+    }).join('');
+  }
   function profileThemesHtml() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     return `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.profThemesSub)}</div>
-      <div class="row" style="margin-top:8px;align-items:center"><span class="grow"><b>${esc(T.themeCur)}</b></span><span class="ownedpill">${esc(T.equipped)}</span></div>
+      ${themeRowsHtml()}
       <div class="row" style="margin-top:10px"><button class="btn ghost sm grow" data-act="gStore">🛍️ ${esc(T.profStore)}</button></div></div>`;
   }
   /* v40: Sudoku 9x9. Own overlay container (#sd40) so the app's render() never wipes it.
