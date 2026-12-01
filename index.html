@@ -3936,6 +3936,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       curTitle: 'مواد فرقتك الرسمية',
       curSub: 'من دليل الكلية الرسمي 2025 · ضيف المادة وبعدين حدد امتحانها ومهامها بنفسك',
       addCurBtn: 'ضيف',
+      customSubjT: 'ضيف مادة بنفسك', customSubjPh: 'اسم المادة', customSubjBtn: 'إضافة',
+      customSubjNeed: 'اكتب اسم المادة الأول', customSubjDone: 'اتضافت ✅',
+      customSubjWhy: 'القوائم الجاهزة متوفرة لطب أسنان جامعة القاهرة بس لسه. ضيف موادك بنفسك من هنا، وبعدها حدد امتحاناتها ومهامها عادي.',
       loadCurBtn: 'حمّل مواد فرقتك',
       curAllAdded: 'كل مواد فرقتك اتضافت ✅',
       topicsTitle: 'عناوين مقترحة من المنهج المعتاد (تقديري، مش رسمي):',
@@ -4146,7 +4149,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       tour: [
         ['يومي', 'هنا يومك: جدول النهارده، وزرار "ابدأ المذاكرة" بيفتحلك اللي في خطتك. لما تخلص حاجة بتنزل في "خلصت النهارده". وتحت "ايه الجديد؟" لينك انستجرام وقناة التحديثات.'],
         ['الجدول', 'ابني جدولك: دوس على أي وقت فاضي واختار مادة وتاسك، أو دوس "اقترح جدول تلقائي". وتقدر تعدل أي بلوك بالقلم، وتعدّل فترات الكلية والغدا بزرار ✎ من الملف الشخصي.'],
-        ['المواد', 'مواد سنتك جاهزة. دوس على مادة تفتحلك شاشتها وضيف امتحانها ومحاضراتها. المحاضرة القديمة فيها "خلصتها الأسبوع دا" و"كنت مخلصها" عشان لوحة الشطار تبقى عادلة. والـ X بيقفل المادة بس، والحذف زرار أحمر تحت.'],
+        ['المواد', 'مواد سنتك جاهزة. دوس على مادة تفتحلك شاشتها وضيف امتحانها ومحاضراتها. المحاضرة القديمة فيها "خلصتها الأسبوع دا" و"كنت مخلصها" عشان لوحة الشطار تبقى عادلة. والـ X بيقفل المادة بس، والحذف زرار أحمر تحت. ومش في قايمة كليتك؟ ضيف أي مادة بنفسك من كارت "ضيف مادة بنفسك" في نفس التاب.'],
         ['الامتحانات', 'مواعيد الامتحانات والعد التنازلي. كل ما الامتحان يقرب الخطة بتركز على المحاضرات اللي لسه مخلصتهاش.'],
         ['البروفايل', 'اسمك وأيامك وتطورك متقسمين وراء بعض. وزرار ⚙ الإعدادات فيه التذكير والمؤثرات والأفتار الصغير ومحاضرات الدفعة والشرح. والأصدقاء ولوحة الشطار في تاب الأصدقاء.'],
       ],
@@ -4437,6 +4440,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       curTitle: 'Your official year subjects',
       curSub: 'From the official 2025 student guide - add a subject, then set its exam and tasks yourself',
       addCurBtn: 'Add',
+      customSubjT: 'Add your own subject', customSubjPh: 'Subject name', customSubjBtn: 'Add',
+      customSubjNeed: 'Type the subject name first', customSubjDone: 'Added ✅',
+      customSubjWhy: 'Ready-made lists are available for Cairo University Dentistry only for now. Add your subjects yourself here, then set their exams and tasks as usual.',
       loadCurBtn: 'Load my year subjects',
       curAllAdded: 'All your year subjects are added ✅',
       topicsTitle: 'Suggested topics from the standard syllabus (estimated, not official):',
@@ -4647,7 +4653,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       tour: [
         ['My Day', 'Your day: today\'s schedule, and "Start studying" opens what is on your plan. When you finish something it moves to "Done today". "What\'s new?" links to Instagram and the updates channel.'],
         ['Schedule', 'Build your schedule: tap a free time, pick a subject and a task, or tap "Suggest a schedule". You can edit any block with the pencil, and change your college and lunch blocks with the ✎ button in Profile.'],
-        ['Subjects', 'Your year\'s subjects are ready. Tap one to open its own screen and add its exam and lectures. An older lecture has "Finished this week" and "Already finished before" so the leaderboard stays fair. The X only closes the subject, and delete is the red button at the bottom.'],
+        ['Subjects', 'Your year\'s subjects are ready. Tap one to open its own screen and add its exam and lectures. An older lecture has "Finished this week" and "Already finished before" so the leaderboard stays fair. The X only closes the subject, and delete is the red button at the bottom. Not in the list for your college? Add any subject yourself from the "Add your own subject" card in the same tab.'],
         ['Exams', 'Exam dates and countdowns. As an exam gets closer the plan focuses on the lectures you have not finished.'],
         ['Profile', 'Your details, your day and your progress are grouped. The ⚙ Settings button holds the reminder, effects, little mascot, class lectures and the guide. Friends and the leaderboard are in the Friends tab.'],
       ],
@@ -5328,7 +5334,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   async function pushCloud() {
-    if (!session || !fbDb || !canSync()) return;
+    // v41.9: never sync before onboarding completes. A pre-onboarding push stores
+    // profile.uni/year as null, and the v41 pick-once rules then reject every later
+    // update (null is not a value you may change) - wedging the account's cloud sync
+    // and its leaderboard writes for good.
+    if (!session || !fbDb || !canSync() || !state.profile.onboarded) return;
     const at = Date.now();
     try {
       await fbDb.collection('planner_states').doc(session.uid).set({ state, updatedAt: at });
@@ -6902,9 +6912,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: طلبة أي جامعة أو كلية تقدر تضيف موادها بنفسها من تاب المواد، مش بس طب أسنان القاهرة.',
         'جديد: 5 ثيمات لشكل التطبيق في المتجر، كل ثيم بـ 1000 نجمة: عاين قبل ما تشتري، والشراء بيسألك تتأكد الأول.',
         'تحسين: لو النت قطع أو المزامنة وقفت، رصيد نجومك بيلحق نفسه لوحده خطوة خطوة، حتى تلميحات سودوكو، ومفيش حاجة بتضيع.',
-        'جديد: تاب "الألعاب": سودوكو، ووقت لعب بتكسبه من مذاكرتك.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -7045,9 +7055,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: students from ANY university or faculty can add their own subjects from the Subjects tab - not just Cairo dentistry.',
         'New: 5 app themes in the Store, 1000 stars each: preview before you buy, and every purchase asks for confirmation first.',
         'Improved: if syncing stops or your connection drops, your star wallet catches itself up step by step, Sudoku hints included - nothing is lost.',
-        'New: a Games tab with Sudoku, and play time you earn by studying.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -7587,6 +7597,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       });
       if (missing.length > 1) h += `<div style="margin-top:10px"><button class="btn ghost" data-act="loadCur">${esc(L().loadCurBtn)}</button></div>`;
       h += '</div>';
+    }
+    // v41.9: everyone can add their own subjects - the ready-made lists are Cairo University
+    // dentistry only, so students of any other college were stuck with no way to add a subject.
+    if (!inSub) {
+      h += `<div class="card"><b>${esc(L().customSubjT)}</b>
+        ${curForYear().length ? '' : `<div class="muted" style="margin-top:4px">${esc(L().customSubjWhy)}</div>`}
+        <div class="row" style="margin-top:8px"><input id="csName" class="grow" placeholder="${esc(L().customSubjPh)}" maxlength="60">
+        <button class="btn" data-act="addCustomSubj">${esc(L().customSubjBtn)}</button></div></div>`;
     }
 
     // v14: subjects show as big square cards side by side; a tap opens the full panel below
@@ -9001,6 +9019,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       focusRun = null; focusOpen = false; persistFocus(); return render();
     }
     if (a === 'addCur') { addFromCur(t.dataset.code); return; }
+    if (a === 'addCustomSubj') { // v41.9: any university can add its own subjects
+      const nm = (($('csName') || {}).value || '').trim();
+      if (!nm) return alert(L().customSubjNeed);
+      state.subjects.push({ id: uid(), name: nm, code: '', icon: '', exam: null, tasks: [] });
+      save(); toast(L().customSubjDone); return render();
+    }
     if (a === 'loadCur') { loadCur(); return; }
     if (a === 'mascotFreq') { setMascotFreq(+t.dataset.m); return render(); }
     if (a === 'mascotTry') { mascotShow(true); return; }
