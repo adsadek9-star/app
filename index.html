@@ -3109,9 +3109,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   //   + 1 point per finished task, at most 10 a day.
   // Scores are computed on the device, so they can be faked: they are for friendly
   // competition. Any prize needs the winners to be checked by hand.
-  const MIN_SESSION = 10, DAY_TIME_CAP = 480, DAY_TASK_CAP = 10;
-  // v34: task points. 10 points per finished task, with no daily cap (Ahmed decided).
-  // Study points keep their daily cap (DAY_TIME_CAP).
+  const MIN_SESSION = 10, DAY_TIME_CAP = 480, DAY_TASK_CAP = 5; // v41: 5 finished tasks a day count
+  // v34: task points, 10 points per finished task. v41: at most DAY_TASK_CAP (5) tasks
+  // a day count. Study points keep their daily cap (DAY_TIME_CAP).
   const TASK_PTS = 10;
   function validMin(f) {
     if (!f) return 0;
@@ -3133,7 +3133,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   function dayTaskMap(state) {
     const per = {};
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
-      if (t && t.ptsAt) per[t.ptsAt] = (per[t.ptsAt] || 0) + 1;
+      if (t && t.ptsAt) per[t.ptsAt] = Math.min(DAY_TASK_CAP, (per[t.ptsAt] || 0) + 1); // v41: daily cap
     }));
     return per;
   }
@@ -3641,15 +3641,27 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // v13: year lock. Only these years can be picked; everyone on another year
   // is moved back to onboarding (their data stays) until their year opens.
   // Unlock everything by changing this one line to [1, 2, 3, 4, 5, 6].
-  const OPEN_YEARS = [2];
+  const OPEN_YEARS = [1, 2, 3, 4, 5, 6]; // v41: all years open; every batch gets its own board
   // v16: link for the suggestions/problems button in the footer. Fill it once and
   // the button appears; while empty the button stays hidden.
   const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe-vw4bKoJhjmiKdfTwF7dNVwyBw75vbFuaz5v48YLd9exg0w/viewform?usp=publish-editor';
+  // v41: the app's Instagram account, shown as a small follow link in the footer.
+  const INSTAGRAM_URL = 'https://www.instagram.com/senny.app';
 
   /* ---- Backend config (public web client values, safe to ship in the page) ---- */
   const FIREBASE_CONFIG = { apiKey: 'AIzaSyCoAn_ZO-wNV0qWzkQDHJ2ZmxXzkD0tSss', authDomain: 'dental-student-planner.firebaseapp.com', projectId: 'dental-student-planner', appId: '1:152191158765:web:9fb371c66fb6d403a23fe4' };
 
   const UNI = { ar: 'طب أسنان القصر العيني - جامعة القاهرة', en: 'Qasr Al-Ainy Dentistry, Cairo University' };
+  // v41: universities. 'cu' = Cairo University, 'other' = every other student (they share one
+  // board per year). Ahmed adds named universities in the Firebase console by editing the
+  // config/universities doc ({names: {id: {ar, en}}}); no redeploy needed, and "Other"
+  // students can then move to a named university once (the Firestore rules enforce it).
+  const UNIS_BASE = [
+    { id: 'cu', ar: 'جامعة القاهرة', en: 'Cairo University' },
+    { id: 'other', ar: 'جامعة أخرى', en: 'Other university' },
+  ];
+  let unisExtra = []; // named universities from config/universities, filled at boot
+  try { unisExtra = JSON.parse(localStorage.getItem('sn.unis.v1') || '[]') || []; } catch (e) { /* ignore */ }
 
   const I18N = {
     ar: {
@@ -3745,12 +3757,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       doneNew: 'خلصتها', doneWeek: 'خلصتها الأسبوع دا', doneBefore: 'كنت مخلصها',
       doneTodayTitle: 'خلصتها النهارده 💪',
       undoBtn: 'رجّعها',
-      footNote: 'ده مش موقع رسمي، اتعمل بس للمساعدة والتسهيل على الطلاب',
+      footNote: 'ده مش موقع رسمي، اتعمل بس للمساعدة والتسهيل على الطلاب. تطبيق مستقل، غير تابع لأي جامعة أو كلية.',
       footSuggest: 'عندك اقتراح أو مشكلة؟ قولنا', subjBack: 'كل المواد', delSubjBtn: 'حذف المادة',
       avSec: 'الأفتار بتاعك',
       avSub: 'اختار الشكل اللي يمثلك، هيظهر في البروفايل ولوحة الشطار',
       lbTitle: 'لوحة الشطار',
-      lbSub: 'ترتيب أسبوعي لكل الطلبة. اللوحة شغالة للكل، وكل واحد يختار يظهر باسمه أو «طالب مجهول». النقط: دقيقة تركيز = نقطة، ومهمة خلصتها = 10 نقط. النقط بتتصفّر مع بداية كل أسبوع.',
+      lbSub: 'ترتيب أسبوعي بين دفعتك (نفس الجامعة ونفس السنة). اللوحة شغالة للكل، وكل واحد يختار يظهر باسمه أو «طالب مجهول». النقط: دقيقة تركيز = نقطة، ومهمة خلصتها = 10 نقط (بحد أقصى 5 مهام في اليوم). النقط بتتصفّر مع بداية كل أسبوع.',
       lbReset: 'الأسبوع بيبدأ السبت، والنقط بتتصفّر نص ليل القاهرة.',
       lbNameLbl: 'اسمك على اللوحة',
       lbNameOnHint: 'أول اسم من بروفايلك ظاهر على اللوحة. تقدر تخفيه في أي وقت.',
@@ -3913,7 +3925,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       unShareText: (u) => 'ضيفني على سِنّي، اسم المستخدم: ' + u,
 
       ptsTitle: 'نقطك', ptsWeek: (m, s, t, p) => 'الأسبوع ده: ' + m + ' دقيقة مذاكرة · ' + s + ' نقطة مذاكرة + ' + t + ' نقطة مهام = ' + p + ' نقطة',
-      ptsHow: 'كل دقيقة تركيز = نقطة (جلسة 50 دقيقة = 50 نقطة). كل مهمة تخلصها = 10 نقط (من غير حد يومي). الوقت بيتحسب والتطبيق مفتوح قدامك بس، ولو سبته بيقف. الجلسات الأقل من 10 دقايق مش بتتحسب، وأقصى نقط وقت في اليوم 480 (8 ساعات).',
+      ptsHow: 'كل دقيقة تركيز = نقطة (جلسة 50 دقيقة = 50 نقطة). كل مهمة تخلصها = 10 نقط (بحد أقصى 5 مهام في اليوم). الوقت بيتحسب والتطبيق مفتوح قدامك بس، ولو سبته بيقف. الجلسات الأقل من 10 دقايق مش بتتحسب، وأقصى نقط وقت في اليوم 480 (8 ساعات).',
       ptsHonest: 'النقط بتتحسب على جهازك، فممكن حد يتلاعب فيها. دي للمنافسة بين الصحاب، ولو في جوايز هنراجع الفايزين بإيدينا.',
       roomWarn: 'اسمك (أول اسم من بروفايلك) ونقطك هيظهروا لكل اللي في الغرفة دي. كمّل؟', roomYes: 'اه، كمّل واظهر اسمي', roomNo: 'لأ، إلغاء',
       roomOld: 'في التحدي، اسمك (أول اسم) ونقطك بيظهروا لكل اللي في التحدي. توافق؟', roomOldNo: 'اطلع من الغرفة',
@@ -4110,7 +4122,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       welcomeSub: 'قولنا عنك شوية عشان نظبطلك الجدول',
       yourNamePh: 'اسمك',
       pickYear: 'اختار فرقتك',
-      yearLockNote: 'التطبيق متاح حاليًا لسنة تانية بس، وباقي السنين 🔒 هتتفتح قريب',
+      yearLockNote: 'كل السنين متاحة دلوقتي',
+      yearFixedNote: 'سنتك اتحددت ومش ممكن تتغير من التطبيق. لو محتاج تغيرها ابعتلنا من لينك الدعم.',
+      yearOnceNote: 'اختار سنتك بعناية - مش هتقدر تغيرها من التطبيق بعد كده. لو احتجت تغيرها يوم ما هيكون عن طريق لينك الدعم.',
+      supportLink: 'تواصل مع الدعم', lbBatchNote: 'الترتيب بين دفعتك بس',
+      uniPickLbl: 'اختار جامعتك', indieNote: 'تطبيق مستقل، غير تابع لأي جامعة أو كلية.',
+      uniMoveNote: 'تقدر تنقل من "جامعة أخرى" لجامعة من القايمة مرة واحدة بس، وبعدها بتتقفل زي السنة.',
+      igFollow: 'تابعنا على انستجرام',
       startBtn: 'يلا نبدأ',
       needProfile: 'اكتب اسمك واختار فرقتك',
       batchTitle: 'محاضرات الدفعة (شيت الدفعة)',
@@ -4235,12 +4253,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       doneNew: 'Done', doneWeek: 'Finished this week', doneBefore: 'Already finished before',
       doneTodayTitle: 'Done today 💪',
       undoBtn: 'Undo',
-      footNote: 'This is not an official site. It is only here to help students and make things easier.',
+      footNote: 'This is not an official site. It is only here to help students and make things easier. Independent app, not affiliated with any university or faculty.',
       footSuggest: 'Got a suggestion or a problem? Tell us', subjBack: 'All subjects', delSubjBtn: 'Delete subject',
       avSec: 'Your avatar',
       avSub: 'Pick the look that represents you - it shows on your profile and the leaderboard',
       lbTitle: 'Leaderboard',
-      lbSub: 'A weekly ranking for all students. The board is on for everyone, and each student shows their name or Anonymous. Points: 1 per focus minute and 10 per finished task. Points reset at the start of every week.',
+      lbSub: 'A weekly ranking within your batch (same university, same year). The board is on for everyone, and each student shows their name or Anonymous. Points: 1 per focus minute and 10 per finished task (up to 5 tasks a day). Points reset at the start of every week.',
       lbReset: 'The week starts on Saturday, and points reset at midnight Cairo time.',
       lbNameLbl: 'Your name on the board',
       lbNameOnHint: 'Your first name from the profile shows on the board. You can hide it any time.',
@@ -4403,7 +4421,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       unShareText: (u) => 'Add me on Senny, my username: ' + u,
 
       ptsTitle: 'Your points', ptsWeek: (m, s, t, p) => 'This week: ' + m + ' study minutes · ' + s + ' study points + ' + t + ' task points = ' + p + ' points',
-      ptsHow: 'Each focus minute = 1 point (a 50 minute session = 50 points). Each finished task = 10 points, with no daily cap. Time counts only while the app is open in front of you and stops when you leave. Sessions under 10 minutes do not count, and time points stop at 480 a day (8 hours).',
+      ptsHow: 'Each focus minute = 1 point (a 50 minute session = 50 points). Each finished task = 10 points, up to 5 tasks a day. Time counts only while the app is open in front of you and stops when you leave. Sessions under 10 minutes do not count, and time points stop at 480 a day (8 hours).',
       ptsHonest: 'Points are calculated on your device, so someone could fake them. They are for friendly competition, and any prize will need the winners checked by hand.',
       roomWarn: 'Your name (the first name from your profile) and your points will be visible to everyone in this room. Continue?', roomYes: 'Yes, continue and show my name', roomNo: 'No, cancel',
       roomOld: 'In a challenge, your first name and your points are shown to everyone in the challenge. Do you agree?', roomOldNo: 'Leave the room',
@@ -4600,7 +4618,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       welcomeSub: 'Tell us a bit about you so we can tune the schedule',
       yourNamePh: 'Your name',
       pickYear: 'Pick your year',
-      yearLockNote: 'The app is open to 2nd year only for now - the other years 🔒 unlock soon',
+      yearLockNote: 'All years are open now',
+      yearFixedNote: 'Your year is set and cannot be changed in the app. To change it, contact us through the support link.',
+      yearOnceNote: 'Choose your year carefully - you cannot change it in the app later. If you ever need to change it, it goes through the support link.',
+      supportLink: 'Contact support', lbBatchNote: 'Your batch only',
+      uniPickLbl: 'Choose your university', indieNote: 'Independent app, not affiliated with any university or faculty.',
+      uniMoveNote: 'You can move from "Other university" to a named university once only; then it locks like the year.',
+      igFollow: 'Follow us on Instagram',
       startBtn: "Let's start",
       needProfile: 'Enter your name and pick your year',
       batchTitle: "Batch lectures (the year's sheet)",
@@ -4639,7 +4663,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   const empty = () => ({
     version: 3, lang: 'ar',
-    profile: { name: '', year: null, onboarded: false, avatar: '' }, // v17: avatar = one of the 15 AVATARS ids
+    profile: { name: '', year: null, onboarded: false, avatar: '', uni: null }, // v17: avatar = one of the 15 AVATARS ids; v41: uni picked once
     busy: {},        // weekly busy blocks per weekday 0..6: [{id,label,kind,start,end}]
     busyOnce: {},    // one-date busy blocks: {date: [{id,label,kind,start,end}]}
     sleep: {},       // fixed 6h sleep start per weekday 0..6 ('HH:MM'); missing = default
@@ -4692,6 +4716,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   } catch (e) { state = empty(); }
   function normalizeState() {
     if (!state.profile) state.profile = { name: '', year: null, onboarded: false };
+    if (state.profile.onboarded && !state.profile.uni) state.profile.uni = 'cu'; // v41: existing students are Cairo University
     if (!state.busy || typeof state.busy !== 'object') state.busy = {};
     if (!state.busyOnce || typeof state.busyOnce !== 'object') state.busyOnce = {};
     if (!Array.isArray(state.focusLog)) state.focusLog = [];
@@ -4739,7 +4764,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
     if (!state.batchSync || typeof state.batchSync !== 'object') state.batchSync = { lastSync: 0, total: 0, added: 0, updated: 0, removed: 0, unmatched: 0, error: '' };
     if (!state.pace || typeof state.pace !== 'object') state.pace = { study: 60, solve: 20 };
-    if (!state.profile || typeof state.profile !== 'object') state.profile = { name: '', year: null, onboarded: false, avatar: '' };
+    if (!state.profile || typeof state.profile !== 'object') state.profile = { name: '', year: null, onboarded: false, avatar: '', uni: null };
     if (typeof state.profile.avatar !== 'string') state.profile.avatar = ''; // v17
     if (!state.leaderboard || typeof state.leaderboard !== 'object') state.leaderboard = { on: true, showName: false, v32: 1 }; // v17
     if (typeof state.leaderboard.showName !== 'boolean') state.leaderboard.showName = false; // v20
@@ -4844,6 +4869,30 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const subj = (id) => state.subjects.find((s) => s.id === id);
   const taskOf = (sid, tid) => { const s = subj(sid); return s && s.tasks.find((t) => t.id === tid); };
   const yearNum = () => Number(state.profile.year) || 0;
+  // v41: the year is picked once at onboarding. In the profile it shows as read-only
+  // text; a change goes through the support link (a wrong year lands the student on the
+  // wrong batch board). The Firestore rules also refuse a year change once one is stored.
+  function yearReadOnlyHtml(p) {
+    const yn = p.year >= 1 ? (L().years[p.year - 1] || '') : '';
+    let h = `<div style="margin-top:6px"><b>${esc(yn)}</b><div class="muted sml" style="margin-top:4px">${esc(L().yearFixedNote)}</div>`;
+    if (FEEDBACK_URL) h += `<a class="linklike" href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">${esc(L().supportLink)}</a>`;
+    return h + '</div>';
+  }
+  const uniId = () => state.profile.uni || 'cu';
+  const unisAll = () => UNIS_BASE.concat(unisExtra);
+  const uniName = (id) => { const u = unisAll().find((x) => x.id === id); return u ? (state.lang === 'en' ? u.en : u.ar) : UNIS_BASE[0][state.lang === 'en' ? 'en' : 'ar']; };
+  // The named-university list is a public read; re-render so the pickers show new names.
+  async function loadUnis() {
+    if (!fbDb) return;
+    try {
+      const d = await fbDb.collection('config').doc('universities').get();
+      const names = (d.exists ? (d.data() || {}) : {}).names || {};
+      unisExtra = Object.keys(names).map((id) => ({ id, ar: String((names[id] || {}).ar || id), en: String((names[id] || {}).en || id) }))
+        .filter((u) => u.id !== 'cu' && u.id !== 'other');
+      try { localStorage.setItem('sn.unis.v1', JSON.stringify(unisExtra)); } catch (e) { /* ignore */ }
+      render();
+    } catch (e) { /* ignore */ }
+  }
   const clinicAllowed = () => yearNum() >= 4;
   const examOf = (s) => (s.exam && s.exam.date ? s.exam : null);
   const fmtHTxt = (h) => { const r = Math.round(h * 2) / 2; return r > 0 && r < 1 ? L().fmtM(Math.round(h * 60)) : L().fmtH(r); }; // v16: under an hour reads in minutes (30 د not 0.5 س)
@@ -5086,14 +5135,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const first = String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24);
     const nm = (state.leaderboard && state.leaderboard.showName) ? first : '';
     return { avatar: (avatarById(state.profile.avatar) || {}).id || 'av01', score: ws.score, study: ws.study,
-      task: ws.taskPts, updatedAt: Date.now(), name: nm };
+      task: ws.taskPts, year: yearNum(), uni: uniId(), updatedAt: Date.now(), name: nm }; // v41: uni + year = the batch
   }
 
   let lbPushKey = '', lbPushAt = 0;
-  const lbKeyOf = (p) => p.avatar + '|' + p.score + '|' + p.study + '|' + p.task + '|' + p.name;
+  const lbKeyOf = (p) => p.avatar + '|' + p.score + '|' + p.study + '|' + p.task + '|' + p.name + '|' + p.year + '|' + p.uni;
   async function pushLbScore(force) {
     if (deleting || (VERIFY_REQUIRED && needsVerify())) return; // v38.1
     if (!session || !fbDb) return; // v32: the board is on for everyone
+    if (!(yearNum() >= 1)) return; // v41: no batch picked yet, nothing to publish
     const payload = lbPayload();
     const key = lbKeyOf(payload);
     if (!force && key === lbPushKey && Date.now() - lbPushAt < 600000) return;
@@ -5108,7 +5158,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (Date.now() - lbFetchedAt < 3000) return;
     lbFetchedAt = Date.now();
     try {
-      const snap = await lbWeekRef().collection('entries').orderBy('score', 'desc').limit(10).get();
+        const snap = await lbWeekRef().collection('entries').where('uni', '==', uniId()).where('year', '==', yearNum()).orderBy('score', 'desc').limit(10).get(); // v41: own batch only
       lbRows = snap.docs.map((d) => { const v = d.data() || {}; return { id: d.id, avatar: v.avatar, score: Number(v.score) || 0, study: Number(v.study) || 0, task: Number(v.task) || 0, name: String(v.name || '') }; });
       lbReadErr = '';
     } catch (e) { lbReadErr = String((e && (e.code || e.message)) || e); }
@@ -5801,6 +5851,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       fbDb = window.firebase.firestore();
       fbAuth.onAuthStateChanged(async (u) => {
         session = u || null;
+        loadUnis(); // v41: named universities
         if (session) {
           await loadCloud();
           attachCloud();
@@ -6181,7 +6232,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   // Official curriculum entries for the student's year that are not added yet.
-  const curForYear = () => (yearNum() >= 1 && yearNum() <= 5 ? Curriculum.subjectsForYear(yearNum()) : []);
+  const curForYear = () => (uniId() === 'cu' && yearNum() >= 1 && yearNum() <= 5 ? Curriculum.subjectsForYear(yearNum()) : []); // v41: the built-in lists are Cairo University only
   const curMissing = () => curForYear().filter((c) => !state.subjects.some((s) => (s.code && s.code === c.code) || Curriculum.find(s.name, s.code) === c));
   // v24: subject names stay in English in both languages (Ahmed's request):
   // the English name, never a literal translation. Lectures/topics are English too.
@@ -7490,14 +7541,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     h += `<div class="secthead">${esc(L().secPersonal)}</div>`;
     h += `<div class="card"><b>${esc(L().profileTitle)}</b>
       <div class="row" style="margin-top:10px"><label class="muted">${esc(L().nameLbl)}</label><input id="pName" class="grow" value="${esc(p.name || '')}"></div>
-      <div style="margin-top:10px"><label class="muted">${esc(L().yearLbl)}</label><div class="yeargrid" style="margin-top:6px">`;
-    L().years.forEach((y, i) => {
+      <div style="margin-top:10px"><label class="muted">${esc(L().yearLbl)}</label>` + (p.year >= 1 ? yearReadOnlyHtml(p) : `<div class="yeargrid" style="margin-top:6px">` + L().years.map((y, i) => {
       const locked = OPEN_YEARS.indexOf(i + 1) === -1;
-      h += `<button class="ypick ${p.year === i + 1 ? 'on' : ''}${locked ? ' locked' : ''}" data-act="pickYear" data-y="${i + 1}"${locked ? ' disabled' : ''}>${locked ? '🔒 ' : ''}${esc(y)}</button>`;
-    });
-    h += `</div>${OPEN_YEARS.length < L().years.length ? `<div class="muted" style="margin-top:6px">${esc(L().yearLockNote)}</div>` : ''}</div>
+      return `<button class="ypick ${p.year === i + 1 ? 'on' : ''}${locked ? ' locked' : ''}" data-act="pickYear" data-y="${i + 1}"${locked ? ' disabled' : ''}>${locked ? '🔒 ' : ''}${esc(y)}</button>`;
+    }).join('') + `</div>${OPEN_YEARS.length < L().years.length ? `<div class="muted" style="margin-top:6px">${esc(L().yearLockNote)}</div>` : ''}`) + `
       <div style="margin-top:10px"><label class="muted">${esc(L().paceProfileLbl)}</label>` + paceChipsHTML() + `</div>
-      <div class="row" style="margin-top:10px"><label class="muted">${esc(L().uniLbl)}</label><span class="grow"><b>${esc(UNI[state.lang === 'en' ? 'en' : 'ar'])}</b></span></div>
+      <div class="row" style="margin-top:10px"><label class="muted">${esc(L().uniLbl)}</label><span class="grow"><b>${esc(uniName(uniId()))}</b></span></div>` + (uniId() === 'other' && unisExtra.length ? `
+      <div class="yeargrid" style="margin-top:6px">` + unisExtra.map((u) => `<button class="ypick" data-act="pickUni" data-u="${esc(u.id)}">${esc(state.lang === 'en' ? u.en : u.ar)}</button>`).join('') + `</div>
+      <div class="muted sml" style="margin-top:6px">${esc(L().uniMoveNote)}</div>` : '') + `
       <div style="margin-top:10px"><button class="btn" data-act="saveProfile">${esc(L().saveBtn)}</button></div></div>`;
     if (typeof AVATARS !== 'undefined') {
       h += `<div class="card"><b>${esc(L().avSec)}</b>
@@ -7680,7 +7731,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const wkA = Scheduler.boardWeekKey(), wkB = Scheduler.addDays(wkA, 6);
     const wkRange = wkA.slice(5).replace('-', '/') + ' - ' + wkB.slice(5).replace('-', '/');
     h += `<div class="day" style="margin-top:12px">${esc(L().lbTop)}</div>
-      <div class="muted sml lbweek">${esc(L().lbWeekLbl)} <bdi dir="ltr">${esc(wkRange)}</bdi></div><div id="lbList">${lbListHtml()}</div>`;
+      <div class="muted sml lbweek">${esc(L().lbWeekLbl)} <bdi dir="ltr">${esc(wkRange)}</bdi></div>
+      <div class="muted sml lbweek">${esc(L().lbBatchNote)}: <b>${esc(uniName(uniId()))}</b>${yearNum() >= 1 ? ' - <b>' + esc(L().years[yearNum() - 1] || '') + '</b>' : ''}</div><div id="lbList">${lbListHtml()}</div>`;
     if (cloudEnabled() && (lbWriteErr || lbReadErr)) {
       h += `<div class="row" style="margin-top:8px"><span class="muted sml grow errline">${esc(fbErrText(lbWriteErr || lbReadErr))}</span><button class="btn ghost sm" data-act="lbRetry">${esc(L().lbRetry)}</button></div>`;
     }
@@ -8430,13 +8482,16 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       h += `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().welcomeTitle)}</b>
         <p class="muted">${esc(L().welcomeSub)}</p>
         <input id="oName" placeholder="${esc(L().yourNamePh)}" value="${esc(state.profile.name || '')}">
+        <div class="muted" style="margin:10px 0 6px">${esc(L().uniPickLbl)}</div>
+        <div class="yeargrid">` + unisAll().map((u) => `<button class="ypick ${state.profile.uni === u.id ? 'on' : ''}" data-act="pickUni" data-u="${esc(u.id)}">${esc(state.lang === 'en' ? u.en : u.ar)}</button>`).join('') + `</div>
+        <div class="muted sml" style="margin-top:6px">${esc(L().indieNote)}</div>
         <div class="muted" style="margin:10px 0 6px">${esc(L().pickYear)}</div>
         <div class="yeargrid">`;
       L().years.forEach((y, i) => {
         const locked = OPEN_YEARS.indexOf(i + 1) === -1;
         h += `<button class="ypick ${state.profile.year === i + 1 ? 'on' : ''}${locked ? ' locked' : ''}" data-act="pickYear" data-y="${i + 1}"${locked ? ' disabled' : ''}>${locked ? '🔒 ' : ''}${esc(y)}</button>`;
       });
-      h += `</div>${OPEN_YEARS.length < L().years.length ? `<div class="muted" style="margin-top:6px">${esc(L().yearLockNote)}</div>` : ''}<div class="muted" style="margin-top:10px">${esc(L().uniLbl)}: <b>${esc(UNI[state.lang === 'en' ? 'en' : 'ar'])}</b></div>
+      h += `</div>${OPEN_YEARS.length < L().years.length ? `<div class="muted" style="margin-top:6px">${esc(L().yearLockNote)}</div>` : ''}<div class="muted sml" style="margin-top:6px">${esc(L().yearOnceNote)}</div>
         <div style="margin-top:12px"><button class="btn" data-act="onboardStart" style="width:100%">${esc(L().startBtn)}</button></div></div></div>`;
       return h;
     }
@@ -8581,7 +8636,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   // shows only once FEEDBACK_URL is filled in.
   function footerHtml() {
     const link = FEEDBACK_URL ? ` <a class="btn ghost sm" href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">${esc(L().footSuggest)}</a>` : '';
-    return `<div class="foot"><div class="muted">${esc(L().footNote)}</div>${link}</div>`;
+    const ig = ` <a class="btn ghost sm" href="${esc(INSTAGRAM_URL)}" target="_blank" rel="noopener">${esc(L().igFollow)}</a>`;
+    return `<div class="foot"><div class="muted">${esc(L().footNote)}</div>${link}${ig}</div>`;
   }
 
   function estChipText(sid) {
@@ -8749,7 +8805,18 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       sj.tasks.push(task);
       save(); return render();
     }
+    if (a === 'pickUni') {
+      const u = String(t.dataset.u || '');
+      if (!unisAll().some((x) => x.id === u)) return render();
+      // v41: picked once at onboarding; afterwards only the one-time move out of "other"
+      // to a named university is allowed (the Firestore rules enforce the same).
+      if (state.profile.onboarded && state.profile.uni && !(state.profile.uni === 'other' && unisExtra.some((x) => x.id === u))) return render();
+      const nEl2 = $('oName') || $('pName');
+      if (nEl2) state.profile.name = nEl2.value.trim(); // re-render wipes the input
+      state.profile.uni = u; save(); return render();
+    }
     if (a === 'pickYear') {
+      if (state.profile.onboarded && state.profile.year >= 1) return render(); // v41: picked once; changes go through support
       if (OPEN_YEARS.indexOf(+t.dataset.y) === -1) return render(); // locked year
       const nEl = $('oName') || $('pName');
       if (nEl) state.profile.name = nEl.value.trim(); // re-render wipes the input
@@ -8757,7 +8824,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'onboardStart') {
       const name = ($('oName') || {}).value || '';
-      if (!name.trim() || !state.profile.year) return alert(L().needProfile);
+      if (!name.trim() || !state.profile.year || !state.profile.uni) return alert(L().needProfile); // v41: university too
       state.profile.name = name.trim();
       onboardStep = 2; timeDay = null;
       save(); return render();
