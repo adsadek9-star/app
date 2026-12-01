@@ -395,6 +395,43 @@ button.sm { padding: 5px 12px; font-size: 13px; }
   box-shadow: 0 24px 60px -18px rgba(13, 60, 56, 0.45); animation: fadeUp 0.25s ease both;
 }
 .sheet input { width: 100%; margin-top: 8px; }
+.sheet.wl { max-height: calc(100dvh - 24px); overflow-y: auto; }
+.wlcardbox { background: var(--ghost-bg); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; text-align: center; }
+.wlcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.wlcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 700; box-shadow: 0 6px 14px -8px rgba(0,0,0,0.4); transition: transform 0.6s cubic-bezier(0.2,0.9,0.25,1.2); }
+.wlcards:not(.tidy) .c1 { transform: rotate(-7deg) translate(5px, 6px); }
+.wlcards:not(.tidy) .c2 { transform: rotate(5deg) translate(-6px, -4px); }
+.wlcards:not(.tidy) .c3 { transform: rotate(-4deg) translate(-4px, 5px); }
+.wlcards:not(.tidy) .c4 { transform: rotate(6deg) translate(7px, -3px); }
+.wlcards:not(.tidy) .c5 { transform: rotate(-6deg) translate(-5px, 4px); }
+.wlcards:not(.tidy) .c6 { transform: rotate(8deg) translate(4px, -6px); }
+.wlfeat { display: grid; gap: 8px; margin: 10px 0 14px; text-align: start; }
+.wlfeat .f { display: flex; gap: 10px; align-items: flex-start; background: var(--ghost-bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.wlfeat .f b { font-size: 13px; display: block; }
+.wlfeat .f span { font-size: 12px; color: var(--muted); }
+.splash { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.splash.out { opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+.splash .stage { position: relative; width: 168px; height: 168px; }
+.splash .tile { position: absolute; left: 40px; top: 40px; width: 88px; height: 88px; animation: splPop 0.6s 0.9s cubic-bezier(0.2,0.9,0.3,1.3) both; }
+.splash .tile svg { width: 100%; height: 100%; display: block; border-radius: 24px; }
+.splash .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.splash .ring circle { fill: none; stroke: var(--primary); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: splRing 1.5s 0.15s ease forwards; }
+.splash .hand { position: absolute; left: 50%; top: 50%; width: 3px; height: 54px; margin-left: -1.5px; margin-top: -54px; background: #f87171; border-radius: 2px; transform-origin: 50% 100%; animation: splHand 1.5s 0.15s linear forwards; }
+.splash .we { transform-box: fill-box; transform-origin: center; animation: splWink 0.45s 2.1s ease both; }
+.splash .sp { transform-box: fill-box; transform-origin: center; animation: splSpk 0.9s 2s ease both; }
+.splash .nm { font-size: 32px; font-weight: 900; color: var(--ink); opacity: 0; animation: splName 0.8s 1.7s ease forwards; }
+.splash .tg { font-size: 13px; color: var(--muted); opacity: 0; animation: splName 0.8s 2s ease forwards; }
+.splash .fl { position: absolute; color: var(--primary-d); font-size: 15px; opacity: 0; animation: splFloat 2.6s ease-in-out infinite; pointer-events: none; }
+.splash .pb { position: absolute; border: 2px solid var(--primary-d); border-radius: 50%; opacity: 0.25; animation: splBob 3s ease-in-out infinite; pointer-events: none; }
+@keyframes splRing { to { stroke-dashoffset: 0; } }
+@keyframes splHand { 0% { transform: rotate(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: rotate(360deg); opacity: 0; } }
+@keyframes splPop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes splWink { 50% { transform: scaleY(0.08); } }
+@keyframes splSpk { 0% { transform: scale(0.4); opacity: 0.4; } 50% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes splName { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes splFloat { 0% { transform: translateY(6px) scale(0.6); opacity: 0; } 30% { opacity: 0.9; } 70% { opacity: 0.9; } 100% { transform: translateY(-14px) scale(1); opacity: 0; } }
+@keyframes splBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .splash .we, .splash .sp, .splash .fl, .splash .pb, .splash .hand { animation: none !important; } .splash .hand { display: none; } .splash .ring circle { animation-duration: 0.3s !important; } }
 .linklike { background: none; border: 0; color: var(--primary-d); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; }
 
 .yeargrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -4288,7 +4325,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       emailPh: 'الإيميل',
       passPh: 'الباسورد',
       loginBtn: 'دخول',
-      signupBtn: 'حساب جديد',
+      signupBtn: 'إنشاء حساب',
       skipBtn: 'كمل من غير حساب',
       fillBoth: 'اكتب الإيميل والباسورد',
       authWait: 'ثانية...',
@@ -4298,7 +4335,19 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       vfGuestWarn: 'هتكمّل كضيف؟ هتخرج من حسابك وهيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). الضيف شغال على الموبايل بس: من غير مزامنة ومن غير أصدقاء. بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول.',
       privacyTitle: 'الخصوصية', privacyLink: 'الخصوصية', closeBtn: 'تمام',
       privacy: [["المعلومات اللي بنجمعها", "• الإيميل (لو عملت حساب). الباسورد بيتحفظ عند Firebase مشفّر، ومحدش بيشوفه، ولا حتى صاحب التطبيق.\n• بيانات المذاكرة: موادك، مهامك، جدولك، مواعيد نومك وشغلك، تقدمك، اسمك الأول والأفتار لو كتبتهم.\n• اللوحة والأصدقاء (لو استخدمتهم): النقط، اسم ظاهر (أو \"مجهول\")، اسم مستخدم وكود الصداقة، ودقايق المذاكرة اللي اخترت تشاركها.\n• الملفات اللي بترفعها في المواد بتفضل على موبايلك بس."], ["ليه", "عشان التطبيق يشتغل: نحفظ تقدمك ونفتحه على أكتر من جهاز، ونعمل اللوحة والأصدقاء والتحديات."], ["مين يقدر يشوف", "• بيانات مذاكرتك الشخصية: انت بس (على حسابك).\n• اللوحة: الكل يشوف الأفتار والنقط، والاسم بس لو فعّلت إظهاره.\n• الأصدقاء: اللي قبلتهم يشوفوا اللي اخترت تشاركه.\n• صاحب التطبيق عنده صلاحية دخول كونسول Firebase، فتقنيًا يقدر يشوف المخزّن. الخدمة بتشتغل على Google Firebase."], ["تحذف بياناتك إزاي", "من الملف الشخصي اضغط \"امسح حسابي\": بنمسح حسابك وبياناتك الشخصية والصداقات واسمك من اللوحة، وبنمسح اللي على موبايلك. لو في حاجة عايز تسأل عنها استخدم زرار الاقتراحات والمشاكل في التطبيق."]],
-      passRule: 'الباسورد الجديد لازم 8 حروف أو أرقام على الأقل.', resetLink: 'نسيت الباسورد؟', resetNeedEmail: 'اكتب إيميلك فوق الأول.',
+      passRule: 'الباسورد الجديد لازم 8 حروف أو أرقام على الأقل.', authTabUp: 'أول مرة', authTabIn: 'عندي حساب', pass2Ph: 'تأكيد الباسورد', passMismatch: 'الباسوردين مش متطابقين.',
+      wlTitle: 'المذاكرة مش لازم تبقى فوضى', wlSub: 'سِنّي بيرتبلك موادك وجدولك وامتحاناتك في مكان واحد.',
+      wlC1: '🦷 أناتومي · محاضرة 3', wlC2: '🧬 بايوكيم · مراجعة', wlC3: '💊 فارما · حل أسئلة', wlC4: '🧫 هيستو · تسميع', wlC5: '📚 فيزيو · محاضرة 5', wlC6: '🦠 مايكرو · أسئلة',
+      wlTidy: 'رتّبهالي', wlUndo: 'تراجع', wlTidyHint: 'دوس وشوف المهام بترتب نفسها في خطة',
+      wlFeatT: 'سِنّي بيعمل إيه؟',
+      wlFeats: [
+        ['📅', 'جدول أسبوعك بيتبني لوحده', 'دوس "اقترح جدول تلقائي" وسِنّي يوزع موادك ومهامك على أسبوعك.'],
+        ['⏱', 'جلسات تركيز ونقاط', 'ابدأ المذاكرة وكل دقيقة تركيز بنقط، واطلع على لوحة الشطار مع دفعتك.'],
+        ['📝', 'موادك وامتحاناتك قدامك', 'عد تنازلي لكل امتحان، ومحاضراتك ومهامك متعلّمة أول بأول. ومن أي جامعة تقدر تضيف موادك بنفسك.'],
+        ['👫', 'أصحابك معاك', 'ضيف أصحابك، شوف تقدمهم، وتحداهم في تحديات أسبوعية.'],
+        ['⭐', 'نجوم ومتجر وألعاب', 'النجوم بتتكسب بالمذاكرة بس. تصرفها على ثيمات وشخصيات، وتلعب ألعاب زي سودوكو.'],
+      ],
+      wlBtnUp: 'اعمل حسابك', wlHave: 'عندك حساب؟ سجّل دخول', resetLink: 'نسيت الباسورد؟', resetNeedEmail: 'اكتب إيميلك فوق الأول.',
       resetSent: 'لو الإيميل ده عليه حساب، بعتنالك لينك لتغيير الباسورد. اختار باسورد 8 حروف أو أكتر.',
       delLink: 'امسح حسابي', delTitle: 'مسح الحساب', delGo: 'امسح نهائي', delPassPh: 'اكتب الباسورد للتأكيد',
       delWhat: 'هنمسح حسابك نهائيًا: بيانات المذاكرة على السيرفر، الأصدقاء، اسمك ونقطك من اللوحة، واللي على الموبايل ده. مفيش رجوع.\nاكتب الباسورد عشان نتأكد إنه انت.',
@@ -4802,7 +4851,19 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       vfGuestWarn: 'Continue as a guest? You leave your account and what is on this phone is wiped (anything not yet saved to your account is lost). A guest works on this phone only: no sync and no friends. Your account data on the server is NOT deleted, and comes back when you verify your email and sign in.',
       privacyTitle: 'Privacy', privacyLink: 'Privacy', closeBtn: 'OK',
       privacy: [["What we collect", "• Your email (if you make an account). The password is stored by Firebase in protected form; nobody can read it, not even the app owner.\n• Study data: your subjects, tasks, schedule, sleep and busy times, progress, and your first name and avatar if you set them.\n• Leaderboard and Friends (if you use them): points, a display name (or \"Anonymous\"), username and friend code, and the study minutes you choose to share.\n• Files you attach to subjects stay on your phone only."], ["Why", "To make the app work: save your progress, open it on more than one device, and run the leaderboard, friends and challenges."], ["Who can see it", "• Your personal study data: only you (on your account).\n• Leaderboard: everyone sees the avatar and points, and the name only if you turned it on.\n• Friends: people you accepted see what you chose to share.\n• The app owner has access to the Firebase console, so technically can see what is stored. The service runs on Google Firebase."], ["How to delete your data", "In your profile tap \"Delete my account\": we delete your account, your personal data, your friendships and your leaderboard name, and we wipe this phone. For questions use the suggestions and problems button in the app."]],
-      passRule: 'A new password needs at least 8 characters.', resetLink: 'Forgot password?', resetNeedEmail: 'Type your email above first.',
+      passRule: 'A new password needs at least 8 characters.', authTabUp: 'First time', authTabIn: 'I have an account', pass2Ph: 'Confirm password', passMismatch: 'The two passwords do not match.',
+      wlTitle: 'Studying does not have to be chaos', wlSub: 'Senny keeps your subjects, schedule and exams in one place.',
+      wlC1: '🦷 Anatomy · lecture 3', wlC2: '🧬 Biochem · review', wlC3: '💊 Pharma · practice', wlC4: '🧫 Histo · recite', wlC5: '📚 Physio · lecture 5', wlC6: '🦠 Micro · questions',
+      wlTidy: 'Tidy it up', wlUndo: 'Undo', wlTidyHint: 'Tap and watch the tasks fall into a plan',
+      wlFeatT: 'What does Senny do?',
+      wlFeats: [
+        ['📅', 'Your week builds itself', 'Tap "Suggest schedule" and Senny spreads your subjects and tasks over your week.'],
+        ['⏱', 'Focus sessions and points', 'Start studying: every focus minute earns points and climbs the leaderboard with your batch.'],
+        ['📝', 'Subjects and exams in front of you', 'A countdown for every exam, with lectures and tasks checked off one by one. From any university, you can add your own subjects.'],
+        ['👫', 'Your friends with you', 'Add friends, follow their progress, and challenge them in weekly challenges.'],
+        ['⭐', 'Stars, a store and games', 'Stars are earned by studying only. Spend them on themes and characters, and play games like Sudoku.'],
+      ],
+      wlBtnUp: 'Create your account', wlHave: 'Have an account? Sign in', resetLink: 'Forgot password?', resetNeedEmail: 'Type your email above first.',
       resetSent: 'If that email has an account, we sent a link to change the password. Choose one with 8 or more characters.',
       delLink: 'Delete my account', delTitle: 'Delete account', delGo: 'Delete for good', delPassPh: 'Type your password to confirm',
       delWhat: 'This permanently deletes your account: study data on the server, friends, your name and points on the leaderboard, and what is on this phone. It cannot be undone.\nType your password so we know it is you.',
@@ -5051,7 +5112,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(state));
   saveLocal(); // persist any migration / v13 year-lock reset right away
 
-  let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = false, toastTimer = null, timeDay = null, onboardStep = 1, draftBusy = {};
+  let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = false, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 1, draftBusy = {};
   let lastTickDay = todayStr();
   // v35: one place that moves the app to the new day. Called from the 500ms tick, from a timer
   // armed for the next midnight, and when a hidden or frozen tab wakes (visibilitychange, focus,
@@ -6120,6 +6181,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   async function doAuth(mode) {
     const email = $('aEmail').value.trim(), pass = $('aPass').value;
     if (!email || !pass) return alert(L().fillBoth);
+    if (mode === 'up' && $('aPass2') && pass !== $('aPass2').value) { $('authMsg').textContent = L().passMismatch; return; } // v42
     if (mode === 'up' && pass.length < MIN_PASS) { $('authMsg').textContent = L().passRule; return; }
     $('authMsg').textContent = L().authWait;
     try {
@@ -6912,9 +6974,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: دخلة جديدة للتطبيق: شاشة بداية لطيفة باللوجو (دوس عليها تعدّيها)، وصفحة ترحيب فيها شرح سريع لسِنّي وكارت "رتّبهالي" تجربه بنفسك، ومنها الدخول أو الضيف.',
+        'جديد: شاشة الدخول بقت أوضح: تبويبين فوق "أول مرة" و"عندي حساب"، كل تبويب بخاناته وزراره، ومفيش لخبطة بين الدخول والإنشاء.',
         'جديد: طلبة أي جامعة أو كلية تقدر تضيف موادها بنفسها من تاب المواد، مش بس طب أسنان القاهرة.',
-        'جديد: 5 ثيمات لشكل التطبيق في المتجر، كل ثيم بـ 1000 نجمة: عاين قبل ما تشتري، والشراء بيسألك تتأكد الأول.',
-        'تحسين: لو النت قطع أو المزامنة وقفت، رصيد نجومك بيلحق نفسه لوحده خطوة خطوة، حتى تلميحات سودوكو، ومفيش حاجة بتضيع.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -6949,7 +7011,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "عشان محدش يسجل بإيميل مش بتاعه.",
           fix: "الإيميل غلط؟ دوس \"الإيميل غلط؟ اخرج\" وسجل من جديد." },
         { i: "🙋", t: "حساب ولا ضيف",
-          steps: ["تقدر تكمل من غير حساب (على الموبايل ده بس، من غير مزامنة ولا أصدقاء)، أو تعمل حساب بإيميل عشان بياناتك تتزامن على كل أجهزتك."],
+          steps: ["أول ما تفتح التطبيق من غير حساب بتقابلك صفحة ترحيب فيها شرح سريع لسِنّي وكارت \"رتّبهالي\" تجربه بنفسك، ومنها تختار: تعمل حساب، تسجل دخول، أو تكمل كضيف. شاشة الدخول فيها تبويبين فوق: \"أول مرة\" لو لسه معملتش حساب، و\"عندي حساب\" لو عندك حساب بالفعل، والزرار اللي تحت بيتغير لوحده: \"إنشاء حساب\" أو \"دخول\". الضيف على الموبايل ده بس، من غير مزامنة ولا أصدقاء."],
           why: "جرّب بسرعة وقرر بعدين.",
           fix: "اللي على الموبايل بيضيع لو مسحت بيانات المتصفح، فاربط إيميل لو بياناتك مهمة." },
         { i: "🔑", t: "الباسورد",
@@ -7055,9 +7117,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: a fresh opening for the app: a small animated splash with the logo (tap to skip), and a welcome page with a quick intro to Senny and a "Tidy it up" card you can try yourself, then sign in or continue as a guest.',
+        'New: the sign-in screen is clearer: two tabs on top, "First time" and "I have an account", each with its own fields and button - no more mixing up sign-in and sign-up.',
         'New: students from ANY university or faculty can add their own subjects from the Subjects tab - not just Cairo dentistry.',
-        'New: 5 app themes in the Store, 1000 stars each: preview before you buy, and every purchase asks for confirmation first.',
-        'Improved: if syncing stops or your connection drops, your star wallet catches itself up step by step, Sudoku hints included - nothing is lost.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -7092,7 +7154,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "So nobody registers with someone else\'s email.",
           fix: "Wrong email? Tap \"Wrong email? Sign out\" and register again." },
         { i: "🙋", t: "Account or guest",
-          steps: ["You can continue without an account (this phone only, no sync, no friends), or create an email account so your data syncs across your devices."],
+          steps: ["When you open the app signed out, a welcome page greets you first: a quick intro to Senny and a \"Tidy it up\" card you can try, then you pick: create an account, sign in, or continue as a guest. The sign-in screen has two tabs on top: \"First time\" and \"I have an account\", and the bottom button switches by itself: \"Create account\" or \"Sign in\". A guest works on this phone only, no sync, no friends."],
           why: "Try fast, decide later.",
           fix: "Phone-only data is lost if you clear browser data; link an email if it matters." },
         { i: "🔑", t: "Password",
@@ -8651,22 +8713,67 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
 const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bgh)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#042f2e" opacity=".25" transform="translate(0 14)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#ffffff"/><circle cx="212" cy="216" r="15" fill="#0f766e"/><circle cx="300" cy="216" r="15" fill="#0f766e"/><path d="M220 262q36 40 72 0" stroke="#0f766e" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/></svg>`;
   const brandHero = () => `<div class="brandhero">${BRAND_SVG()}<div class="bh"><span class="bhn">${esc(L().appTitle)}</span><span class="bht">${esc(L().appTag)}</span></div></div>`;
+  // v43: splash on app open (idea 3: timer ring fills, logo pops and winks, name fades in).
+  // Once per session, skippable by tap, pure CSS animation so weak phones stay smooth.
+  let splashShown = false;
+  function showSplash() {
+    if (splashShown) return; splashShown = true;
+    const d = document.createElement('div');
+    d.className = 'splash';
+    d.innerHTML = '<span class="fl" style="left:14%;top:18%;animation-delay:0.4s">\u2726</span>'
+      + '<span class="fl" style="left:80%;top:14%;animation-delay:1.1s">\u2726</span>'
+      + '<span class="fl" style="left:20%;top:74%;animation-delay:1.8s">\u2726</span>'
+      + '<span class="fl" style="left:76%;top:70%;animation-delay:2.4s">\u2726</span>'
+      + '<span class="pb" style="left:10%;top:52%;width:14px;height:14px"></span>'
+      + '<span class="pb" style="left:86%;top:44%;width:10px;height:10px;animation-delay:1.2s"></span>'
+      + '<div class="stage"><svg class="ring" viewBox="0 0 168 168"><circle cx="84" cy="84" r="78" pathLength="100"/></svg><span class="hand"></span><div class="tile">'
+      + BRAND_SVG().replace('<circle cx="300" cy="216" r="15" fill="#0f766e"/>', '<circle class="we" cx="300" cy="216" r="15" fill="#0f766e"/>').replace('<path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/>', '<path class="sp" d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/>')
+      + '</div></div><div class="nm">' + esc(L().appTitle) + '</div><div class="tg">' + esc(L().appTag) + '</div>';
+    const kill = () => { if (!d.parentNode) return; d.classList.add('out'); setTimeout(() => d.remove(), 450); };
+    d.addEventListener('click', kill, { once: true });
+    document.body.appendChild(d);
+    setTimeout(kill, 3400);
+  }
+  // v43: welcome page - the first screen for signed-out users, before the auth sheet
+  const welcomeHtml = () => `<div class="overlay"><div class="sheet wl">${brandHero()}
+    <b style="font-size:19px;display:block;text-align:center;margin-top:4px">${esc(L().wlTitle)}</b>
+    <p class="muted" style="text-align:center">${esc(L().wlSub)}</p>
+    <div class="wlcardbox">
+      <div class="wlcards" id="wlCards">
+        <span class="wlcard c1">${esc(L().wlC1)}</span><span class="wlcard c2">${esc(L().wlC2)}</span><span class="wlcard c3">${esc(L().wlC3)}</span>
+        <span class="wlcard c4">${esc(L().wlC4)}</span><span class="wlcard c5">${esc(L().wlC5)}</span><span class="wlcard c6">${esc(L().wlC6)}</span>
+      </div>
+      <button class="btn" data-act="wlTidy" id="wlTidyBtn">${esc(L().wlTidy)}</button>
+      <div class="muted sml" style="margin-top:4px">${esc(L().wlTidyHint)}</div>
+    </div>
+    <b style="font-size:14px">${esc(L().wlFeatT)}</b>
+    <div class="wlfeat">${L().wlFeats.map((f) => `<div class="f"><div style="font-size:18px">${f[0]}</div><div><b>${esc(f[1])}</b><span>${esc(f[2])}</span></div></div>`).join('')}</div>
+    <button class="btn grow" data-act="wlSignup">${esc(L().wlBtnUp)}</button>
+    <button class="btn ghost grow" data-act="wlGuest" style="margin-top:8px">${esc(L().skipBtn)}</button>
+    <div style="text-align:center;margin-top:10px"><button class="linklike" data-act="wlLogin">${esc(L().wlHave)}</button></div>
+  </div></div>`;
   function overlays() {
     let h = '';
     if (privacyOpen) return privacyHtml();
     if (delOpen && session) return delHtml();
+    if (cloudEnabled() && !session && !authSkipped && !welcomed) return welcomeHtml();
     if (cloudEnabled() && !session && !authSkipped) {
+      // v42: two tabs (first time / have an account), each with its own fields and its own button
       h += `<div class="overlay"><div class="sheet">${brandHero()}<b style="font-size:17px">${esc(L().authTitle)}</b>
         <p class="muted">${esc(L().authSub)}</p>
         <p class="muted sml">${esc(L().authTwoDevices)}</p>
+        <div class="apseg" style="display:flex;width:100%;margin:4px 0 10px">
+          <button type="button" style="flex:1" data-act="authTabUp" class="${authTab === 'up' ? 'on' : ''}">${esc(L().authTabUp)}</button>
+          <button type="button" style="flex:1" data-act="authTabIn" class="${authTab === 'in' ? 'on' : ''}">${esc(L().authTabIn)}</button>
+        </div>
         <input id="aEmail" type="email" placeholder="${esc(L().emailPh)}" dir="ltr">
-        <input id="aPass" type="password" placeholder="${esc(L().passPh)}" dir="ltr" autocomplete="current-password">
-        <div class="muted sml" style="margin-top:4px">${esc(L().passRule)}</div>
+        <input id="aPass" type="password" placeholder="${esc(L().passPh)}" dir="ltr" autocomplete="${authTab === 'up' ? 'new-password' : 'current-password'}">
+        ${authTab === 'up' ? `<input id="aPass2" type="password" placeholder="${esc(L().pass2Ph)}" dir="ltr" autocomplete="new-password">
+        <div class="muted sml" style="margin-top:4px">${esc(L().passRule)}</div>` : ''}
         <div id="authMsg" class="muted" style="min-height:18px;margin-top:6px"></div>
-        <div class="row" style="margin-top:8px"><button class="btn grow" data-act="authLogin">${esc(L().loginBtn)}</button>
-        <button class="btn ghost grow" data-act="authSignup">${esc(L().signupBtn)}</button></div>
-        <div style="text-align:center;margin-top:10px"><button class="linklike" data-act="authSkip">${esc(L().skipBtn)}</button></div>
-        <div class="row" style="justify-content:space-between;margin-top:8px"><button class="linklike" data-act="authReset">${esc(L().resetLink)}</button><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button></div></div></div>`;
+        <div class="row" style="margin-top:8px"><button class="btn grow" data-act="${authTab === 'up' ? 'authSignup' : 'authLogin'}">${esc(authTab === 'up' ? L().signupBtn : L().loginBtn)}</button></div>
+        ${authTab === 'up' ? `<div style="text-align:center;margin-top:10px"><button class="linklike" data-act="authSkip">${esc(L().skipBtn)}</button></div>` : ''}
+        <div class="row" style="justify-content:space-between;margin-top:8px">${authTab === 'in' ? `<button class="linklike" data-act="authReset">${esc(L().resetLink)}</button>` : '<span></span>'}<button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button></div></div></div>`;
       return h;
     }
     if (needsVerify() && !outAsk && (VERIFY_REQUIRED || !verifyLater)) {
@@ -8953,7 +9060,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   document.addEventListener('click', (e) => {
     const apb = e.target.closest('.apseg button');
-    if (apb) {
+    if (apb && !apb.dataset.act) { // v42: apseg buttons with a data-act (auth tabs) go to the normal dispatch
       apb.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === apb));
       const mAp = /^sl(\d)AP$/.exec(apb.parentElement.id || '');
       if (mAp) commitSleep(+mAp[1]);
@@ -9156,6 +9263,19 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       state.profile.name = ($('pName').value || '').trim();
       state.profile.onboarded = true;
       save(); toast(L().savedOk); return render();
+    }
+    if (a === 'wlSignup') { welcomed = true; authTab = 'up'; return render(); } // v43
+    if (a === 'wlLogin') { welcomed = true; authTab = 'in'; return render(); } // v43
+    if (a === 'wlGuest') { authSkipped = true; return render(); } // v43
+    if (a === 'wlTidy') { const wc = $('wlCards'); if (!wc) return; wc.classList.toggle('tidy'); const wb = $('wlTidyBtn'); if (wb) wb.textContent = wc.classList.contains('tidy') ? L().wlUndo : L().wlTidy; return; } // v43
+    if (a === 'authTabUp' || a === 'authTabIn') { // v42: switch auth tabs, keep what was typed
+      const ce = $('aEmail'), cp = $('aPass');
+      if (ce) authEmailC = ce.value; if (cp) authPassC = cp.value;
+      authTab = a === 'authTabUp' ? 'up' : 'in';
+      render();
+      const ne = $('aEmail'), np = $('aPass');
+      if (ne) ne.value = authEmailC; if (np) np.value = authPassC;
+      return;
     }
     if (a === 'authLogin') return doAuth('in');
     if (a === 'authSignup') return doAuth('up');
@@ -9427,6 +9547,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   window.__planner = { get focusRun() { return focusRun; }, fr, todayStr, weekKey: Scheduler.weekKey, cairoToday: Scheduler.cairoToday, boardWeekKey: Scheduler.boardWeekKey, weekScore: (d) => Scheduler.weekScore(state, d || todayStr()), roomAcked, frPayload, mascotShow, mascotLeave, mascotTick, mascotFreq, setMascotFreq, mascotBlock, get mascotEl() { return mascotEl; }, set mascotLast(v) { mascotLast = v; }, get mascotLast() { return mascotLast; }, endTour: () => { tourClose(); render(); }, get state() { return state; }, loadCur, render, tick, loadCloud, pushCloud, save, get focusRun() { return focusRun; }, get session() { return session; }, batchIdle: () => batchPromise || Promise.resolve(), lbDemo: (rows) => { lbRows = rows; lbError = ''; const el = $('lbList'); if (el) el.innerHTML = lbListHtml(); } };
   render();
+  showSplash();
   attLoadMeta();
   initCloud();
   if (canSyncLectures()) syncLecturesFile(false);
