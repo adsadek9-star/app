@@ -395,16 +395,24 @@ button.sm { padding: 5px 12px; font-size: 13px; }
   box-shadow: 0 24px 60px -18px rgba(13, 60, 56, 0.45); animation: fadeUp 0.25s ease both;
 }
 .sheet input { width: 100%; margin-top: 8px; }
-.sheet.wl { max-height: calc(100dvh - 24px); overflow-y: auto; }
-.wlcardbox { background: var(--ghost-bg); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; text-align: center; }
-.wlcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.wlcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 700; box-shadow: 0 6px 14px -8px rgba(0,0,0,0.4); transition: transform 0.6s cubic-bezier(0.2,0.9,0.25,1.2); }
-.wlcards:not(.tidy) .c1 { transform: rotate(-7deg) translate(5px, 6px); }
-.wlcards:not(.tidy) .c2 { transform: rotate(5deg) translate(-6px, -4px); }
-.wlcards:not(.tidy) .c3 { transform: rotate(-4deg) translate(-4px, 5px); }
-.wlcards:not(.tidy) .c4 { transform: rotate(6deg) translate(7px, -3px); }
-.wlcards:not(.tidy) .c5 { transform: rotate(-6deg) translate(-5px, 4px); }
-.wlcards:not(.tidy) .c6 { transform: rotate(8deg) translate(4px, -6px); }
+.wlpage { position: fixed; inset: 0; z-index: 95; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.wlin { max-width: 520px; margin: 0 auto; padding: 26px 18px 44px; display: flex; flex-direction: column; gap: 12px; }
+.wlcardbox { background: var(--ghost-bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin: 6px 0; text-align: center; }
+.wlcards { position: relative; height: 300px; overflow: hidden; margin-bottom: 8px; text-align: left; }
+.wldays { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease 0.3s; pointer-events: none; }
+.wlcards.tidy .wldays { opacity: 1; }
+.wlday { position: absolute; left: 0; right: 0; height: 42px; border-bottom: 1px dashed var(--line); display: flex; align-items: center; justify-content: flex-start; }
+.wlday span { font-size: 11px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.wlcard { position: absolute; display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 14px -8px rgba(0,0,0,0.45); transition: left 0.7s cubic-bezier(0.2,0.9,0.25,1.1), top 0.7s cubic-bezier(0.2,0.9,0.25,1.1), transform 0.7s cubic-bezier(0.2,0.9,0.25,1.1); }
+.wlcard .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.wlcard.t-exam { border-color: rgba(249,115,22,0.6); } .wlcard.t-exam .dot { background: #f97316; }
+.wlcard.t-review { border-color: rgba(251,146,60,0.55); } .wlcard.t-review .dot { background: #fb923c; }
+.wlcard.t-lecture { border-color: rgba(20,184,166,0.6); } .wlcard.t-lecture .dot { background: #14b8a6; }
+.wlcard.t-gym { border-color: rgba(34,197,94,0.6); } .wlcard.t-gym .dot { background: #22c55e; }
+.wlcard.t-section { border-color: rgba(167,139,250,0.6); } .wlcard.t-section .dot { background: #a78bfa; }
+.wllegend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 10.5px; color: var(--muted); }
+.wllegend span { display: inline-flex; align-items: center; gap: 4px; }
+.wllegend .dot { width: 7px; height: 7px; border-radius: 50%; }
 .wlfeat { display: grid; gap: 8px; margin: 10px 0 14px; text-align: start; }
 .wlfeat .f { display: flex; gap: 10px; align-items: flex-start; background: var(--ghost-bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .wlfeat .f b { font-size: 13px; display: block; }
@@ -4337,8 +4345,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       privacy: [["المعلومات اللي بنجمعها", "• الإيميل (لو عملت حساب). الباسورد بيتحفظ عند Firebase مشفّر، ومحدش بيشوفه، ولا حتى صاحب التطبيق.\n• بيانات المذاكرة: موادك، مهامك، جدولك، مواعيد نومك وشغلك، تقدمك، اسمك الأول والأفتار لو كتبتهم.\n• اللوحة والأصدقاء (لو استخدمتهم): النقط، اسم ظاهر (أو \"مجهول\")، اسم مستخدم وكود الصداقة، ودقايق المذاكرة اللي اخترت تشاركها.\n• الملفات اللي بترفعها في المواد بتفضل على موبايلك بس."], ["ليه", "عشان التطبيق يشتغل: نحفظ تقدمك ونفتحه على أكتر من جهاز، ونعمل اللوحة والأصدقاء والتحديات."], ["مين يقدر يشوف", "• بيانات مذاكرتك الشخصية: انت بس (على حسابك).\n• اللوحة: الكل يشوف الأفتار والنقط، والاسم بس لو فعّلت إظهاره.\n• الأصدقاء: اللي قبلتهم يشوفوا اللي اخترت تشاركه.\n• صاحب التطبيق عنده صلاحية دخول كونسول Firebase، فتقنيًا يقدر يشوف المخزّن. الخدمة بتشتغل على Google Firebase."], ["تحذف بياناتك إزاي", "من الملف الشخصي اضغط \"امسح حسابي\": بنمسح حسابك وبياناتك الشخصية والصداقات واسمك من اللوحة، وبنمسح اللي على موبايلك. لو في حاجة عايز تسأل عنها استخدم زرار الاقتراحات والمشاكل في التطبيق."]],
       passRule: 'الباسورد الجديد لازم 8 حروف أو أرقام على الأقل.', authTabUp: 'أول مرة', authTabIn: 'عندي حساب', pass2Ph: 'تأكيد الباسورد', passMismatch: 'الباسوردين مش متطابقين.',
       wlTitle: 'المذاكرة مش لازم تبقى فوضى', wlSub: 'سِنّي بيرتبلك موادك وجدولك وامتحاناتك في مكان واحد.',
-      wlC1: '🦷 أناتومي · محاضرة 3', wlC2: '🧬 بايوكيم · مراجعة', wlC3: '💊 فارما · حل أسئلة', wlC4: '🧫 هيستو · تسميع', wlC5: '📚 فيزيو · محاضرة 5', wlC6: '🦠 مايكرو · أسئلة',
-      wlTidy: 'رتّبهالي', wlUndo: 'تراجع', wlTidyHint: 'دوس وشوف المهام بترتب نفسها في خطة',
+      wlDays: ['السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'],
+      wlDemo: [['🦷', 'أناتومي', 'lecture'], ['🧬', 'بايوكيم', 'review'], ['💊', 'فارما', 'section'], ['🧫', 'هيستو', 'exam'], ['💪', 'جيم', 'gym'], ['🦠', 'مايكرو', 'lecture'], ['📚', 'فيزيو', 'review'], ['🧠', 'نيورو', 'section'], ['🩺', 'باثو', 'exam'], ['🦴', 'أورثو', 'lecture'], ['🏃', 'كارديو', 'gym'], ['🧪', 'كيميا', 'review']],
+      wlTy: { exam: 'امتحان', review: 'مراجعة', lecture: 'محاضرة', gym: 'جيم', section: 'سكشن' },
+      wlTidy: 'رتّبهالي', wlUndo: 'تراجع', wlTidyHint: 'دوس وشوف المهام بترتب نفسها في أيام الأسبوع',
       wlFeatT: 'سِنّي بيعمل إيه؟',
       wlFeats: [
         ['📅', 'جدول أسبوعك بيتبني لوحده', 'دوس "اقترح جدول تلقائي" وسِنّي يوزع موادك ومهامك على أسبوعك.'],
@@ -4853,8 +4863,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       privacy: [["What we collect", "• Your email (if you make an account). The password is stored by Firebase in protected form; nobody can read it, not even the app owner.\n• Study data: your subjects, tasks, schedule, sleep and busy times, progress, and your first name and avatar if you set them.\n• Leaderboard and Friends (if you use them): points, a display name (or \"Anonymous\"), username and friend code, and the study minutes you choose to share.\n• Files you attach to subjects stay on your phone only."], ["Why", "To make the app work: save your progress, open it on more than one device, and run the leaderboard, friends and challenges."], ["Who can see it", "• Your personal study data: only you (on your account).\n• Leaderboard: everyone sees the avatar and points, and the name only if you turned it on.\n• Friends: people you accepted see what you chose to share.\n• The app owner has access to the Firebase console, so technically can see what is stored. The service runs on Google Firebase."], ["How to delete your data", "In your profile tap \"Delete my account\": we delete your account, your personal data, your friendships and your leaderboard name, and we wipe this phone. For questions use the suggestions and problems button in the app."]],
       passRule: 'A new password needs at least 8 characters.', authTabUp: 'First time', authTabIn: 'I have an account', pass2Ph: 'Confirm password', passMismatch: 'The two passwords do not match.',
       wlTitle: 'Studying does not have to be chaos', wlSub: 'Senny keeps your subjects, schedule and exams in one place.',
-      wlC1: '🦷 Anatomy · lecture 3', wlC2: '🧬 Biochem · review', wlC3: '💊 Pharma · practice', wlC4: '🧫 Histo · recite', wlC5: '📚 Physio · lecture 5', wlC6: '🦠 Micro · questions',
-      wlTidy: 'Tidy it up', wlUndo: 'Undo', wlTidyHint: 'Tap and watch the tasks fall into a plan',
+      wlDays: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+      wlDemo: [['🦷', 'Anatomy', 'lecture'], ['🧬', 'Biochem', 'review'], ['💊', 'Pharma', 'section'], ['🧫', 'Histo', 'exam'], ['💪', 'Gym', 'gym'], ['🦠', 'Micro', 'lecture'], ['📚', 'Physio', 'review'], ['🧠', 'Neuro', 'section'], ['🩺', 'Patho', 'exam'], ['🦴', 'Ortho', 'lecture'], ['🏃', 'Cardio', 'gym'], ['🧪', 'Chem', 'review']],
+      wlTy: { exam: 'exam', review: 'review', lecture: 'lecture', gym: 'gym', section: 'section' },
+      wlTidy: 'Tidy it up', wlUndo: 'Undo', wlTidyHint: 'Tap and watch the tasks sort themselves into the week',
       wlFeatT: 'What does Senny do?',
       wlFeats: [
         ['📅', 'Your week builds itself', 'Tap "Suggest schedule" and Senny spreads your subjects and tasks over your week.'],
@@ -6974,9 +6986,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
-        'جديد: دخلة جديدة للتطبيق: شاشة بداية لطيفة باللوجو (دوس عليها تعدّيها)، وصفحة ترحيب فيها شرح سريع لسِنّي وكارت "رتّبهالي" تجربه بنفسك، ومنها الدخول أو الضيف.',
+        'جديد: صفحة الترحيب بقت صفحة كاملة بروحها، وكارت "رتّبهالي" اتطوّر: كروت مهام كتير متبعترة بالألوان (امتحان ومراجعة ومحاضرة وجيم وسكشن)، وبدوسة واحدة بترتب نفسها في أيام الأسبوع من السبت للجمعة.',
+        'جديد: دخلة جديدة للتطبيق: شاشة بداية لطيفة باللوجو (دوس عليها تعدّيها)، ومنها صفحة الترحيب قبل الدخول أو الضيف.',
         'جديد: شاشة الدخول بقت أوضح: تبويبين فوق "أول مرة" و"عندي حساب"، كل تبويب بخاناته وزراره، ومفيش لخبطة بين الدخول والإنشاء.',
-        'جديد: طلبة أي جامعة أو كلية تقدر تضيف موادها بنفسها من تاب المواد، مش بس طب أسنان القاهرة.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -7117,9 +7129,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
-        'New: a fresh opening for the app: a small animated splash with the logo (tap to skip), and a welcome page with a quick intro to Senny and a "Tidy it up" card you can try yourself, then sign in or continue as a guest.',
+        'New: the welcome screen is now its own full page, and the "Tidy it up" card grew: lots of scattered color-coded tasks (exam, review, lecture, gym, section) that sort themselves into the week days, Saturday to Friday, with one tap.',
+        'New: a fresh opening for the app: a small animated splash with the logo (tap to skip), then the welcome page before sign-in or guest.',
         'New: the sign-in screen is clearer: two tabs on top, "First time" and "I have an account", each with its own fields and button - no more mixing up sign-in and sign-up.',
-        'New: students from ANY university or faculty can add their own subjects from the Subjects tab - not just Cairo dentistry.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -8735,15 +8747,44 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     setTimeout(kill, 5800);
   }
   // v43: welcome page - the first screen for signed-out users, before the auth sheet
-  const welcomeHtml = () => `<div class="overlay"><div class="sheet wl">${brandHero()}
-    <b style="font-size:19px;display:block;text-align:center;margin-top:4px">${esc(L().wlTitle)}</b>
-    <p class="muted" style="text-align:center">${esc(L().wlSub)}</p>
+  // v44: welcome demo - scattered color-coded cards that tidy into the week days
+  const WL_TYPES = ['exam', 'review', 'lecture', 'gym', 'section'];
+  const WL_TYPE_DOT = { exam: '#f97316', review: '#fb923c', lecture: '#14b8a6', gym: '#22c55e', section: '#a78bfa' };
+  const WL_SCATTER = [[1, 6, -8], [58, 0, 7], [26, 42, -5], [72, 56, 10], [4, 94, 8], [44, 102, -10], [74, 130, 5], [14, 150, -7], [50, 184, 9], [0, 200, -6], [70, 224, -9], [26, 248, 6]];
+  const WL_DAYS = [3, 0, 5, 1, 4, 2, 6, 0, 3, 5, 1, 6];
+  function wlLayout(tidy) {
+    const wc = $('wlCards'); if (!wc) return;
+    const cards = [...wc.querySelectorAll('.wlcard')];
+    if (!tidy) {
+      cards.forEach((c, i) => { c.style.left = WL_SCATTER[i][0] + '%'; c.style.top = WL_SCATTER[i][1] + 'px'; c.style.transform = 'rotate(' + WL_SCATTER[i][2] + 'deg)'; });
+      wc.classList.remove('tidy');
+      return;
+    }
+    const W = wc.clientWidth;
+    const rows = [[], [], [], [], [], [], []];
+    cards.forEach((c, i) => rows[WL_DAYS[i]].push(c));
+    rows.forEach((row, d) => {
+      let x = W - 60;
+      row.forEach((c) => {
+        const w = c.offsetWidth;
+        c.style.left = Math.max(2, x - w) + 'px';
+        c.style.top = (d * 42 + 8) + 'px';
+        c.style.transform = 'rotate(0deg)';
+        x -= w + 6;
+      });
+    });
+    wc.classList.add('tidy');
+  }
+  const welcomeHtml = () => `<div class="wlpage"><div class="wlin">${brandHero()}
+    <b style="font-size:20px;display:block;text-align:center;margin-top:4px">${esc(L().wlTitle)}</b>
+    <p class="muted" style="text-align:center;margin:0">${esc(L().wlSub)}</p>
     <div class="wlcardbox">
       <div class="wlcards" id="wlCards">
-        <span class="wlcard c1">${esc(L().wlC1)}</span><span class="wlcard c2">${esc(L().wlC2)}</span><span class="wlcard c3">${esc(L().wlC3)}</span>
-        <span class="wlcard c4">${esc(L().wlC4)}</span><span class="wlcard c5">${esc(L().wlC5)}</span><span class="wlcard c6">${esc(L().wlC6)}</span>
+        <div class="wldays">${L().wlDays.map((d, i) => `<div class="wlday" style="top:${i * 42}px"><span>${esc(d)}</span></div>`).join('')}</div>
+        ${L().wlDemo.map((c, i) => `<span class="wlcard t-${c[2]}" style="left:${WL_SCATTER[i][0]}%;top:${WL_SCATTER[i][1]}px;transform:rotate(${WL_SCATTER[i][2]}deg)"><i class="dot"></i>${esc(c[0] + ' ' + c[1] + ' · ' + L().wlTy[c[2]])}</span>`).join('')}
       </div>
-      <button class="btn" data-act="wlTidy" id="wlTidyBtn">${esc(L().wlTidy)}</button>
+      <div class="wllegend">${WL_TYPES.map((k) => `<span><i class="dot" style="background:${WL_TYPE_DOT[k]}"></i>${esc(L().wlTy[k])}</span>`).join('')}</div>
+      <div style="margin-top:10px"><button class="btn" data-act="wlTidy" id="wlTidyBtn">${esc(L().wlTidy)}</button></div>
       <div class="muted sml" style="margin-top:4px">${esc(L().wlTidyHint)}</div>
     </div>
     <b style="font-size:14px">${esc(L().wlFeatT)}</b>
@@ -8752,6 +8793,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     <button class="btn ghost grow" data-act="wlGuest" style="margin-top:8px">${esc(L().skipBtn)}</button>
     <div style="text-align:center;margin-top:10px"><button class="linklike" data-act="wlLogin">${esc(L().wlHave)}</button></div>
   </div></div>`;
+
   function overlays() {
     let h = '';
     if (privacyOpen) return privacyHtml();
@@ -9267,7 +9309,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'wlSignup') { welcomed = true; authTab = 'up'; return render(); } // v43
     if (a === 'wlLogin') { welcomed = true; authTab = 'in'; return render(); } // v43
     if (a === 'wlGuest') { authSkipped = true; return render(); } // v43
-    if (a === 'wlTidy') { const wc = $('wlCards'); if (!wc) return; wc.classList.toggle('tidy'); const wb = $('wlTidyBtn'); if (wb) wb.textContent = wc.classList.contains('tidy') ? L().wlUndo : L().wlTidy; return; } // v43
+    if (a === 'wlTidy') { const wc = $('wlCards'); if (!wc) return; const tidy = !wc.classList.contains('tidy'); wlLayout(tidy); const wb = $('wlTidyBtn'); if (wb) wb.textContent = tidy ? L().wlUndo : L().wlTidy; return; } // v44
     if (a === 'authTabUp' || a === 'authTabIn') { // v42: switch auth tabs, keep what was typed
       const ce = $('aEmail'), cp = $('aPass');
       if (ce) authEmailC = ce.value; if (cp) authPassC = cp.value;
