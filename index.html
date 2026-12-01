@@ -6903,8 +6903,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       latest: 'آخر اللي اتغير',
       latestList: [
         'جديد: 5 ثيمات لشكل التطبيق في المتجر، كل ثيم بـ 1000 نجمة: عاين قبل ما تشتري، والشراء بيسألك تتأكد الأول.',
+        'تحسين: لو النت قطع أو المزامنة وقفت، رصيد نجومك بيلحق نفسه لوحده خطوة خطوة، ومفيش حاجة بتضيع.',
         'جديد: تاب "الألعاب": سودوكو، ووقت لعب بتكسبه من مذاكرتك.',
-        'جديد: النجوم والمتجر: اكسب نجوم من المذاكرة وافتح بيها 15 شخصية جديدة.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -6914,6 +6914,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["في الملف الشخصي أو المتجر تلاقي 5 ثيمات جديدة. دوس 👁 معاينة تشوف شكل الثيم من غير ما يتغير ثيمك، ودوس في أي حتة تقفل المعاينة. الشراء من المتجر: بيسألك تتأكد الأول، وبعدين بتتخصم 1000 نجمة والثيم بيشتغل على طول. كل ثيم ليه وضع واحد ثابت (دارك أو لايت)، وزرار ☀️/☾ بيرجع مع ثيم سِنّي العادي."],
           why: "تجرّب قبل ما تصرف نجومك، ومفيش شراء بالغلط.",
           fix: "لو فيه مشكلة في عملية شراء، كلمنا من لينك الدعم." },
+        { i: "⭐", t: "النجوم والمزامنة",
+          steps: ["نجومك بتتحفظ على موبايلك الأول وبعدين بتتزامن مع حسابك. لو النت قطع أو المزامنة اتأخرت، الرصيد بيلحق نفسه لوحده خطوة خطوة مع أول تغيير. لو ظهرت رسالة 'النجوم مش بتتزامن'، افتح النت وكمّل عادي."],
+          why: "رصيدك محفوظ محليًا دايمًا، والمزامنة بتكمّل من آخر نقطة من غير ما تضيع حاجة.",
+          fix: "لو الرسالة فضلت تظهر كتير، كلمنا من لينك الدعم." },
         { i: "✅", t: "خلصتها الأسبوع دا / كنت مخلصها",
           steps: ["أي مهمة قديمة ليها زرارين: \"خلصتها الأسبوع دا\" بتدخل لوحة الشطار، و\"كنت مخلصها\" بتتسجل في تقدمك بس. المهمة الجديدة ليها زرار واحد \"خلصتها\" وبتتحسب عادي."],
           why: "عشان اللوحة تبقى عادلة: اللي بيذاكر الأسبوع ده هو اللي فوق.",
@@ -7042,8 +7046,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       latest: 'Latest changes',
       latestList: [
         'New: 5 app themes in the Store, 1000 stars each: preview before you buy, and every purchase asks for confirmation first.',
+        'Improved: if syncing stops or your connection drops, your star wallet catches itself up step by step - nothing is lost.',
         'New: a Games tab with Sudoku, and play time you earn by studying.',
-        'New: stars and the Store: earn stars from studying and unlock 15 new characters.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -7053,6 +7057,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["In Profile or the Store you will find 5 new themes. Tap 👁 Preview to see a theme without changing yours, and tap anywhere to close the preview. Buying happens in the Store: you confirm first, then 1000 stars are spent and the theme applies right away. Each theme has one fixed mode (dark or light); the ☀️/☾ toggle returns with the default Senny theme."],
           why: "Try before you spend, and no accidental buys.",
           fix: "Problem with a purchase? Reach us from the support link." },
+        { i: "⭐", t: "Stars and syncing",
+          steps: ["Your stars save on this phone first, then sync to your account. If your connection drops or syncing falls behind, the wallet catches itself up step by step on the next change. If you see 'Stars are not syncing', just get back online and carry on."],
+          why: "Your balance is always safe locally, and syncing resumes from where it stopped without losing anything.",
+          fix: "If the message keeps showing, reach us from the support link." },
         { i: "✅", t: "Finished this week / Already finished",
           steps: ["An old task has two buttons: \"Finished this week\" counts on the leaderboard, \"Already finished\" only records your progress. A new task has one \"Done\" button and counts normally."],
           why: "Keeps the board fair: the one studying this week is on top.",
@@ -9720,7 +9728,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       howBody: '<p class="hbHint">💡 التلميح: بيكتب رقم صح في الخانة المحددة. 3 مجانية في اليوم، بعدين 25 / 50 / 100 / 200 / 400 نجمة.</p>' +
         '<p class="hbGoal">الهدف: تملا كل الخانات الفاضية بأرقام من <b>1 لـ 9</b> من غير تكرار في الصف أو العمود أو المربع الصغير (3×3).</p>',
       profThemes: 'الثيمات', profThemesSub: 'الثيمات المتاحة عندك. عاين أي ثيم مقفول بـ 👁، أو افتحه من المتجر.',
-      preview: 'معاينة', pvNote: 'معاينة بس، من غير ما يتغير ثيمك. دوس في أي حتة للقفل.', profStore: 'افتح المتجر', lockedGo: (n) => 'الشخصية دي مقفولة. افتحها من المتجر بـ ' + n + ' نجمة.', thLockedGo: (n) => 'السمة دي مقفولة. افتحها بـ ' + n + ' نجمة.',
+      syncFail: 'النجوم مش بتتزامن دلوقتي. هنحاول تاني مع أول تغيير في رصيدك، ومفيش حاجة بتضيع.', preview: 'معاينة', pvNote: 'معاينة بس، من غير ما يتغير ثيمك. دوس في أي حتة للقفل.', profStore: 'افتح المتجر', lockedGo: (n) => 'الشخصية دي مقفولة. افتحها من المتجر بـ ' + n + ' نجمة.', thLockedGo: (n) => 'السمة دي مقفولة. افتحها بـ ' + n + ' نجمة.',
       tabStore: 'المتجر', guestStars: 'النجوم بتتحفظ على الجهاز ده بس. اعمل حساب بإيميل عشان تتزامن على كل أجهزتك.',
       tabSud: 'سودوكو', tabSubj: 'ألعاب المواد',
       frStarsLbl: 'ظهور رصيد نجومك للأصدقاء', frStarsOn: 'ظاهر', frStarsOff: 'مخفي',
@@ -9764,7 +9772,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     howBody: '<p class="hbHint">💡 Hint: writes a correct number in the selected cell. 3 free a day, then 25 / 50 / 100 / 200 / 400 stars.</p>' +
       '<p class="hbGoal">Goal: fill every empty cell with a number from <b>1 to 9</b> with no repeats in the row, column or small box (3×3).</p>',
     profThemes: 'Themes', profThemesSub: 'Your available themes. Preview a locked theme with 👁, or unlock it in the Store.',
-    preview: 'Preview', pvNote: 'Preview only, your theme is unchanged. Tap anywhere to close.', profStore: 'Open the Store', lockedGo: (n) => 'This character is locked. Unlock it in the Store for ' + n + ' stars.', thLockedGo: (n) => 'This theme is locked. Unlock it for ' + n + ' stars.',
+    syncFail: 'Stars are not syncing right now. We will retry on the next change to your balance - nothing is lost.', preview: 'Preview', pvNote: 'Preview only, your theme is unchanged. Tap anywhere to close.', profStore: 'Open the Store', lockedGo: (n) => 'This character is locked. Unlock it in the Store for ' + n + ' stars.', thLockedGo: (n) => 'This theme is locked. Unlock it for ' + n + ' stars.',
     tabStore: 'Store', guestStars: 'Stars are saved on this device only. Make an email account to sync them across devices.',
     tabSud: 'Sudoku', tabSubj: 'Subject games',
     frStarsLbl: 'Show your star balance to friends', frStarsOn: 'Shown', frStarsOff: 'Hidden',
@@ -9824,6 +9832,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     }
     /* ---- cloud sync ---- */
     let pushT = null, pullDone = false, pushBusy = false, pushAgain = false;
+    let syncFails = 0, needsCatchUp = false; // v41.7
     const canCloud = () => !!(session && fbDb && session.email);
     function schedulePush() { if (!canCloud()) return; clearTimeout(pushT); pushT = setTimeout(push, 1500); }
     function doc() {
@@ -9832,11 +9841,52 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         day: cday(), dayEarned: S.dayEarned, hintsUsed: S.hintsUsed,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
     }
+    // v41.7: the rules let the owned list grow by ONE paid item per write (ownedOk). A fast
+    // shopping streak batches several items into one debounced write and gets rejected; from
+    // then on every write carries the same multi-item jump and keeps failing - the cloud doc
+    // looks frozen. catchUp() re-syncs with only rule-legal steps: today's earnings first
+    // (rules cap them per day), then the missing owned items oldest-first, one per write,
+    // then everything else (claims/bonus/hints/the rest of spent). It never deletes or
+    // rewrites cloud history: diverged lists return false and are left for a human.
+    async function catchUp(cloud) {
+      const ref = fbDb.collection('stars').doc(session.uid);
+      const today = cday();
+      const co = Array.isArray(cloud.owned) ? cloud.owned : [];
+      if (co.length > S.owned.length || !co.every((v, i) => S.owned[i] === v)) return false;
+      const cur = { earned: +cloud.earned || 0, bonus: +cloud.bonus || 0, spent: +cloud.spent || 0,
+        owned: co.slice(), claims: cloud.claims || {}, day: +cloud.day || 0,
+        dayEarned: (+cloud.day === today) ? (+cloud.dayEarned || 0) : 0, hintsUsed: +cloud.hintsUsed || 0 };
+      const write = async (patch) => {
+        const d = { earned: cur.earned, bonus: cur.bonus, spent: cur.spent, owned: cur.owned, claims: cur.claims,
+          day: today, dayEarned: cur.dayEarned, hintsUsed: cur.hintsUsed,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+        Object.assign(d, patch);
+        await ref.set(d);
+        cur.earned = d.earned; cur.bonus = d.bonus; cur.spent = d.spent; cur.owned = d.owned;
+        cur.claims = d.claims; cur.day = today; cur.dayEarned = d.dayEarned; cur.hintsUsed = d.hintsUsed;
+      };
+      const room = Math.max(0, S40_CAP - cur.dayEarned);
+      const jump = Math.min(S.earned - cur.earned, room);
+      if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
+      while (cur.owned.length < S.owned.length) {
+        const item = S.owned[cur.owned.length];
+        const price = item.indexOf('theme_') === 0 ? SKIN41_PRICE : shopPriceOf(item.slice(5));
+        if (cur.earned + cur.bonus < cur.spent + price) break; // payable once earnings catch up; retried on the next change
+        await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
+      }
+      if (cur.owned.length < S.owned.length) return false;
+      await write({ claims: S.claims, bonus: S.bonus, hintsUsed: S.hintsUsed, spent: Math.min(S.spent, cur.earned + S.bonus) });
+      return true;
+    }
     async function push() {
       if (!canCloud()) return;
       if (pushBusy) { pushAgain = true; return; }
       pushBusy = true;
-      try { await fbDb.collection('stars').doc(session.uid).set(doc()); }
+      try {
+        if (needsCatchUp) throw { cu: 1 }; // v41.7: skip the full write we know is rejected
+        await fbDb.collection('stars').doc(session.uid).set(doc());
+        syncFails = 0;
+      }
       catch (e) {
         // v41.2: a refused FIRST write means the wallet carries history the rules will not
         // seed (the create rule allows at most today's earnings). Forfeit that history once
@@ -9844,14 +9894,25 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         // A normally synced account never lands here: its cloud doc already exists.
         try {
           const snap = await fbDb.collection('stars').doc(session.uid).get();
-          const capEarn = Math.min(S.dayEarned, (typeof S40_CAP === 'number' ? S40_CAP : 350));
-          if (!snap.exists && (S.earned > capEarn || S.bonus > 0 || S.spent > 0 || S.owned.length || S.hintsUsed > 0)) {
+          if (!snap.exists && (S.earned > Math.min(S.dayEarned, S40_CAP) || S.bonus > 0 || S.spent > 0 || S.owned.length || S.hintsUsed > 0)) {
+            const capEarn = Math.min(S.dayEarned, S40_CAP);
             S.dayEarned = capEarn; S.earned = Math.min(S.earned, capEarn);
             S.bonus = 0; S.spent = 0; S.owned = []; S.claims = {}; S.hintsUsed = 0;
             try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e2) { /* ignore */ }
             pushAgain = true; // retry right away with the syncable wallet
+          } else if (snap.exists) {
+            needsCatchUp = true; // v41.7
+            const okUp = await catchUp(snap.data() || {});
+            if (okUp) {
+              try { await fbDb.collection('stars').doc(session.uid).set(doc()); needsCatchUp = false; } catch (e4) { /* still converging under the daily earnings cap; stays in catch-up mode */ }
+              syncFails = 0;
+            } else { syncFails++; }
           }
-        } catch (e2) { /* offline: keep local; retried on the next change */ }
+        } catch (e2) { syncFails++; /* offline or refused: keep local; retried on the next change */ }
+        if (syncFails >= 3) { // v41.7: tell the user instead of failing silently
+          syncFails = 0;
+          try { toast((T40[state.lang === 'en' ? 'en' : 'ar']).syncFail); } catch (e3) { /* ignore */ }
+        }
       }
       pushBusy = false;
       if (pushAgain) { pushAgain = false; schedulePush(); }
