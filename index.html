@@ -664,6 +664,14 @@ a.btn { display: inline-block; text-decoration: none; }
   background: transparent; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer;
 }
 .wopickbtn.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.daysq { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0; }
+.daysqbtn { position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 2px 6px; text-align: center; cursor: pointer; font: inherit; color: var(--ink); }
+.daysqbtn .d { display: block; font-size: 11px; font-weight: 800; }
+.daysqbtn .f { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.daysqbtn.today { border-color: var(--primary); }
+.daysqbtn.on { background: linear-gradient(120deg, var(--primary), var(--primary-2)); border-color: transparent; color: #fff; }
+.daysqbtn.on .f { color: rgba(255, 255, 255, 0.85); }
+.daysqbtn .woflag { position: absolute; top: -7px; inset-inline-end: -3px; font-size: 11px; }
 .ssrow { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .ssname { font-size: 13px; }
 .ssmin { font-size: 12px; min-width: 44px; text-align: end; }
@@ -2899,8 +2907,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   // Free study windows of one planning day, in order: [start,end) minutes, may exceed 1440.
+  // v45: a date is off when it is blocked by date OR its weekday is a weekly day off
+  function dayOff(state, d) { return (state.blocked || []).includes(d) || (state.weekOff || []).indexOf(weekday(d)) !== -1; }
+
   function freeWindowsOn(state, d) {
-    if ((state.blocked || []).includes(d)) return [];
+    if (dayOff(state, d)) return [];
     const free = [];
     let cur = DAY_MIN;
     busyOn(state, d).forEach(([s, e]) => {
@@ -3023,7 +3034,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   function capacityOn(state, d) {
-    if ((state.blocked || []).includes(d)) return 0;
+    if (dayOff(state, d)) return 0;
     // free time is the day (12 AM -> 12 AM) minus busy blocks; the last session
     // of the day ends 30 minutes before the day's edge
     const mins = freeWindowsOn(state, d).reduce((a, [s, e]) => a + Math.max(0, Math.min(e, 1440 + DAY_MIN - BREAK_M) - s), 0);
@@ -3564,7 +3575,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   return {
-    generate, progress, warnings, addDays, weekday, diffDays, capacityOn,
+    generate, progress, warnings, addDays, weekday, diffDays, capacityOn, dayOff,
     estimate, estimateDifficulty, reviewHours, normSubject, SLOT,
     STUDY_H, SOLVE_H, CLINIC_H,
     hmToMin, fmtMin, normBlock, busyOn, freeWindowsOn, gapsOn, overlapOn, blockClashes,
@@ -4263,8 +4274,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       capLbl: 'ساعات المذاكرة في اليوم ده', capNone: 'من غير حد', capH: (h) => h + ' ساعة', capHint: 'الاقتراح مش هيزوّد عن كده.',
       collTitle: 'جدول الكلية', collSub: 'اختار الأيام ومن أول محاضرة لآخر واحدة، وهنضيفها كبلوك "كلية" في كل يوم. مفيش حاجة بتتمسح.', collBtn: 'ضيف للأيام المختارة', collNone: 'اختار يوم واحد على الأقل', collDone: (n) => 'اتضاف على ' + n + ' يوم', collName: 'كلية',
       draftTag: 'لسه مترحفظش',
+      offCardTitle: 'الأجازات والمناسبات',
+      wkOffSub: 'إجازة أسبوعية: اختار يوم يتقفل كل أسبوع (زي السبت مثلاً).',
       dayOffTitle: 'يوم أجازة',
-      dayOffSub: 'حدد يوم يتقفل خالص - مفيش مذاكرة بتتحط فيه.',
+      dayOffSub: 'مناسبة؟ حدد تاريخ اليوم يتقفل خالص - مفيش مذاكرة بتتحط فيه.',
       dayOffBtn: 'خلّيه أجازة',
       dayOffTag: 'أجازة',
       dayOffToday: 'النهارده أجازة 🏖️ مفيش مذاكرة عليك',
@@ -4781,8 +4794,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       capLbl: 'Study hours on this day', capNone: 'No limit', capH: (h) => h + ' h', capHint: 'The suggestion will not go over this.',
       collTitle: 'College timetable', collSub: 'Pick the days and the first to last lecture time. A "College" block is added to each day. Nothing is deleted.', collBtn: 'Add to selected days', collNone: 'Pick at least one day', collDone: (n) => 'Added to ' + n + ' day(s)', collName: 'College',
       draftTag: 'not saved yet',
+      offCardTitle: 'Days off & occasions',
+      wkOffSub: 'Weekly day off: pick a weekday that is off every week (like Saturday).',
       dayOffTitle: 'Day off',
-      dayOffSub: 'Pick a date to switch off completely - no study is planned on it.',
+      dayOffSub: 'Occasion? Pick the date to switch off completely - no study is planned on it.',
       dayOffBtn: 'Mark as off',
       dayOffTag: 'Day off',
       dayOffToday: 'Today is a day off 🏖️ no study for you',
@@ -4955,6 +4970,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     studyCap: {},    // v28: most study minutes per weekday 0..6 (0 or missing = no limit)
     plans: {},       // v24: the student's own plan per date; missing date = the app's plan
     blocked: [],     // dates switched fully off (day off): no study is planned
+    weekOff: [],     // v45: weekdays (0=Sun) switched off every week
     subjects: [], savedAt: 0,
     focusLog: [],    // [{id, taskId, subjectId, date:'YYYY-MM-DD', minutes, at}]
     theme: 'dark',   // 'dark' (default) or 'light'
@@ -4976,6 +4992,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     st.lang = old.lang === 'en' ? 'en' : 'ar';
     st.overrides = old.overrides || {};
     st.blocked = old.blocked || [];
+    st.weekOff = old.weekOff || [];
     st.subjects = (old.subjects || []).map((s) => ({
       id: s.id || uid(), name: s.name || '?',
       exam: s.examDate ? { kind: 'exam', date: s.examDate, time: '', nature: 'theory', covered: (s.lectures || []).length } : null,
@@ -5034,6 +5051,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!Array.isArray(state.focusLog)) state.focusLog = [];
     try { const lc = localStorage.getItem(KEY + '.chleft'); if (lc && state.challenge && String(state.challenge.code || '').toUpperCase() === lc) state.challenge = { code: '' }; } catch (e) { /* ignore */ } // v36
     if (!Array.isArray(state.blocked)) state.blocked = [];
+    if (!Array.isArray(state.weekOff)) state.weekOff = []; // v45
     if (!state.sleep || typeof state.sleep !== 'object') state.sleep = {};
     if (!state.studyCap || typeof state.studyCap !== 'object' || Array.isArray(state.studyCap)) state.studyCap = {};
     if (!state.plans || typeof state.plans !== 'object' || Array.isArray(state.plans)) state.plans = {};
@@ -6731,7 +6749,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // looks for real room inside the window instead (findRoom below).
   // 45 minutes minimum, clamped to "now" for today.
   function freeSlots(d) {
-    if ((state.blocked || []).includes(d)) return [];
+    if (Scheduler.dayOff(state, d)) return [];
     const occ = [];
     blocksForDate(d).forEach((b) => { const s = Math.max(0, b.s), e = Math.min(1440, b.e); if (e > s) occ.push([s, e]); });
     occ.sort((a, b) => a[0] - b[0]);
@@ -6794,7 +6812,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       items.push({ m: pMin(b.start) == null ? 1e9 : pMin(b.start), html: planRowHtml(d, b, i) });
     });
     const readonly = !!(opts && opts.readonly);
-    if (!readonly && !(state.blocked || []).includes(d)) {
+    if (!readonly && !Scheduler.dayOff(state, d)) {
       const taken = pb.map((b) => [pMin(b.start), pMin(b.end)]).filter(([a, z]) => a != null && z != null).sort((x, y) => x[0] - y[0]);
       const pieces = [];
       freeSlots(d).forEach(([a, z]) => {
@@ -6986,9 +7004,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: تاب الأيام بقى أخف: 7 مربعات (السبت للجمعة) بدل القايمة الطويلة، واليوم بتاعك بيفتح لوحده وأي مربع بضغطة. وتحت في "الأجازات والمناسبات": إجازة أسبوعية تختارها بيوم (زي السبت) ويوم مقفول بتاريخ للمناسبات.',
+        'تحسين: شاشة "ظبط أيامك" في أول مرة مبقتش بترجعك لفوق كل ما تدوس أو تختار حاجة، بتفضل واقف مكانك. ونفس الإصلاح اتعمل لأي شاشة تانية كان فيها نفس المشكلة.',
         'جديد: صفحة الترحيب بقت صفحة كاملة بروحها، وكارت "رتّبهالي" اتطوّر: كروت مهام كتير متبعترة بالألوان (امتحان ومراجعة ومحاضرة وجيم وسكشن)، وبدوسة واحدة بترتب نفسها في أيام الأسبوع من السبت للجمعة.',
-        'جديد: دخلة جديدة للتطبيق: شاشة بداية لطيفة باللوجو (دوس عليها تعدّيها)، ومنها صفحة الترحيب قبل الدخول أو الضيف.',
-        'جديد: شاشة الدخول بقت أوضح: تبويبين فوق "أول مرة" و"عندي حساب"، كل تبويب بخاناته وزراره، ومفيش لخبطة بين الدخول والإنشاء.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -7129,9 +7147,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: the Days tab is lighter: 7 squares (Saturday to Friday) instead of the long list, your day opens on its own and any square opens with one tap. Below in "Days off & occasions": a weekly day off you pick by weekday (like Saturday) and a closed day by date for occasions.',
+        'Improved: the "Set up your days" screen no longer jumps you back to the top on every tap - you stay where you were. The same fix was applied to any other screen that had this problem.',
         'New: the welcome screen is now its own full page, and the "Tidy it up" card grew: lots of scattered color-coded tasks (exam, review, lecture, gym, section) that sort themselves into the week days, Saturday to Friday, with one tap.',
-        'New: a fresh opening for the app: a small animated splash with the logo (tap to skip), then the welcome page before sign-in or guest.',
-        'New: the sign-in screen is clearer: two tabs on top, "First time" and "I have an account", each with its own fields and button - no more mixing up sign-in and sign-up.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -7504,7 +7522,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="statcard"><div class="sc-label">${esc(L().statStudiedShort)}</div><div class="sc-num">${esc(fmtDur(doneMin))}</div><div class="sc-sub muted">${plannedMin > 0 ? esc(L().planOf(fmtDur(plannedMin))) : ''}</div></div>
       <div class="statcard"><div class="sc-label">${esc(L().statWeekShort)}</div><div class="sc-num">${esc(fmtDur(stats.weekMin))}</div><div class="sc-sub muted">${esc(L().statSessions(stats.sessions))}</div></div>
     </div>`;
-    if ((state.blocked || []).includes(today)) h += `<div class="card offday">${esc(L().dayOffToday)}</div>`;
+    if (Scheduler.dayOff(state, today)) h += `<div class="card offday">${esc(L().dayOffToday)}</div>`;
 
     // dark focus card with the start button (like the reference's focus card, simplified)
     h += `<div class="card focuscard"><div class="row"><div class="grow"><div class="fc-title">\uD83C\uDFAF ${esc(L().focusCardTitle)}</div><div class="fc-sub">${esc(L().focusCardSub)}</div></div>
@@ -7783,53 +7801,63 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const wdToday = Scheduler.weekday(today);
     if (timeDay == null) timeDay = wdToday;
     let h = `<div class="card"><b>${esc(L().busyTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().busySub)}</div></div>`;
-    h += `<div class="card"><b>${esc(L().collTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().collSub)}</div>
-      <div class="row" style="margin-top:8px;flex-wrap:wrap">${L().days.map((nm, k) => `<label class="tag"><input type="checkbox" id="cd${k}"> ${esc(nm)}</label>`).join('')}</div>
-      <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">${esc(L().fromPh)}</span>${tpHTML('cs', '09:00')}<span class="muted">${esc(L().toPh)}</span>${tpHTML('ce', '15:00')}</div>
-      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="collApply">${esc(L().collBtn)}</button></div></div>`;
-    L().days.forEach((name, i) => {
+    // v45: seven day squares (Saturday..Friday) instead of seven stacked cards.
+    // Today opens on its own; tap any square to switch days, tap it again to close.
+    h += `<div class="daysq">` + [6, 0, 1, 2, 3, 4, 5].map((i) => {
+      const ref = Scheduler.addDays(today, (i - wdToday + 7) % 7);
+      const off = Scheduler.dayOff(state, ref);
+      const free = off ? 0 : Scheduler.capacityOn({ busy: state.busy, sleep: state.sleep, blocked: [] }, ref);
+      return `<button class="daysqbtn${timeDay === i ? ' on' : ''}${i === wdToday ? ' today' : ''}" data-act="toggleDay" data-i="${i}">${(state.weekOff || []).indexOf(i) !== -1 ? '<span class="woflag">\uD83C\uDFD6\uFE0F</span>' : ''}
+        <span class="d">${esc(L().daysShort[i])}</span>
+        <span class="f">${off ? esc(L().dayOffTag) : esc(fmtHTxt(free))}</span></button>`;
+    }).join('') + `</div>`;
+    const i = timeDay;
+    if (i != null) {
       const blocks = (state.busy[i] || []).map(Scheduler.normBlock)
         .filter((b) => b.start != null && b.end != null && b.start !== b.end && b.kind !== 'sleep')
         .sort((a, b) => a.start - b.start);
       const draft = draftBusy[i] || [];
       const ref = Scheduler.addDays(today, (i - wdToday + 7) % 7);
       const free = Scheduler.capacityOn({ busy: state.busy, sleep: state.sleep, blocked: [] }, ref);
-      const open = timeDay === i;
-      h += `<div class="card"><div class="row dayhead" data-act="toggleDay" data-i="${i}" style="cursor:pointer">
-        <b class="grow">${esc(name)}${i === wdToday ? ' <span class="tag">' + esc(L().today) + '</span>' : ''}</b>
-        <span class="tag free">${esc(L().dayFree(fmtHTxt(free)))}</span>
-        <span class="muted" style="font-weight:800">${open ? '\u2212' : '+'}</span></div>`;
-      if (open) {
-        const sb = Scheduler.sleepBlock(state, i);
-        const sbEnd = fmtClock(Scheduler.hmToMin(sb.start) + Scheduler.SLEEP_MIN);
-        h += `<div class="lec sleepfix"><span class="sicon" style="background:#64748b22">${KIND_ICON.sleep}</span>
-          <span class="t grow">${esc(L().kindWord.sleep)} <span class="tag">${esc(L().sleepTag)}</span><br>
-          <span class="muted">${esc(L().fromPh)}</span> ${tpHTML('sl' + i, sb.start)} <span class="muted" dir="ltr">&rarr; ${sbEnd}</span></span></div>`;
-        const capV = +((state.studyCap || {})[i]) || 0;
-        h += `<div class="row" style="margin:8px 0"><span class="muted grow">${esc(L().capLbl)}</span><select id="cap${i}" data-act="cap" data-i="${i}"><option value="0">${esc(L().capNone)}</option>${[1,2,3,4,5,6,7,8,9,10].map((k) => `<option value="${k * 60}"${capV === k * 60 ? ' selected' : ''}>${esc(L().capH(k))}</option>`).join('')}</select></div>`;
-        blocks.forEach((b) => {
-          if (editBlk && editBlk.w === 'w' && editBlk.i === i && editBlk.id === b.id) { h += blockEditHtml(b, 'w', i); return; }
-          h += `<div class="lec"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind]}</span>
-            <span class="t grow">${esc(b.label || L().kindWord[b.kind])}<br><span class="muted" dir="ltr">${fmtClockRange(b.start, b.end)}</span></span>
-            <button class="btn ghost sm" data-act="editBlk" data-w="w" data-i="${i}" data-b="${esc(b.id)}" title="${esc(L().editBlk)}" aria-label="${esc(L().editBlk)}">\u270E</button>
-            <button class="btn ghost" data-act="delBlock" data-i="${i}" data-b="${esc(b.id)}">x</button></div>`;
-        });
-        draft.forEach((b, di) => {
-          h += `<div class="lec draftrow"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind]}</span>
-            <span class="t grow">${esc(b.label || L().kindWord[b.kind])} <span class="tag revise">${esc(L().draftTag)}</span><br><span class="muted" dir="ltr">${fmtClockRange(b.start, b.end)}</span></span>
-            <button class="btn ghost" data-act="delDraft" data-i="${i}" data-d="${di}">x</button></div>`;
-        });
-        h += `<div class="addblock"><div class="row"><select id="bk">${['class', 'gym', 'other'].map((k) => `<option value="${k}">${KIND_ICON[k]} ${esc(L().kindWord[k])}</option>`).join('')}</select>
-          <input id="bl" class="grow" placeholder="${esc(L().blockLabelPh)}"></div>
-          <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">${esc(L().fromPh)}</span>${tpHTML('bs', '18:00')}
-          <span class="muted">${esc(L().toPh)}</span>${tpHTML('be', '20:00')}</div>
-          <div class="row" style="margin-top:8px"><button class="btn ghost grow" data-act="addBlock" data-i="${i}">${esc(L().addBtn)}</button>
-          <button class="btn grow" data-act="saveDay" data-i="${i}">${esc(L().saveDay)}</button></div></div>`;
-      }
+      h += `<div class="card daycard"><div class="row">
+        <b class="grow">${esc(L().days[i])}${i === wdToday ? ' <span class="tag">' + esc(L().today) + '</span>' : ''}</b>
+        <span class="tag free">${esc(L().dayFree(fmtHTxt(free)))}</span></div>`;
+      const sb = Scheduler.sleepBlock(state, i);
+      const sbEnd = fmtClock(Scheduler.hmToMin(sb.start) + Scheduler.SLEEP_MIN);
+      h += `<div class="lec sleepfix"><span class="sicon" style="background:#64748b22">${KIND_ICON.sleep}</span>
+        <span class="t grow">${esc(L().kindWord.sleep)} <span class="tag">${esc(L().sleepTag)}</span><br>
+        <span class="muted">${esc(L().fromPh)}</span> ${tpHTML('sl' + i, sb.start)} <span class="muted" dir="ltr">&rarr; ${sbEnd}</span></span></div>`;
+      const capV = +((state.studyCap || {})[i]) || 0;
+      h += `<div class="row" style="margin:8px 0"><span class="muted grow">${esc(L().capLbl)}</span><select id="cap${i}" data-act="cap" data-i="${i}"><option value="0">${esc(L().capNone)}</option>${[1,2,3,4,5,6,7,8,9,10].map((k) => `<option value="${k * 60}"${capV === k * 60 ? ' selected' : ''}>${esc(L().capH(k))}</option>`).join('')}</select></div>`;
+      blocks.forEach((b) => {
+        if (editBlk && editBlk.w === 'w' && editBlk.i === i && editBlk.id === b.id) { h += blockEditHtml(b, 'w', i); return; }
+        h += `<div class="lec"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind]}</span>
+          <span class="t grow">${esc(b.label || L().kindWord[b.kind])}<br><span class="muted" dir="ltr">${fmtClockRange(b.start, b.end)}</span></span>
+          <button class="btn ghost sm" data-act="editBlk" data-w="w" data-i="${i}" data-b="${esc(b.id)}" title="${esc(L().editBlk)}" aria-label="${esc(L().editBlk)}">\u270E</button>
+          <button class="btn ghost" data-act="delBlock" data-i="${i}" data-b="${esc(b.id)}">x</button></div>`;
+      });
+      draft.forEach((b, di) => {
+        h += `<div class="lec draftrow"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind]}</span>
+          <span class="t grow">${esc(b.label || L().kindWord[b.kind])} <span class="tag revise">${esc(L().draftTag)}</span><br><span class="muted" dir="ltr">${fmtClockRange(b.start, b.end)}</span></span>
+          <button class="btn ghost" data-act="delDraft" data-i="${i}" data-d="${di}">x</button></div>`;
+      });
+      h += `<div class="addblock"><div class="row"><select id="bk">${['class', 'gym', 'other'].map((k) => `<option value="${k}">${KIND_ICON[k]} ${esc(L().kindWord[k])}</option>`).join('')}</select>
+        <input id="bl" class="grow" placeholder="${esc(L().blockLabelPh)}"></div>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">${esc(L().fromPh)}</span>${tpHTML('bs', '18:00')}
+        <span class="muted">${esc(L().toPh)}</span>${tpHTML('be', '20:00')}</div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost grow" data-act="addBlock" data-i="${i}">${esc(L().addBtn)}</button>
+        <button class="btn grow" data-act="saveDay" data-i="${i}">${esc(L().saveDay)}</button></div></div>`;
       h += '</div>';
-    });
-    h += `<div class="card"><b>${esc(L().dayOffTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().dayOffSub)}</div>
-      <div class="row" style="margin-top:10px"><input id="offDate" type="date" class="grow"><button class="btn" data-act="addOff">${esc(L().dayOffBtn)}</button></div>`;
+    }
+    h += `<div class="card"><b>${esc(L().collTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().collSub)}</div>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap">${L().days.map((nm, k) => `<label class="tag"><input type="checkbox" id="cd${k}"> ${esc(nm)}</label>`).join('')}</div>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">${esc(L().fromPh)}</span>${tpHTML('cs', '09:00')}<span class="muted">${esc(L().toPh)}</span>${tpHTML('ce', '15:00')}</div>
+      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="collApply">${esc(L().collBtn)}</button></div></div>`;
+    h += `<div class="card"><b>${esc(L().offCardTitle)}</b>
+      <div class="muted" style="margin-top:6px">${esc(L().wkOffSub)}</div>
+      <div class="wopick">` + [6, 0, 1, 2, 3, 4, 5].map((wd) => `<button class="wopickbtn${(state.weekOff || []).indexOf(wd) !== -1 ? ' on' : ''}" data-act="wkOff" data-i="${wd}">${esc(L().daysShort[wd])}</button>`).join('') + `</div>
+      <div class="muted" style="margin:12px 0 4px">${esc(L().dayOffSub)}</div>
+      <div class="row" style="margin-top:6px"><input id="offDate" type="date" class="grow"><button class="btn" data-act="addOff">${esc(L().dayOffBtn)}</button></div>`;
     (state.blocked || []).slice().sort().forEach((d) => {
       h += `<div class="lec"><span class="sicon" style="background:#64748b22">\uD83C\uDFD6\uFE0F</span>
         <span class="t grow">${d} &middot; ${esc(L().dayOffTag)}</span>
@@ -9043,8 +9071,19 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     try { const fd = document.querySelector('#tabs button[data-tab="friends"]'); if (fd) fd.classList.toggle('dot', frBadge() > 0); } catch (e) { /* ignore */ }
     const fab = $('fab'); if (fab) fab.style.display = sharedData ? 'none' : ((tab === 'day' || tab === 'subjects') && state.profile.onboarded && state.subjects.length) ? 'flex' : 'none';
     const pb = $('profileBtn'); if (pb) pb.innerHTML = avatarSvg(state.profile.avatar) || '👤'; // v17: the chosen avatar rides in the header
+    // v44.1: keep scroll positions across re-renders (fix: tapping inside a sheet jumped you back to the top)
+    const prevY = window.scrollY;
+    const prevScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
+    const prevScrKey = prevScr ? (prevScr.classList.contains('wlpage') ? 'wlpage' : ((prevScr.querySelector('b') || {}).textContent || '')) : null;
+    const prevScrTop = prevScr ? prevScr.scrollTop : 0;
     $('view').innerHTML = sharedData ? sharedView() : { day: viewDay, schedule: viewSchedule, exams: viewExams, subjects: viewSubjects, profile: viewProfile, friends: viewFriends, games: viewGames }[tab]() + footerHtml();
     $('overlays').innerHTML = sharedData ? '' : overlays();
+    const newScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
+    if (newScr && prevScrKey !== null) {
+      const newScrKey = newScr.classList.contains('wlpage') ? 'wlpage' : ((newScr.querySelector('b') || {}).textContent || '');
+      if (newScrKey === prevScrKey) newScr.scrollTop = prevScrTop;
+    }
+    if (window.scrollY !== prevY) window.scrollTo(0, prevY);
     if (focusRun) updateFocusText();
     // v17/v20: refresh the board and the challenge whenever the profile shows and they are stale
     if (tab === 'friends' && fbDb) {
@@ -9216,6 +9255,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       }
       return render();
     }
+    if (a === 'wkOff') { const i = +t.dataset.i; if (!(i >= 0 && i <= 6)) return render(); state.weekOff = state.weekOff || []; const k = state.weekOff.indexOf(i); if (k === -1) state.weekOff.push(i); else state.weekOff.splice(k, 1); save(); return render(); } // v45
     if (a === 'addOff') { const d = $('offDate').value; if (!d) return; if (!(state.blocked || []).includes(d)) { state.blocked.push(d); (state.blockedAt = state.blockedAt || {})[d] = Date.now(); save(); } return render(); }
     if (a === 'delOff') { const d = t.dataset.d; state.blocked = (state.blocked || []).filter((x) => x !== d); (state.unblocked = state.unblocked || {})[d] = Date.now(); save(); return render(); }
     if (a === 'editBlk') { editBlk = { w: t.dataset.w, i: +t.dataset.i, d: t.dataset.d, id: t.dataset.b }; return render(); }
@@ -9454,7 +9494,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'batchSync') return syncLecturesFile(true);
 
-    if (a === 'toggle') { openSubject = openSubject === s ? null : s; render(); window.scrollTo(0, 0); return; }
+    if (a === 'toggle') { openSubject = openSubject === s ? null : s; render(); if (openSubject) window.scrollTo(0, 0); return; } // v44.1: closing keeps your place
     if (a === 'toggleExam') { openExam = openExam === s ? null : s; return render(); }
     if (a === 'examAddToggle') { examAddOpen = !examAddOpen; return render(); }
     if (a === 'delSubject') { if (!confirm(L().delConfirm)) return; attDeleteMany((m) => m.subjectId === s); state.subjects = state.subjects.filter((x) => x.id !== s); save(); return render(); }
