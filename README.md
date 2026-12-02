@@ -36,15 +36,6 @@ It runs in the browser, installs on a phone like an app (PWA), and is free to us
 - Accounts and sync with **Firebase** (Authentication and Firestore).
 - Lecture and exam data is read from public Google Sheets, one per academic year.
 
-## Run locally
-
-No build step. Serve the folder with any static server:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000.
 
 ## Contributing and feedback
 
