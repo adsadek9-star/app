@@ -578,13 +578,13 @@ b.subj-head .sicon, .subj-head .sicon { width: 26px; height: 26px; font-size: 15
   border: 1px solid #1d4a44; color: #eef7f5;
 }
 .focuscard .fc-title { font-size: 16px; font-weight: 800; }
-.focuscard .fc-sub { font-size: 13px; color: #a9c8c2; margin-top: 3px; }
+.focuscard .fc-sub { font-size: 13px; color: rgba(226, 240, 238, 0.8); margin-top: 3px; }
 .focuscard .fcbtn { flex: none; }
 [data-theme="light"] .focuscard {
   background: linear-gradient(130deg, #0b2825, #0f766e 70%, #0d9488);
   border-color: #0f766e; color: #fff;
 }
-[data-theme="light"] .focuscard .fc-sub { color: #cdeae4; }
+[data-theme="light"] .focuscard .fc-sub { color: rgba(255, 255, 255, 0.85); }
 @media (max-width: 420px) {
   .sc-num { font-size: 18px; }
   .statrow { gap: 8px; }
@@ -607,6 +607,16 @@ b.subj-head .sicon, .subj-head .sicon { width: 26px; height: 26px; font-size: 15
 .subjcard.on { border-color: var(--primary); box-shadow: 0 6px 16px -8px rgba(13, 148, 136, 0.55); }
 .subjcard .sicon.big { display: inline-flex; margin-bottom: 8px; }
 .subjcard .subjname { display: block; font-size: 15px; }
+.favrow { margin-top: 10px; align-items: center; }
+.favstars { display: inline-flex; gap: 1px; }
+.favst { background: none; border: none; font-size: 24px; line-height: 1.1; color: var(--muted); cursor: pointer; padding: 2px 3px; transition: transform .12s ease; }
+.favst.on { color: #f59e0b; text-shadow: 0 0 10px #f59e0b66; }
+.favst:active { transform: scale(1.3); }
+.favhint { margin-top: 2px; }
+.favmini { color: #f59e0b; font-size: 12px; letter-spacing: 1.5px; margin-top: 3px; }
+.pctgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pctbtn { font-size: 17px; font-weight: 800; padding: 12px 0; }
+@media (prefers-reduced-motion: reduce) { .favst { transition: none; } .favst:active { transform: none; } }
 .subjcard .sml { font-size: 12px; }
 .subjcard .bar { margin-inline: 6px; }
 .sml { font-size: 12px; }
@@ -1076,7 +1086,7 @@ nav button.on {
 
 /* ---- bits ---- */
 .bar { background: rgba(255, 255, 255, 0.08); }
-.bar i { background: linear-gradient(90deg, #5eead4, #14b8a6 55%, #fb7185); }
+.bar i { background: linear-gradient(90deg, var(--primary-d), var(--primary) 55%, var(--primary-2)); }
 .focuscard {
   border: 1px solid transparent;
   background:
@@ -1084,15 +1094,15 @@ nav button.on {
     linear-gradient(140deg, rgba(94, 234, 212, 0.5), rgba(251, 113, 133, 0.3)) border-box;
   color: #f0fffd;
 }
-.motiv { background: rgba(255, 255, 255, 0.05); border-color: rgba(94, 234, 212, 0.22); color: #a9f2e7; }
-.wkcell.now { border-color: rgba(94, 234, 212, 0.6); box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.25); }
-.cell.sel { background: rgba(20, 184, 166, 0.14); }
+.motiv { background: var(--teal-bg); border-color: var(--line); color: var(--teal-ink); }
+.wkcell.now { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.cell.sel { background: var(--teal-bg); }
 .sheet {
   background: linear-gradient(180deg, #0c1a1d, #081113);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .overlay { background: rgba(1, 6, 8, 0.78); backdrop-filter: none; -webkit-backdrop-filter: none; }
-.pcard { border-inline-start-color: #14b8a6; }
+.pcard { border-inline-start-color: var(--primary); }
 
 /* ---- light counterpart ---- */
 [data-theme="light"] {
@@ -1251,6 +1261,7 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 #sd40 .cell.same{background:var(--teal-bg)}
 #sd40 .cell.sel{background:var(--teal-bg);box-shadow:inset 0 0 0 2px var(--primary)}
 #sd40 .cell.bad{color:var(--danger);background:var(--danger-bg)}
+#sd40 .cell.why{box-shadow:inset 0 0 0 2px var(--danger)}
 #sd40 .board.peeking{box-shadow:0 0 0 2px var(--primary),0 0 26px rgba(13,148,136,.35)}
 #sd40 .nt{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:8px;line-height:1;color:var(--muted);font-weight:600}
 #sd40 .nt i{font-style:normal;display:flex;align-items:center;justify-content:center}
@@ -1474,6 +1485,22 @@ html[data-th="desert"] #skinfx i:nth-child(5){top:auto;left:66%;animation-delay:
 html[data-th="desert"] #skinfx i:nth-child(6){top:auto;left:78%;animation-delay:8.5s;animation-duration:12s}
 html[data-th="desert"] #skinfx i:nth-child(7){top:auto;left:88%;animation-delay:10.2s;animation-duration:13s}
 html[data-th="desert"] #skinfx i:nth-child(8){top:auto;left:44%;animation-delay:11.9s;animation-duration:14s}
+
+/* v47.1: livelier themes - press feedback, gentle glow/bob; all off under reduced-motion */
+@keyframes v471glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.14); } }
+@keyframes v471bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes v471pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } 50% { box-shadow: 0 0 0 3px rgba(255,255,255,.06); } }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .daysqbtn, .wkcell, .navbtn, .ghost { transition: transform .16s ease, filter .16s ease, border-color .16s ease; }
+  .btn:active, .daysqbtn:active, .wkcell:active, .navbtn:active, .ghost:active { transform: scale(.95); }
+  .statcard { transition: transform .18s ease, box-shadow .18s ease; }
+  .statcard:active { transform: scale(.97); }
+  .focuscard .fcbtn .btn { animation: v471glow 2.8s ease-in-out infinite; }
+  .focuscard { animation: v471pulse 3.6s ease-in-out infinite; }
+  header .brand svg { animation: v471bob 5s ease-in-out infinite; }
+  .motiv { transition: background .3s ease, color .3s ease; }
+  .bar i { transition: width .5s cubic-bezier(.2,.8,.25,1); }
+}
 </style>
 </head>
 <body>
@@ -3062,7 +3089,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           solveH: 0, workH: 0, due: null, done: !!l.done, confidence: l.confidence || 0,
         }));
     if (!covered) covered = tasks.filter((t) => t.kind === 'lecture').length;
-    return { id: s.id, name: s.name, weight: Number(s.weight) || 2, examDate, covered, tasks };
+    return { id: s.id, name: s.name, weight: Number(s.weight) || 2, examDate, covered, tasks, fav: Math.min(5, Math.max(0, Math.round(Number(s.fav) || 0))) };
   }
 
   function capacityOn(state, d) {
@@ -3216,10 +3243,17 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         const needy = open.filter((s) => items[s.id].some((i) => i.rem > 1e-9 && (!i.due || i.due > d)));
         let pick = null, review = false, capped = false;
         if (needy.length) {
-          const score = (s) => s.weight * remaining(s) / Math.max(capBefore(deadlineOf(s), di), SLOT);
+          // v48: exam pressure still decides first. The 1-5 favorite stars only nudge
+          // the order between subjects under similar pressure (x0.92 .. x1.20), and a
+          // loved subject prefers to follow a disliked one (and vice versa) so the day
+          // mixes heavy and light instead of clumping one kind together.
+          const favF = (s) => (s.fav >= 1 && s.fav <= 5 ? 0.85 + 0.07 * s.fav : 1);
+          const favPol = (s) => (s.fav >= 4 ? 1 : (s.fav >= 1 && s.fav <= 2 ? -1 : 0));
+          const lastS = lastPick ? active.find((x) => x.id === lastPick) : null;
+          const score = (s) => s.weight * favF(s) * remaining(s) / Math.max(capBefore(deadlineOf(s), di), SLOT);
           let pool = needy.filter((s) => (todayH[s.id] || 0) < MAX_PER_SUBJECT);
           if (!pool.length) { pool = needy; capped = true; } // everything hit the per-subject cap: keep filling the day
-          const sticky = (s) => score(s) * (s.id === lastPick ? 1.25 : 1);
+          const sticky = (s) => score(s) * (s.id === lastPick ? 1.25 : 1) * (lastS && favPol(s) && favPol(lastS) && favPol(s) !== favPol(lastS) ? 1.12 : 1);
           pool.sort((a, b) => sticky(b) - sticky(a) || deadlineOf(a).localeCompare(deadlineOf(b)));
           pick = pool[0];
         } else if (open.some((s) => s.examDate && s.examDate > d)) {
@@ -3339,6 +3373,23 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (task && task.kind === 'clinic') take('workH');
     else if (task) { take('studyH'); take('solveH'); }
     return start - rem;
+  }
+
+  // v48: user-reported progress percent for a task (25/50/75). The remaining hours
+  // scale by the delta from the previously reported percent, so "continue from 50%"
+  // leaves half of what was left. Tasks from before this feature have no percent
+  // (treated as 0) and nothing about them changes until a percent is reported.
+  function applyTaskProgress(task, pct) {
+    if (!task) return 0;
+    pct = Math.min(99, Math.max(0, Math.round(pct)));
+    const prev = Math.min(99, Math.max(0, Number(task.progress) || 0));
+    if (pct === prev) return pct;
+    const f = (100 - pct) / (100 - prev);
+    const r2 = (x) => Math.round(x * 100) / 100;
+    if (task.kind === 'clinic') task.workH = r2((Number(task.workH) || 0) * f);
+    else { task.studyH = r2((Number(task.studyH) || 0) * f); task.solveH = r2((Number(task.solveH) || 0) * f); }
+    task.progress = pct;
+    return pct;
   }
 
   // Aggregate the focus log for the My Day stats card.
@@ -3586,6 +3637,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         if (!(perSubj[s.id] > 0)) { score += 12; why.push('neglect'); }
         score += diff * 4;
         if (diff >= 3) why.push('hard');
+        const favN = Math.min(5, Math.max(0, Math.round(Number(s.fav) || 0))); // v48: favorite stars nudge, exam/due stay on top
+        if (favN) { score += (favN - 3) * 4; if (favN >= 4) why.push('fav'); }
         score += Math.min(18, rem / 5);
         cands.push({ subjectId: s.id, subject: s.name, taskId: t.id, title: t.title, minutes: Math.min(rem, 60), rem, why, score });
       });
@@ -3613,7 +3666,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     hmToMin, fmtMin, normBlock, busyOn, freeWindowsOn, gapsOn, overlapOn, blockClashes,
     sleepBlock, blocksForWd, SLEEP_MIN, SLEEP_DEFAULT,
     BREAK_M, DAY_MIN,
-    FOCUS_PRESETS, taskRemainingMin, deductFromTask, focusStats, nextExam,
+    FOCUS_PRESETS, taskRemainingMin, deductFromTask, applyTaskProgress, focusStats, nextExam,
     weekKey, boardWeekKey, cairoToday, weekScore, validMin, MIN_SESSION, DAY_TIME_CAP, DAY_TASK_CAP,
     countdownParts, revisionPlan,
     WORKOUT_DEFAULT, workoutDays, isWorkoutDay, workoutDone, workoutWeek,
@@ -4114,6 +4167,23 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       planWhyDue: 'معادها قرّب',
       planWhyNeglect: 'مهملة الأسبوع ده',
       planWhyHard: 'صعبة',
+      planWhyFav: 'بتحبها',
+      favTitle: 'إعجابك بالمادة',
+      favHint: 'النجوم بتقدّم اللي بتحبه في الترتيب، والامتحان دايمًا الأول.',
+      focusPctT: 'خلصت قد إيه منها؟',
+      focusPctSub: 'إجابتك بتظبط الوقت الباقي ليها في الخطة لوحدها.',
+      focusPctSkip: 'لاحقًا',
+      focusPctSaved: (p) => 'اتسجل ' + p + '٪ — الجلسة الجاية تكمل من هنا',
+      focusPctDone: 'برافو! خلصتها كلها ✅',
+      progLeft: (p) => 'خلصت ' + p + '٪ منها',
+      focusLock: 'قفل التركيز 🔒',
+      focusUnlock: 'افتح القفل',
+      focusUnlockArm: 'متأكد؟ دوس تاني للفتح',
+      focusLockHint: 'القفل بيخبّي باقي صفحات التطبيق بس — مش بيمنع تطبيقات تانية ولا إشعارات.',
+      focusDnd: '📵 حط موبايلك على الصامت أو فعّل "عدم الإزعاج" عشان تركز وتخلص مهمتك.',
+      focusLeaveT: 'خرجت من الجلسة! ⚠️',
+      focusLeaveSub: 'خروجك وانت بتذاكر بيتسجل عشان تعرف قد إيه بتتشتت. يلا نكمل — فاضل شوية.',
+      focusLeaveBtn: 'كمّل التركيز 💪',
       planStart: 'ابدأ',
       woTitle: 'الورك أوت',
       woSub: 'اختار أيام الورك أوت في الأسبوع. التطبيق بيحميها في الخطة وبينزلها في جدولك.',
@@ -4634,6 +4704,23 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       planWhyDue: 'due soon',
       planWhyNeglect: 'no time this week',
       planWhyHard: 'hard one',
+      planWhyFav: 'you like it',
+      favTitle: 'How much you like it',
+      favHint: 'Stars nudge favorites earlier in the plan; the exam always comes first.',
+      focusPctT: 'How much did you finish?',
+      focusPctSub: 'Your answer adjusts its remaining time in the plan by itself.',
+      focusPctSkip: 'Later',
+      focusPctSaved: (p) => 'Saved ' + p + '% - the next session continues from here',
+      focusPctDone: 'Nice! Fully done ✅',
+      progLeft: (p) => p + '% done',
+      focusLock: 'Focus lock 🔒',
+      focusUnlock: 'Unlock',
+      focusUnlockArm: 'Sure? Tap again to unlock',
+      focusLockHint: "The lock only hides this app's screens - it cannot block other apps or notifications.",
+      focusDnd: '📵 Put your phone on silent or turn on Do Not Disturb so you can focus and finish the task.',
+      focusLeaveT: 'You left the session! ⚠️',
+      focusLeaveSub: 'Leaving mid-session gets logged so you can see how often you drift. Come on, almost there.',
+      focusLeaveBtn: 'Back to focus 💪',
       planStart: 'Start',
       woTitle: 'Workout',
       woSub: 'Pick your workout days. The app protects them in the plan and puts them in your day.',
@@ -5199,7 +5286,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // focus mode runtime (the running session is also persisted locally, not synced)
   const FKEY = KEY + '.focus';
-  let focusOpen = false, focusSel = null, focusPreset = 0, focusRun = null, beepCtx = null;
+  let focusOpen = false, focusSel = null, focusPreset = 0, focusRun = null, beepCtx = null, focusPctAsk = null, focusUnlockArmAt = 0, focusLeaveNote = false;
   let dayViewDate = null, fabOpen = false, fabKind = 'lecture', noteOpen = null; // v19
   // v21: a shared-schedule link (#s=...) opens a read-only view; home-screen shortcuts open #today / #focus / #add
   let sharedData = null, linkOpen = false, outAsk = false; // v21.2: link an anonymous account to an email, sign-out confirm
@@ -7095,14 +7182,26 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
-        'جديد: صفحة الترحيب بقت أشيك وأحيا: كارت "رتّبهالي" بقى فيه مهام حقيقية مفهومة (محاضرات وسكاشن أول الأسبوع، مراجعات آخره، وامتحان يوم الجمعة)، وحركات ناعمة في الصفحة كلها. وإصلاح: الأفتار الصغير مبقاش يغطي زرار اقتراح الجدول وهو طالع.',
-        'جديد: زرار "اقترح جدول الأسبوع" في تاب الجدول بيجهز الأسبوع كله بضغطة (بيحترم إجازتك وأيامك المقفولة ومبيمسش حاجة انت حاططها)، وزرار "اقترح جدول تلقائي" في "يومي" للنهارده بس. وجديد: الجولة السريعة بقت شرح عملي بنورلك المكان المهم جوه التطبيق نفسه خطوة خطوة.',
-        'جديد: تاب الأيام بقى أخف: 7 مربعات (السبت للجمعة) بدل القايمة الطويلة، واليوم بتاعك بيفتح لوحده وأي مربع بضغطة. وتحت في "الأجازات والمناسبات": إجازة أسبوعية تختارها بيوم (زي السبت) ويوم مقفول بتاريخ للمناسبات.',
+        'جديد: نجوم الإعجاب لكل مادة (من 1 لـ 5). افتح المادة وقيّمها، وخطة "يومي" و"اقتراح الأسبوع" بقوا بيقدّموا اللي بتحبه شوية وبيخلطوا التقيل بالخفيف — والامتحان دايمًا الأول.',
+        'جديد: بعد ما تنهي جلسة تركيز بنسألك خلصت قد إيه من المحاضرة (25 لـ 100٪). إجابتك بتظبط الوقت الباقي لوحدها، وشريط تقدم بيبان على المحاضرة، ولو 100٪ بتتحسب خلصت وبتتشال من الخطة.',
+        'جديد: قفل التركيز 🔒 الشاشة بتقفل على التايمر والمحاضرة بس، والفتح بدوسة وتأكيد. ولو خرجت من التطبيق في نص الجلسة بيطلعلك تنبيه وبيتسجل عشان تعرف قد إيه بتتشتت.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "💖", t: "نجوم الإعجاب بالمواد",
+          steps: ["افتح أي مادة من تاب المواد واختار من 1 لـ 5 نجوم على قد ما بتحبها. الخطة الذكية — يومي واقتراح الأسبوع — بتحترم إعجابك: المادة اللي بتحبها بتتقدم شوية، واليوم بيتخلط فيه التقيل بالخفيف بدل ما يتكدس. والثابت دايمًا: ميعاد الامتحان له الأولوية الأولى. غيّرت رأيك؟ دوس على نفس النجمة تاني وبتتشال."],
+          why: "الخطة بتبقى على مزاجك من غير ما تضيع أولوية الامتحانات.",
+          fix: "الترتيب مش عاجبك؟ زوّد أو قلّل نجوم المادة من صفحتها." },
+        { i: "🔒", t: "قفل التركيز",
+          steps: ["جوّه جلسة التركيز دوس \"قفل التركيز\": الشاشة بتقفل على التايمر واسم المحاضرة بس، وباقي صفحات التطبيق بتتخبّى. عشان تفتح دوس \"افتح القفل\" وبعدين دوسة تانية للتأكيد. لو خرجت من التطبيق في نص الجلسة بيطلعلك تنبيه لما ترجع وبيتحسب في سجل التشتت. القفل بيقفل التطبيق ده بس — عشان الإشعارات والتطبيقات التانية فعّل \"عدم الإزعاج\" من إعدادات موبايلك."],
+          why: "يعينك تكمّل الجلسة من غير ما تتلخبط جوه التطبيق.",
+          fix: "القفل مش بيقفل الموبايل نفسه ولا بيمنع إشعارات — ده شغل إعدادات الموبايل." },
+        { i: "📊", t: "نسبة الإنجاز بعد التركيز",
+          steps: ["لما بتنهي جلسة تركيز (أو توقفها) بنسألك خلصت قد إيه من المحاضرة: 25 ولا 50 ولا 75 ولا 100٪. إجابتك بتظبط الوقت الباقي ليها في الخطة لوحدها، وشريط تقدم بيبان على المحاضرة في صفحة المادة. 100٪ بتتحسب خلصت وبتتشال من الخطة، وأقل من كده الجلسة الجاية بتكمل من وقفت فين."],
+          why: "الخطة بتفضل مظبوطة على قد ما إنت فعلًا خلصت.",
+          fix: "غلطت في النسبة؟ ابدأ جلسة تانية وأنهيها واختار النسبة الصح." },
         { i: "🎨", t: "الثيمات: معاينة وشراء",
           steps: ["في الملف الشخصي أو المتجر تلاقي 5 ثيمات جديدة. دوس 👁 معاينة تشوف شكل الثيم من غير ما يتغير ثيمك، ودوس في أي حتة تقفل المعاينة. الشراء من المتجر: بيسألك تتأكد الأول، وبعدين بتتخصم 1000 نجمة والثيم بيشتغل على طول. كل ثيم ليه وضع واحد ثابت (دارك أو لايت)، وزرار ☀️/☾ بيرجع مع ثيم سِنّي العادي."],
           why: "تجرّب قبل ما تصرف نجومك، ومفيش شراء بالغلط.",
@@ -7238,14 +7337,26 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
-        'New: the welcome page is livelier: the "Tidy it up" card now shows realistic tasks a student really has (lectures and sections early week, reviews later, an exam on Friday), with smooth motion across the whole page. Fixed: the little mascot no longer covers the suggest-schedule button when it peeks in.',
-        'New: the "Suggest the week" button in the Schedule tab prepares the whole week in one tap (respects your days off and closed dates and never touches what you placed), while "Suggest a schedule" in My Day stays for today only. New: the quick tour is now a hands-on walkthrough that lights up the important spot inside the app, step by step.',
-        'New: the Days tab is lighter: 7 squares (Saturday to Friday) instead of the long list, your day opens on its own and any square opens with one tap. Below in "Days off & occasions": a weekly day off you pick by weekday (like Saturday) and a closed day by date for occasions.',
+        'New: favorite stars for every subject (1 to 5). Open a subject, rate it, and My Day and Suggest the week now bring what you like a bit earlier and mix heavy with light - while the exam always comes first.',
+        'New: after you end a focus session we ask how much of the topic you finished (25 to 100%). Your answer adjusts its remaining time by itself, a progress bar shows on the topic, and 100% counts as done and leaves the plan.',
+        'New: focus lock 🔒 locks the screen to just the timer and the topic, and unlocking takes a tap plus a confirm tap. Leaving the app mid-session shows a warning and gets logged so you know how often you drift.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "💖", t: "Favorite stars for subjects",
+          steps: ["Open any subject in the Subjects tab and pick 1 to 5 stars for how much you like it. The smart plan - My Day and Suggest the week - respects your taste: subjects you like come a bit earlier, and the day mixes heavy with light instead of clumping. One rule never changes: the exam date always comes first. Changed your mind? Tap the same star again to clear it."],
+          why: "The plan fits your taste without losing exam priority.",
+          fix: "If the order feels off, adjust the subject's stars on its page." },
+        { i: "🔒", t: "Focus lock",
+          steps: ["Inside a focus session tap \"Focus lock\": the screen locks onto just the timer and the topic, and the rest of the app is hidden. To unlock, tap \"Unlock\" and tap again to confirm. If you leave the app mid-session, you get a warning when you are back and it is counted in your drift log. The lock only covers this app - for notifications and other apps use your phone's Do Not Disturb."],
+          why: "Helps you finish the session without wandering inside the app.",
+          fix: "The lock cannot lock the phone itself or block notifications - that is your phone's settings." },
+        { i: "📊", t: "Progress after a focus session",
+          steps: ["When you end (or stop) a focus session we ask how much of the topic you finished: 25, 50, 75 or 100%. Your answer adjusts its remaining time in the plan by itself, and a progress bar shows on the topic in the subject page. 100% counts as done and leaves the plan; anything less and the next session continues from where you stopped."],
+          why: "The plan stays true to what you actually finished.",
+          fix: "Picked the wrong percent? Run another short session, end it, and pick the right one." },
         { i: "🎨", t: "Themes: preview and buy",
           steps: ["In Profile or the Store you will find 5 new themes. Tap 👁 Preview to see a theme without changing yours, and tap anywhere to close the preview. Buying happens in the Store: you confirm first, then 1000 stars are spent and the theme applies right away. Each theme has one fixed mode (dark or light); the ☀️/☾ toggle returns with the default Senny theme."],
           why: "Try before you spend, and no accidental buys.",
@@ -7385,7 +7496,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="card newscard"><b>\uD83C\uDD95 ${esc(g.newsTitle)}</b>
         <div class="muted sml" style="margin:4px 0 8px">${esc(g.newsSub)}</div>
         <a class="btn" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">${esc(g.newsBtn)}</a>
-        <a href="${NEWS_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:6px;font-size:12px;color:#2dd4bf">${esc(g.newsBtn2)}</a>
+        <a href="${NEWS_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:6px;font-size:12px;color:var(--primary)">${esc(g.newsBtn2)}</a>
         <div class="muted sml" style="margin-top:10px"><b>${esc(g.latest)}</b></div>
         <ul class="guideul">${g.latestList.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
     g.topics.forEach((tp, i) => {
@@ -7406,7 +7517,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return `<div class="card newsbar"><div class="row"><span class="grow"><b>\uD83C\uDD95 ${esc(g.newsTitle)}</b><div class="muted sml">${esc(g.newsSub)}</div></span></div>
       <div class="row" style="margin-top:8px;gap:8px"><a class="btn grow" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">${esc(g.newsBtn)}</a>
       <button class="btn ghost" data-act="guideOpen">\u2753 ${esc(state.lang === 'en' ? 'Guide' : 'الشرح')}</button></div>
-      <div style="margin-top:6px;text-align:center"><a href="${NEWS_URL}" target="_blank" rel="noopener" style="font-size:12px;color:#2dd4bf">${esc(g.newsBtn2)}</a></div></div>`;
+      <div style="margin-top:6px;text-align:center"><a href="${NEWS_URL}" target="_blank" rel="noopener" style="font-size:12px;color:var(--primary)">${esc(g.newsBtn2)}</a></div></div>`;
   }
 
   /* ---- the sheet: add or edit one block ---- */
@@ -7800,6 +7911,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         <span class="sicon big" style="background:${colorOfS(s)}22">${iconOf(s)}</span>
         <b class="subjname">${esc(s.name)}</b>
         <div class="muted sml">${ex ? esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature)) : esc(L().noExamYet)}</div>
+        ${Number(s.fav) >= 1 ? `<div class="favmini">${'\u2605'.repeat(Math.min(5, Number(s.fav)))}${'\u2606'.repeat(5 - Math.min(5, Number(s.fav)))}</div>` : ''}
         ${s.tasks.length ? `<div class="bar" style="margin:8px 0 4px"><i style="width:${pctS}%"></i></div><div class="muted sml">${esc(L().taskCount(doneN, s.tasks.length, pctS))}</div>` : ''}
       </div>`;
     });
@@ -7819,7 +7931,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         </div>
         <div class="row subj-actions">
           <button class="btn ghost grow${exOpen ? ' on' : ''}" data-act="toggleExam" data-s="${s.id}">\uD83D\uDCC5 ${exOpen ? esc(L().closeBtn) : ex ? esc(L().editExam) : esc(L().addExamBtn)}</button>
-        </div>`;
+        </div>
+        <div class="row favrow">
+          <span class="muted sml grow">${esc(L().favTitle)}</span>
+          <span class="favstars" role="group" aria-label="${esc(L().favTitle)}">${[1, 2, 3, 4, 5].map((v) => `<button type="button" class="favst${(Number(s.fav) || 0) >= v ? ' on' : ''}" data-act="favSet" data-s="${s.id}" data-v="${v}" aria-label="${v}">\u2605</button>`).join('')}</span>
+        </div>
+        <div class="muted sml favhint">${esc(L().favHint)}</div>`;
       if (exOpen) {
         h += examForm(s, 'e-' + s.id + '-');
         if (ex) h += `<button class="btn ghost" data-act="clearExam" data-s="${s.id}" style="margin-top:6px">${esc(L().clearExam)}</button>`;
@@ -7856,7 +7973,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           if (t.src === 'batch') estTxt += ' · ' + L().batchFromTag;
           if (t.week) estTxt += ' · ' + L().weekShort(t.week);
           h += `<div class="lec ${t.done ? 'done' : ''}">${t.done ? `<input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" checked>` : ''}
-            <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + '</div>'}</span>
+            <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
             <button class="btn ghost sm" data-act="noteT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().noteBtn)}">🗒</button>
             <button class="btn ghost sm" data-act="aiT" data-l="${t.id}" title="${esc(L().aiBtn)}">✨</button>
@@ -7910,8 +8027,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       const draft = draftBusy[i] || [];
       const ref = Scheduler.addDays(today, (i - wdToday + 7) % 7);
       const free = Scheduler.capacityOn({ busy: state.busy, sleep: state.sleep, blocked: [] }, ref);
-      h += `<div class="card daycard"><div class="row">
-        <b class="grow">${esc(L().days[i])}${i === wdToday ? ' <span class="tag">' + esc(L().today) + '</span>' : ''}</b>
+      h += `<div class="card daycard"><div class="row" style="flex-wrap:wrap">
+        <b class="grow" style="flex-basis:112px">${esc(L().days[i])}${i === wdToday ? ' <span class="tag">' + esc(L().today) + '</span>' : ''}</b>
         <span class="tag free">${esc(L().dayFree(fmtHTxt(free)))}</span></div>`;
       const sb = Scheduler.sleepBlock(state, i);
       const sbEnd = fmtClock(Scheduler.hmToMin(sb.start) + Scheduler.SLEEP_MIN);
@@ -9051,7 +9168,20 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <div style="margin-top:12px"><button class="btn" data-act="onboardStart" style="width:100%">${esc(L().startBtn)}</button></div></div></div>`;
       return h;
     }
-    if (focusRun) {
+    if (focusLeaveNote && focusRun) {
+      h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">${esc(L().focusLeaveT)}</b>
+        <div class="muted" style="margin-top:6px">${esc(L().focusLeaveSub)}</div>
+        <div style="margin-top:12px"><button class="btn" data-act="focusLeaveOk" style="width:100%">${esc(L().focusLeaveBtn)}</button></div></div></div>`;
+    }
+    if (focusPctAsk) {
+      const tP = taskOf(focusPctAsk.s, focusPctAsk.l), sjP = subj(focusPctAsk.s);
+      h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">${esc(L().focusPctT)}</b>
+        <div class="muted" style="margin-top:4px">${sjP ? esc(sjP.name) + (tP ? ' - ' : '') : ''}${tP ? esc(tP.title) : ''}</div>
+        <div class="muted sml" style="margin-top:6px">${esc(L().focusPctSub)}</div>
+        <div class="pctgrid" style="margin-top:12px">${[25, 50, 75, 100].map((v) => `<button class="btn pctbtn" data-act="focusPct" data-v="${v}">${v}${state.lang === 'en' ? '%' : '\u066a'}</button>`).join('')}</div>
+        <div style="margin-top:8px"><button class="btn ghost" data-act="focusPctSkip">${esc(L().focusPctSkip)}</button></div></div></div>`;
+    }
+    if (focusRun && !focusLeaveNote) {
       const t = taskOf(focusRun.subjectId, focusRun.taskId);
       const sj = subj(focusRun.subjectId);
       h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">${esc(L().focusTitle)}</b>
@@ -9060,10 +9190,19 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <span class="muted">${esc(L().focusCycles(focusRun.cycles || 0))}</span></div>
         <div class="ftimer" id="focusTimer" dir="ltr">--:--</div>
         <div class="row" style="margin-top:12px">`;
-      if (focusRun.phase === 'ready') h += `<button class="btn grow" data-act="focusNext">${esc(L().focusNext)}</button>`;
-      else if (focusRun.paused) h += `<button class="btn grow" data-act="focusResume">${esc(L().focusResume)}</button>`;
-      else h += `<button class="btn ghost grow" data-act="focusPause">${esc(L().focusPause)}</button>`;
-      h += `<button class="btn danger" data-act="focusStop">${esc(L().focusStop)}</button></div></div></div>`;
+      if (focusRun.locked) {
+        // v48 lock mode: only the topic, the timer and the unlock path stay on screen
+        h += `<button class="btn ghost grow" data-act="focusUnlock">${esc(focusUnlockArmAt && Date.now() - focusUnlockArmAt < 1800 ? L().focusUnlockArm : L().focusUnlock)}</button></div>
+        <div class="muted sml" style="margin-top:8px">${esc(L().focusLockHint)}</div>
+        <div class="muted sml" style="margin-top:4px">${esc(L().focusDnd)}</div></div></div>`;
+      } else {
+        if (focusRun.phase === 'ready') h += `<button class="btn grow" data-act="focusNext">${esc(L().focusNext)}</button>`;
+        else if (focusRun.paused) h += `<button class="btn grow" data-act="focusResume">${esc(L().focusResume)}</button>`;
+        else h += `<button class="btn ghost grow" data-act="focusPause">${esc(L().focusPause)}</button>`;
+        h += `<button class="btn danger" data-act="focusStop">${esc(L().focusStop)}</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost grow" data-act="focusLock">${esc(L().focusLock)}</button></div>
+        <div class="muted sml" style="margin-top:6px">${esc(L().focusDnd)}</div></div></div>`;
+      }
     } else if (focusOpen) {
       // v26: only what is on today's plan (in plan order); a task he picked with its own play button stays in the list
       const open = [];
@@ -9090,6 +9229,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
             <span class="grow"><b>${esc(t.title)}</b><br><span class="muted">${esc(sj.name)} · ${fmtDur(rem)}</span></span></button>`).join('') + '</div>';
         h += `<div class="muted" style="margin:10px 0 6px">${esc(L().focusPickPreset)}</div><div class="pick">` +
           Scheduler.FOCUS_PRESETS.map((pr, i) => `<button class="${focusPreset === i ? 'on' : ''}" data-act="pickFPreset" data-i="${i}">🍅 ${esc(L().presetLabel(pr.focusMin, pr.breakMin))}</button>`).join('') + '</div>';
+        h += `<div class="muted sml" style="margin:8px 0 0">${esc(L().focusDnd)}</div>`;
         h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="focusBegin">${esc(L().focusBegin)}</button>
           <button class="btn ghost" data-act="focusClose">${esc(L().focusCancel)}</button></div>`;
       }
@@ -9217,7 +9357,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const link = FEEDBACK_URL ? ` <a class="btn ghost sm" href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">${esc(L().footSuggest)}</a>` : '';
     const ig = ` <a class="btn ghost sm" href="${esc(INSTAGRAM_URL)}" target="_blank" rel="noopener">${esc(L().igFollow)}</a>`;
     const mail = ` <a class="btn ghost sm" href="mailto:sennyapp.eg@gmail.com">${esc(L().footMail)}</a>`; // v41.4: email contact
-    const legal = `<div class="muted" style="margin-top:8px;font-size:11px">${esc(L().footCopy)} · <a href="terms.html" target="_blank" rel="noopener" style="color:#2dd4bf">${esc(L().footTerms)}</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:#2dd4bf">${esc(L().footPrivacy)}</a></div>`; // v41.3: copyright + terms/privacy
+    const legal = `<div class="muted" style="margin-top:8px;font-size:11px">${esc(L().footCopy)} · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footTerms)}</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footPrivacy)}</a></div>`; // v41.3: copyright + terms/privacy
     return `<div class="foot"><div class="muted">${esc(L().footNote)}</div>${link}${ig}${mail}${legal}</div>`;
   }
 
@@ -9315,13 +9455,45 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'focusPause') { if (focusRun && !focusRun.paused) { focusRun.remainMs = Math.max(0, focusRun.endsAt - Date.now()); focusRun.paused = true; persistFocus(); } return render(); }
     if (a === 'focusResume') { if (focusRun && focusRun.paused) { focusRun.endsAt = Date.now() + focusRun.remainMs; focusRun.paused = false; persistFocus(); } return render(); }
     if (a === 'focusStop') {
+      const sidF = focusRun && focusRun.subjectId, tidF = focusRun && focusRun.taskId;
       if (focusRun && focusRun.phase === 'focus') {
         const remain = focusRun.paused ? focusRun.remainMs : Math.max(0, focusRun.endsAt - Date.now());
         const elapsed = Math.floor((focusMinOf(focusRun) * 60000 - remain) / 60000);
         if (elapsed >= 1) logFocus(focusRun.subjectId, focusRun.taskId, elapsed, focusActiveMin(focusRun));
       }
-      focusRun = null; focusOpen = false; persistFocus(); return render();
+      focusRun = null; focusOpen = false; persistFocus();
+      const tkF = sidF && taskOf(sidF, tidF); // v48: ask how much of the topic got done
+      if (tkF && !tkF.done) focusPctAsk = { s: sidF, l: tidF };
+      return render();
     }
+    if (a === 'focusPct') {
+      const ask = focusPctAsk; focusPctAsk = null;
+      const v = Math.min(100, Math.max(25, Math.round(+t.dataset.v || 0)));
+      const tk2 = ask && taskOf(ask.s, ask.l);
+      if (tk2 && !tk2.done && v) {
+        if (v >= 100) {
+          tk2.done = true; tk2.doneAt = todayStr(); delete tk2.confidence; delete tk2.progress;
+          delete tk2.noPts; if (!tk2.ptsAt) tk2.ptsAt = todayStr();
+          mascotDoneAt = Date.now();
+          toast(L().focusPctDone);
+        } else {
+          Scheduler.applyTaskProgress(tk2, v);
+          toast(L().focusPctSaved(v));
+        }
+        save();
+      }
+      return render();
+    }
+    if (a === 'focusPctSkip') { focusPctAsk = null; return render(); }
+    if (a === 'focusLock') { if (focusRun) { focusRun.locked = true; focusUnlockArmAt = 0; persistFocus(); } return render(); }
+    if (a === 'focusUnlock') {
+      if (focusRun && focusRun.locked) {
+        if (focusUnlockArmAt && Date.now() - focusUnlockArmAt < 1800) { focusRun.locked = false; focusUnlockArmAt = 0; persistFocus(); }
+        else focusUnlockArmAt = Date.now();
+      }
+      return render();
+    }
+    if (a === 'focusLeaveOk') { focusLeaveNote = false; return render(); }
     if (a === 'addCur') { addFromCur(t.dataset.code); return; }
     if (a === 'addCustomSubj') { // v41.9: any university can add its own subjects
       const nm = (($('csName') || {}).value || '').trim();
@@ -9624,6 +9796,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       save(); return render();
     }
     if (a === 'clearExam') { subj(s).exam = null; save(); return render(); }
+    if (a === 'favSet') { const sjF = subj(s); if (!sjF) return; const vF = Math.min(5, Math.max(1, Math.round(+t.dataset.v || 0))); if (sjF.fav === vF) delete sjF.fav; else sjF.fav = vF; save(); return render(); }
     if (a === 'pickKind') { taskKind[s] = t.dataset.k; return render(); }
     if (a === 'pickDay') { dayViewDate = (t.dataset.d === todayStr()) ? null : t.dataset.d; return render(); }
     /* v24: the student's own plan */
@@ -10533,16 +10706,30 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     }
     function saveGame() { try { localStorage.setItem('sn.sudoku.game', JSON.stringify({ lv: LV, sol: sol, giv: giv, cur: cur, notes: notes, spent: spent + (startAt ? Date.now() - startAt : 0), solved: solved, pk: peekLeft, ck: coolLeft })); } catch (e) { /* ignore */ } }
     function loadGame() { try { const s = JSON.parse(localStorage.getItem('sn.sudoku.game') || 'null'); if (s && s.sol && s.sol.length === 81 && !s.solved) { LV = s.lv; sol = s.sol; giv = s.giv; cur = s.cur; notes = (s.notes && s.notes.length === 81) ? s.notes : new Array(81).fill(0); spent = s.spent || 0; peekLeft = s.pk || 0; coolLeft = s.ck || 0; startAt = Date.now(); selI = -1; solved = false; return true; } } catch (e) { /* ignore */ } return false; }
-    function conflicts(i) { if (!cur[i] || giv[i]) return false; return !ok(cur, i, cur[i]); }
+    function peers(i) { const out = []; const r = Math.floor(i / 9), c = i % 9;
+      for (let k = 0; k < 9; k++) { if (k !== c) out.push(r * 9 + k); if (k !== r) out.push(k * 9 + c); }
+      const br = r - (r % 3), bc = c - (c % 3);
+      for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 3; dc++) { const j = (br + dr) * 9 + bc + dc; if (j !== i && out.indexOf(j) < 0) out.push(j); }
+      return out; }
+    // v47.1: a cell is wrong when it disagrees with the solution, not when it merely clashes.
+    // Clash-based marking blamed BOTH duplicates, so a correct entry turned red because of an
+    // older wrong one - and counters kept counting wrong entries.
+    function conflicts(i) { if (!cur[i] || giv[i]) return false; return cur[i] !== sol[i]; }
+    // v47.1: cells that explain a mistake (same digit in the same unit) get a red frame.
+    function whyCells() { const w = new Set();
+      for (let i = 0; i < 81; i++) { if (conflicts(i)) { const pj = peers(i);
+        for (let k = 0; k < pj.length; k++) { const j = pj[k]; if (cur[j] && cur[j] === cur[i]) w.add(j); } } }
+      return w; }
     function drawBoard() {
       const b = $('sdBoard'); if (!b) return;
       b.innerHTML = '';
       const sv = selI >= 0 ? cur[selI] : 0, sr = selI >= 0 ? Math.floor(selI / N) : -1, sc = selI >= 0 ? selI % N : -1;
+      const why = whyCells();
       for (let i = 0; i < 81; i++) { (function (i) {
         const r = Math.floor(i / N), c = i % N; const d = document.createElement('button');
         let cls = 'cell'; if (giv[i]) cls += ' given'; if (c === 2 || c === 5) cls += ' c3'; if (r === 2 || r === 5) cls += ' r2';
         if (selI >= 0 && i !== selI) { if (r === sr || c === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3))) cls += ' peer'; if (sv && cur[i] === sv) cls += ' same'; }
-        if (i === selI) cls += ' sel'; if (conflicts(i)) cls += ' bad'; d.className = cls;
+        if (i === selI) cls += ' sel'; if (conflicts(i)) cls += ' bad'; else if (why.has(i)) cls += ' why'; d.className = cls;
         if (cur[i]) d.textContent = cur[i];
         else if (notes[i] || peekLeft > 0) { let hh = '<span class="nt">'; for (let q = 1; q <= 9; q++) { const hand = (notes[i] >> q) & 1, pk = peekLeft > 0 && ok(cur, i, q); hh += '<i' + (pk && !hand ? ' class="pk"' : '') + '>' + (hand || pk ? q : '') + '</i>'; } d.innerHTML = hh + '</span>'; }
         if (i === lastPlaced) d.className += ' pop';
@@ -10551,7 +10738,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       })(i); }
       const empty = cur.filter((x) => !x).length; const pl = $('sdLeft'); if (pl) pl.textContent = T().left(empty);
       const pad = $('sdPad'); pad.innerHTML = '';
-      for (let v = 1; v <= 9; v++) { (function (v) { const n = cur.filter((x) => x === v).length; const p = document.createElement('button');
+      for (let v = 1; v <= 9; v++) { (function (v) { const n = cur.filter(function (x, xi) { return x === v && (giv[xi] || x === sol[xi]); }).length; const p = document.createElement('button');
         p.innerHTML = v + '<span class="cnt">' + Math.max(0, 9 - n) + '</span>'; p.className = (n >= 9 ? 'done' : '') + (sv === v ? ' cur' : '');
         p.onclick = function () { place(v); }; pad.appendChild(p); })(v); }
       paintTools();
@@ -10683,6 +10870,22 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   const stWatch40 = setInterval(() => { try { if (session && session.email && fbDb) { clearInterval(stWatch40); ST40.pull().then(() => { if (tab === 'games' || tab === 'profile') render(); }); GB40.pull().then(() => { if (tab === 'games') render(); }); } } catch (e) { /* ignore */ } }, 3000);
   // leaving the app with a game open: push the ledger so the next device sees it
   document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden') GB40.pushNow(); } catch (e) { /* ignore */ } });
+
+  // v48: leaving the app mid focus-session warns on return and gets logged (cap 50)
+  function focusNoteHidden() {
+    try {
+      if (focusRun && (focusRun.phase === 'focus' || focusRun.phase === 'break')) {
+        focusRun.leaves = (focusRun.leaves || 0) + 1; focusRun.leftAt = Date.now(); persistFocus();
+        const k = 'sn.focus.leaves.v1'; const arr = JSON.parse(localStorage.getItem(k) || '[]');
+        arr.push({ at: Date.now(), taskId: focusRun.taskId }); localStorage.setItem(k, JSON.stringify(arr.slice(-50)));
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function focusNoteVisible() {
+    try { if (focusRun && focusRun.leftAt) { focusRun.leftAt = 0; persistFocus(); focusLeaveNote = true; render(); } } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') focusNoteHidden(); else focusNoteVisible(); });
+  window.__v48 = { focusNoteHidden, focusNoteVisible };
 window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g40; } };
 
   /* v40: the buy-confirm sheet container lives on body from the start (render() never wipes it). */
