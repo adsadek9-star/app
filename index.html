@@ -930,6 +930,13 @@ nav button.dot::after { content: ''; position: absolute; top: 5px; inset-inline-
   .chrow.me .chnm { color: var(--primary); }
 
 .vfbanner { margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid rgba(232,185,84,.4); background: rgba(232,185,84,.1); }
+
+/* v50: performance tracking entry + tip banner */
+.dashentry { display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1.5px solid var(--primary); background: linear-gradient(135deg, #14b8a61f, transparent 65%), var(--card); }
+.dashentry:active { transform: scale(.99); }
+.de-ico { font-size: 24px; }
+.de-chev { font-size: 20px; opacity: .55; font-weight: 700; }
+.tipbanner { border: 1.5px solid var(--primary); background: linear-gradient(135deg, #14b8a626, transparent 70%), var(--card); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -4215,6 +4222,39 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dashHeat: 'انتظام المذاكرة - آخر ١٢ أسبوع',
       dashLess: 'أقل',
       dashMore: 'أكتر',
+      dashPgBtn: 'تتبع الأداء', dashPgSub: 'التحليل الذكي وتقدمك في مكان واحد', dashPgTitle: 'تتبع الأداء',
+      saTitle: 'التحليل الذكي',
+      saSub: 'كل رقم تحت محسوب من بياناتك الحقيقية على موبايلك، مفيش حاجة متخترعة.',
+      saNoData: 'ذاكر كام يوم بالتطبيق والتحليل الذكي هيملى لوحده.',
+      saTipTitle: '💡 ركز على إيه النهارده',
+      saTipExam: (n, d) => 'ابدأ بـ ' + n + ': الامتحان بعد ' + d + ' يوم وانت لسه مخلصتش نصها.',
+      saTipNeglect: (n) => 'ادِ ' + n + ' شوية وقت النهارده، مهملها من فترة.',
+      saTipKeep: 'ماشي كويس، كمّل على خطة النهارده زي ما هي.',
+      saLateTitle: '🚨 مواد محتاجة تلحقها',
+      saLateRow: (n, p, d) => 'خلصت ' + p + '% وفاضل ' + d + ' يوم',
+      saLateNone: 'مفيش مادة متأخرة دلوقتي، ترتيبك كويس 👌',
+      saOnTrack: 'ماشي كويس',
+      saBehind: 'متأخرة',
+      saRisk: 'في خطر',
+      saFcTitle: '🎯 توقع الجاهزية',
+      saFcOK: (n) => n + ': بالسرعة دي هتلحق تخلص قبل الامتحان 👍',
+      saFcSlow: (n, m) => n + ': بالسرعة دي مش هتلحق. زوّد حوالي ' + m + ' دقيقة كل يوم.',
+      saFcNone: (n) => n + ': لسه مبدأتش فيها خالص، والامتحان جاي.',
+      saFcNoExam: 'سجّل مواعيد امتحاناتك من تاب الامتحانات عشان نحسبلك التوقع.',
+      saBestTitle: '⏰ أفضل وقت بتركز فيه',
+      saBestLine: (t, m) => 'بتذاكر أكتر ' + t + ' (' + m + '). حط أصعب مادة في الوقت ده.',
+      saBestNeed: 'لسه بدري نعرف: لازم كام جلسة تركيز متسجلة كمان.',
+      saTOD: ['الصبح', 'الظهر', 'بالليل', 'بعد نص الليل'],
+      saDistTitle: '⚖️ توزيع وقتك الأسبوع ده',
+      saDistWarn: (a, b) => a + ' واخدة معظم وقتك، و' + b + ' محتاجة أكتر. حاول توازن شوية.',
+      saDistOK: 'توزيع وقتك متوازن الأسبوع ده.',
+      saDistNone: 'لسه مفيش مذاكرة كفاية الأسبوع ده نقيس عليها.',
+      saWeekTitle: '📅 تقرير الأسبوع',
+      saWeekLine: (m, t, n) => 'ذاكرت ' + m + ' في ' + n + ' جلسة، وخلصت ' + t + ' مهمة.',
+      saWeekUp: (p) => 'أحسن من الأسبوع اللي فات بـ ' + p + '% 📈',
+      saWeekDown: (p) => 'أقل من الأسبوع اللي فات بـ ' + p + '%. الأسبوع الجاي فرصة.',
+      saWeekSame: 'نفس مستوى الأسبوع اللي فات تقريبًا.',
+      saWeekNew: 'أول أسبوع متسجل ليك، بداية كويسة 🎉',
       examWord: { exam: 'امتحان', quiz: 'كويز' },
       natureWord: { theory: 'نظري', practical: 'عملي', oral: 'شفوي' },
       examLine: (k, d, t, n) => I18N.ar.examWord[k] + ' ' + n + ' يوم ' + d + (t ? ' الساعة ' + t : ''),
@@ -4269,6 +4309,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       frPrivAllD: 'أصحابك بيشوفوا دقايقك والستريك والنقط وإنك بتذاكر دلوقتي.', frPrivMinD: 'أصحابك بيشوفوا دقايق مذاكرتك بس.',
       frPrivOffD: 'مفيش أرقام بتظهر لأصحابك. بيفضل ظاهرلهم اسمك وأفتارك بس.',
       frPrivNote: 'المواد وتفاصيل المهام عمرها ما بتتشارك، أرقام بس. وبيظهر لأصحابك أول اسم من بروفايلك.',
+      unpTitle: 'اختار اسم المستخدم بتاعك', unpLater: 'بعدين',
       unTitle: 'اسم المستخدم',
       unIntro: 'صحابك بيضيفوك باسم المستخدم بدل الكود. تختاره مرة، وتقدر تغيّره مرة واحدة بس.',
       unPh: 'your_name',
@@ -4752,6 +4793,39 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dashHeat: 'Study consistency - last 12 weeks',
       dashLess: 'Less',
       dashMore: 'More',
+      dashPgBtn: 'Performance', dashPgSub: 'Smart analysis and progress in one place', dashPgTitle: 'Performance tracking',
+      saTitle: 'Smart analysis',
+      saSub: 'Every number below is computed from your real data on your phone. Nothing is made up.',
+      saNoData: 'Study for a few days with the app and the smart analysis fills in by itself.',
+      saTipTitle: '💡 What to focus on today',
+      saTipExam: (n, d) => 'Start with ' + n + ': the exam is in ' + d + ' days and you have not finished half of it.',
+      saTipNeglect: (n) => 'Give ' + n + ' some time today, it has been neglected.',
+      saTipKeep: 'You are on track, keep following today\'s plan.',
+      saLateTitle: '🚨 Subjects to catch up on',
+      saLateRow: (n, p, d) => p + '% done, ' + d + ' days left',
+      saLateNone: 'No subject is behind right now, nice pace 👌',
+      saOnTrack: 'on track',
+      saBehind: 'behind',
+      saRisk: 'at risk',
+      saFcTitle: '🎯 Readiness forecast',
+      saFcOK: (n) => n + ': at this pace you will finish before the exam 👍',
+      saFcSlow: (n, m) => n + ': at this pace you will not finish. Add about ' + m + ' minutes a day.',
+      saFcNone: (n) => n + ': not started at all yet, and the exam is coming.',
+      saFcNoExam: 'Set your exam dates in the Exams tab to get a forecast.',
+      saBestTitle: '⏰ Your best focus time',
+      saBestLine: (t, m) => 'You study most ' + t + ' (' + m + '). Put your hardest subject there.',
+      saBestNeed: 'Too early to tell: a few more logged focus sessions are needed.',
+      saTOD: ['in the morning', 'in the afternoon', 'in the evening', 'late at night'],
+      saDistTitle: '⚖️ Your time split this week',
+      saDistWarn: (a, b) => a + ' is taking most of your time, and ' + b + ' needs it more. Try to balance.',
+      saDistOK: 'Your time split is balanced this week.',
+      saDistNone: 'Not enough study logged this week to measure.',
+      saWeekTitle: '📅 Weekly report',
+      saWeekLine: (m, t, n) => 'You studied ' + m + ' in ' + n + ' sessions, and finished ' + t + ' tasks.',
+      saWeekUp: (p) => p + '% better than last week 📈',
+      saWeekDown: (p) => p + '% less than last week. Next week is a chance.',
+      saWeekSame: 'About the same as last week.',
+      saWeekNew: 'Your first recorded week, nice start 🎉',
       examWord: { exam: 'Exam', quiz: 'Quiz' },
       natureWord: { theory: 'theory', practical: 'practical', oral: 'oral' },
       examLine: (k, d, t, n) => I18N.en.examWord[k] + ' (' + n + ') on ' + d + (t ? ' at ' + t : ''),
@@ -4806,6 +4880,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       frPrivAllD: 'Friends see your minutes, streak, points and whether you are studying now.', frPrivMinD: 'Friends see your study minutes only.',
       frPrivOffD: 'No numbers are shown to friends. They still see your name and avatar.',
       frPrivNote: 'Subjects and task details are never shared, only numbers. Friends see the first name from your profile.',
+      unpTitle: 'Pick your username', unpLater: 'Later',
       unTitle: 'Username',
       unIntro: 'Friends add you by username instead of a code. You choose it once and you can change it once.',
       unPh: 'your_name',
@@ -5480,6 +5555,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const VERIFY_REQUIRED = true;
   const MIN_PASS = 8; // v38.2: for NEW passwords only; signing in never checks length, so old accounts are not locked out
   let profSettings = false; // v38.6: profile screen vs its settings page
+  let profDash = false; // v50: profile screen vs the performance tracking page
   let editBlk = null; // v38.6: {w:'w'|'o', i, d, id} while a schedule block is being edited
   let privacyOpen = false, delOpen = false, delBusy = false, deleting = false, delMsg = '', resetBusy = false;
   let outGuest = false, verifyLater = false, verifySentAt = 0, verifyBusy = false, verifyNote = '';
@@ -5805,6 +5881,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     ask: null, msg: '', busy: false, err: '',
     username: '', unameCount: 0, unameAsk: false, unameBusy: false, unameErr: '' }; // v32: usernames
   let roomAsk = null; // { mode: 'create' | 'join', code }
+  let unPrompt = false, unPromptDismissed = false; // v50: username prompt on sign-in/open (session dismissal only)
   const frMe = () => (session && session.uid) || '';
   const frPair = (a, b) => (a < b ? a + '_' + b : b + '_' + a);
   const frFirst = () => String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24);
@@ -6020,6 +6097,37 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       fr.unameErr = code === 'un/taken' ? L().unTaken : (code === 'un/once' ? L().unOnce : frErrText(e));
     }
     fr.unameBusy = false; render();
+  }
+
+  // v50: after a sign-in, or on the next open, a signed-in verified user with no
+  // username gets a small sheet to pick one (friends add each other by username).
+  // "Later" dismisses it for the session only; nothing is stored until they save.
+  async function unPromptCheck() {
+    try {
+      if (!session || !fbDb || !isVerified() || unPrompt || unPromptDismissed) return;
+      if (tourStep != null) return;
+      if (!fr.loaded && !fr.loading) await frLoad();
+      for (let i = 0; i < 60 && fr.loading; i++) await new Promise((r) => setTimeout(r, 250));
+      if (session && !fr.username && !unPromptDismissed) { unPrompt = true; render(); }
+    } catch (e) { /* the sheet is optional */ }
+  }
+  async function unPromptSave(raw) {
+    if (!session || !fbDb) return toast(L().frNoNet);
+    if (!fr.on) {
+      await frEnable(); // first friend_stats document (a fresh friend code), then the username
+      if (!fr.on) return;
+    }
+    await frSaveUsername(raw);
+    if (fr.username) { unPrompt = false; fr.unameErr = ''; render(); }
+  }
+  function unPromptHtml() {
+    return `<div class="overlay"><div class="sheet"><b style="font-size:17px">🆔 ${esc(L().unpTitle)}</b>
+      <p class="muted" style="margin-top:8px">${esc(L().unIntro)}</p>
+      <div class="row" style="margin-top:10px"><input id="unpName" class="grow" dir="ltr" maxlength="16" placeholder="${esc(L().unPh)}" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button class="btn" data-act="unpSave"${fr.unameBusy ? ' disabled' : ''}>${esc(L().unSave)}</button></div>
+      <div class="muted sml" style="margin-top:6px">${esc(L().unRule)}</div>
+      ${fr.unameErr ? `<div class="muted err" style="margin-top:4px">${esc(fr.unameErr)}</div>` : ''}
+      <div class="row" style="margin-top:10px;justify-content:center"><button class="linklike" data-act="unpLater"${fr.unameBusy ? ' disabled' : ''}>${esc(L().unpLater)}</button></div></div></div>`;
   }
 
   async function frAccept(pair) {
@@ -6314,6 +6422,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           // v32: always
           // v36: a stored challenge is checked at start; a stale one is dropped
           try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
+          unPromptCheck(); // v50: no username yet? ask for one (skippable)
         } else { detachCloud(); fetchLbTop(); } // v32: read the board even before signing in
         // v21.2: tell them once that an anonymous account does not travel between devices
         if (session && !session.email) {
@@ -6417,6 +6526,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try { if (pushTimer) clearTimeout(pushTimer); } catch (e) { /* ignore */ }
     await wipeLocal();
     authSkipped = false; setSync(''); frReset(); roomAsk = null; tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
+    unPrompt = false; unPromptDismissed = false; profDash = false; // v50
     attMeta = {}; attOpen = null; attPlay = null; attUsage = null;
     deleting = false;
     window.__delFailed = failed.map((f) => f.name);
@@ -6493,6 +6603,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try { GB40.reset(); } catch (e) { /* ignore */ }
     try { localStorage.removeItem('sn.unis.v1'); } catch (e) { /* ignore */ }
     session = null; authSkipped = false; setSync(''); frReset(); roomAsk = null;
+    unPrompt = false; unPromptDismissed = false; profDash = false; // v50
     tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
     try { localStorage.removeItem(FKEY); } catch (e) { /* ignore */ }
     attMeta = {}; attOpen = null; attPlay = null; attUsage = null;
@@ -7182,14 +7293,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
-        'جديد: نجوم الإعجاب لكل مادة (من 1 لـ 5). افتح المادة وقيّمها، وخطة "يومي" و"اقتراح الأسبوع" بقوا بيقدّموا اللي بتحبه شوية وبيخلطوا التقيل بالخفيف — والامتحان دايمًا الأول.',
-        'جديد: بعد ما تنهي جلسة تركيز بنسألك خلصت قد إيه من المحاضرة (25 لـ 100٪). إجابتك بتظبط الوقت الباقي لوحدها، وشريط تقدم بيبان على المحاضرة، ولو 100٪ بتتحسب خلصت وبتتشال من الخطة.',
-        'جديد: قفل التركيز 🔒 الشاشة بتقفل على التايمر والمحاضرة بس، والفتح بدوسة وتأكيد. ولو خرجت من التطبيق في نص الجلسة بيطلعلك تنبيه وبيتسجل عشان تعرف قد إيه بتتشتت.',
+        'جديد: صفحة تتبع الأداء 📈 من البروفايل: داشبورد واحد فيه التحليل الذكي، جاهزيتك، الستريك، خريطة مذاكرتك، ودقايق كل مادة — بدل ما كانت متفرقة في البروفايل.',
+        'جديد: أول ما تسجل دخول، أو تفتح التطبيق وماعملتش اسم مستخدم، هتطلعلك شاشة صغيرة تختاره فيها عشان صحابك يضيفوك بسهولة — وفيها زرار "بعدين" لو مش فاضي.',
+        'جديد: التحليل الذكي 🧠 في صفحة تتبع الأداء: بيقولك تركز على إيه النهارده، المواد اللي محتاجة تلحقها، توقع جاهزيتك قبل كل امتحان، أفضل وقت بتركز فيه، توزيع وقتك، وتقرير أسبوعك — وكله محسوب من بياناتك الحقيقية بس.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🧠", t: "التحليل الذكي",
+          steps: ["افتح البروفايل ودوس على بطاقة \"تتبع الأداء\" اللي فوق: هتلاقي التحليل الذكي بيقولك تركز على إيه النهارده، المواد اللي محتاجة تلحقها مع نسبة إنجازك فيها، توقع جاهزيتك قبل كل امتحان بالسرعة الحالية، أفضل وقت بتركز فيه من جلساتك الحقيقية، توزيع وقتك بين المواد، وتقرير أسبوعك مقارنة باللي فات. وتحته لوحة تقدمك كلها: الجاهزية والستريك وخريطة المذاكرة ودقايق كل مادة. كل رقم محسوب من مذاكرتك المتسجلة بس."],
+          why: "تعرف واقف فين بالظبط وإيه أهم حاجة تبدأ بيها، من غير حسابات من دماغك.",
+          fix: "لو كارت فاضي، معناه إن لسه مفيش بيانات كفاية: ذاكر كام جلسة وهيملى لوحده." },
         { i: "💖", t: "نجوم الإعجاب بالمواد",
           steps: ["افتح أي مادة من تاب المواد واختار من 1 لـ 5 نجوم على قد ما بتحبها. الخطة الذكية — يومي واقتراح الأسبوع — بتحترم إعجابك: المادة اللي بتحبها بتتقدم شوية، واليوم بيتخلط فيه التقيل بالخفيف بدل ما يتكدس. والثابت دايمًا: ميعاد الامتحان له الأولوية الأولى. غيّرت رأيك؟ دوس على نفس النجمة تاني وبتتشال."],
           why: "الخطة بتبقى على مزاجك من غير ما تضيع أولوية الامتحانات.",
@@ -7251,7 +7366,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "منافسة خفيفة بالأرقام بس، موادك وتفاصيلك مش بتتشارك.",
           fix: "من \"مين يشوف إيه\" تقدر توقف المشاركة في أي وقت." },
         { i: "🆔", t: "اليوزرنيم (@اسمك)",
-          steps: ["من تاب الأصدقاء اختار @اسم بالإنجليزي، صحابك يضيفوك بيه بدل الكود. بيتختار مرة وبيتغير مرة بس."],
+          steps: ["أول ما تسجل دخول، أو تفتح التطبيق وماعملتش اسم، هتطلعلك شاشة تختاره فيها (فيها زرار \"بعدين\"). وفي أي وقت تقدر تختاره أو تغيّره من تاب الأصدقاء. صحابك يضيفوك بيه بدل الكود، وبيتغير مرة واحدة بس."],
           why: "اسم واحد سهل تقوله لأي حد.",
           fix: "الاسم محجوز؟ جرّب اسم تاني." },
         { i: "🏆", t: "لوحة الشطار (أعلى 10)",
@@ -7337,14 +7452,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
-        'New: favorite stars for every subject (1 to 5). Open a subject, rate it, and My Day and Suggest the week now bring what you like a bit earlier and mix heavy with light - while the exam always comes first.',
-        'New: after you end a focus session we ask how much of the topic you finished (25 to 100%). Your answer adjusts its remaining time by itself, a progress bar shows on the topic, and 100% counts as done and leaves the plan.',
-        'New: focus lock 🔒 locks the screen to just the timer and the topic, and unlocking takes a tap plus a confirm tap. Leaving the app mid-session shows a warning and gets logged so you know how often you drift.',
+        'New: the Performance tracking page 📈 from your profile: one dashboard with smart analysis, readiness, streak, your study heatmap, and per-subject minutes - instead of being scattered in the profile.',
+        'New: on sign-in, or on your next app open if you never picked a username, a small screen asks you to choose one so friends can add you easily - with a "Later" button if you are busy.',
+        'New: smart analysis 🧠 on the Performance tracking page: what to focus on today, subjects to catch up on, a readiness forecast before each exam, your best focus time, your time split, and your weekly report - all computed from your real data only.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🧠", t: "Smart analysis",
+          steps: ["Open your profile and tap the \"Performance\" card at the top: smart analysis tells you what to focus on today, subjects to catch up on with your completion in each, a readiness forecast before each exam at your current pace, your best focus time from your real sessions, your time split across subjects, and your weekly report compared to last week. Under it sits your whole progress board: readiness, streak, the study heatmap, and per-subject minutes. Every number is computed from your logged study only."],
+          why: "You know exactly where you stand and what matters most, without doing math yourself.",
+          fix: "An empty card just means not enough data yet: log a few sessions and it fills in by itself." },
         { i: "💖", t: "Favorite stars for subjects",
           steps: ["Open any subject in the Subjects tab and pick 1 to 5 stars for how much you like it. The smart plan - My Day and Suggest the week - respects your taste: subjects you like come a bit earlier, and the day mixes heavy with light instead of clumping. One rule never changes: the exam date always comes first. Changed your mind? Tap the same star again to clear it."],
           why: "The plan fits your taste without losing exam priority.",
@@ -7406,7 +7525,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "Light competition with numbers only; your subjects and details are never shared.",
           fix: "Under \"Who sees what\" you can pause sharing any time." },
         { i: "🆔", t: "The @username",
-          steps: ["In the Friends tab pick an @username in English; friends add you with it instead of the code. You pick it once and can change it once."],
+          steps: ["On sign-in, or the next time you open the app without one, a small screen asks you to pick an @username (it has a \"Later\" button). You can also pick or change it any time in the Friends tab. Friends add you with it instead of the code. You pick it once and can change it once."],
           why: "One easy name to tell anyone.",
           fix: "Name taken? Try another." },
         { i: "🏆", t: "The leaderboard (top 10)",
@@ -8091,6 +8210,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   function viewProfile() {
     const p = state.profile;
+    if (profDash) return viewDash(); // v50: performance tracking page
     if (profSettings) {
       let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="closeSettings" title="${esc(L().backBtn)}">&#8592;</button><b style="font-size:17px">\u2699\uFE0F ${esc(L().settingsTitle)}</b></div>`;
     const bs = state.batchSync || {};
@@ -8112,6 +8232,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       return h;
     }
     let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">&#8592;</button><b class="grow" style="font-size:17px">${esc(L().profileTitle)}</b><button class="btn ghost sm" data-act="openSettings" aria-label="${esc(L().settingsTitle)}">\u2699\uFE0F ${esc(L().settingsTitle)}</button></div>`;
+    h += `<div class="card dashentry" data-act="openDash"><span class="de-ico">📈</span><span class="grow"><b>${esc(L().dashPgBtn)}</b><br><span class="muted sml">${esc(L().dashPgSub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`;
     h += `<div class="secthead">${esc(L().secPersonal)}</div>`;
     h += `<div class="card"><b>${esc(L().profileTitle)}</b>
       <div class="row" style="margin-top:10px"><label class="muted">${esc(L().nameLbl)}</label><input id="pName" class="grow" value="${esc(p.name || '')}"></div>
@@ -8155,11 +8276,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="muted sml" style="margin-top:8px">${esc(L().woDaysLbl)}</div>
       <div class="wopick">` + [6, 0, 1, 2, 3, 4, 5].map((wd) => `<button class="wopickbtn${woDays.indexOf(wd) !== -1 ? ' on' : ''}" data-act="woDay" data-wd="${wd}">${esc(L().daysShort[wd])}</button>`).join('') + `</div>
       <div class="muted sml" style="margin-top:6px">${esc(L().woAddBlock)}</div></div>`;
-    h += `<div class="secthead">${esc(L().secProgress)}</div>`;
-    h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="shareProg" style="width:100%">📤 ${esc(L().shareBtn)}</button></div>`;
-    h += subjStatsHtml(); // v20: real minutes per subject
-    h += dashHTML(); // v14: progress dashboard at the very bottom of the profile
-    return h;
+    return h; // v50: the progress section moved to the performance tracking page (viewDash)
   }
 
   // v14: progress dashboard - every number comes from data the app really has
@@ -8266,6 +8383,146 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return h + '</div>';
   }
 
+  /* ---------------- v49: smart analysis (on-device, real data only) ---------------- */
+
+  // Pure computation so tests can call it directly. Every number comes from
+  // focusLog, tasks (done/progress/hours), and exam dates. No invented data:
+  // a block with no data says so instead of guessing.
+  function smartAnalysis(state, today) {
+    const out = { hasAny: false, tip: null, late: [], forecast: [], best: null, bestCount: 0, dist: null, week: null };
+    const subs = (state && state.subjects) || [];
+    if (!subs.length) return out;
+    // minutes per day: focus sessions + hours of tasks finished that day
+    const perDay = {};
+    (state.focusLog || []).forEach((f) => { if (f && f.date) perDay[f.date] = (perDay[f.date] || 0) + (Number(f.minutes) || 0); });
+    subs.forEach((s) => (s.tasks || []).forEach((t) => {
+      if (t && t.done && t.doneAt) perDay[t.doneAt] = (perDay[t.doneAt] || 0) + Math.round(((Number(t.studyH) || 0) + (Number(t.solveH) || 0) + (Number(t.workH) || 0)) * 60);
+    }));
+    const sum7 = (off) => { let m = 0; for (let i = 0; i < 7; i++) m += perDay[Scheduler.addDays(today, -(off + i))] || 0; return m; };
+    const thisW = sum7(0), prevW = sum7(7);
+    // per-subject completion and remaining minutes (progress % counts as partial)
+    const rows = [];
+    subs.forEach((s) => {
+      const tasks = (s.tasks || []);
+      if (!tasks.length) return;
+      const ex = (s.exam && s.exam.date) || null;
+      const eff = tasks.reduce((a, t) => a + (t.done ? 1 : Math.min(99, Math.max(0, Number(t.progress) || 0)) / 100), 0);
+      const comp = Math.round(eff / tasks.length * 100);
+      const remMin = tasks.filter((t) => !t.done).reduce((a, t) => a + Math.max(0, Scheduler.taskRemainingMin(t)), 0);
+      const daysLeft = ex && ex >= today ? Scheduler.diffDays(today, ex) : null;
+      rows.push({ id: s.id, name: s.name, comp, remMin, daysLeft, open: tasks.filter((t) => !t.done).length });
+    });
+    const per14 = Scheduler.subjectMinutes(state, Scheduler.addDays(today, -13));
+    const per7 = Scheduler.subjectMinutes(state, Scheduler.addDays(today, -6));
+    // late subjects + readiness forecast share one pace engine
+    rows.filter((r) => r.daysLeft != null && r.open > 0).forEach((r) => {
+      const pace = (per14[r.id] || 0) / 14;
+      const days = Math.max(1, r.daysLeft);
+      const need = r.remMin / days;
+      let verdict = 'ok';
+      if (r.remMin > 0 && pace <= 0) verdict = 'none';
+      else if (r.remMin > 0 && pace < need * 0.6) verdict = 'risk';
+      else if (r.remMin > 0 && pace < need) verdict = 'behind';
+      const row = Object.assign({}, r, { pace, need, verdict, extra: Math.max(0, Math.round(need - pace)) });
+      out.forecast.push(row);
+      if (verdict !== 'ok') out.late.push(row);
+    });
+    out.forecast.sort((a, b) => a.daysLeft - b.daysLeft);
+    out.late.sort((a, b) => a.daysLeft - b.daysLeft);
+    // best focus time of day from session timestamps (5 sessions minimum)
+    const buckets = [0, 0, 0, 0];
+    (state.focusLog || []).forEach((f) => {
+      if (!f || !f.at || !(Number(f.minutes) > 0)) return;
+      const h = new Date(f.at).getHours();
+      buckets[h >= 5 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : h >= 17 && h < 22 ? 2 : 3] += Number(f.minutes);
+      out.bestCount++;
+    });
+    if (out.bestCount >= 5) {
+      let bi = 0; for (let i = 1; i < 4; i++) if (buckets[i] > buckets[bi]) bi = i;
+      if (buckets[bi] > 0) out.best = { slot: bi, min: buckets[bi] };
+    }
+    // time split this week vs remaining need
+    const totW = Object.keys(per7).reduce((a, k) => a + per7[k], 0);
+    if (totW > 0 && rows.length > 1) {
+      let top = null; rows.forEach((r) => { const w = per7[r.id] || 0; if (!top || w > top.w) top = { id: r.id, name: r.name, w }; });
+      const needy = out.late.filter((r) => (per7[r.id] || 0) * 3 < (top ? top.w : 0));
+      out.dist = { top, needy: needy.length ? needy[0] : null };
+    }
+    // weekly report
+    let tasksDone = 0, sessions = 0;
+    const wkStart = Scheduler.addDays(today, -6);
+    subs.forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && t.doneAt && t.doneAt >= wkStart) tasksDone++; }));
+    (state.focusLog || []).forEach((f) => { if (f && f.date && f.date >= wkStart && Number(f.minutes) > 0) sessions++; });
+    let trend = 'same', pct = 0;
+    if (prevW > 0) { pct = Math.round(Math.abs(thisW - prevW) / prevW * 100); trend = thisW > prevW * 1.05 ? 'up' : thisW < prevW * 0.95 ? 'down' : 'same'; }
+    else if (thisW > 0) trend = 'new';
+    out.week = { min: thisW, prevMin: prevW, tasksDone, sessions, trend, pct };
+    // today's one tip: the most urgent thing, or keep going
+    const urgent = out.late.filter((r) => r.verdict !== 'ok' && r.comp < 50)[0] || out.late[0];
+    if (urgent) out.tip = { kind: 'exam', name: urgent.name, days: urgent.daysLeft };
+    else {
+      const neg = rows.filter((r) => r.open > 0 && !(per7[r.id] > 0)).sort((a, b) => (a.daysLeft == null ? 9999 : a.daysLeft) - (b.daysLeft == null ? 9999 : b.daysLeft))[0];
+      if (neg) out.tip = { kind: 'neglect', name: neg.name };
+      else out.tip = { kind: 'keep' };
+    }
+    out.hasAny = !!(out.week.min || out.week.prevMin || out.forecast.length || out.bestCount);
+    return out;
+  }
+
+  // v50: the analysis cards are separate pieces so the profile section and the
+  // performance tracking page can compose them in different layouts.
+  function saTipLine(tip) {
+    return tip.kind === 'exam' ? L().saTipExam(tip.name, tip.days) : tip.kind === 'neglect' ? L().saTipNeglect(tip.name) : L().saTipKeep;
+  }
+  function saTipCard(a) {
+    if (!a.tip) return '';
+    return `<div class="card"><b>${esc(L().saTipTitle)}</b><div style="margin-top:6px">${esc(saTipLine(a.tip))}</div></div>`;
+  }
+  function saLateCard(a) {
+    let h = `<div class="card"><b>${esc(L().saLateTitle)}</b>`;
+    if (!a.late.length) h += `<div class="muted" style="margin-top:6px">${esc(L().saLateNone)}</div>`;
+    a.late.slice(0, 4).forEach((r) => {
+      const vtxt = r.verdict === 'risk' || r.verdict === 'none' ? L().saRisk : L().saBehind;
+      h += `<div class="ssrow" style="margin-top:8px"><span class="grow"><span class="ssname">${esc(r.name)} <span class="tag">${esc(vtxt)}</span></span><span class="bar slim" style="margin-top:4px"><i style="width:${r.comp}%"></i></span></span><b class="ssmin">${r.comp}%</b></div><div class="muted sml">${esc(L().saLateRow(r.name, r.comp, r.daysLeft))}</div>`;
+    });
+    return h + '</div>';
+  }
+  function saFcCard(a) {
+    let h = `<div class="card"><b>${esc(L().saFcTitle)}</b>`;
+    if (!a.forecast.length) h += `<div class="muted" style="margin-top:6px">${esc(L().saFcNoExam)}</div>`;
+    a.forecast.slice(0, 4).forEach((r) => {
+      const line = r.verdict === 'ok' ? L().saFcOK(r.name) : r.verdict === 'none' ? L().saFcNone(r.name) : L().saFcSlow(r.name, r.extra);
+      h += `<div style="margin-top:6px">${r.verdict === 'ok' ? '' : '<span class="warnline" style="display:block">'}${esc(line)}${r.verdict === 'ok' ? '' : '</span>'}</div>`;
+    });
+    return h + '</div>';
+  }
+  function saBestCard(a) {
+    let h = `<div class="card"><b>${esc(L().saBestTitle)}</b>`;
+    if (a.best) h += `<div style="margin-top:6px">${esc(L().saBestLine(L().saTOD[a.best.slot], fmtDur(a.best.min)))}</div>`;
+    else h += `<div class="muted" style="margin-top:6px">${esc(L().saBestNeed)}</div>`;
+    return h + '</div>';
+  }
+  function saDistCard(a) {
+    let h = `<div class="card"><b>${esc(L().saDistTitle)}</b>`;
+    if (!a.dist) h += `<div class="muted" style="margin-top:6px">${esc(L().saDistNone)}</div>`;
+    else if (a.dist.needy && a.dist.top) h += `<div class="warnline" style="margin-top:6px">${esc(L().saDistWarn(a.dist.top.name, a.dist.needy.name))}</div>`;
+    else h += `<div style="margin-top:6px">${esc(L().saDistOK)}</div>`;
+    return h + '</div>';
+  }
+  function saWeekCard(a) {
+    let h = `<div class="card"><b>${esc(L().saWeekTitle)}</b><div style="margin-top:6px">${esc(L().saWeekLine(fmtDur(a.week.min), a.week.tasksDone, a.week.sessions))}</div>`;
+    const tr = a.week.trend === 'up' ? L().saWeekUp(a.week.pct) : a.week.trend === 'down' ? L().saWeekDown(a.week.pct) : a.week.trend === 'new' ? L().saWeekNew : L().saWeekSame;
+    return h + `<div class="muted sml" style="margin-top:4px">${esc(tr)}</div></div>`;
+  }
+  function smartAnalysisHTML() {
+    const a = smartAnalysis(state, todayStr());
+    if (!state.subjects.length) return '';
+    let h = `<div class="card"><b>🧠 ${esc(L().saTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().saSub)}</div>`;
+    if (!a.hasAny) return h + `<div class="muted" style="margin-top:8px">${esc(L().saNoData)}</div></div>`;
+    h += '</div>';
+    return h + saTipCard(a) + saLateCard(a) + saFcCard(a) + saBestCard(a) + saDistCard(a) + saWeekCard(a);
+  }
+
   function subjStatsHtml() {
     if (!state.subjects.length) return '';
     const st = Scheduler.subjectStats(state, todayStr());
@@ -8365,10 +8622,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return h + '</div>';
   }
 
-  function dashHTML() {
-    if (!state.subjects.length) return '';
-    const today = todayStr();
-    // minutes per day = focus sessions + hours of tasks finished that day
+  // v50: one computation, several cards - the old profile dashboard and the new
+  // performance tracking page share them. Numbers are exactly what the old
+  // dashboard computed (focusLog + finished tasks + the plan on the timeline).
+  function dashData(today) {
     const perDay = {};
     (state.focusLog || []).forEach((f) => { if (f && f.date) perDay[f.date] = (perDay[f.date] || 0) + (f.minutes || 0); });
     state.subjects.forEach((s) => s.tasks.forEach((t) => {
@@ -8377,8 +8634,6 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const last7 = [];
     for (let i = 6; i >= 0; i--) { const d = Scheduler.addDays(today, -i); last7.push({ d, m: perDay[d] || 0 }); }
     const weekMin = last7.reduce((a, x) => a + x.m, 0);
-    // planned minutes for the same 7 days, from the generated schedule
-    const now = new Date();
     // v29: the plan he made on the timeline (not the old automatic plan)
     const planMin = last7.reduce((a, x) => a + planStat(x.d).min, 0);
     const weekPct = planMin > 0 ? Math.min(100, Math.round(weekMin / planMin * 100)) : (weekMin > 0 ? 100 : 0);
@@ -8387,64 +8642,95 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const doneT = state.subjects.reduce((a, s) => a + s.tasks.filter((t) => t.done).length, 0);
     const readyPct = totT ? Math.round(doneT / totT * 100) : 0;
     const nx = Scheduler.nextExam(state, today);
-    // streak: consecutive studied days, not breaking on a still-young today
-    let streak = 0;
-    for (let d = today; ; d = Scheduler.addDays(d, -1)) {
-      if (perDay[d]) streak++;
-      else if (d === today) continue;
-      else break;
-    }
+    const sk = streakCalc(today);
     const lecDone = state.subjects.reduce((a, s) => a + s.tasks.filter((t) => t.done && t.kind === 'lecture').length, 0);
     const focusMin = (state.focusLog || []).reduce((a, f) => a + (f.minutes || 0), 0);
-    // ring geometry
+    return { perDay, last7, weekMin, planMin, weekPct, totT, doneT, readyPct, nx, sk, lecDone, focusMin };
+  }
+  function dashRingsHtml(d, today) {
     const RR = 26, CC = 2 * Math.PI * RR;
-    const ringOff = (CC * (1 - readyPct / 100)).toFixed(1);
-    // last-7-days bar chart (v18: simple bars, today highlighted)
-    const W = 300, H = 84, maxM = Math.max(30, ...last7.map((x) => x.m));
+    const ringOff = (CC * (1 - d.readyPct / 100)).toFixed(1);
+    const ringOffW = (CC * (1 - d.weekPct / 100)).toFixed(1);
+    return `<div class="dashrow">
+      <div class="card dashcard"><div class="muted">${esc(L().dashWeek)}</div>
+        <svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${RR}" class="ringbg"/><circle cx="32" cy="32" r="${RR}" class="ringfg" style="stroke-dasharray:${CC.toFixed(1)};stroke-dashoffset:${ringOffW}"/><text x="32" y="37" text-anchor="middle" class="ringtxt">${d.weekPct}%</text></svg>
+        <div class="muted sml" style="text-align:center">${esc(fmtDur(d.weekMin))}${d.planMin ? ' / ' + esc(fmtDur(d.planMin)) + ' ' + esc(L().dashPlan) : ''}</div></div>
+      <div class="card dashcard"><div class="muted">${esc(L().dashReady)}</div>
+        <svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${RR}" class="ringbg"/><circle cx="32" cy="32" r="${RR}" class="ringfg" style="stroke-dasharray:${CC.toFixed(1)};stroke-dashoffset:${ringOff}"/><text x="32" y="37" text-anchor="middle" class="ringtxt">${d.readyPct}%</text></svg>
+        <div class="muted sml" style="text-align:center">${d.doneT}/${d.totT} ${esc(L().dashTasksDone)}${d.nx ? ' · ' + esc(L().daysLeft(Scheduler.diffDays(today, d.nx.date))) : ' · ' + esc(L().dashNoExam)}</div></div>
+    </div>`;
+  }
+  function dashStreakHtml(d) {
+    const sk = d.sk;
+    return `<div class="card streakcard"><div class="row"><div class="grow"><span class="sknum">🔥 ${sk.cur}</span> <span class="muted sml">${esc(L().streakDays)} · ${esc(L().streakBest)}: ${sk.best}</span></div>
+      ${sk.canRestore
+        ? `<div style="text-align:center"><button class="btn sm" data-act="streakRestore">${esc(L().streakRestore)}</button><div class="muted sml" style="margin-top:4px">${esc(L().streakLeft(sk.left))}</div></div>`
+        : (sk.left < 3 ? `<span class="muted sml">${esc(L().streakLeft(sk.left))}</span>` : '')}</div></div>`;
+  }
+  function dashTilesHtml(d) {
+    return `<div class="card tilesrow"><div class="tile"><div class="tnum">${d.lecDone}</div><div class="muted sml">${esc(L().dashDoneLec)}</div></div>
+      <div class="tile"><div class="tnum">${d.focusMin}</div><div class="muted sml">${esc(L().dashFocusMin)}</div></div>
+      <div class="tile"><div class="tnum">${d.sk.cur}</div><div class="muted sml">${esc(L().dashStreak)}</div></div></div>`;
+  }
+  // last-7-days bar chart (v18: simple bars, today highlighted)
+  function dashBarsHtml(d, today) {
+    const W = 300, H = 84, maxM = Math.max(30, ...d.last7.map((x) => x.m));
     const bw = 26, bgap = (W - 7 * bw) / 6;
-    const bars = last7.map((x, i) => {
+    const bars = d.last7.map((x, i) => {
       const bh = Math.max(3, Math.round((x.m / maxM) * (H - 12)));
       return `<rect x="${Math.round(i * (bw + bgap))}" y="${H - bh}" width="${bw}" height="${bh}" rx="6"${x.d === today ? '' : ' class="dim"'}><title>${x.m}</title></rect>`;
     }).join('');
-    // heatmap: last 12 weeks x 7 weekdays
+    return `<div class="card"><div class="muted">${esc(L().dashLast7)}</div>
+      <svg class="barch" viewBox="0 0 ${W} ${H}">${bars}</svg>
+      <div class="row" style="justify-content:space-between">${d.last7.map((x) => `<span class="muted sml">${esc(L().daysShort[Scheduler.weekday(x.d)])}</span>`).join('')}</div></div>`;
+  }
+  // heatmap: last 12 weeks x 7 weekdays
+  function dashHeatHtml(d, today) {
     const todayW = Scheduler.weekday(today);
     let heat = '<div class="hgrid" dir="ltr"><span></span>';
     for (let col = 11; col >= 0; col--) heat += '<span class="hlab">' + (12 - col) + '</span>';
     for (let row = 0; row < 7; row++) {
       heat += '<span class="hlab hrow">' + esc(L().daysShort[row]) + '</span>';
       for (let col = 11; col >= 0; col--) {
-        const d = Scheduler.addDays(today, -(col * 7 + (todayW - row)));
-        const future = d > today;
-        const m = future ? -1 : (perDay[d] || 0);
+        const day = Scheduler.addDays(today, -(col * 7 + (todayW - row)));
+        const future = day > today;
+        const m = future ? -1 : (d.perDay[day] || 0);
         const lv = m < 0 ? 'hx' : m === 0 ? 'h0' : m < 30 ? 'h1' : m < 90 ? 'h2' : 'h3';
-        heat += `<i class="hcell ${lv}" title="${d}"></i>`;
+        heat += `<i class="hcell ${lv}" title="${day}"></i>`;
       }
     }
     heat += '</div>';
-    const ringOffW = (CC * (1 - weekPct / 100)).toFixed(1);
-    let h = `<div class="day">${esc(L().dashTitle)}</div>`;
-    h += `<div class="dashrow">
-      <div class="card dashcard"><div class="muted">${esc(L().dashWeek)}</div>
-        <svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${RR}" class="ringbg"/><circle cx="32" cy="32" r="${RR}" class="ringfg" style="stroke-dasharray:${CC.toFixed(1)};stroke-dashoffset:${ringOffW}"/><text x="32" y="37" text-anchor="middle" class="ringtxt">${weekPct}%</text></svg>
-        <div class="muted sml" style="text-align:center">${esc(fmtDur(weekMin))}${planMin ? ' / ' + esc(fmtDur(planMin)) + ' ' + esc(L().dashPlan) : ''}</div></div>
-      <div class="card dashcard"><div class="muted">${esc(L().dashReady)}</div>
-        <svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${RR}" class="ringbg"/><circle cx="32" cy="32" r="${RR}" class="ringfg" style="stroke-dasharray:${CC.toFixed(1)};stroke-dashoffset:${ringOff}"/><text x="32" y="37" text-anchor="middle" class="ringtxt">${readyPct}%</text></svg>
-        <div class="muted sml" style="text-align:center">${doneT}/${totT} ${esc(L().dashTasksDone)}${nx ? ' · ' + esc(L().daysLeft(Scheduler.diffDays(today, nx.date))) : ' · ' + esc(L().dashNoExam)}</div></div>
-    </div>`;
-    const sk = streakCalc(today);
-    h += `<div class="card streakcard"><div class="row"><div class="grow"><span class="sknum">🔥 ${sk.cur}</span> <span class="muted sml">${esc(L().streakDays)} · ${esc(L().streakBest)}: ${sk.best}</span></div>
-      ${sk.canRestore
-        ? `<div style="text-align:center"><button class="btn sm" data-act="streakRestore">${esc(L().streakRestore)}</button><div class="muted sml" style="margin-top:4px">${esc(L().streakLeft(sk.left))}</div></div>`
-        : (sk.left < 3 ? `<span class="muted sml">${esc(L().streakLeft(sk.left))}</span>` : '')}</div></div>`;
-    h += `<div class="card tilesrow"><div class="tile"><div class="tnum">${lecDone}</div><div class="muted sml">${esc(L().dashDoneLec)}</div></div>
-      <div class="tile"><div class="tnum">${focusMin}</div><div class="muted sml">${esc(L().dashFocusMin)}</div></div>
-      <div class="tile"><div class="tnum">${sk.cur}</div><div class="muted sml">${esc(L().dashStreak)}</div></div></div>`;
-    h += `<div class="card"><div class="muted">${esc(L().dashLast7)}</div>
-      <svg class="barch" viewBox="0 0 ${W} ${H}">${bars}</svg>
-      <div class="row" style="justify-content:space-between">${last7.map((x) => `<span class="muted sml">${esc(L().daysShort[Scheduler.weekday(x.d)])}</span>`).join('')}</div></div>`;
-    h += `<div class="card"><div class="muted">${esc(L().dashHeat)}</div>
+    return `<div class="card"><div class="muted">${esc(L().dashHeat)}</div>
       ${heat}
       <div class="row" style="justify-content:flex-end;gap:4px;align-items:center;margin-top:6px"><span class="muted sml">${esc(L().dashLess)}</span><i class="hcell h0"></i><i class="hcell h1"></i><i class="hcell h2"></i><i class="hcell h3"></i><span class="muted sml">${esc(L().dashMore)}</span></div></div>`;
+  }
+  function dashHTML() {
+    if (!state.subjects.length) return '';
+    const today = todayStr();
+    const d = dashData(today);
+    return `<div class="day">${esc(L().dashTitle)}</div>` + dashRingsHtml(d, today) + dashStreakHtml(d) + dashTilesHtml(d) + dashBarsHtml(d, today) + dashHeatHtml(d, today);
+  }
+
+  // v50: performance tracking page - one dashboard: smart analysis on top, every old
+  // progress block under it. Real data only; nothing about the saved data changes.
+  function viewDash() {
+    const today = todayStr();
+    const a = smartAnalysis(state, today);
+    let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="closeDash" title="${esc(L().backBtn)}">&#8592;</button><b class="grow" style="font-size:17px">📈 ${esc(L().dashPgTitle)}</b></div>`;
+    if (!state.subjects.length) return h + `<div class="card"><div class="muted">${esc(L().saNoData)}</div></div>`;
+    if (a.hasAny && a.tip) h += `<div class="card tipbanner"><b>${esc(L().saTipTitle)}</b><div style="margin-top:6px">${esc(saTipLine(a.tip))}</div></div>`;
+    h += `<div class="secthead">🧠 ${esc(L().saTitle)}</div>`;
+    if (!a.hasAny) h += `<div class="card"><div class="muted">${esc(L().saNoData)}</div><div class="muted sml" style="margin-top:4px">${esc(L().saSub)}</div></div>`;
+    else {
+      h += saLateCard(a) + saFcCard(a);
+      h += `<div class="dashrow">${saBestCard(a)}${saDistCard(a)}</div>`;
+      h += saWeekCard(a);
+    }
+    h += `<div class="secthead">📊 ${esc(L().dashTitle)}</div>`;
+    const d = dashData(today);
+    h += dashRingsHtml(d, today) + dashStreakHtml(d) + dashTilesHtml(d) + dashBarsHtml(d, today) + dashHeatHtml(d, today);
+    h += subjStatsHtml();
+    h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="shareProg" style="width:100%">📤 ${esc(L().shareBtn)}</button></div>`;
     return h;
   }
 
@@ -9119,6 +9405,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="linkDo">${esc(L().linkDo)}</button>
       <button class="btn ghost" data-act="linkClose">${esc(L().closeBtn)}</button></div></div></div>`;
     if (tourStep != null) return tourHtml();
+    if (unPrompt && session && !fr.username) return unPromptHtml(); // v50
     if (fabOpen) {
       const opts = state.subjects.map((s2) => `<option value="${s2.id}">${esc(s2.name)}</option>`).join('');
       return `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().addTaskTitle)}</b>
@@ -9432,10 +9719,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         else toast(TT.thLockedGo(SKIN41_PRICE));
         return render();
       }
-    if (a === 'openProfile') { profSettings = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
-    if (a === 'backFromProfile') { profSettings = false; tab = prevTab || 'day'; return render(); }
-    if (a === 'openSettings') { profSettings = true; return render(); }
+    if (a === 'openProfile') { profSettings = false; profDash = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
+    if (a === 'backFromProfile') { profSettings = false; profDash = false; tab = prevTab || 'day'; return render(); }
+    if (a === 'openSettings') { profSettings = true; profDash = false; return render(); }
     if (a === 'closeSettings') { profSettings = false; return render(); }
+    if (a === 'openDash') { profDash = true; profSettings = false; return render(); }
+    if (a === 'closeDash') { profDash = false; return render(); }
     if (a === 'focusOpen') { focusOpen = true; return render(); }
     if (a === 'focusTask') { focusSel = { s, l }; focusOpen = true; return render(); }
     if (a === 'focusAddPlan') { focusOpen = false; tab = 'schedule'; schedOff = 0; schedDate = todayStr(); window.scrollTo(0, 0); return render(); }
@@ -9742,6 +10031,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       return;
     }
     if (a === 'unSave') { frSaveUsername(($('unName') || {}).value); return; }
+    if (a === 'unpSave') { unPromptSave(($('unpName') || {}).value); return; }
+    if (a === 'unpLater') { unPrompt = false; unPromptDismissed = true; fr.unameErr = ''; return render(); }
     if (a === 'unAsk') { fr.unameAsk = true; fr.unameErr = ''; return render(); }
     if (a === 'unCancel') { fr.unameAsk = false; fr.unameErr = ''; return render(); }
     if (a === 'frAddBtn') { frSendRequest(($('frAdd') || {}).value); return; }
@@ -10886,6 +11177,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') focusNoteHidden(); else focusNoteVisible(); });
   window.__v48 = { focusNoteHidden, focusNoteVisible };
+  window.__v49 = { smartAnalysis, smartAnalysisHTML };
+  window.__v50 = { dashData, viewDash };
 window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g40; } };
 
   /* v40: the buy-confirm sheet container lives on body from the start (render() never wipes it). */
