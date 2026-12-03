@@ -4622,6 +4622,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       linkBtn: 'اربطه بإيميل عشان تتزامن',
       onlineNow: 'أونلاين دلوقتي',
       onlineNowSub: 'عدد تقريبي للطلبة اللي فاتحين التطبيق في آخر 25 دقيقة. الرقم ده بس اللي بيتسجل، مفيش إيميلات ولا أسماء، والعداد بيتحدث كل شوية مش لحظي عشان يوفر في باقة Firebase المجانية.',
+      exploreBanner: '🧪 وضع الاستكشاف: مفيش حاجة بتتسيف',
+      exploreYear: 'السنة',
+      exploreUni: 'الكلية',
       boardBtn: '🖊 بورد', boardTitle: 'بورد المحاضرة',
       boardPen: 'قلم', boardHi: 'تحديد', boardEraserBrush: 'مساحة فرشة', boardEraserStroke: 'مسح خط كامل', boardPan: 'تحريك', boardUndo: 'تراجع',
       boardColors: 'اللون', boardSize: 'السماكة', boardBgLbl: 'الخلفية',
@@ -5218,6 +5221,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       linkBtn: 'Link it to an email to sync',
       onlineNow: 'online now',
       onlineNowSub: 'An approximate count of students who opened the app in the last 25 minutes. Only this count is stored - no emails, no names - and it refreshes every few minutes, not live, to stay inside the free Firebase quota.',
+      exploreBanner: '🧪 Explore mode: nothing is saved',
+      exploreYear: 'Year',
+      exploreUni: 'College',
       boardBtn: '🖊 Board', boardTitle: 'Lecture board',
       boardPen: 'Pen', boardHi: 'Highlight', boardEraserBrush: 'Brush eraser', boardEraserStroke: 'Stroke eraser', boardPan: 'Pan', boardUndo: 'Undo',
       boardColors: 'Color', boardSize: 'Thickness', boardBgLbl: 'Background',
@@ -6318,7 +6324,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // v50: after a sign-in, or on the next open, a signed-in verified user with no
   // username gets a small sheet to pick one (friends add each other by username).
   // "Later" dismisses it for the session only; nothing is stored until they save.
-  async function unPromptCheck() {
+  async function unPromptCheck() { if (typeof explore56 !== 'undefined' && explore56) return;
     try {
       if (!session || !fbDb || !isVerified() || unPrompt || unPromptDismissed) return;
       if (tourStep != null) return;
@@ -6632,6 +6638,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         session = u || null;
         loadUnis(); // v41: named universities
         if (session) {
+          if (session.email) { try { await exploreCheck56(); } catch (e) { /* not a tester */ } } // v56.4
           await loadCloud();
           attachCloud();
           if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull(); GB40.pull(); presenceStart56(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
@@ -6733,6 +6740,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       deleting = false; delBusy = false; attachCloud();
       return say(L().delPrivFail);
     }
+    if (explore56) { deleting = false; delBusy = false; return say(state.lang === 'en' ? 'Explore mode: nothing is deleted.' : 'وضع الاستكشاف: مفيش حاجة بتتمسح.'); }
     try { await u.delete(); }
     catch (e) {
       deleting = false; delBusy = false;
@@ -10796,10 +10804,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   let onlineNow56 = null, onlineT56 = 0;
   const onlineDay56 = () => new Date().toISOString().slice(0, 10);
   function presencePing56() {
+    if (explore56) return; // v56.4
     if (!session || !fbDb || !session.email) return;  // signed-in accounts only, no guests
     try {
       fbDb.collection('presence').doc(session.uid).set({
-        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v56.3'
+        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v56.4'
       }).catch(() => {});  // no merge: a full overwrite wipes the old v55 email field
     } catch (e) { /* ignore */ }
   }
@@ -10811,6 +10820,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     return 0;
   }
   async function onlineRecount56(st) {
+    if (explore56) return; // v56.4
     // one signed-in user does the expensive count, then shares it with everyone
     const q = await fbDb.collection('presence').orderBy('t', 'desc').limit(301).get();
     const now = Date.now();
@@ -10851,6 +10861,69 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
   window.__v55 = null; // v56.3: the v55 per-email admin page is gone
   window.__v563 = { presencePing56, onlineFetch56, onlineTick56, presenceStart56, onlineChip56, onlineRecount56, presenceDocMs56, ONLINE_WIN56, ONLINE_STALE56, PING_EVERY56, RECOMPUTE_CAP56, pushChScore, fetchCh, onlineNow: () => onlineNow56 };
+
+  // ===== v56.4: Explore mode (one tester account, read-only, nothing saved) =====
+  // The account is recognised by a console-made doc testers/{uid} (the doc id is the account's uid; no email,
+  // nothing about the account is in this public file). Only the owner of that uid can read it.
+  // In Explore mode every Firestore write is a no-op, local saves go to memory only (gone on reload), and the
+  // year / college can be switched freely. The Firestore rules ALSO block every write from that uid.
+  let explore56 = false;
+  async function exploreCheck56() {
+    if (explore56 || !fbDb || !session) return;
+    const d = await fbDb.collection('testers').doc(session.uid).get();   // 1 read per email sign-in
+    if (d && d.exists) enableExplore56();
+  }
+  function enableExplore56() {
+    if (explore56) return;
+    explore56 = true;
+    const noop = () => Promise.resolve();
+    const real = fbDb;
+    const wrapDoc = (r) => new Proxy(r, { get(t, k) {
+      if (k === 'set' || k === 'update' || k === 'delete') return noop;
+      if (k === 'collection') return (n) => wrapCol(t.collection(n));
+      const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+    const wrapCol = (c) => new Proxy(c, { get(t, k) {
+      if (k === 'add') return noop;
+      if (k === 'doc') return (id) => wrapDoc(id === undefined ? t.doc() : t.doc(id));
+      const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+    const fakeTx = { get: (r) => r.get(), set() { return fakeTx; }, update() { return fakeTx; }, delete() { return fakeTx; } };
+    const fakeBatch = () => { const b = { set() { return b; }, update() { return b; }, delete() { return b; }, commit: noop }; return b; };
+    fbDb = new Proxy(real, { get(t, k) {
+      if (k === 'collection') return (n) => wrapCol(t.collection(n));
+      if (k === 'doc') return (pth) => wrapDoc(t.doc(pth));
+      if (k === 'batch') return fakeBatch;
+      if (k === 'runTransaction') return (fn) => Promise.resolve(fn(fakeTx));
+      const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+    // local saves go to memory only (Firebase's own sign-in keys pass through)
+    try {
+      const sh = new Map(), P = Storage.prototype, og = P.getItem, os = P.setItem, orm = P.removeItem;
+      const mine = (o, k) => o === window.localStorage && !/^firebase/i.test(String(k));
+      P.getItem = function (k) { return mine(this, k) && sh.has(String(k)) ? sh.get(String(k)) : og.call(this, k); };
+      P.setItem = function (k, v) { if (mine(this, k)) sh.set(String(k), String(v)); else os.call(this, k, v); };
+      P.removeItem = function (k) { if (mine(this, k)) sh.set(String(k), null); else orm.call(this, k); };
+    } catch (e) { /* ignore */ }
+    const bar = document.createElement('div');
+    bar.id = 'explore56';
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 8px;background:#7c3aed;color:#fff;font:600 12px system-ui,sans-serif';
+    const lab = document.createElement('span'); lab.textContent = L().exploreBanner; bar.appendChild(lab);
+    const sel = (id, label) => { const w = document.createElement('label'); w.textContent = label + ' '; const x = document.createElement('select'); x.id = id; x.style.cssText = 'font:inherit;border-radius:6px;padding:1px 4px'; w.appendChild(x); bar.appendChild(w); return x; };
+    const ys = sel('exploreYear56', L().exploreYear), us = sel('exploreUni56', L().exploreUni);
+    for (let i = 1; i <= 6; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = String(i); ys.appendChild(o); }
+    unisAll().forEach((u) => { const o = document.createElement('option'); o.value = u.id; o.textContent = state.lang === 'en' ? u.en : u.ar; us.appendChild(o); });
+    ys.value = String(Number(state.profile.year) || 1); us.value = state.profile.uni || 'cu';
+    const apply = () => { state.profile.year = +ys.value; state.profile.uni = us.value; state.profile.onboarded = true; try { save(); } catch (e) { /* memory only */ } try { fetchLbTop(); } catch (e) { /* ignore */ } render(); };
+    ys.onchange = apply; us.onchange = apply;
+    const relabel = () => {
+      lab.textContent = L().exploreBanner;
+      const ls = bar.querySelectorAll('label'); if (ls[0]) ls[0].firstChild.nodeValue = L().exploreYear + ' '; if (ls[1]) ls[1].firstChild.nodeValue = L().exploreUni + ' ';
+      const ul = unisAll(); Array.prototype.forEach.call(us.options, (o, i) => { const u = ul.find((x) => x.id === o.value); if (u) o.textContent = state.lang === 'en' ? u.en : u.ar; });
+    };
+    setInterval(relabel, 700);
+    document.body.appendChild(bar);
+    document.body.style.paddingTop = '34px';
+  }
+  window.__v564 = { enableExplore56, exploreCheck56, isExplore: () => explore56 };
+  // ===== end v56.4 explore =====
   // ===== end v56.3 presence =====
   // ===== v56: lecture board (pen canvas + files, on-device) =====
   /* ---- v56.2: Free Board (per subject, mode chosen at creation) ---- */
