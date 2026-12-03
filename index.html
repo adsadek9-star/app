@@ -1526,7 +1526,7 @@ html[data-th="winter"] input,html[data-th="winter"] select,html[data-th="winter"
 html[data-th="winter"] .wkcell,html[data-th="winter"] .chip,html[data-th="winter"] .daysqbtn{border-color:rgba(186,230,253,.3)}
 html[data-th="winter"] .motiv{border-inline-start-color:rgba(186,230,253,.4)}
 
-/* v53: Senny Wrapped (in-app year recap, Spotify-gradient design) */
+/* v53: Senny Wrapped (in-app year recap, gradient design) */
 .w53ovl { position: fixed; inset: 0; z-index: 130; background: rgba(2, 3, 6, 0.94); display: flex; }
 .w53card { position: relative; flex: 1; margin: 10px; border-radius: 24px; overflow: hidden; color: #fff; display: flex; flex-direction: column; background: #070A12; padding: 18px 20px 14px; animation: w53in .28s ease both; }
 @keyframes w53in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
@@ -4627,25 +4627,27 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       adminGuest: '(حساب ضيف)',
       adminCols: 'الحساب ← آخر ظهور',
       boardBtn: '🖊 بورد', boardTitle: 'بورد المحاضرة',
-      boardPen: 'قلم', boardHi: 'تحديد', boardEraser: 'مساحة', boardPan: 'تحريك', boardUndo: 'تراجع',
+      boardPen: 'قلم', boardHi: 'تحديد', boardEraserBrush: 'مساحة فرشة', boardEraserStroke: 'مسح خط كامل', boardPan: 'تحريك', boardUndo: 'تراجع',
       boardColors: 'اللون', boardSize: 'السماكة', boardBgLbl: 'الخلفية',
-      bgPlain: 'فاضي', bgLined: 'مسطر', bgDots: 'نقط', bgGrid: 'مربعات',
+      bgPlain: 'فاضي', bgLined: 'مسطر', bgDots: 'نقط', bgGrid: 'مربعات', boardBgToLight: '☀️ فاتح', boardBgToDark: '🌙 غامق',
       boardFiles: 'الملفات', boardAdd: '+ أضف ملف', boardNoFiles: 'مفيش ملفات لسه. زوّد PDF أو صور من هنا.',
       boardOldNote: 'ملاحظتك القديمة (للقراءة بس)',
       boardImg: 'الصورة المحددة', boardLockT: 'قفل/فك', boardDelImg: 'امسحها من البورد',
       boardSaved: '✓ حفظ تلقائي على جهازك',
       boardPdfLoading: 'بيجهز الـ PDF…', boardPdfFail: 'عارض الـ PDF محتاج نت أول مرة يشتغل. جرب تاني وإنت متصل بالنت.',
       boardPdfPlace: 'حطها على البورد',
-      freeBoardBtn: '🖊 بورد حر', freeBoardTitle: 'البورد الحر',
-      freeBoardSub: 'مساحة رسم حرة لأي مادة، وممكن تتربط بأول محاضرة جديدة لوحدها.',
+      freeBoardBtn: '🖊 بورد حر', freeBoardTitle: 'البورد الحر', freeNextTitle: 'بورد المحاضرة الجاية',
+      freeBoardSub: 'مساحة رسم حرة لكل مادة: بورد دائم يفضل معاك، وبورد بينتقل لأول محاضرة جديدة لوحدها.',
       freeBoardPick: 'البورد الحر لمادة إيه؟',
       freeBoardOpen: 'افتح البورد',
-      freeBoardAttach: 'يتربط بأول محاضرة جديدة',
-      freeBoardStay: 'يفضل بورد حر للمادة',
-      freeBoardAttachTag: 'هيتربط بأول محاضرة جديدة',
-      freeBoardStayTag: 'بورد حر للمادة',
-      freeBoardNone: 'لسه مفيش بورد حر للمادة دي. اختار الوضع وابدأ:',
-      freeBoardMoved: (t) => 'البورد الحر اتنقل للمحاضرة «' + t + '»',
+      freeBoardKindQ: 'أنّهي بورد؟',
+      freeBoardStayBtn: 'البورد الدائم للمادة',
+      freeBoardNextBtn: 'بورد المحاضرة الجاية',
+      freeBoardExists: 'موجود',
+      freeBoardNew: 'جديد',
+      freeBoardAttachTag: 'بيستنى المحاضرة الجاية',
+      freeBoardStayTag: 'بورد دائم',
+      freeBoardMoved: (t) => 'بورد المحاضرة الجاية اتنقل للمحاضرة «' + t + '»',
       linkTitle: 'اربط حسابك بإيميل',
       linkSub: 'الإيميل والباسورد بيتعملوا حساب واحد ليك، وتقدر تدخل بيه من أي جهاز. اللي على الجهاز ده هيفضل زي ما هو.',
       linkDo: 'اربط الحساب',
@@ -5226,25 +5228,27 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       adminGuest: '(guest account)',
       adminCols: 'Account → last seen',
       boardBtn: '🖊 Board', boardTitle: 'Lecture board',
-      boardPen: 'Pen', boardHi: 'Highlight', boardEraser: 'Eraser', boardPan: 'Pan', boardUndo: 'Undo',
+      boardPen: 'Pen', boardHi: 'Highlight', boardEraserBrush: 'Brush eraser', boardEraserStroke: 'Stroke eraser', boardPan: 'Pan', boardUndo: 'Undo',
       boardColors: 'Color', boardSize: 'Thickness', boardBgLbl: 'Background',
-      bgPlain: 'Plain', bgLined: 'Lined', bgDots: 'Dots', bgGrid: 'Grid',
+      bgPlain: 'Plain', bgLined: 'Lined', bgDots: 'Dots', bgGrid: 'Grid', boardBgToLight: '☀️ Light', boardBgToDark: '🌙 Dark',
       boardFiles: 'Files', boardAdd: '+ Add file', boardNoFiles: 'No files yet. Add PDFs or images here.',
       boardOldNote: 'Your old note (read-only)',
       boardImg: 'Selected image', boardLockT: 'Lock/unlock', boardDelImg: 'Remove from board',
       boardSaved: '✓ Auto-saved on your device',
       boardPdfLoading: 'Loading the PDF…', boardPdfFail: 'The PDF viewer needs internet the first time it runs. Try again while online.',
       boardPdfPlace: 'Place on board',
-      freeBoardBtn: '🖊 Free board', freeBoardTitle: 'Free board',
-      freeBoardSub: 'A free drawing space for any subject, and it can attach itself to the next new lecture.',
+      freeBoardBtn: '🖊 Free board', freeBoardTitle: 'Free board', freeNextTitle: 'Next-lecture board',
+      freeBoardSub: 'A free drawing space for every subject: a permanent board that stays with you, and a board that moves onto the next new lecture by itself.',
       freeBoardPick: 'Free board for which subject?',
       freeBoardOpen: 'Open board',
-      freeBoardAttach: 'Attach to the next new lecture',
-      freeBoardStay: 'Keep it a free board for the subject',
-      freeBoardAttachTag: 'attaches to the next new lecture',
-      freeBoardStayTag: 'stays a free board for the subject',
-      freeBoardNone: 'No free board for this subject yet. Pick a mode to start:',
-      freeBoardMoved: (t) => 'Free board moved to "' + t + '"',
+      freeBoardKindQ: 'Which board?',
+      freeBoardStayBtn: 'Permanent subject board',
+      freeBoardNextBtn: 'Next-lecture board',
+      freeBoardExists: 'exists',
+      freeBoardNew: 'new',
+      freeBoardAttachTag: 'waiting for the next lecture',
+      freeBoardStayTag: 'permanent board',
+      freeBoardMoved: (t) => 'Next-lecture board moved to "' + t + '"',
       linkTitle: 'Link your account to an email',
       linkSub: 'The email and password become one account you can sign in with anywhere. What is on this device stays as it is.',
       linkDo: 'Link the account',
@@ -7514,9 +7518,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد في البورد 🖊 قفل الصورة بقى كامل: الصورة المقفولة مش بتتحرك ولا بتتكبر غلط أبد، تقدر تكتب وتحدد وتمسح بالفرشة عليها عادي، والتحريك والتقريب بيشتغلوا من فوقها من غير ما يمسكوها.',
+        'جديد في البورد 🖊 مساحة فرشة بتمسح الجزء اللي بتعدي عليه بس (ومساحة الخط الكامل موجودة برضه)، والخلفية بقت 4 أنواع (فاضي، مسطر، نقط، مربعات) مع زر واحد بيبدّل بين الغامق والفاتح.',
         'جديد: بورد المحاضرة 🖊 لكل محاضرة بورد تكتب فيه بالقلم بألوان وتحديد، تحط عليه صور وملفات PDF وتحركها وتكبرها، والخلفية مسطر أو نقط أو مربعات أو فاضي أبيض أو أسود، وكل حاجة بتتحفظ لوحدها على موبايلك. وفيه زر 🖊 جوه جلسة التركيز يفتح البورد من غير ما التايمر يقف. افتحه من زر 🖊 في سطر أي محاضرة.',
-        'جديد: الدخول بحساب Google 🔵 دوسة واحدة من غير باسورد ولا إيميل تأكيد. لو عندك حساب قديم بإيميل وباسورد، سجّل بنفس الإيميل في Google وهتلاقي داتاك زي ما هي.',
-        'جديد: سِنّي Wrapped 🎧 سنتك في المذاكرة 2026 في سلايدات على طريقة Spotify Wrapped بأرقامك الحقيقية: أكتر مواد ذاكرتها، دقايق مذاكرتك، عداد أقرب امتحان، شخصيتك في المذاكرة وحالتك معاها. افتحها من الكارت فوق في يومي.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -7526,8 +7530,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["من شاشة الدخول دوس \"كمّل بحساب Google\" واختار حسابك: دوسة واحدة من غير باسورد ولا إيميل تأكيد. لو عندك حساب قديم بإيميل وباسورد، اختار نفس الإيميل في Google عشان تلاقي داتاك زي ما هي."],
           why: "أسرع طريقة تدخل بيها، وداتاك بتيجي معاك على أي موبايل.",
           fix: "لو صفحة Google مفتحتش، اقفل مانع النوافذ المنبثقة أو جرّب متصفح تاني. ولو دخلت ولقيت حسابك فاضي، غالبًا اخترت إيميل مختلف: اخرج وادخل بنفس إيميل حسابك القديم." },
-        { i: "🎧", t: "سِنّي Wrapped",
-          steps: ["افتح تاب يومي ودوس على كارت سِنّي Wrapped اللي فوق: هتتفتحلك سلايدات بتلخص سنتك في المذاكرة بأرقامك الحقيقية. دوس على طرف الشاشة (أو اسحب) عشان تتنقل بين السلايدات، والنقط اللي تحت بتوديك لأي سلايد على طول. ودوس زرار المشاركة اللي فوق عشان تبعت أي سلايد كصورة لصحابك."],
+        { i: "🎧", t: "سِنّي ريكاب",
+          steps: ["افتح تاب يومي ودوس على كارت سِنّي ريكاب اللي فوق: هتتفتحلك سلايدات بتلخص سنتك في المذاكرة بأرقامك الحقيقية. دوس على طرف الشاشة (أو اسحب) عشان تتنقل بين السلايدات، والنقط اللي تحت بتوديك لأي سلايد على طول. ودوس زرار المشاركة اللي فوق عشان تبعت أي سلايد كصورة لصحابك."],
           why: "تشوف حصاد سنتك في ثواني: أكتر موادك، دقايقك، شخصيتك في المذاكرة وأقرب امتحان.",
           fix: "لو السلايدات فاضية، معناه إن مفيش مذاكرة متسجلة كفاية: سجّل جلساتك من وضع التركيز وخلّص تاسكاتك وهتتملى لوحدها." },
         { i: "🧠", t: "التحليل الذكي",
@@ -7607,7 +7611,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "عشان تعرف نقطك جاية منين.",
           fix: "نقط مهمة مش بتزيد؟ غالبًا اتحسبت قبل كده." },
         { i: "🖊", t: "بورد المحاضرة",
-          steps: ["من سطر أي محاضرة دوس 🖊: البورد بيفتح ومعاه قلم بألوان وتحديد ومساحة. من زر ⚙ بتتحكم في السماكة والخلفية (مسطر أو نقط أو مربعات أو فاضي، أبيض أو أسود) وبتزود ملفات PDF وصور.", "الصور وصفحات الـ PDF بتتحط على البورد وتتحرك وتتكبر بإيدك، وفيها قفل يثبتها. اسحب بصباعين عشان تحرك اللوحة وتقرب وتبعد. كل حاجة بتتحفظ لوحدها على موبايلك.", "ملفاتك اللي كنت رافعها قبل كده وملاحظاتك القديمة زي ما هي: الملفات بتظهر في قائمة الملفات، والملاحظة بتظهر للقراءة جوه البورد."],
+          steps: ["من سطر أي محاضرة دوس 🖊: البورد بيفتح ومعاه قلم بألوان وتحديد ومساحة. من زر ⚙ بتتحكم في السماكة والخلفية (مسطر أو نقط أو مربعات أو فاضي، مع زر 🌙/☀️ بيبدل بين الغامق والفاتح) وبتزود ملفات PDF وصور. وفيه مساحتين: مساحة فرشة بتمسح الجزء اللي بتعدي عليه بس، ومساحة بتمسح الخط كله. واقفل أي صورة بقفل 🔒 وهيبقى ممنوع تحريكها أو تكبيرها: الكتابة والتحديد والمساحة والتحريك والتقريب كلهم بيشتغلوا من فوقها عادي.", "الصور وصفحات الـ PDF بتتحط على البورد وتتحرك وتتكبر بإيدك، وفيها قفل يثبتها. اسحب بصباعين عشان تحرك اللوحة وتقرب وتبعد. كل حاجة بتتحفظ لوحدها على موبايلك.", "ملفاتك اللي كنت رافعها قبل كده وملاحظاتك القديمة زي ما هي: الملفات بتظهر في قائمة الملفات، والملاحظة بتظهر للقراءة جوه البورد."],
           why: "كل شغلك على المحاضرة في مكان واحد: تكتب وتحدد وترسم على ملفاتها.",
           fix: "البورد بيتحفظ على جهازك: مسح بيانات المتصفح بيمسحه. ولقطة الـ PDF محتاجة نت أول مرة." },
         { i: "⚑", t: "يلا نتحدى (تحديات النقط)",
@@ -7685,9 +7689,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New on the board 🖊 the image lock is now total: a locked image never moves or resizes by accident, you can write, highlight and brush-erase right over it, and pan and zoom pass through without grabbing it.',
+        'New on the board 🖊 a brush eraser that erases only what it passes over (the whole-stroke eraser is still there too), and the background is now 4 types (plain, lined, dots, grid) with one button that flips dark and light.',
         'New: the lecture board 🖊 every lecture gets a board you write on with pen colors and a highlighter, drop images and PDF pages on it, move and resize them, with a lined, dotted, grid or plain background in black or white, all auto-saved on your phone. There is also a 🖊 button inside the focus session that opens the board without stopping the timer. Open it from the 🖊 button on any lecture row.',
-        'New: sign in with Google 🔵 one tap, no password and no verification email. If you already have an email + password account, sign in with the SAME email on Google and your data stays exactly as it is.',
-        'New: Senny Wrapped 🎧 your 2026 year in studying as Spotify-Wrapped-style slides with your real numbers: top subjects, minutes studied, next-exam countdown, your study persona, and your study status. Open it from the card at the top of My Day.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -7697,8 +7701,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["On the sign-in screen tap \"Continue with Google\" and pick your account: one tap, no password and no verification email. If you already have an email + password account, pick the SAME email in Google so your data stays put."],
           why: "The fastest way in, and your data follows you to any phone.",
           fix: "If the Google page did not open, disable your popup blocker or try another browser. Signed in but the account looks empty? You probably picked a different email: sign out and use the same email as your old account." },
-        { i: "🎧", t: "Senny Wrapped",
-          steps: ["Open My Day and tap the Senny Wrapped card at the top: slides open with your real study numbers. Tap the screen edges (or swipe) to move between slides, and the dots at the bottom jump to any slide. The share button at the top sends any slide to your friends as an image."],
+        { i: "🎧", t: "Senny Recap",
+          steps: ["Open My Day and tap the Senny Recap card at the top: slides open with your real study numbers. Tap the screen edges (or swipe) to move between slides, and the dots at the bottom jump to any slide. The share button at the top sends any slide to your friends as an image."],
           why: "You see your year at a glance: top subjects, minutes, persona and next exam.",
           fix: "If slides look empty, not enough study is logged yet: log focus sessions and finish tasks and they fill in by themselves." },
         { i: "🧠", t: "Smart analysis",
@@ -7778,7 +7782,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "So you know where your points come from.",
           fix: "Task points not rising? That task was probably counted before." },
         { i: "🖊", t: "The lecture board",
-          steps: ["Tap 🖊 on any lecture row: the board opens with a colored pen, highlighter and eraser. The ⚙ button controls thickness and background (lined, dots, grid or plain, black or white) and lets you add PDFs and images.", "Images and PDF pages sit on the board: drag to move, resize from the corner, and lock them in place. Drag with two fingers to pan and pinch to zoom. Everything auto-saves on your phone.", "Files you uploaded before and your old notes are untouched: files show in the board's file list and the note shows read-only inside the board."],
+          steps: ["Tap 🖊 on any lecture row: the board opens with a colored pen, highlighter and eraser. The ⚙ button controls thickness and background (lined, dots, grid or plain, with one 🌙/☀️ button flipping dark and light) and lets you add PDFs and images. There are two erasers: a brush eraser that erases only what it passes over, and one that removes the whole stroke. Lock any image with 🔒 and it cannot be moved or resized: writing, highlighting, erasing, panning and zooming all work right over it.", "Images and PDF pages sit on the board: drag to move, resize from the corner, and lock them in place. Drag with two fingers to pan and pinch to zoom. Everything auto-saves on your phone.", "Files you uploaded before and your old notes are untouched: files show in the board's file list and the note shows read-only inside the board."],
           why: "All your work on a lecture in one place: write, highlight and draw over its files.",
           fix: "The board saves on your device: clearing browser data wipes it. The PDF viewer needs internet the first time." },
         { i: "⚑", t: "Let's Challenge (point duels)",
@@ -10345,7 +10349,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'toggle') { openSubject = openSubject === s ? null : s; render(); if (openSubject) window.scrollTo(0, 0); return; } // v44.1: closing keeps your place
     if (a === 'toggleExam') { openExam = openExam === s ? null : s; return render(); }
     if (a === 'examAddToggle') { examAddOpen = !examAddOpen; return render(); }
-    if (a === 'delSubject') { if (!confirm(L().delConfirm)) return; attDeleteMany((m) => m.subjectId === s); (subj(s) ? subj(s).tasks : []).forEach((x) => boardDel56(x.id)); boardDel56(freeKey56(s)); if (state.freeBoards) delete state.freeBoards[s]; state.subjects = state.subjects.filter((x) => x.id !== s); save(); return render(); }
+    if (a === 'delSubject') { if (!confirm(L().delConfirm)) return; attDeleteMany((m) => m.subjectId === s); (subj(s) ? subj(s).tasks : []).forEach((x) => boardDel56(x.id)); boardDel56(freeKey56(s)); boardDel56(freeNextKey56(s)); if (state.freeBoards) delete state.freeBoards[s]; state.subjects = state.subjects.filter((x) => x.id !== s); save(); return render(); }
     if (a === 'saveExam') {
       const p = 'e-' + s + '-';
       const date = $(p + 'Date').value;
@@ -10379,12 +10383,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'planClose') { planSheet = null; return render(); }
     if (a === 'planBack') { if (planSheet) planSheet.subId = ''; return render(); }
     if (a === 'planSub') { if (planSheet) planSheet.subId = t.dataset.sub; return render(); }
-    if (a === 'freeBoard') { freeSheet56 = { subId: '' }; return render(); }
+    if (a === 'freeBoard') { freeSheet56 = { subId: '' }; freeMigrate56().then(() => { if (freeSheet56) render(); }); return render(); }
     if (a === 'freeClose') { freeSheet56 = null; return render(); }
     if (a === 'freeBack') { freeSheet56 = { subId: '' }; return render(); }
-    if (a === 'freeSub') { if (freeReg56()[t.dataset.sub]) return freeOpen56(t.dataset.sub); freeSheet56 = { subId: t.dataset.sub }; return render(); }
-    if (a === 'freeGo') { return freeOpen56(freeSheet56.subId); }
-    if (a === 'freeMode') { freeReg56()[freeSheet56.subId] = { mode: t.dataset.m, createdAt: Date.now() }; save(); return freeOpen56(freeSheet56.subId); }
+    if (a === 'freeSub') { freeSheet56 = { subId: t.dataset.sub }; return render(); }
+    if (a === 'freeKind') { const k = t.dataset.k === 'next' ? 'next' : 'stay'; const reg = freeReg56(); if (!reg[freeSheet56.subId]) reg[freeSheet56.subId] = {}; if (!reg[freeSheet56.subId][k]) { reg[freeSheet56.subId][k] = { createdAt: Date.now() }; save(); } return freeOpen56(freeSheet56.subId, k); }
     if (a === 'planTask') return planApplyTask(t.dataset.task);
     if (a === 'planDur') return planSetDur(+t.dataset.min);
     if (a === 'planUp') return planMove(-1);
@@ -10473,9 +10476,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (k === 'clinic') task.due = ($('tdue-' + s) || {}).value || null;
       sj.tasks.push(task);
       const fb56 = (state.freeBoards || {})[s];
-      if (fb56 && fb56.mode === 'attach-next') {
-        delete state.freeBoards[s];
-        boardRekey56(freeKey56(s), task.id).then((moved) => { if (moved) toast(L().freeBoardMoved(title)); });
+      if (fb56 && (fb56.next || fb56.mode === 'attach-next')) {
+        const oldKey = fb56.next ? freeNextKey56(s) : freeKey56(s);
+        if (fb56.next) delete fb56.next; else delete state.freeBoards[s];
+        boardRekey56(oldKey, task.id).then((moved) => { if (moved) toast(L().freeBoardMoved(title)); });
       }
       save(); return render();
     }
@@ -10499,8 +10503,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   let wrappedOpen53 = false, wrappedIdx53 = 0;
   const WRAP53 = {
     ar: {
-      cardT: 'سِنّي Wrapped 🎧', cardS: 'سنتك في المذاكرة · 2026', open: 'اتفرج', share: 'شارك',
-      pill: 'WRAPPED 2026',
+      cardT: 'سِنّي ريكاب 🎧', cardS: 'سنتك في المذاكرة · 2026', open: 'اتفرج', share: 'شارك',
+      pill: 'RECAP 2026',
       s1t: ['سنتك', 'في المذاكرة،', 'في كروت.'], s1s: 'اسحب واتفرج ◂',
       s2k: 'توب المواد 🎧', s2cap: (n) => n + ' كسبان. تاني.',
       s3k: 'دقايق المذاكرة', s3s: (x) => 'يعني حوالي ' + x + ' يوم ورا بعض.', s3j: 'من غير نوم. من غير ضهر.',
@@ -10517,8 +10521,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       close: 'قفل', hr: 'س'
     },
     en: {
-      cardT: 'Senny Wrapped 🎧', cardS: 'Your year in studying · 2026', open: 'Watch', share: 'Share',
-      pill: 'WRAPPED 2026',
+      cardT: 'Senny Recap 🎧', cardS: 'Your year in studying · 2026', open: 'Watch', share: 'Share',
+      pill: 'RECAP 2026',
       s1t: ['Your year', 'in studying,', 'in cards.'], s1s: 'swipe through yours ▸',
       s2k: 'MY TOP GENRES 🎧', s2cap: (n) => n + ' wins. Again.',
       s3k: 'MINUTES STUDIED', s3s: (x) => "That's " + x + ' days straight.', s3j: 'No sleep. No back.',
@@ -10766,7 +10770,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const d = wrappedData53(), sl = wrappedSlides53(d);
       const idx = Math.min(Math.max(wrappedIdx53, 0), sl.length - 1);
       const cv = await drawWrappedImage54(d, idx);
-      cv.toBlob((blob) => sendBlob(blob, 'senny-wrapped-' + (idx + 1) + '.png', L().shareImgSaved), 'image/png');
+      cv.toBlob((blob) => sendBlob(blob, 'senny-recap-' + (idx + 1) + '.png', L().shareImgSaved), 'image/png');
     } catch (e) { /* keep the overlay alive */ }
     shareBusy54 = false;
   }
@@ -10820,7 +10824,23 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   /* ---- v56.2: Free Board (per subject, mode chosen at creation) ---- */
   let freeSheet56 = null; // { subId }
   const freeKey56 = (sid) => 'free:' + sid;
+  const freeNextKey56 = (sid) => 'freenext:' + sid;
   const freeReg56 = () => { if (!state.freeBoards) state.freeBoards = {}; return state.freeBoards; };
+  // v56.1: migrate v56 {mode} registry entries to {stay}/{next}; legacy attach-next docs move to freenext: keys (idempotent: only {mode} entries are touched)
+  async function freeMigrate56() {
+    const reg = state.freeBoards; if (!reg) return;
+    let dirty = false;
+    for (const sid of Object.keys(reg)) {
+      const e = reg[sid];
+      if (e && e.mode) {
+        const nw = {};
+        if (e.mode === 'stay-free') nw.stay = { createdAt: e.createdAt || Date.now() };
+        if (e.mode === 'attach-next') { nw.next = { createdAt: e.createdAt || Date.now() }; await boardRekey56(freeKey56(sid), freeNextKey56(sid)); }
+        reg[sid] = nw; dirty = true;
+      }
+    }
+    if (dirty) save();
+  }
 
   function freeSheetHtml56() {
     const st = freeSheet56;
@@ -10830,22 +10850,18 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!st.subId) {
       h += `<div class="muted sml" style="margin:6px 0 10px">${esc(L().freeBoardPick)}</div>`;
       state.subjects.forEach((x) => {
-        const fb = reg[x.id];
+        const fb = reg[x.id] || {};
+        const tags = [fb.stay ? L().freeBoardStayTag : '', fb.next ? L().freeBoardAttachTag : ''].filter(Boolean).join(' · ');
         h += `<button class="pickrow" data-act="freeSub" data-sub="${x.id}"><span class="sicon" style="background:${colorOfS(x)}22">${iconOf(x)}</span>
-          <span class="grow">${esc(x.name)}</span><span class="muted sml">${fb ? esc(fb.mode === 'attach-next' ? L().freeBoardAttachTag : L().freeBoardStayTag) : ''}</span></button>`;
+          <span class="grow">${esc(x.name)}</span><span class="muted sml">${esc(tags)}</span></button>`;
       });
     } else {
       const sj = subj(st.subId) || {};
-      const fb = reg[st.subId];
-      h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="freeBack">‹</button><b class="grow">${esc(sj.name || '')}</b></div>`;
-      if (fb) {
-        h += `<div class="muted sml" style="margin-bottom:8px">${esc(fb.mode === 'attach-next' ? L().freeBoardAttachTag : L().freeBoardStayTag)}</div>
-          <button class="btn grow" data-act="freeGo">${esc(L().freeBoardOpen)}</button>`;
-      } else {
-        h += `<div class="muted sml" style="margin:6px 0 10px">${esc(L().freeBoardNone)}</div>
-          <div class="pick" style="margin-bottom:10px"><button data-act="freeMode" data-m="attach-next">${esc(L().freeBoardAttach)}</button>
-          <button data-act="freeMode" data-m="stay-free">${esc(L().freeBoardStay)}</button></div>`;
-      }
+      const fb = reg[st.subId] || {};
+      h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="freeBack">‹</button><b class="grow">${esc(sj.name || '')}</b></div>
+        <div class="muted sml" style="margin:6px 0 10px">${esc(L().freeBoardKindQ)}</div>
+        <div class="pick" style="margin-bottom:10px"><button data-act="freeKind" data-k="stay">${esc(L().freeBoardStayBtn)}<br><span class="muted sml">${esc(fb.stay ? L().freeBoardExists : L().freeBoardNew)}</span></button>
+        <button data-act="freeKind" data-k="next">${esc(L().freeBoardNextBtn)}<br><span class="muted sml">${esc(fb.next ? L().freeBoardExists : L().freeBoardNew)}</span></button></div>`;
     }
     return h + '</div></div>';
   }
@@ -10864,9 +10880,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     } catch (e) { return false; }
   }
 
-  function freeOpen56(sid) {
+  function freeOpen56(sid, kind) {
     freeSheet56 = null;
-    boardOpenUI56(sid, freeKey56(sid));
+    boardOpenUI56(sid, kind === 'next' ? freeNextKey56(sid) : freeKey56(sid));
   }
 
   let boardOpen56 = null, boardDoc56 = null, boardGear56 = false, boardTool56 = 'pen';
@@ -10940,7 +10956,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     root.innerHTML = `
       <div class="b56top">
         <button class="b56btn" data-b56="close" aria-label="${esc(L().closeBtn)}">${state.lang === 'en' ? '←' : '→'}</button>
-        <div class="b56tt"><b>🖊 ${esc(boardOpen56.l.indexOf('free:') === 0 ? L().freeBoardTitle : L().boardTitle)}</b><span>${sj ? esc(sj.name) : ''}${t ? ' · ' + esc(t.title) : ''}</span></div>
+        <div class="b56tt"><b>🖊 ${esc(boardOpen56.l.indexOf('freenext:') === 0 ? L().freeNextTitle : (boardOpen56.l.indexOf('free:') === 0 ? L().freeBoardTitle : L().boardTitle))}</b><span>${sj ? esc(sj.name) : ''}${t ? ' · ' + esc(t.title) : ''}</span></div>
         ${focusRun ? '<span class="b56chip" id="boardTimer56">--:--</span>' : ''}
         <button class="b56btn" data-b56="gear" aria-label="⚙">⚙</button>
       </div>
@@ -10958,9 +10974,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'close') return boardClose56();
       if (a === 'gear') { boardGear56 = !boardGear56; boardGearRender56(); return; }
       if (a === 'tool') { boardTool56 = b.dataset.t; boardSel56 = null; boardGearRender56(); draw56(); return; }
-      if (a === 'color') { boardColor56 = b.dataset.c; if (boardTool56 === 'pan' || boardTool56 === 'erase') boardTool56 = 'pen'; boardGearRender56(); return; }
+      if (a === 'color') { boardColor56 = b.dataset.c; if (boardTool56 === 'pan' || boardTool56 === 'erase' || boardTool56 === 'erasePart') boardTool56 = 'pen'; boardGearRender56(); return; }
       if (a === 'size') { boardSize56 = +b.dataset.w; boardGearRender56(); return; }
-      if (a === 'bg') { if (boardDoc56) { boardDoc56.bg = b.dataset.b; boardDoc56.bgc = b.dataset.g; boardColor56 = b.dataset.g === 'white' ? '#16323a' : '#ffffff'; boardSaveSoon56(); bake56(); draw56(); boardGearRender56(); } return; }
+      if (a === 'bg') { if (boardDoc56) { boardDoc56.bg = b.dataset.b; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
+      if (a === 'bgmode') { if (boardDoc56) { boardDoc56.bgc = boardDoc56.bgc === 'white' ? 'dark' : 'white'; if (boardDoc56.bgc === 'white' && boardColor56 === '#ffffff') boardColor56 = '#16323a'; if (boardDoc56.bgc !== 'white' && boardColor56 === '#16323a') boardColor56 = '#ffffff'; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
       if (a === 'undo') { if (boardDoc56 && boardDoc56.strokes.length) { boardDoc56.strokes.pop(); boardSaveSoon56(); bake56(); draw56(); } return; }
       if (a === 'lock') { const p = boardSelPlaced56(); if (p) { p.lock = !p.lock; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
       if (a === 'delimg') { const p = boardSelPlaced56(); if (p && boardDoc56) { boardDoc56.placed = boardDoc56.placed.filter((x) => x.id !== p.id); boardSel56 = null; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
@@ -11001,14 +11018,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const bgs = [['plain', L().bgPlain], ['lined', L().bgLined], ['dots', L().bgDots], ['grid', L().bgGrid]];
     g.innerHTML = `
       <div class="b56gsec">${esc(L().boardPen)}</div>
-      <div class="b56grow">${toolBtn('pen', '✒️', L().boardPen)}${toolBtn('hi', '🖍', L().boardHi)}${toolBtn('erase', '🧽', L().boardEraser)}${toolBtn('pan', '🖐', L().boardPan)}
+      <div class="b56grow">${toolBtn('pen', '✒️', L().boardPen)}${toolBtn('hi', '🖍', L().boardHi)}${toolBtn('erasePart', '🧽', L().boardEraserBrush)}${toolBtn('erase', '✖️', L().boardEraserStroke)}${toolBtn('pan', '🖐', L().boardPan)}
         <button class="b56gbtn" data-b56="undo">↶<span>${esc(L().boardUndo)}</span></button></div>
       <div class="b56gsec">${esc(L().boardColors)}</div>
       <div class="b56grow">${colors.map((c) => `<button class="b56c ${boardColor56 === c ? 'on' : ''}" style="background:${c}" data-b56="color" data-c="${c}"></button>`).join('')}</div>
       <div class="b56gsec">${esc(L().boardSize)}</div>
       <div class="b56grow">${[2, 3, 5].map((w, i) => `<button class="b56gbtn ${boardSize56 === w ? 'on' : ''}" data-b56="size" data-w="${w}"><span style="font-size:${11 + i * 3}px">●</span></button>`).join('')}</div>
       <div class="b56gsec">${esc(L().boardBgLbl)}</div>
-      <div class="b56grow" style="flex-wrap:wrap">${['dark', 'white'].map((gc) => bgs.map(([b, lb]) => `<button class="b56gbtn ${boardDoc56 && boardDoc56.bg === b && boardDoc56.bgc === gc ? 'on' : ''}" data-b56="bg" data-b="${b}" data-g="${gc}"><span>${esc(lb)} ${gc === 'dark' ? '◼' : '◻'}</span></button>`).join('')).join('')}</div>
+      <div class="b56grow" style="flex-wrap:wrap">${bgs.map(([b, lb]) => `<button class="b56gbtn ${boardDoc56 && boardDoc56.bg === b ? 'on' : ''}" data-b56="bg" data-b="${b}"><span>${esc(lb)}</span></button>`).join('')}
+        <button class="b56gbtn" data-b56="bgmode"><span>${esc(boardDoc56 && boardDoc56.bgc === 'white' ? L().boardBgToDark : L().boardBgToLight)}</span></button></div>
       ${boardSel56 ? `<div class="b56gsec">${esc(L().boardImg)}</div>
       <div class="b56grow"><button class="b56gbtn" data-b56="lock">${boardSelPlaced56() && boardSelPlaced56().lock ? '🔓' : '🔒'}<span>${esc(L().boardLockT)}</span></button>
         <button class="b56gbtn" data-b56="delimg">🗑<span>${esc(L().boardDelImg)}</span></button></div>` : ''}
@@ -11114,7 +11132,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function boardBind56(cv) {
     cv.style.touchAction = 'none';
     cv.addEventListener('pointerdown', (e) => {
-      cv.setPointerCapture(e.pointerId);
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already-released pointer */ }
       const r = cv.getBoundingClientRect();
       const px = e.clientX - r.left, py = e.clientY - r.top;
       boardPtrs56[e.pointerId] = { x: px, y: py };
@@ -11127,24 +11145,30 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       }
       const w = s2w56(px, py);
       // image hit (topmost last)
+      let hitLocked56 = false;
       if (boardDoc56) {
         for (let i = boardDoc56.placed.length - 1; i >= 0; i--) {
           const p = boardDoc56.placed[i];
           if (w.x >= p.x && w.x <= p.x + p.w && w.y >= p.y && w.y <= p.y + p.h) {
-            boardSel56 = p.id;
             if (!p.lock) {
+              boardSel56 = p.id;
               const hs = 18 / boardView56.k;
               const resize = (w.x > p.x + p.w - hs && w.y > p.y + p.h - hs);
               boardDrag56 = { id: p.id, ox: w.x - p.x, oy: w.y - p.y, resize, w0: p.w, h0: p.h, sx: w.x, sy: w.y };
+              draw56(); boardGearRender56();
+              return;
             }
-            draw56(); boardGearRender56();
-            return;
+            // v56.2: a locked image is inert - it stays selected (so the gear can unlock it) but the gesture falls through to the active tool
+            boardSel56 = p.id; hitLocked56 = true;
+            break;
           }
         }
       }
-      boardSel56 = null; boardGearRender56();
+      if (!hitLocked56) boardSel56 = null;
+      boardGearRender56();
       if (boardTool56 === 'pan') { boardDrag56 = { pan: true, sx: px, sy: py, vx: boardView56.x, vy: boardView56.y }; draw56(); return; }
       if (boardTool56 === 'erase') { boardEraseAt56(w.x, w.y); return; }
+      if (boardTool56 === 'erasePart') { boardBrushLast56 = null; boardBrushErase56(w.x, w.y); return; }
       boardLive56 = { c: boardColor56, w: boardSize56, t: boardTool56 === 'hi' ? 'hi' : 'pen', pts: [[w.x, w.y]] };
       draw56();
     });
@@ -11179,6 +11203,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         return;
       }
       if (boardTool56 === 'erase' && e.buttons) { boardEraseAt56(w.x, w.y); return; }
+      if (boardTool56 === 'erasePart' && e.buttons) {
+        const R = 14 / boardView56.k;
+        if (boardBrushLast56 && Math.hypot(w.x - boardBrushLast56.x, w.y - boardBrushLast56.y) < R * 0.5) return;
+        boardBrushLast56 = { x: w.x, y: w.y };
+        boardBrushErase56(w.x, w.y); return;
+      }
       if (boardLive56 && e.buttons) {
         const pts = boardLive56.pts, last = pts[pts.length - 1];
         if (Math.hypot(w.x - last[0], w.y - last[1]) > 1.2 / boardView56.k) { pts.push([w.x, w.y]); draw56(); }
@@ -11213,6 +11243,35 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       return true;
     });
     if (boardDoc56.strokes.length !== before) { boardSaveSoon56(); bake56(); draw56(); }
+  }
+
+  let boardBrushLast56 = null;
+  function boardBrushErase56(wx, wy) {
+    if (!boardDoc56) return;
+    const R = 14 / boardView56.k;
+    const dist = (px, py, x1, y1, x2, y2) => {
+      const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L2));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    };
+    let changed = false;
+    const out = [];
+    boardDoc56.strokes.forEach((st) => {
+      if (!st.pts || st.pts.length < 2) { if (st.pts && st.pts.length) out.push(st); return; }
+      let minx = 1e18, miny = 1e18, maxx = -1e18, maxy = -1e18;
+      for (let i = 0; i < st.pts.length; i++) { const p = st.pts[i]; if (p[0] < minx) minx = p[0]; if (p[0] > maxx) maxx = p[0]; if (p[1] < miny) miny = p[1]; if (p[1] > maxy) maxy = p[1]; }
+      const pad = R + st.w;
+      if (wx < minx - pad || wx > maxx + pad || wy < miny - pad || wy > maxy + pad) { out.push(st); return; }
+      let run = [];
+      const flush = () => { if (run.length === 1) run.push([run[0][0] + 0.5, run[0][1] + 0.5]); if (run.length >= 2) out.push({ c: st.c, w: st.w, t: st.t, pts: run }); run = []; };
+      for (let i = 1; i < st.pts.length; i++) {
+        const a = st.pts[i - 1], b = st.pts[i];
+        if (dist(wx, wy, a[0], a[1], b[0], b[1]) < R + st.w) { changed = true; flush(); }
+        else { if (!run.length) run.push(a); run.push(b); }
+      }
+      flush();
+    });
+    if (changed) { boardDoc56.strokes = out; boardSaveSoon56(); bake56(); draw56(); }
   }
 
   // ----- files / images / pdf -----
@@ -11348,7 +11407,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     addStroke: (pts, c, w, t2) => { if (boardDoc56) { boardDoc56.strokes.push({ c: c || '#ffffff', w: w || 3, t: t2 || 'pen', pts }); boardSaveSoon56(); bake56(); draw56(); } },
     panBy: (dx, dy) => { boardView56.x += dx; boardView56.y += dy; draw56(); },
     zoomAt: (k) => { boardView56.k = Math.min(4, Math.max(0.3, k)); draw56(); },
-    s2w: s2w56, w2s: w2s56, eraseAt: boardEraseAt56,
+    s2w: s2w56, w2s: w2s56, eraseAt: boardEraseAt56, brushErase: boardBrushErase56,
     selectAt: (wx, wy) => { if (!boardDoc56) return null; for (let i = boardDoc56.placed.length - 1; i >= 0; i--) { const p = boardDoc56.placed[i]; if (wx >= p.x && wx <= p.x + p.w && wy >= p.y && wy <= p.y + p.h) { boardSel56 = p.id; draw56(); boardGearRender56(); return p.id; } } return null; },
     sel: () => boardSelPlaced56(),
     moveSel: (dx, dy) => { const p = boardSelPlaced56(); if (p && !p.lock) { p.x += dx; p.y += dy; draw56(); } return p ? { x: p.x, y: p.y } : null; },
@@ -11358,7 +11417,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     undo: () => { if (boardDoc56 && boardDoc56.strokes.length) { boardDoc56.strokes.pop(); boardSaveSoon56(); bake56(); draw56(); } },
     saveNow: boardSaveNow56, load: boardLoad56, del: boardDel56, draw: draw56, bake: bake56, imgFor: boardImgFor56,
     attMeta: () => attMeta, attAdd: attAdd,
-    openFree: freeOpen56, freeKey: freeKey56, rekey: boardRekey56, freeReg: freeReg56,
+    openFree: freeOpen56, freeKey: freeKey56, freeNextKey: freeNextKey56, rekey: boardRekey56, freeReg: freeReg56, freeMigrate: freeMigrate56,
     openKey: () => (boardOpen56 ? boardOpen56.l : null),
     isOpen: () => !!boardOpen56
   };
