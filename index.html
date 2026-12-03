@@ -1565,6 +1565,7 @@ html[data-th="winter"] .motiv{border-inline-start-color:rgba(186,230,253,.4)}
 .w53sp.sp4 { top: 72%; right: 10%; color: #fff; opacity: .4; font-size: 17px; }
 .w53sp.sp5 { top: 10%; right: 30%; color: #fff; opacity: .45; font-size: 11px; }
 .w53x { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); color: #fff; font-size: 15px; cursor: pointer; }
+.w53sh { position: absolute; top: 14px; inset-inline-start: 14px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .w53hdr { position: relative; z-index: 2; text-align: center; padding-top: 4px; }
 .w53wm { font-family: "Cairo", sans-serif; font-weight: 900; font-size: 26px; line-height: 1.3; }
 .w53pill { display: inline-block; margin-top: 3px; padding: 4px 14px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(255,255,255,.06); font-family: "Manrope", sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 2.5px; color: rgba(255,255,255,.75); }
@@ -4635,6 +4636,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         ['⭐', 'نجوم ومتجر وألعاب', 'النجوم بتتكسب بالمذاكرة بس. تصرفها على ثيمات وشخصيات، وتلعب ألعاب زي سودوكو.'],
       ],
       wlBtnUp: 'اعمل حسابك', wlHave: 'عندك حساب؟ سجّل دخول', resetLink: 'نسيت الباسورد؟', resetNeedEmail: 'اكتب إيميلك فوق الأول.',
+      orWord: 'أو', googleBtn: 'كمّل بحساب Google', googleWait: 'ثانية واحدة...', googleErr: 'دخول Google مكملش. جرّب تاني.', googleSameEmail: 'لو عندك حساب بإيميل وباسورد، استخدم نفس الإيميل مع Google عشان داتاك تفضل مكانها.',
       resetSent: 'لو الإيميل ده عليه حساب، بعتنالك لينك لتغيير الباسورد. اختار باسورد 8 حروف أو أكتر.',
       delLink: 'امسح حسابي', delTitle: 'مسح الحساب', delGo: 'امسح نهائي', delPassPh: 'اكتب الباسورد للتأكيد',
       delWhat: 'هنمسح حسابك نهائيًا: بيانات المذاكرة على السيرفر، الأصدقاء، اسمك ونقطك من اللوحة، واللي على الموبايل ده. مفيش رجوع.\nاكتب الباسورد عشان نتأكد إنه انت.',
@@ -5206,6 +5208,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         ['⭐', 'Stars, a store and games', 'Stars are earned by studying only. Spend them on themes and characters, and play games like Sudoku.'],
       ],
       wlBtnUp: 'Create your account', wlHave: 'Have an account? Sign in', resetLink: 'Forgot password?', resetNeedEmail: 'Type your email above first.',
+      orWord: 'or', googleBtn: 'Continue with Google', googleWait: 'One second...', googleErr: 'Google sign-in did not complete. Try again.', googleSameEmail: 'Already have an email + password account? Use the SAME email with Google so your data stays put.',
       resetSent: 'If that email has an account, we sent a link to change the password. Choose one with 8 or more characters.',
       delLink: 'Delete my account', delTitle: 'Delete account', delGo: 'Delete for good', delPassPh: 'Type your password to confirm',
       delWhat: 'This permanently deletes your account: study data on the server, friends, your name and points on the leaderboard, and what is on this phone. It cannot be undone.\nType your password so we know it is you.',
@@ -7415,16 +7418,20 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: الدخول بحساب Google 🔵 دوسة واحدة من غير باسورد ولا إيميل تأكيد. لو عندك حساب قديم بإيميل وباسورد، سجّل بنفس الإيميل في Google وهتلاقي داتاك زي ما هي.',
         'جديد: سِنّي Wrapped 🎧 سنتك في المذاكرة 2026 في سلايدات على طريقة Spotify Wrapped بأرقامك الحقيقية: أكتر مواد ذاكرتها، دقايق مذاكرتك، عداد أقرب امتحان، شخصيتك في المذاكرة وحالتك معاها. افتحها من الكارت فوق في يومي.',
         'جديد: شتا سِنّي ❄️ ثيم جديد بتلج بينزل على الشاشة وكل الكروت والأزرار والقايمة اللي تحت متغطية بالتلج، وشخصيتين شتا في المتجر: سنّان الشتا (500 نجمة) وراجل التلج المتحرك (1000 نجمة). افتحهم بنجومك من المتجر.',
-        'جديد: صفحة تتبع الأداء 📈 من البروفايل: داشبورد واحد فيه التحليل الذكي، جاهزيتك، الستريك، خريطة مذاكرتك، ودقايق كل مادة — بدل ما كانت متفرقة في البروفايل.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🔵", t: "الدخول بحساب Google",
+          steps: ["من شاشة الدخول دوس \"كمّل بحساب Google\" واختار حسابك: دوسة واحدة من غير باسورد ولا إيميل تأكيد. لو عندك حساب قديم بإيميل وباسورد، اختار نفس الإيميل في Google عشان تلاقي داتاك زي ما هي."],
+          why: "أسرع طريقة تدخل بيها، وداتاك بتيجي معاك على أي موبايل.",
+          fix: "لو صفحة Google مفتحتش، اقفل مانع النوافذ المنبثقة أو جرّب متصفح تاني. ولو دخلت ولقيت حسابك فاضي، غالبًا اخترت إيميل مختلف: اخرج وادخل بنفس إيميل حسابك القديم." },
         { i: "🎧", t: "سِنّي Wrapped",
-          steps: ["افتح تاب يومي ودوس على كارت سِنّي Wrapped اللي فوق: هتتفتحلك سلايدات بتلخص سنتك في المذاكرة بأرقامك الحقيقية. دوس على طرف الشاشة (أو اسحب) عشان تتنقل بين السلايدات، والنقط اللي تحت بتوديك لأي سلايد على طول."],
+          steps: ["افتح تاب يومي ودوس على كارت سِنّي Wrapped اللي فوق: هتتفتحلك سلايدات بتلخص سنتك في المذاكرة بأرقامك الحقيقية. دوس على طرف الشاشة (أو اسحب) عشان تتنقل بين السلايدات، والنقط اللي تحت بتوديك لأي سلايد على طول. ودوس زرار المشاركة اللي فوق عشان تبعت أي سلايد كصورة لصحابك."],
           why: "تشوف حصاد سنتك في ثواني: أكتر موادك، دقايقك، شخصيتك في المذاكرة وأقرب امتحان.",
           fix: "لو السلايدات فاضية، معناه إن مفيش مذاكرة متسجلة كفاية: سجّل جلساتك من وضع التركيز وخلّص تاسكاتك وهتتملى لوحدها." },
         { i: "🧠", t: "التحليل الذكي",
@@ -7578,16 +7585,20 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: sign in with Google 🔵 one tap, no password and no verification email. If you already have an email + password account, sign in with the SAME email on Google and your data stays exactly as it is.',
         'New: Senny Wrapped 🎧 your 2026 year in studying as Spotify-Wrapped-style slides with your real numbers: top subjects, minutes studied, next-exam countdown, your study persona, and your study status. Open it from the card at the top of My Day.',
         'New: Senny Winter ❄️ a new theme with snow falling on your screen and snow piling up on every card, button and the bottom bar, plus two winter characters in the store: Frost Tooth (500 stars) and the animated Snowman (1000 stars). Unlock them with your stars.',
-        'New: the Performance tracking page 📈 from your profile: one dashboard with smart analysis, readiness, streak, your study heatmap, and per-subject minutes - instead of being scattered in the profile.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🔵", t: "Sign in with Google",
+          steps: ["On the sign-in screen tap \"Continue with Google\" and pick your account: one tap, no password and no verification email. If you already have an email + password account, pick the SAME email in Google so your data stays put."],
+          why: "The fastest way in, and your data follows you to any phone.",
+          fix: "If the Google page did not open, disable your popup blocker or try another browser. Signed in but the account looks empty? You probably picked a different email: sign out and use the same email as your old account." },
         { i: "🎧", t: "Senny Wrapped",
-          steps: ["Open My Day and tap the Senny Wrapped card at the top: slides open with your real study numbers. Tap the screen edges (or swipe) to move between slides, and the dots at the bottom jump to any slide."],
+          steps: ["Open My Day and tap the Senny Wrapped card at the top: slides open with your real study numbers. Tap the screen edges (or swipe) to move between slides, and the dots at the bottom jump to any slide. The share button at the top sends any slide to your friends as an image."],
           why: "You see your year at a glance: top subjects, minutes, persona and next exam.",
           fix: "If slides look empty, not enough study is logged yet: log focus sessions and finish tasks and they fill in by themselves." },
         { i: "🧠", t: "Smart analysis",
@@ -9491,6 +9502,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <div class="muted sml" style="margin-top:4px">${esc(L().passRule)}</div>` : ''}
         <div id="authMsg" class="muted" style="min-height:18px;margin-top:6px"></div>
         <div class="row" style="margin-top:8px"><button class="btn grow" data-act="${authTab === 'up' ? 'authSignup' : 'authLogin'}">${esc(authTab === 'up' ? L().signupBtn : L().loginBtn)}</button></div>
+        <div class="row" style="margin-top:10px;align-items:center;gap:8px"><span style="flex:1;height:1px;background:rgba(128,128,128,.4)"></span><span class="muted sml">${esc(L().orWord)}</span><span style="flex:1;height:1px;background:rgba(128,128,128,.4)"></span></div>
+        <div class="row" style="margin-top:8px"><button class="btn grow" data-act="authGoogle" style="background:#fff;color:#1f2937;border:1px solid #dadce0">${GOOGLE_G54} ${esc(L().googleBtn)}</button></div>
+        <div class="muted sml" style="margin-top:6px">${esc(L().googleSameEmail)}</div>
         ${authTab === 'up' ? `<div style="text-align:center;margin-top:10px"><button class="linklike" data-act="authSkip">${esc(L().skipBtn)}</button></div>` : ''}
         <div class="row" style="justify-content:space-between;margin-top:8px">${authTab === 'in' ? `<button class="linklike" data-act="authReset">${esc(L().resetLink)}</button>` : '<span></span>'}<button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button></div></div></div>`;
       return h;
@@ -9535,7 +9549,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       <input id="lkPass" type="password" placeholder="${esc(L().passPh)}" dir="ltr">
       <div id="lkMsg" class="muted" style="min-height:18px;margin-top:6px"></div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="linkDo">${esc(L().linkDo)}</button>
-      <button class="btn ghost" data-act="linkClose">${esc(L().closeBtn)}</button></div></div></div>`;
+      <button class="btn ghost" data-act="linkClose">${esc(L().closeBtn)}</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn grow" data-act="authGoogle" style="background:#fff;color:#1f2937;border:1px solid #dadce0">${GOOGLE_G54} ${esc(L().googleBtn)}</button></div></div></div>`;
     if (tourStep != null) return tourHtml();
     if (unPrompt && session && !fr.username) return unPromptHtml(); // v50
     if (fabOpen) {
@@ -10077,6 +10092,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'delCancel') { delOpen = false; delMsg = ''; return render(); }
     if (a === 'delGo') return doDeleteAccount();
     if (a === 'authReset') return doReset();
+    if (a === 'authGoogle') return doGoogle54();
+    if (a === 'wrappedShare') return shareWrapped54();
     if (a === 'verifyCheck') return verifyCheck(false);
     if (a === 'verifySend') return verifySend();
     if (a === 'verifyLater') { verifyLater = true; return render(); }
@@ -10351,7 +10368,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   let wrappedOpen53 = false, wrappedIdx53 = 0;
   const WRAP53 = {
     ar: {
-      cardT: 'سِنّي Wrapped 🎧', cardS: 'سنتك في المذاكرة · 2026', open: 'اتفرج',
+      cardT: 'سِنّي Wrapped 🎧', cardS: 'سنتك في المذاكرة · 2026', open: 'اتفرج', share: 'شارك',
       pill: 'WRAPPED 2026',
       s1t: ['سنتك', 'في المذاكرة،', 'في كروت.'], s1s: 'اسحب واتفرج ◂',
       s2k: 'توب المواد 🎧', s2cap: (n) => n + ' كسبان. تاني.',
@@ -10369,7 +10386,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       close: 'قفل', hr: 'س'
     },
     en: {
-      cardT: 'Senny Wrapped 🎧', cardS: 'Your year in studying · 2026', open: 'Watch',
+      cardT: 'Senny Wrapped 🎧', cardS: 'Your year in studying · 2026', open: 'Watch', share: 'Share',
       pill: 'WRAPPED 2026',
       s1t: ['Your year', 'in studying,', 'in cards.'], s1s: 'swipe through yours ▸',
       s2k: 'MY TOP GENRES 🎧', s2cap: (n) => n + ' wins. Again.',
@@ -10461,6 +10478,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       <div class="w53ink"></div><div class="w53grain"></div>
       <span class="w53sp sp1">✦</span><span class="w53sp sp2">✦</span><span class="w53sp sp3">✦</span><span class="w53sp sp4">✦</span><span class="w53sp sp5">✦</span>
       <button type="button" class="w53x" data-act="wrappedClose" aria-label="${esc(W.close)}">✕</button>
+      <button type="button" class="w53sh" data-act="wrappedShare" aria-label="${esc(W.share)}">${SHARE_SVG54}</button>
       ${hdr}${kick}${cur.html}
       <div class="w53foot"><span class="w53ftooth">${BRAND_SVG()}</span><span class="w53fdots">${dots}</span><span class="w53fpg">${wrappedIdx53 + 1} / ${sl.length}</span></div>
       <div class="w53tap prev" data-act="wrappedPrev"></div><div class="w53tap next" data-act="wrappedNext"></div>
@@ -10481,6 +10499,147 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const fwd = state.lang === 'ar' ? dx > 0 : dx < 0;
     wrappedIdx53 += fwd ? 1 : -1; render();
   }, { passive: true });
+  // v54: Google sign-in. Mirrors the v21.2 email-link rules: an anonymous (leaderboard) account
+  // tries linkWithPopup first so its uid survives; if that Google email already owns an account we
+  // sign into that account instead. Popup blocked -> redirect. onAuthStateChanged does the rest.
+  const GOOGLE_G54 = '<svg width="18" height="18" viewBox="0 0 48 48" style="vertical-align:-3px;margin-inline-end:6px"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+  let googleBusy54 = false;
+  async function doGoogle54() {
+    const msg = $('authMsg') || $('lkMsg');
+    if (!fbAuth || googleBusy54) return;
+    googleBusy54 = true; if (msg) msg.textContent = L().googleWait;
+    const quiet54 = (code) => /popup-closed-by-user|cancelled-popup-request/i.test(code);
+    try {
+      const provider = new window.firebase.auth.GoogleAuthProvider();
+      if (session && session.isAnonymous && session.linkWithPopup) {
+        try { await session.linkWithPopup(provider); }
+        catch (e) {
+          const code = String((e && (e.code || e.message)) || e);
+          if (/credential-already-in-use|email-already-in-use|account-exists-with-different-credential/i.test(code)) await fbAuth.signInWithPopup(provider);
+          else if (/popup-blocked/i.test(code)) { googleBusy54 = false; await fbAuth.signInWithRedirect(provider); return; }
+          else if (!quiet54(code)) throw e;
+        }
+      } else {
+        try { await fbAuth.signInWithPopup(provider); }
+        catch (e) {
+          const code = String((e && (e.code || e.message)) || e);
+          if (/popup-blocked/i.test(code)) { googleBusy54 = false; await fbAuth.signInWithRedirect(provider); return; }
+          if (!quiet54(code)) throw e;
+        }
+      }
+    } catch (e2) { if (msg) msg.textContent = L().googleErr; }
+    googleBusy54 = false;
+    if (msg && msg.textContent === L().googleWait) msg.textContent = '';
+  }
+  const SHARE_SVG54 = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg>';
+  // v54: share any Wrapped slide as a PNG (same layout language as the overlay: ink, blobs, header, footer)
+  const WRAP_PAL54 = [['#1ED760', '#7C5CFF', '#FF6F61'], ['#7C5CFF', '#FF6F61', '#19E8DC'], ['#FF6F61', '#FFC24B', '#7C5CFF'], ['#19E8DC', '#FF6F61', '#FFC24B'], ['#FFC24B', '#7C5CFF', '#19E8DC'], ['#FF6F61', '#19E8DC', '#7C5CFF'], ['#1ED760', '#7C5CFF', '#FF6F61']];
+  const WRAP_PAL_IDX54 = { cover: 0, top: 1, minutes: 2, exam: 3, persona: 4, status: 5, closing: 6, nodata: 6 };
+  function wrappedKinds53(d) {
+    const k = ['cover'];
+    if (!d.totalMin && !d.top.length) { k.push('nodata'); return k; }
+    if (d.top.length) k.push('top');
+    k.push('minutes'); k.push('exam'); k.push('persona'); k.push('status'); k.push('closing');
+    return k;
+  }
+  let toothImg54 = null;
+  function tooth54() {
+    if (!toothImg54) toothImg54 = new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(BRAND_SVG().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" ')); });
+    return toothImg54;
+  }
+  function rr54(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+  async function drawWrappedImage54(d, idx) {
+    const W = W53();
+    const kinds = wrappedKinds53(d);
+    idx = Math.min(Math.max(idx | 0, 0), kinds.length - 1);
+    const kind = kinds[idx], pal = WRAP_PAL54[WRAP_PAL_IDX54[kind]];
+    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#070A12'; c.fillRect(0, 0, 1080, 1350);
+    [[330, 90, 560], [880, 690, 540], [380, 1300, 560]].forEach((s2, i) => {
+      const g = c.createRadialGradient(s2[0], s2[1], 0, s2[0], s2[1], s2[2]);
+      g.addColorStop(0, pal[i] + 'B8'); g.addColorStop(1, pal[i] + '00');
+      c.fillStyle = g; c.fillRect(0, 0, 1080, 1350);
+    });
+    c.fillStyle = 'rgba(7,10,18,0.28)'; c.fillRect(0, 0, 1080, 1350);
+    const isAr54 = (t) => /[\u0600-\u06FF]/.test(t);
+    const center = (t, y, font, color) => { c.font = font; c.textAlign = 'center'; c.direction = isAr54(t) ? 'rtl' : 'ltr'; c.fillStyle = color; c.fillText(t, 540, y); };
+    const grad = (y0) => { const g = c.createLinearGradient(160, y0, 920, y0 + 160); g.addColorStop(0, '#19E8DC'); g.addColorStop(1, '#FF6F61'); return g; };
+    c.globalAlpha = .5;
+    [['✦', 120, 210, 34, '#19E8DC'], ['✦', 950, 420, 42, '#FFC24B'], ['✦', 170, 800, 26, '#FF6F61'], ['✦', 930, 990, 38, '#ffffff'], ['✦', 700, 140, 24, '#ffffff']].forEach((sp) => center(sp[0], sp[2], '400 ' + sp[3] + 'px sans-serif', sp[4]));
+    c.globalAlpha = 1;
+    const fmt = (n) => Math.round(n).toLocaleString('en-US');
+    const hours = (m) => Math.round(m / 60).toLocaleString('en-US') + W.hr;
+    const kick = (t) => { c.save(); c.translate(540, 252); c.rotate(-0.08); c.font = '800 26px Manrope, Cairo, sans-serif'; c.textAlign = 'center'; c.direction = isAr54(t) ? 'rtl' : 'ltr'; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText(t, 0, 0); c.restore(); };
+    const bigNum = (t, y) => { c.font = '800 170px Manrope, sans-serif'; c.textAlign = 'center'; c.direction = 'ltr'; c.fillStyle = grad(y - 150); c.fillText(t, 540, y); };
+    const lines = (arr, y0, dy, font, color) => arr.forEach((l, i) => center(l, y0 + i * dy, font, color));
+    const tooth = await tooth54();
+    if (kind !== 'cover') {
+      center('سِنّي', 96, '900 44px Cairo, sans-serif', '#fff');
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; rr54(c, 540 - 125, 116, 250, 46, 23); c.stroke();
+      center(W.pill, 147, '800 22px Manrope, sans-serif', 'rgba(255,255,255,.8)');
+    }
+    if (kind === 'cover') {
+      if (tooth) c.drawImage(tooth, 540 - 110, 200, 220, 220);
+      W.s1t.forEach((line, i) => center(line, 620 + i * 104, '800 78px Manrope, Cairo, sans-serif', '#fff'));
+      center(W.s1s, 620 + W.s1t.length * 104 + 14, '700 30px Cairo, sans-serif', 'rgba(255,255,255,.75)');
+    } else if (kind === 'nodata') {
+      center(W.nodata, 620, '800 40px Cairo, sans-serif', '#fff');
+    } else if (kind === 'top') {
+      kick(W.s2k);
+      const max = d.top[0].m; let y = 420;
+      d.top.forEach((x, i) => {
+        c.globalAlpha = 1 - i * 0.13;
+        c.textAlign = 'left'; c.direction = isAr54(x.name) ? 'rtl' : 'ltr'; c.font = '800 34px Cairo, sans-serif'; c.fillStyle = '#fff'; c.fillText((i + 1) + '. ' + x.name, 120, y);
+        c.textAlign = 'right'; c.direction = 'rtl'; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText(hours(x.m), 960, y);
+        c.fillStyle = grad(y); rr54(c, 120, y + 20, Math.max(40, Math.round(840 * x.m / max)), 18, 9); c.fill();
+        c.globalAlpha = 1;
+        y += 122;
+      });
+      center(W.s2cap(d.top[0].name), y + 30, '700 28px Cairo, sans-serif', 'rgba(255,255,255,.7)');
+    } else if (kind === 'minutes') {
+      kick(W.s3k); bigNum(fmt(d.totalMin), 660);
+      center(W.s3s(d.daysEquiv), 750, '800 34px Cairo, sans-serif', '#fff');
+      center(W.s3j, 806, '600 26px Cairo, sans-serif', 'rgba(255,255,255,.6)');
+    } else if (kind === 'exam') {
+      kick(W.s4k);
+      if (d.examDays != null) { bigNum(String(d.examDays), 660); center(W.s4s(d.nx.name), 750, '800 34px Cairo, sans-serif', '#fff'); center(W.s4j, 806, '600 26px Cairo, sans-serif', 'rgba(255,255,255,.6)'); }
+      else { lines(W.s4none, 600, 62, '800 46px Cairo, sans-serif', '#fff'); center(W.s4nonej, 600 + W.s4none.length * 62 + 14, '600 26px Cairo, sans-serif', 'rgba(255,255,255,.6)'); }
+    } else if (kind === 'persona') {
+      kick(W.s5k);
+      const pl = d.persona === 'night' ? W.s5night : W.s5morn;
+      lines(pl, 590, 66, '800 48px Cairo, sans-serif', '#fff');
+      center(d.persona === 'night' ? W.s5nights : W.s5morns, 590 + pl.length * 66 + 12, '600 26px Cairo, sans-serif', 'rgba(255,255,255,.6)');
+    } else if (kind === 'status') {
+      kick(W.s6k);
+      const comp = d.statusS && d.statusS.pct < 1, tl = comp ? W.s6t : W.s6ok;
+      lines(tl, 570, 66, '800 48px Cairo, sans-serif', '#fff');
+      center(comp ? W.s6s(d.statusS.name) : W.s6oks, 570 + tl.length * 66 + 12, '600 28px Cairo, sans-serif', 'rgba(255,255,255,.65)');
+      center(W.s6j(d.sk.best), 570 + tl.length * 66 + 54, '600 26px Cairo, sans-serif', 'rgba(255,255,255,.55)');
+    } else if (kind === 'closing') {
+      center(W.s7t, 570, '800 60px Cairo, Manrope, sans-serif', '#fff');
+      center(W.s7s, 646, '600 30px Cairo, sans-serif', 'rgba(255,255,255,.7)');
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; rr54(c, 540 - 150, 700, 300, 56, 28); c.stroke();
+      center('@senny.app', 737, '800 28px Manrope, sans-serif', '#fff');
+    }
+    if (tooth) c.drawImage(tooth, 56, 1252, 56, 56);
+    c.textAlign = 'left'; c.direction = 'ltr'; c.font = '800 26px Manrope, sans-serif'; c.fillStyle = '#fff'; c.fillText('@senny.app', 128, 1288);
+    c.font = '600 22px Manrope, sans-serif'; c.fillStyle = 'rgba(255,255,255,.55)'; c.fillText('adsadek9-star.github.io/app', 128, 1320);
+    c.textAlign = 'right'; c.font = '800 24px Manrope, sans-serif'; c.fillStyle = 'rgba(255,255,255,.6)'; c.fillText((idx + 1) + ' / ' + kinds.length, 1024, 1290);
+    return cv;
+  }
+  let shareBusy54 = false;
+  async function shareWrapped54() {
+    if (shareBusy54) return; shareBusy54 = true;
+    try {
+      const d = wrappedData53(), sl = wrappedSlides53(d);
+      const idx = Math.min(Math.max(wrappedIdx53, 0), sl.length - 1);
+      const cv = await drawWrappedImage54(d, idx);
+      cv.toBlob((blob) => sendBlob(blob, 'senny-wrapped-' + (idx + 1) + '.png', L().shareImgSaved), 'image/png');
+    } catch (e) { /* keep the overlay alive */ }
+    shareBusy54 = false;
+  }
+  window.__v54 = { doGoogle54, drawWrappedImage54, shareWrapped54, wrappedKinds53 };
   window.__v53 = { wrappedData53, wrappedSlides53 };
 
   render();
