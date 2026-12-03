@@ -1631,6 +1631,42 @@ html[data-th="winter"] body::after{content:"";position:fixed;inset:0;z-index:0;p
   .bar i { transition: width .5s cubic-bezier(.2,.8,.25,1); }
 }
 </style>
+<style>
+/* ===== v56 board ===== */
+.b56root { position:fixed; inset:0; z-index:80; background:#0b1416; color:#e8f0ef; display:flex; flex-direction:column; font-family:'Manrope','Segoe UI',Tahoma,sans-serif; }
+.b56top { display:flex; align-items:center; gap:8px; padding:10px 12px 8px; }
+.b56tt { flex:1; min-width:0; }
+.b56tt b { font-size:15.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.b56tt span { font-size:11px; color:#7d9a95; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+.b56btn { min-width:36px; height:36px; border-radius:12px; background:#142226; border:none; color:#e8f0ef; font-size:16px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0 8px; }
+.b56chip { background:#123230; border:1.5px solid #2dd4bf55; color:#2dd4bf; border-radius:10px; padding:5px 10px; font-weight:800; font-size:13px; direction:ltr; }
+.b56body { flex:1; position:relative; overflow:hidden; }
+.b56cv { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+.b56saved { position:absolute; bottom:8px; inset-inline-start:10px; font-size:10px; color:#557370; opacity:.75; pointer-events:none; }
+.b56gear { position:absolute; top:0; bottom:0; inset-inline-end:0; width:min(300px,86%); background:#0e1a1d; border-inline-start:1px solid #1e3236; overflow-y:auto; padding:12px; box-shadow:0 0 24px rgba(0,0,0,.45); z-index:2; }
+.b56gsec { font-size:11px; font-weight:800; color:#7d9a95; margin:12px 0 6px; }
+.b56gsec:first-child { margin-top:0; }
+.b56grow { display:flex; gap:6px; align-items:center; }
+.b56gbtn { display:inline-flex; flex-direction:column; align-items:center; gap:2px; background:#142226; border:1.5px solid transparent; color:#e8f0ef; border-radius:10px; padding:7px 9px; font-size:14px; cursor:pointer; }
+.b56gbtn span { font-size:9.5px; color:#9fb8b4; }
+.b56gbtn.on { border-color:#2dd4bf; background:#123230; }
+.b56c { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.25); cursor:pointer; }
+.b56c.on { border-color:#2dd4bf; box-shadow:0 0 0 2px #2dd4bf55; }
+.b56files { display:flex; flex-direction:column; gap:6px; }
+.b56f { display:flex; gap:6px; align-items:center; }
+.b56fn { flex:1; min-width:0; text-align:start; background:#142226; border:none; color:#e8f0ef; border-radius:10px; padding:8px 9px; font-size:11.5px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.b56fx { background:none; border:none; color:#6b4a4a; font-size:12px; cursor:pointer; padding:4px; }
+.b56add { display:block; border:1.5px dashed #24444a; color:#5b8f88; border-radius:10px; text-align:center; font-size:11.5px; padding:9px 0; cursor:pointer; }
+.b56note { background:#142226; border-radius:10px; padding:9px 10px; font-size:11.5px; color:#9fb8b4; white-space:pre-wrap; }
+.b56muted { font-size:11.5px; color:#7d9a95; padding:6px 2px; }
+.b56pdf { position:absolute; inset:0; background:#0b1416; z-index:3; display:flex; flex-direction:column; }
+.b56phead { display:flex; align-items:center; gap:8px; padding:12px; }
+.b56phead b { flex:1; min-width:0; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.b56pbody { flex:1; overflow-y:auto; padding:0 12px 12px; display:flex; flex-direction:column; gap:10px; }
+.b56prow { display:flex; gap:8px; align-items:center; background:#0e1a1d; border-radius:12px; padding:8px; }
+.b56pcv { width:130px; border-radius:8px; background:#fff; }
+
+</style>
 </head>
 <body>
 <header>
@@ -4590,6 +4626,26 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       adminRefresh: 'تحديث',
       adminGuest: '(حساب ضيف)',
       adminCols: 'الحساب ← آخر ظهور',
+      boardBtn: '🖊 بورد', boardTitle: 'بورد المحاضرة',
+      boardPen: 'قلم', boardHi: 'تحديد', boardEraser: 'مساحة', boardPan: 'تحريك', boardUndo: 'تراجع',
+      boardColors: 'اللون', boardSize: 'السماكة', boardBgLbl: 'الخلفية',
+      bgPlain: 'فاضي', bgLined: 'مسطر', bgDots: 'نقط', bgGrid: 'مربعات',
+      boardFiles: 'الملفات', boardAdd: '+ أضف ملف', boardNoFiles: 'مفيش ملفات لسه. زوّد PDF أو صور من هنا.',
+      boardOldNote: 'ملاحظتك القديمة (للقراءة بس)',
+      boardImg: 'الصورة المحددة', boardLockT: 'قفل/فك', boardDelImg: 'امسحها من البورد',
+      boardSaved: '✓ حفظ تلقائي على جهازك',
+      boardPdfLoading: 'بيجهز الـ PDF…', boardPdfFail: 'عارض الـ PDF محتاج نت أول مرة يشتغل. جرب تاني وإنت متصل بالنت.',
+      boardPdfPlace: 'حطها على البورد',
+      freeBoardBtn: '🖊 بورد حر', freeBoardTitle: 'البورد الحر',
+      freeBoardSub: 'مساحة رسم حرة لأي مادة، وممكن تتربط بأول محاضرة جديدة لوحدها.',
+      freeBoardPick: 'البورد الحر لمادة إيه؟',
+      freeBoardOpen: 'افتح البورد',
+      freeBoardAttach: 'يتربط بأول محاضرة جديدة',
+      freeBoardStay: 'يفضل بورد حر للمادة',
+      freeBoardAttachTag: 'هيتربط بأول محاضرة جديدة',
+      freeBoardStayTag: 'بورد حر للمادة',
+      freeBoardNone: 'لسه مفيش بورد حر للمادة دي. اختار الوضع وابدأ:',
+      freeBoardMoved: (t) => 'البورد الحر اتنقل للمحاضرة «' + t + '»',
       linkTitle: 'اربط حسابك بإيميل',
       linkSub: 'الإيميل والباسورد بيتعملوا حساب واحد ليك، وتقدر تدخل بيه من أي جهاز. اللي على الجهاز ده هيفضل زي ما هو.',
       linkDo: 'اربط الحساب',
@@ -5169,6 +5225,26 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       adminRefresh: 'Refresh',
       adminGuest: '(guest account)',
       adminCols: 'Account → last seen',
+      boardBtn: '🖊 Board', boardTitle: 'Lecture board',
+      boardPen: 'Pen', boardHi: 'Highlight', boardEraser: 'Eraser', boardPan: 'Pan', boardUndo: 'Undo',
+      boardColors: 'Color', boardSize: 'Thickness', boardBgLbl: 'Background',
+      bgPlain: 'Plain', bgLined: 'Lined', bgDots: 'Dots', bgGrid: 'Grid',
+      boardFiles: 'Files', boardAdd: '+ Add file', boardNoFiles: 'No files yet. Add PDFs or images here.',
+      boardOldNote: 'Your old note (read-only)',
+      boardImg: 'Selected image', boardLockT: 'Lock/unlock', boardDelImg: 'Remove from board',
+      boardSaved: '✓ Auto-saved on your device',
+      boardPdfLoading: 'Loading the PDF…', boardPdfFail: 'The PDF viewer needs internet the first time it runs. Try again while online.',
+      boardPdfPlace: 'Place on board',
+      freeBoardBtn: '🖊 Free board', freeBoardTitle: 'Free board',
+      freeBoardSub: 'A free drawing space for any subject, and it can attach itself to the next new lecture.',
+      freeBoardPick: 'Free board for which subject?',
+      freeBoardOpen: 'Open board',
+      freeBoardAttach: 'Attach to the next new lecture',
+      freeBoardStay: 'Keep it a free board for the subject',
+      freeBoardAttachTag: 'attaches to the next new lecture',
+      freeBoardStayTag: 'stays a free board for the subject',
+      freeBoardNone: 'No free board for this subject yet. Pick a mode to start:',
+      freeBoardMoved: (t) => 'Free board moved to "' + t + '"',
       linkTitle: 'Link your account to an email',
       linkSub: 'The email and password become one account you can sign in with anywhere. What is on this device stays as it is.',
       linkDo: 'Link the account',
@@ -5940,6 +6016,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       chErr = '';
     } catch (e) { chErr = String((e && (e.code || e.message)) || e); }
     if (out && chDoc && chDoc.status === 'open' && out.score >= (Number(chDoc.target) || 0)) await chWin();
+    // v56.3: show the just-pushed score immediately - the card used to re-render from the
+    // pre-push snapshot, so a finished task looked like it scored nothing until the next fetch.
+    if (out && chRows) { const r0 = chRows.find((x) => x.id === session.uid); if (r0) { r0.score = out.score; r0.study = out.study; r0.task = out.task; r0.name = out.name; r0.avatar = out.avatar; } else { chFetchedAt = 0; fetchCh(); } }
     const el = $('chList'); if (el) el.innerHTML = chListHtml();
   }
 
@@ -7435,9 +7514,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: بورد المحاضرة 🖊 لكل محاضرة بورد تكتب فيه بالقلم بألوان وتحديد، تحط عليه صور وملفات PDF وتحركها وتكبرها، والخلفية مسطر أو نقط أو مربعات أو فاضي أبيض أو أسود، وكل حاجة بتتحفظ لوحدها على موبايلك. وفيه زر 🖊 جوه جلسة التركيز يفتح البورد من غير ما التايمر يقف. افتحه من زر 🖊 في سطر أي محاضرة.',
         'جديد: الدخول بحساب Google 🔵 دوسة واحدة من غير باسورد ولا إيميل تأكيد. لو عندك حساب قديم بإيميل وباسورد، سجّل بنفس الإيميل في Google وهتلاقي داتاك زي ما هي.',
         'جديد: سِنّي Wrapped 🎧 سنتك في المذاكرة 2026 في سلايدات على طريقة Spotify Wrapped بأرقامك الحقيقية: أكتر مواد ذاكرتها، دقايق مذاكرتك، عداد أقرب امتحان، شخصيتك في المذاكرة وحالتك معاها. افتحها من الكارت فوق في يومي.',
-        'جديد: شتا سِنّي ❄️ ثيم جديد بتلج بينزل على الشاشة وكل الكروت والأزرار والقايمة اللي تحت متغطية بالتلج، وشخصيتين شتا في المتجر: سنّان الشتا (500 نجمة) وراجل التلج المتحرك (1000 نجمة). افتحهم بنجومك من المتجر.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -7527,6 +7606,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["كل دقيقة تركيز = نقطة (لحد 480 في اليوم)، وكل مهمة تخلصها أول مرة = 10 نقط (لحد 5 مهام في اليوم)."],
           why: "عشان تعرف نقطك جاية منين.",
           fix: "نقط مهمة مش بتزيد؟ غالبًا اتحسبت قبل كده." },
+        { i: "🖊", t: "بورد المحاضرة",
+          steps: ["من سطر أي محاضرة دوس 🖊: البورد بيفتح ومعاه قلم بألوان وتحديد ومساحة. من زر ⚙ بتتحكم في السماكة والخلفية (مسطر أو نقط أو مربعات أو فاضي، أبيض أو أسود) وبتزود ملفات PDF وصور.", "الصور وصفحات الـ PDF بتتحط على البورد وتتحرك وتتكبر بإيدك، وفيها قفل يثبتها. اسحب بصباعين عشان تحرك اللوحة وتقرب وتبعد. كل حاجة بتتحفظ لوحدها على موبايلك.", "ملفاتك اللي كنت رافعها قبل كده وملاحظاتك القديمة زي ما هي: الملفات بتظهر في قائمة الملفات، والملاحظة بتظهر للقراءة جوه البورد."],
+          why: "كل شغلك على المحاضرة في مكان واحد: تكتب وتحدد وترسم على ملفاتها.",
+          fix: "البورد بيتحفظ على جهازك: مسح بيانات المتصفح بيمسحه. ولقطة الـ PDF محتاجة نت أول مرة." },
         { i: "⚑", t: "يلا نتحدى (تحديات النقط)",
           steps: ["من تاب الأصدقاء دوس \"ابدأ التحدي\": اختار نوع النقط والهدف وصحابك، أو ابعت الكود لأي حد. أول واحد يوصل للهدف يكسب.", "التحدي الجديد بيبدأ من صفر: أي نقطة قبل بدايته مش بتحسب."],
           why: "هدف واضح وصحابك بيذاكروا معاك.",
@@ -7602,9 +7685,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: the lecture board 🖊 every lecture gets a board you write on with pen colors and a highlighter, drop images and PDF pages on it, move and resize them, with a lined, dotted, grid or plain background in black or white, all auto-saved on your phone. There is also a 🖊 button inside the focus session that opens the board without stopping the timer. Open it from the 🖊 button on any lecture row.',
         'New: sign in with Google 🔵 one tap, no password and no verification email. If you already have an email + password account, sign in with the SAME email on Google and your data stays exactly as it is.',
         'New: Senny Wrapped 🎧 your 2026 year in studying as Spotify-Wrapped-style slides with your real numbers: top subjects, minutes studied, next-exam countdown, your study persona, and your study status. Open it from the card at the top of My Day.',
-        'New: Senny Winter ❄️ a new theme with snow falling on your screen and snow piling up on every card, button and the bottom bar, plus two winter characters in the store: Frost Tooth (500 stars) and the animated Snowman (1000 stars). Unlock them with your stars.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -7694,6 +7777,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["Each focus minute = 1 point (up to 480 a day), and each task you finish the first time = 10 points (up to 5 tasks a day)."],
           why: "So you know where your points come from.",
           fix: "Task points not rising? That task was probably counted before." },
+        { i: "🖊", t: "The lecture board",
+          steps: ["Tap 🖊 on any lecture row: the board opens with a colored pen, highlighter and eraser. The ⚙ button controls thickness and background (lined, dots, grid or plain, black or white) and lets you add PDFs and images.", "Images and PDF pages sit on the board: drag to move, resize from the corner, and lock them in place. Drag with two fingers to pan and pinch to zoom. Everything auto-saves on your phone.", "Files you uploaded before and your old notes are untouched: files show in the board's file list and the note shows read-only inside the board."],
+          why: "All your work on a lecture in one place: write, highlight and draw over its files.",
+          fix: "The board saves on your device: clearing browser data wipes it. The PDF viewer needs internet the first time." },
         { i: "⚑", t: "Let's Challenge (point duels)",
           steps: ["In the Friends tab tap \"Start a challenge\": pick the point type, the target and your friends, or share the code with anyone. First to the target wins.", "A new challenge starts from zero: points earned before it began do not count."],
           why: "A clear goal and friends studying with you.",
@@ -7805,6 +7892,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const list = dayManual(d) ? (state.plans[d] || []) : [];
     const cur = (st.mode === 'edit' && st.i >= 0) ? list[st.i] : null;
     const editing = !!cur;
+    const placedIds = new Set(list.map((b) => b.taskId).filter(Boolean)); // v56.1: a task already placed today stays out of the picker
+    if (editing && cur.taskId) placedIds.delete(cur.taskId); // the block being edited keeps its own task selectable
     const a = editing ? pMin(cur.start) : st.s;
     const z = editing ? pMin(cur.end) : st.e;
     let h = `<div class="overlay"><div class="sheet"><div class="row"><b class="grow" style="font-size:17px">${esc(editing ? PT().editTitle : PT().addTitle)}</b>
@@ -7816,10 +7905,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
     if (!st.subId) {
       h += `<div class="muted sml" style="margin-bottom:4px">${esc(PT().pickSubject)}</div>`;
-      const subs = state.subjects.filter((x) => (x.tasks || []).some((t) => !t.done));
+      const subs = state.subjects.filter((x) => (x.tasks || []).some((t) => !t.done && !placedIds.has(t.id)));
       if (!subs.length) h += `<div class="muted">${esc(PT().noTasks)}</div>`;
       subs.forEach((x) => {
-        const n = x.tasks.filter((t) => !t.done).length;
+        const n = x.tasks.filter((t) => !t.done && !placedIds.has(t.id)).length;
         h += `<button class="pickrow" data-act="planSub" data-sub="${x.id}"><span class="sicon" style="background:${colorOfS(x)}22">${iconOf(x)}</span>
           <span class="grow">${esc(x.name)}</span><span class="muted sml">${n}</span></button>`;
       });
@@ -7827,7 +7916,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       const sj = subj(st.subId) || {};
       h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="planBack">\u2039</button><b class="grow">${esc(sj.name || '')}</b></div>
         <div class="muted sml" style="margin-bottom:4px">${esc(PT().pickTask)}</div>`;
-      const tasks = (sj.tasks || []).filter((t) => !t.done);
+      const tasks = (sj.tasks || []).filter((t) => !t.done && !placedIds.has(t.id));
       if (!tasks.length) h += `<div class="muted">${esc(PT().noTasks)}</div>`;
       tasks.forEach((t) => {
         const on = editing && cur.taskId === t.id;
@@ -8178,6 +8267,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         <div class="row" style="margin-top:8px"><input id="csName" class="grow" placeholder="${esc(L().customSubjPh)}" maxlength="60">
         <button class="btn" data-act="addCustomSubj">${esc(L().customSubjBtn)}</button></div></div>`;
     }
+    // v56.2: Free Board entry — one tap opens the picker sheet (subject, then mode at creation)
+    if (!inSub && state.subjects.length) {
+      h += `<div class="card"><div class="row"><span class="grow"><b>${esc(L().freeBoardBtn)}</b><div class="muted sml">${esc(L().freeBoardSub)}</div></span>
+        <button class="btn sm" data-act="freeBoard">${esc(L().freeBoardOpen)}</button></div></div>`;
+    }
 
     // v14: subjects show as big square cards side by side; a tap opens the full panel below
     h += inSub ? '' : `<div class="subjgrid">`;
@@ -8253,9 +8347,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           h += `<div class="lec ${t.done ? 'done' : ''}">${t.done ? `<input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" checked>` : ''}
             <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
-            <button class="btn ghost sm" data-act="noteT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().noteBtn)}">🗒</button>
+            <button class="btn ghost sm" data-act="boardT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().boardBtn)}">🖊</button>
             <button class="btn ghost sm" data-act="aiT" data-l="${t.id}" title="${esc(L().aiBtn)}">✨</button>
-            <button class="btn ghost sm" data-act="attT" data-l="${t.id}" title="${esc(L().attBtn)}">📎${(attMeta[t.id] || []).length ? ' ' + (attMeta[t.id] || []).length : ''}</button>
             <button class="btn ghost" data-act="delTask" data-s="${s.id}" data-l="${t.id}">x</button></div>` +
             (aiOpen === t.id ? aiPanel(s, t) : '') +
             (attOpen === t.id ? attPanel(s, t) : '') +
@@ -8928,6 +9021,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       const remain = focusRun.paused ? focusRun.remainMs : (focusRun.endsAt ? focusRun.endsAt - Date.now() : 0);
       el.textContent = focusRun.phase === 'ready' ? '✓' : mmss(remain);
     }
+    const b56 = $('boardTimer56'); // v56: same timer mirrored inside the board
+    if (b56) b56.textContent = focusRun ? (focusRun.phase === 'ready' ? '✓' : mmss(focusRun.paused ? focusRun.remainMs : (focusRun.endsAt ? focusRun.endsAt - Date.now() : 0))) : '';
   }
 
   // v19: fires a local notification once a day, at the chosen time, if the
@@ -9552,6 +9647,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (guideOpen) return guideHtml();
     if (wrappedOpen53) return wrappedHtml53();
     if (planSheet) return planSheetHtml();
+    if (freeSheet56) return freeSheetHtml56();
     if (outAsk) {
       const anon = !(session && session.email);
       const hasFiles = Object.keys(attMeta).some((k) => (attMeta[k] || []).length);
@@ -9653,7 +9749,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         else if (focusRun.paused) h += `<button class="btn grow" data-act="focusResume">${esc(L().focusResume)}</button>`;
         else h += `<button class="btn ghost grow" data-act="focusPause">${esc(L().focusPause)}</button>`;
         h += `<button class="btn danger" data-act="focusStop">${esc(L().focusStop)}</button></div>
-        <div class="row" style="margin-top:8px"><button class="btn ghost grow" data-act="focusLock">${esc(L().focusLock)}</button></div>
+        <div class="row" style="margin-top:8px;gap:8px"><button class="btn ghost grow" data-act="boardFocus">🖊 ${esc(L().boardBtn)}</button><button class="btn ghost grow" data-act="focusLock">${esc(L().focusLock)}</button></div>
         <div class="muted sml" style="margin-top:6px">${esc(L().focusDnd)}</div></div></div>`;
       }
     } else if (focusOpen) {
@@ -10124,6 +10220,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'adminOpen') { adminOpen55 = true; adminRows55 = null; adminFetch55(); return; }
       if (a === 'adminClose') { adminOpen55 = false; return render(); }
       if (a === 'adminRefresh') { adminFetch55(); return; }
+      if (a === 'boardT') { boardOpenUI56(t.dataset.s, t.dataset.l); return; }
+      if (a === 'boardFocus') { if (focusRun) boardOpenUI56(focusRun.subjectId, focusRun.taskId); return; }
     if (a === 'logout') { outAsk = true; return render(); }
     if (a === 'outNo') { outAsk = false; outGuest = false; return render(); }
     if (a === 'verifyOut') { outGuest = false; outAsk = true; return render(); }
@@ -10247,7 +10345,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'toggle') { openSubject = openSubject === s ? null : s; render(); if (openSubject) window.scrollTo(0, 0); return; } // v44.1: closing keeps your place
     if (a === 'toggleExam') { openExam = openExam === s ? null : s; return render(); }
     if (a === 'examAddToggle') { examAddOpen = !examAddOpen; return render(); }
-    if (a === 'delSubject') { if (!confirm(L().delConfirm)) return; attDeleteMany((m) => m.subjectId === s); state.subjects = state.subjects.filter((x) => x.id !== s); save(); return render(); }
+    if (a === 'delSubject') { if (!confirm(L().delConfirm)) return; attDeleteMany((m) => m.subjectId === s); (subj(s) ? subj(s).tasks : []).forEach((x) => boardDel56(x.id)); boardDel56(freeKey56(s)); if (state.freeBoards) delete state.freeBoards[s]; state.subjects = state.subjects.filter((x) => x.id !== s); save(); return render(); }
     if (a === 'saveExam') {
       const p = 'e-' + s + '-';
       const date = $(p + 'Date').value;
@@ -10281,6 +10379,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'planClose') { planSheet = null; return render(); }
     if (a === 'planBack') { if (planSheet) planSheet.subId = ''; return render(); }
     if (a === 'planSub') { if (planSheet) planSheet.subId = t.dataset.sub; return render(); }
+    if (a === 'freeBoard') { freeSheet56 = { subId: '' }; return render(); }
+    if (a === 'freeClose') { freeSheet56 = null; return render(); }
+    if (a === 'freeBack') { freeSheet56 = { subId: '' }; return render(); }
+    if (a === 'freeSub') { if (freeReg56()[t.dataset.sub]) return freeOpen56(t.dataset.sub); freeSheet56 = { subId: t.dataset.sub }; return render(); }
+    if (a === 'freeGo') { return freeOpen56(freeSheet56.subId); }
+    if (a === 'freeMode') { freeReg56()[freeSheet56.subId] = { mode: t.dataset.m, createdAt: Date.now() }; save(); return freeOpen56(freeSheet56.subId); }
     if (a === 'planTask') return planApplyTask(t.dataset.task);
     if (a === 'planDur') return planSetDur(+t.dataset.min);
     if (a === 'planUp') return planMove(-1);
@@ -10368,9 +10472,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const task = mkTask(title, k, d || null);
       if (k === 'clinic') task.due = ($('tdue-' + s) || {}).value || null;
       sj.tasks.push(task);
+      const fb56 = (state.freeBoards || {})[s];
+      if (fb56 && fb56.mode === 'attach-next') {
+        delete state.freeBoards[s];
+        boardRekey56(freeKey56(s), task.id).then((moved) => { if (moved) toast(L().freeBoardMoved(title)); });
+      }
       save(); return render();
     }
-    if (a === 'delTask') { attDeleteMany((m) => m.taskId === l); const sj = subj(s); sj.tasks = sj.tasks.filter((x) => x.id !== l); save(); return render(); }
+    if (a === 'delTask') { attDeleteMany((m) => m.taskId === l); boardDel56(l); const sj = subj(s); sj.tasks = sj.tasks.filter((x) => x.id !== l); save(); return render(); }
     if (a === 'done') { const x = taskOf(s, l); if (x) { x.done = true; x.doneAt = todayStr(); if (t.dataset.c === '0') { x.noPts = 1; } else { delete x.noPts; if (!x.ptsAt) x.ptsAt = todayStr(); } mascotDoneAt = Date.now(); } save(); return render(); }
     if (a === 'undone') { const x = taskOf(s, l); if (x) { x.done = false; delete x.doneAt; delete x.confidence; } save(); return render(); }
   });
@@ -10707,6 +10816,553 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
   window.__v55 = { presencePing55, isAdmin55, adminFetch55, adminTime55, ADMIN55, pushChScore, fetchCh };
   // ===== end v55 =====
+  // ===== v56: lecture board (pen canvas + files, on-device) =====
+  /* ---- v56.2: Free Board (per subject, mode chosen at creation) ---- */
+  let freeSheet56 = null; // { subId }
+  const freeKey56 = (sid) => 'free:' + sid;
+  const freeReg56 = () => { if (!state.freeBoards) state.freeBoards = {}; return state.freeBoards; };
+
+  function freeSheetHtml56() {
+    const st = freeSheet56;
+    const reg = freeReg56();
+    let h = `<div class="overlay"><div class="sheet"><div class="row"><b class="grow" style="font-size:17px">${esc(L().freeBoardBtn)}</b>
+      <button class="btn ghost sm" data-act="freeClose">✕</button></div>`;
+    if (!st.subId) {
+      h += `<div class="muted sml" style="margin:6px 0 10px">${esc(L().freeBoardPick)}</div>`;
+      state.subjects.forEach((x) => {
+        const fb = reg[x.id];
+        h += `<button class="pickrow" data-act="freeSub" data-sub="${x.id}"><span class="sicon" style="background:${colorOfS(x)}22">${iconOf(x)}</span>
+          <span class="grow">${esc(x.name)}</span><span class="muted sml">${fb ? esc(fb.mode === 'attach-next' ? L().freeBoardAttachTag : L().freeBoardStayTag) : ''}</span></button>`;
+      });
+    } else {
+      const sj = subj(st.subId) || {};
+      const fb = reg[st.subId];
+      h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="freeBack">‹</button><b class="grow">${esc(sj.name || '')}</b></div>`;
+      if (fb) {
+        h += `<div class="muted sml" style="margin-bottom:8px">${esc(fb.mode === 'attach-next' ? L().freeBoardAttachTag : L().freeBoardStayTag)}</div>
+          <button class="btn grow" data-act="freeGo">${esc(L().freeBoardOpen)}</button>`;
+      } else {
+        h += `<div class="muted sml" style="margin:6px 0 10px">${esc(L().freeBoardNone)}</div>
+          <div class="pick" style="margin-bottom:10px"><button data-act="freeMode" data-m="attach-next">${esc(L().freeBoardAttach)}</button>
+          <button data-act="freeMode" data-m="stay-free">${esc(L().freeBoardStay)}</button></div>`;
+      }
+    }
+    return h + '</div></div>';
+  }
+
+  async function boardRekey56(oldKey, newKey) {
+    try {
+      const db = await boardOpenDB56();
+      const doc = await idbReq(db.transaction('boards').objectStore('boards').get(oldKey));
+      if (!doc) return false;
+      delete doc.freeMode; delete doc.freeSubject;
+      doc.updatedAt = Date.now();
+      await idbReq(db.transaction('boards', 'readwrite').objectStore('boards').put(doc, newKey));
+      await idbReq(db.transaction('boards', 'readwrite').objectStore('boards').delete(oldKey));
+      if (boardOpen56 && boardOpen56.l === oldKey) boardOpen56 = { s: boardOpen56.s, l: newKey };
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function freeOpen56(sid) {
+    freeSheet56 = null;
+    boardOpenUI56(sid, freeKey56(sid));
+  }
+
+  let boardOpen56 = null, boardDoc56 = null, boardGear56 = false, boardTool56 = 'pen';
+  let boardColor56 = '#ffffff', boardSize56 = 3, boardSel56 = null, boardRoot56 = null;
+  let boardDb56 = null, boardSaveT56 = 0, boardPdfLib56 = null;
+  let boardView56 = { x: 0, y: 0, k: 1 };
+  const boardImg56 = {}; // blobId -> HTMLImageElement
+  const B56_BOX = { x: -1200, y: -1200, s: 2400 };
+  let boardBake56 = null, boardBakeBox56 = null;
+
+  function boardOpenDB56() {
+    return new Promise((resolve, reject) => {
+      if (boardDb56) return resolve(boardDb56);
+      if (!window.indexedDB) return reject(new Error('no-idb'));
+      const rq = indexedDB.open('dental-planner-board', 1);
+      rq.onupgradeneeded = () => { rq.result.createObjectStore('boards'); };
+      rq.onsuccess = () => { boardDb56 = rq.result; resolve(boardDb56); };
+      rq.onerror = () => reject(rq.error);
+    });
+  }
+  async function boardLoad56(tid) {
+    try {
+      const db = await boardOpenDB56();
+      const doc = await idbReq(db.transaction('boards').objectStore('boards').get(tid));
+      if (doc && Array.isArray(doc.strokes) && Array.isArray(doc.placed)) return doc;
+    } catch (e) { /* fresh board */ }
+    return { strokes: [], placed: [], bg: 'dots', bgc: 'dark' };
+  }
+  async function boardSaveNow56() {
+    if (!boardOpen56 || !boardDoc56) return;
+    try {
+      const db = await boardOpenDB56();
+      boardDoc56.updatedAt = Date.now();
+      await idbReq(db.transaction('boards', 'readwrite').objectStore('boards').put(boardDoc56, boardOpen56.l));
+    } catch (e) { /* storage unavailable */ }
+  }
+  function boardSaveSoon56() { clearTimeout(boardSaveT56); boardSaveT56 = setTimeout(boardSaveNow56, 800); }
+  async function boardDel56(tid) {
+    try { const db = await boardOpenDB56(); await idbReq(db.transaction('boards', 'readwrite').objectStore('boards').delete(tid)); } catch (e) { /* ignore */ }
+  }
+
+  function boardTask56() { return boardOpen56 ? taskOf(boardOpen56.s, boardOpen56.l) : null; }
+  function boardSubj56() { return boardOpen56 ? subj(boardOpen56.s) : null; }
+
+  function boardOpenUI56(sid, tid) {
+    boardOpen56 = { s: sid, l: tid };
+    boardGear56 = false; boardTool56 = 'pen'; boardSel56 = null;
+    boardView56 = { x: 0, y: 0, k: 1 };
+    boardColor56 = '#ffffff'; boardSize56 = 3;
+    boardDoc56 = null; boardBake56 = null; boardBakeBox56 = null;
+    boardMount56();
+    boardLoad56(tid).then((doc) => {
+      if (!boardOpen56 || boardOpen56.l !== tid) return;
+      boardDoc56 = doc;
+      boardColor56 = doc.bgc === 'white' ? '#16323a' : '#ffffff';
+      bake56(); draw56(); boardGearRender56();
+    });
+  }
+  function boardClose56() {
+    clearTimeout(boardSaveT56); boardSaveNow56();
+    if (boardRoot56) { boardRoot56.remove(); boardRoot56 = null; }
+    boardOpen56 = null; boardDoc56 = null; boardSel56 = null;
+    render();
+  }
+
+  function boardMount56() {
+    if (boardRoot56) boardRoot56.remove();
+    const sj = boardSubj56(), t = boardTask56();
+    const root = document.createElement('div');
+    root.className = 'b56root'; root.id = 'b56root';
+    root.innerHTML = `
+      <div class="b56top">
+        <button class="b56btn" data-b56="close" aria-label="${esc(L().closeBtn)}">${state.lang === 'en' ? '←' : '→'}</button>
+        <div class="b56tt"><b>🖊 ${esc(boardOpen56.l.indexOf('free:') === 0 ? L().freeBoardTitle : L().boardTitle)}</b><span>${sj ? esc(sj.name) : ''}${t ? ' · ' + esc(t.title) : ''}</span></div>
+        ${focusRun ? '<span class="b56chip" id="boardTimer56">--:--</span>' : ''}
+        <button class="b56btn" data-b56="gear" aria-label="⚙">⚙</button>
+      </div>
+      <div class="b56body">
+        <canvas id="b56cv" class="b56cv"></canvas>
+        <div class="b56saved" id="b56saved">${esc(L().boardSaved)}</div>
+        <div class="b56gear" id="b56gear" style="display:none"></div>
+      </div>`;
+    document.body.appendChild(root);
+    boardRoot56 = root;
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-b56]');
+      if (!b) return;
+      const a = b.dataset.b56;
+      if (a === 'close') return boardClose56();
+      if (a === 'gear') { boardGear56 = !boardGear56; boardGearRender56(); return; }
+      if (a === 'tool') { boardTool56 = b.dataset.t; boardSel56 = null; boardGearRender56(); draw56(); return; }
+      if (a === 'color') { boardColor56 = b.dataset.c; if (boardTool56 === 'pan' || boardTool56 === 'erase') boardTool56 = 'pen'; boardGearRender56(); return; }
+      if (a === 'size') { boardSize56 = +b.dataset.w; boardGearRender56(); return; }
+      if (a === 'bg') { if (boardDoc56) { boardDoc56.bg = b.dataset.b; boardDoc56.bgc = b.dataset.g; boardColor56 = b.dataset.g === 'white' ? '#16323a' : '#ffffff'; boardSaveSoon56(); bake56(); draw56(); boardGearRender56(); } return; }
+      if (a === 'undo') { if (boardDoc56 && boardDoc56.strokes.length) { boardDoc56.strokes.pop(); boardSaveSoon56(); bake56(); draw56(); } return; }
+      if (a === 'lock') { const p = boardSelPlaced56(); if (p) { p.lock = !p.lock; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
+      if (a === 'delimg') { const p = boardSelPlaced56(); if (p && boardDoc56) { boardDoc56.placed = boardDoc56.placed.filter((x) => x.id !== p.id); boardSel56 = null; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
+      if (a === 'fileopen') { boardFileOpen56(b.dataset.f); return; }
+      if (a === 'filedel') { const m = (attMeta[boardOpen56.l] || []).find((x) => x.id === b.dataset.f); if (m) attDelete(m.id, boardOpen56.l).then(() => boardGearRender56()); return; }
+      if (a === 'pdfpage') { boardPdfPagePlace56(+b.dataset.p); return; }
+      if (a === 'pdfclose') { boardPdfView56(null); return; }
+    });
+    const fi = root.querySelector('#b56file');
+    if (fi) fi.addEventListener('change', () => {
+      const fl = Array.from(fi.files || []); fi.value = '';
+      if (fl.length && boardOpen56) attAdd(boardOpen56.l, boardOpen56.s, fl).then(() => boardGearRender56()).catch(() => toast(L().attFull));
+    });
+    const cv = root.querySelector('#b56cv');
+    boardBind56(cv);
+    boardGearRender56();
+    const saved = root.querySelector('#b56saved');
+    if (saved) setTimeout(() => { saved.style.opacity = '0.85'; }, 60);
+    updateFocusText();
+  }
+
+  function boardSelPlaced56() {
+    if (!boardDoc56 || !boardSel56) return null;
+    return boardDoc56.placed.find((x) => x.id === boardSel56) || null;
+  }
+
+  function boardGearRender56() {
+    const g = boardRoot56 && boardRoot56.querySelector('#b56gear');
+    if (!g) return;
+    if (!boardGear56) { g.style.display = 'none'; return; }
+    g.style.display = 'block';
+    const t = boardTask56();
+    const files = (attMeta[boardOpen56.l] || []);
+    const toolBtn = (id, ic, lbl) => `<button class="b56gbtn ${boardTool56 === id ? 'on' : ''}" data-b56="tool" data-t="${id}">${ic}<span>${esc(lbl)}</span></button>`;
+    const colors = (boardDoc56 && boardDoc56.bgc === 'white')
+      ? ['#16323a', '#d33', '#e7a13c', '#2456c4', '#0d7a5f']
+      : ['#ffffff', '#e05b5b', '#e7c94c', '#4d8df7', '#2dd4bf'];
+    const bgs = [['plain', L().bgPlain], ['lined', L().bgLined], ['dots', L().bgDots], ['grid', L().bgGrid]];
+    g.innerHTML = `
+      <div class="b56gsec">${esc(L().boardPen)}</div>
+      <div class="b56grow">${toolBtn('pen', '✒️', L().boardPen)}${toolBtn('hi', '🖍', L().boardHi)}${toolBtn('erase', '🧽', L().boardEraser)}${toolBtn('pan', '🖐', L().boardPan)}
+        <button class="b56gbtn" data-b56="undo">↶<span>${esc(L().boardUndo)}</span></button></div>
+      <div class="b56gsec">${esc(L().boardColors)}</div>
+      <div class="b56grow">${colors.map((c) => `<button class="b56c ${boardColor56 === c ? 'on' : ''}" style="background:${c}" data-b56="color" data-c="${c}"></button>`).join('')}</div>
+      <div class="b56gsec">${esc(L().boardSize)}</div>
+      <div class="b56grow">${[2, 3, 5].map((w, i) => `<button class="b56gbtn ${boardSize56 === w ? 'on' : ''}" data-b56="size" data-w="${w}"><span style="font-size:${11 + i * 3}px">●</span></button>`).join('')}</div>
+      <div class="b56gsec">${esc(L().boardBgLbl)}</div>
+      <div class="b56grow" style="flex-wrap:wrap">${['dark', 'white'].map((gc) => bgs.map(([b, lb]) => `<button class="b56gbtn ${boardDoc56 && boardDoc56.bg === b && boardDoc56.bgc === gc ? 'on' : ''}" data-b56="bg" data-b="${b}" data-g="${gc}"><span>${esc(lb)} ${gc === 'dark' ? '◼' : '◻'}</span></button>`).join('')).join('')}</div>
+      ${boardSel56 ? `<div class="b56gsec">${esc(L().boardImg)}</div>
+      <div class="b56grow"><button class="b56gbtn" data-b56="lock">${boardSelPlaced56() && boardSelPlaced56().lock ? '🔓' : '🔒'}<span>${esc(L().boardLockT)}</span></button>
+        <button class="b56gbtn" data-b56="delimg">🗑<span>${esc(L().boardDelImg)}</span></button></div>` : ''}
+      <div class="b56gsec">${esc(L().boardFiles)}</div>
+      <div class="b56files">
+        ${files.length ? files.map((m) => `<div class="b56f"><button class="b56fn" data-b56="fileopen" data-f="${esc(m.id)}">${m.type && m.type.indexOf('pdf') >= 0 ? '📄' : (m.type && m.type.indexOf('image') >= 0 ? '🖼' : '📎')} ${esc(m.name)}</button><button class="b56fx" data-b56="filedel" data-f="${esc(m.id)}">✕</button></div>`).join('') : `<div class="b56muted">${esc(L().boardNoFiles)}</div>`}
+        <label class="b56add">${esc(L().boardAdd)}<input type="file" id="b56file" multiple hidden></label>
+      </div>
+      ${t && t.note ? `<div class="b56gsec">${esc(L().boardOldNote)}</div><div class="b56note">${esc(t.note)}</div>` : ''}`;
+    const fi = g.querySelector('#b56file');
+    if (fi) fi.addEventListener('change', () => {
+      const fl = Array.from(fi.files || []); fi.value = '';
+      if (fl.length && boardOpen56) attAdd(boardOpen56.l, boardOpen56.s, fl).then(() => boardGearRender56()).catch(() => toast(L().attFull));
+    });
+  }
+
+  // ----- canvas engine -----
+  const b56ctx = () => { const cv = boardRoot56 && boardRoot56.querySelector('#b56cv'); return cv ? cv.getContext('2d') : null; };
+  const b56dpr = () => Math.min(2, window.devicePixelRatio || 1);
+  const s2w56 = (px, py) => ({ x: px / boardView56.k + boardView56.x, y: py / boardView56.k + boardView56.y });
+  const w2s56 = (wx, wy) => ({ x: (wx - boardView56.x) * boardView56.k, y: (wy - boardView56.y) * boardView56.k });
+
+  function bake56() {
+    if (!boardDoc56) return;
+    if (!boardBake56) { boardBake56 = document.createElement('canvas'); boardBake56.width = B56_BOX.s; boardBake56.height = B56_BOX.s; boardBakeBox56 = { x: B56_BOX.x, y: B56_BOX.y }; }
+    const c = boardBake56.getContext('2d');
+    c.clearRect(0, 0, boardBake56.width, boardBake56.height);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    const bx = boardBakeBox56.x, by = boardBakeBox56.y;
+    boardDoc56.strokes.forEach((st) => {
+      if (!st.pts || st.pts.length < 2) return;
+      c.strokeStyle = st.c; c.globalAlpha = st.t === 'hi' ? 0.45 : 1; c.lineWidth = st.w * (st.t === 'hi' ? 3 : 1);
+      c.beginPath();
+      c.moveTo(st.pts[0][0] - bx, st.pts[0][1] - by);
+      for (let i = 1; i < st.pts.length; i++) c.lineTo(st.pts[i][0] - bx, st.pts[i][1] - by);
+      c.stroke();
+    });
+    c.globalAlpha = 1;
+  }
+
+  function draw56() {
+    const cv = boardRoot56 && boardRoot56.querySelector('#b56cv');
+    if (!cv || !boardDoc56) return;
+    const dpr = b56dpr();
+    const W = cv.clientWidth * dpr, H = cv.clientHeight * dpr;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const c = cv.getContext('2d');
+    const k = boardView56.k * dpr;
+    const dark = boardDoc56.bgc !== 'white';
+    c.fillStyle = dark ? '#0b1416' : '#f7f9f8';
+    c.fillRect(0, 0, W, H);
+    // background pattern in world space
+    const tl = s2w56(0, 0), br = s2w56(cv.clientWidth, cv.clientHeight);
+    const step = 30 * k;
+    c.strokeStyle = dark ? 'rgba(120,160,155,0.13)' : 'rgba(60,90,85,0.18)';
+    c.fillStyle = dark ? 'rgba(120,160,155,0.35)' : 'rgba(60,90,85,0.35)';
+    const bg = boardDoc56.bg;
+    if (bg === 'dots') {
+      const st = 26 * k;
+      for (let gx = Math.floor(tl.x / 26) * 26; gx <= br.x; gx += 26) for (let gy = Math.floor(tl.y / 26) * 26; gy <= br.y; gy += 26) {
+        const p = w2s56(gx, gy); c.beginPath(); c.arc(p.x * dpr, p.y * dpr, Math.max(1, 1.4 * k * 0.7), 0, 7); c.fill();
+      }
+    } else if (bg === 'lined' || bg === 'grid') {
+      c.lineWidth = 1;
+      for (let gy = Math.floor(tl.y / 30) * 30; gy <= br.y; gy += 30) { const p0 = w2s56(tl.x, gy), p1 = w2s56(br.x, gy); c.beginPath(); c.moveTo(p0.x * dpr, p0.y * dpr); c.lineTo(p1.x * dpr, p1.y * dpr); c.stroke(); }
+      if (bg === 'grid') for (let gx = Math.floor(tl.x / 30) * 30; gx <= br.x; gx += 30) { const p0 = w2s56(gx, tl.y), p1 = w2s56(gx, br.y); c.beginPath(); c.moveTo(p0.x * dpr, p0.y * dpr); c.lineTo(p1.x * dpr, p1.y * dpr); c.stroke(); }
+    }
+    // baked strokes
+    if (boardBake56 && boardBakeBox56) {
+      const bp = w2s56(boardBakeBox56.x, boardBakeBox56.y);
+      c.drawImage(boardBake56, bp.x * dpr, bp.y * dpr, boardBake56.width * boardView56.k * dpr, boardBake56.height * boardView56.k * dpr);
+    }
+    // placed images
+    boardDoc56.placed.forEach((p) => {
+      const img = boardImg56[p.blobId];
+      const sp = w2s56(p.x, p.y);
+      const w = p.w * boardView56.k * dpr, h = p.h * boardView56.k * dpr;
+      if (img && img.complete) c.drawImage(img, sp.x * dpr, sp.y * dpr, w, h);
+      else { c.fillStyle = dark ? '#142226' : '#ffffff'; c.fillRect(sp.x * dpr, sp.y * dpr, w, h); }
+      if (boardSel56 === p.id) {
+        c.strokeStyle = '#2dd4bf'; c.setLineDash([6, 4]); c.lineWidth = 2;
+        c.strokeRect(sp.x * dpr - 2, sp.y * dpr - 2, w + 4, h + 4); c.setLineDash([]);
+        if (!p.lock) { c.fillStyle = '#2dd4bf'; c.fillRect(sp.x * dpr + w - 12, sp.y * dpr + h - 12, 14, 14); }
+        if (p.lock) { c.font = `${12 * dpr}px sans-serif`; c.fillText('🔒', sp.x * dpr + w - 16 * dpr, sp.y * dpr + 14 * dpr); }
+      }
+    });
+    // live stroke
+    if (boardLive56 && boardLive56.pts.length > 1) {
+      const st = boardLive56;
+      c.strokeStyle = st.c; c.globalAlpha = st.t === 'hi' ? 0.45 : 1; c.lineWidth = st.w * (st.t === 'hi' ? 3 : 1) * boardView56.k * dpr;
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath();
+      const p0 = w2s56(st.pts[0][0], st.pts[0][1]); c.moveTo(p0.x * dpr, p0.y * dpr);
+      for (let i = 1; i < st.pts.length; i++) { const p = w2s56(st.pts[i][0], st.pts[i][1]); c.lineTo(p.x * dpr, p.y * dpr); }
+      c.stroke(); c.globalAlpha = 1;
+    }
+  }
+
+  let boardLive56 = null;
+  const boardPtrs56 = {};
+  let boardPinch56 = null, boardDrag56 = null;
+
+  function boardBind56(cv) {
+    cv.style.touchAction = 'none';
+    cv.addEventListener('pointerdown', (e) => {
+      cv.setPointerCapture(e.pointerId);
+      const r = cv.getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      boardPtrs56[e.pointerId] = { x: px, y: py };
+      const ids = Object.keys(boardPtrs56);
+      if (ids.length === 2) {
+        const a = boardPtrs56[ids[0]], b = boardPtrs56[ids[1]];
+        boardPinch56 = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, k: boardView56.k, x: boardView56.x, y: boardView56.y };
+        boardLive56 = null; boardDrag56 = null;
+        return;
+      }
+      const w = s2w56(px, py);
+      // image hit (topmost last)
+      if (boardDoc56) {
+        for (let i = boardDoc56.placed.length - 1; i >= 0; i--) {
+          const p = boardDoc56.placed[i];
+          if (w.x >= p.x && w.x <= p.x + p.w && w.y >= p.y && w.y <= p.y + p.h) {
+            boardSel56 = p.id;
+            if (!p.lock) {
+              const hs = 18 / boardView56.k;
+              const resize = (w.x > p.x + p.w - hs && w.y > p.y + p.h - hs);
+              boardDrag56 = { id: p.id, ox: w.x - p.x, oy: w.y - p.y, resize, w0: p.w, h0: p.h, sx: w.x, sy: w.y };
+            }
+            draw56(); boardGearRender56();
+            return;
+          }
+        }
+      }
+      boardSel56 = null; boardGearRender56();
+      if (boardTool56 === 'pan') { boardDrag56 = { pan: true, sx: px, sy: py, vx: boardView56.x, vy: boardView56.y }; draw56(); return; }
+      if (boardTool56 === 'erase') { boardEraseAt56(w.x, w.y); return; }
+      boardLive56 = { c: boardColor56, w: boardSize56, t: boardTool56 === 'hi' ? 'hi' : 'pen', pts: [[w.x, w.y]] };
+      draw56();
+    });
+    cv.addEventListener('pointermove', (e) => {
+      const r = cv.getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      if (boardPtrs56[e.pointerId]) boardPtrs56[e.pointerId] = { x: px, y: py };
+      if (boardPinch56 && Object.keys(boardPtrs56).length === 2) {
+        const ids = Object.keys(boardPtrs56);
+        const a = boardPtrs56[ids[0]], b = boardPtrs56[ids[1]];
+        const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const k2 = Math.min(4, Math.max(0.3, boardPinch56.k * (d / (boardPinch56.d || 1))));
+        boardView56.k = k2;
+        boardView56.x = boardPinch56.x + (boardPinch56.mx / boardPinch56.k - mx / k2);
+        boardView56.y = boardPinch56.y + (boardPinch56.my / boardPinch56.k - my / k2);
+        draw56();
+        return;
+      }
+      const w = s2w56(px, py);
+      if (boardDrag56 && boardDrag56.pan) {
+        boardView56.x = boardDrag56.vx - (px - boardDrag56.sx) / boardView56.k;
+        boardView56.y = boardDrag56.vy - (py - boardDrag56.sy) / boardView56.k;
+        draw56(); return;
+      }
+      if (boardDrag56 && boardDoc56) {
+        const p = boardDoc56.placed.find((x) => x.id === boardDrag56.id);
+        if (p && !p.lock) {
+          if (boardDrag56.resize) { const f = Math.max(0.2, (w.x - p.x) / (boardDrag56.w0 || 1)); p.w = Math.max(40, boardDrag56.w0 * f); p.h = Math.max(40, boardDrag56.h0 * f); }
+          else { p.x = w.x - boardDrag56.ox; p.y = w.y - boardDrag56.oy; }
+          draw56();
+        }
+        return;
+      }
+      if (boardTool56 === 'erase' && e.buttons) { boardEraseAt56(w.x, w.y); return; }
+      if (boardLive56 && e.buttons) {
+        const pts = boardLive56.pts, last = pts[pts.length - 1];
+        if (Math.hypot(w.x - last[0], w.y - last[1]) > 1.2 / boardView56.k) { pts.push([w.x, w.y]); draw56(); }
+      }
+    });
+    const up = (e) => {
+      delete boardPtrs56[e.pointerId];
+      if (Object.keys(boardPtrs56).length < 2) boardPinch56 = null;
+      if (boardLive56 && boardDoc56) {
+        if (boardLive56.pts.length === 1) { const p = boardLive56.pts[0]; boardLive56.pts.push([p[0] + 0.5, p[1] + 0.5]); }
+        boardDoc56.strokes.push(boardLive56); boardLive56 = null;
+        boardSaveSoon56(); bake56(); draw56();
+      }
+      if (boardDrag56 && !boardDrag56.pan) { boardSaveSoon56(); }
+      boardDrag56 = null;
+    };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+  }
+
+  function boardEraseAt56(wx, wy) {
+    if (!boardDoc56) return;
+    const R = 10 / boardView56.k;
+    const dist = (px, py, x1, y1, x2, y2) => {
+      const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L2));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    };
+    const before = boardDoc56.strokes.length;
+    boardDoc56.strokes = boardDoc56.strokes.filter((st) => {
+      for (let i = 1; i < st.pts.length; i++) if (dist(wx, wy, st.pts[i - 1][0], st.pts[i - 1][1], st.pts[i][0], st.pts[i][1]) < R + st.w) return false;
+      return true;
+    });
+    if (boardDoc56.strokes.length !== before) { boardSaveSoon56(); bake56(); draw56(); }
+  }
+
+  // ----- files / images / pdf -----
+  async function boardBlob56(id) {
+    const db = await attOpenDB();
+    return idbReq(db.transaction('blobs').objectStore('blobs').get(id));
+  }
+  async function boardBlobPut56(id, blob) {
+    const db = await attOpenDB();
+    await idbReq(db.transaction('blobs', 'readwrite').objectStore('blobs').put(blob, id));
+  }
+  function boardImgFor56(blobId) {
+    if (boardImg56[blobId]) return boardImg56[blobId];
+    boardImg56[blobId] = null;
+    boardBlob56(blobId).then((b) => {
+      if (!b) return;
+      const img = new Image();
+      img.onload = () => { boardImg56[blobId] = img; draw56(); };
+      img.src = URL.createObjectURL(b);
+    }).catch(() => {});
+    return null;
+  }
+  async function boardFileOpen56(fid) {
+    const m = (attMeta[boardOpen56.l] || []).find((x) => x.id === fid);
+    if (!m) return;
+    if (m.type && m.type.indexOf('image') >= 0) { boardPlaceFile56(m); return; }
+    if (m.type && m.type.indexOf('pdf') >= 0) { boardPdfView56(m); return; }
+    try { const b = await boardBlob56(m.id); if (b) window.open(URL.createObjectURL(b), '_blank'); } catch (e) { /* ignore */ }
+  }
+  async function boardPlaceFile56(m) {
+    try {
+      const b = await boardBlob56(m.id);
+      if (!b || !boardDoc56) return;
+      const img = new Image();
+      img.onload = () => {
+        const w = Math.min(360, img.naturalWidth), h = w * (img.naturalHeight / img.naturalWidth);
+        const c = s2w56(120, 160);
+        const id = 'bp' + Date.now().toString(36);
+        boardImg56[m.id] = img;
+        boardDoc56.placed.push({ id, blobId: m.id, x: c.x, y: c.y, w, h, lock: false });
+        boardSel56 = id;
+        boardSaveSoon56(); draw56(); boardGearRender56();
+      };
+      img.src = URL.createObjectURL(b);
+    } catch (e) { /* ignore */ }
+  }
+  function loadPdfJs56() {
+    if (boardPdfLib56) return boardPdfLib56;
+    boardPdfLib56 = new Promise((resolve) => {
+      if (window.pdfjsLib) return resolve(true);
+      const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+      sc.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; } catch (e) {} resolve(true); };
+      sc.onerror = () => resolve(false);
+      document.head.appendChild(sc);
+      setTimeout(() => resolve(!!window.pdfjsLib), 12000);
+    });
+    return boardPdfLib56;
+  }
+  let boardPdf56 = null;
+  async function boardPdfView56(m) {
+    boardPdf56 = m ? { meta: m, pages: [], status: 'loading' } : null;
+    boardPdfRender56();
+    if (!m) return;
+    const ok = await loadPdfJs56();
+    if (!boardPdf56 || boardPdf56.meta.id !== m.id) return;
+    if (!ok) { boardPdf56.status = 'fail'; boardPdfRender56(); return; }
+    try {
+      const b = await boardBlob56(m.id);
+      const pdf = await window.pdfjsLib.getDocument({ data: await b.arrayBuffer() }).promise;
+      boardPdf56.doc = pdf; boardPdf56.n = pdf.numPages; boardPdf56.status = 'ready';
+    } catch (e) { if (boardPdf56) boardPdf56.status = 'fail'; }
+    boardPdfRender56();
+  }
+  function boardPdfRender56() {
+    let el = boardRoot56 && boardRoot56.querySelector('#b56pdf');
+    if (!boardPdf56) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'b56pdf'; el.className = 'b56pdf';
+      boardRoot56.appendChild(el);
+    }
+    const p = boardPdf56;
+    el.innerHTML = `<div class="b56phead"><b>📄 ${esc(p.meta.name)}</b><button class="b56btn" data-b56="pdfclose">✕</button></div>
+      <div class="b56pbody" id="b56pbody">${p.status === 'loading' ? `<div class="b56muted">${esc(L().boardPdfLoading)}</div>` : ''}
+      ${p.status === 'fail' ? `<div class="b56muted">${esc(L().boardPdfFail)}</div>` : ''}</div>`;
+    if (p.status === 'ready') {
+      const body = el.querySelector('#b56pbody');
+      for (let i = 1; i <= p.n; i++) {
+        const row = document.createElement('div'); row.className = 'b56prow';
+        row.innerHTML = `<canvas class="b56pcv" data-p="${i}"></canvas><button class="b56gbtn" data-b56="pdfpage" data-p="${i}">📌<span>${esc(L().boardPdfPlace)}</span></button>`;
+        body.appendChild(row);
+        (async (num, cvEl) => {
+          try {
+            const page = await p.doc.getPage(num);
+            const vp0 = page.getViewport({ scale: 1 });
+            const sc = 260 / vp0.width;
+            const vp = page.getViewport({ scale: sc });
+            cvEl.width = vp.width; cvEl.height = vp.height;
+            await page.render({ canvasContext: cvEl.getContext('2d'), viewport: vp }).promise;
+          } catch (e) { /* page render failed */ }
+        })(i, row.querySelector('canvas'));
+      }
+    }
+  }
+  async function boardPdfPagePlace56(num) {
+    const p = boardPdf56;
+    if (!p || !p.doc || !boardDoc56) return;
+    try {
+      const page = await p.doc.getPage(num);
+      const vp = page.getViewport({ scale: 1.4 });
+      const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+      const blobId = 'bp' + Date.now().toString(36) + num;
+      await boardBlobPut56(blobId, blob);
+      const img = new Image();
+      img.onload = () => {
+        boardImg56[blobId] = img;
+        const w = 320, h = w * (img.naturalHeight / img.naturalWidth);
+        const c = s2w56(80, 120);
+        boardDoc56.placed.push({ id: blobId, blobId, x: c.x, y: c.y, w, h, lock: false });
+        boardSel56 = blobId;
+        boardSaveSoon56(); draw56(); boardGearRender56();
+      };
+      img.src = URL.createObjectURL(blob);
+      boardPdfView56(null);
+    } catch (e) { /* ignore */ }
+  }
+
+  window.__v56 = {
+    open: boardOpenUI56, close: boardClose56, doc: () => boardDoc56, view: () => boardView56,
+    tool: (t) => { boardTool56 = t; }, gear: (g) => { boardGear56 = g; boardGearRender56(); },
+    addStroke: (pts, c, w, t2) => { if (boardDoc56) { boardDoc56.strokes.push({ c: c || '#ffffff', w: w || 3, t: t2 || 'pen', pts }); boardSaveSoon56(); bake56(); draw56(); } },
+    panBy: (dx, dy) => { boardView56.x += dx; boardView56.y += dy; draw56(); },
+    zoomAt: (k) => { boardView56.k = Math.min(4, Math.max(0.3, k)); draw56(); },
+    s2w: s2w56, w2s: w2s56, eraseAt: boardEraseAt56,
+    selectAt: (wx, wy) => { if (!boardDoc56) return null; for (let i = boardDoc56.placed.length - 1; i >= 0; i--) { const p = boardDoc56.placed[i]; if (wx >= p.x && wx <= p.x + p.w && wy >= p.y && wy <= p.y + p.h) { boardSel56 = p.id; draw56(); boardGearRender56(); return p.id; } } return null; },
+    sel: () => boardSelPlaced56(),
+    moveSel: (dx, dy) => { const p = boardSelPlaced56(); if (p && !p.lock) { p.x += dx; p.y += dy; draw56(); } return p ? { x: p.x, y: p.y } : null; },
+    resizeSel: (f) => { const p = boardSelPlaced56(); if (p && !p.lock) { p.w = Math.max(40, p.w * f); p.h = Math.max(40, p.h * f); draw56(); } return p ? { w: p.w, h: p.h } : null; },
+    lockSel: () => { const p = boardSelPlaced56(); if (p) { p.lock = !p.lock; draw56(); } return p ? p.lock : null; },
+    placeFile: boardPlaceFile56, openFile: boardFileOpen56, pdf: loadPdfJs56, pdfView: boardPdfView56, pdfPlace: boardPdfPagePlace56, pdfState: () => boardPdf56,
+    undo: () => { if (boardDoc56 && boardDoc56.strokes.length) { boardDoc56.strokes.pop(); boardSaveSoon56(); bake56(); draw56(); } },
+    saveNow: boardSaveNow56, load: boardLoad56, del: boardDel56, draw: draw56, bake: bake56, imgFor: boardImgFor56,
+    attMeta: () => attMeta, attAdd: attAdd,
+    openFree: freeOpen56, freeKey: freeKey56, rekey: boardRekey56, freeReg: freeReg56,
+    openKey: () => (boardOpen56 ? boardOpen56.l : null),
+    isOpen: () => !!boardOpen56
+  };
+  // ===== end v56 =====
   render();
   showSplash();
   attLoadMeta();
