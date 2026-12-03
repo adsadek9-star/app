@@ -1525,6 +1525,81 @@ html[data-th="winter"] #todayLbl{box-shadow:0 0 0 1px rgba(186,230,253,.35), ins
 html[data-th="winter"] input,html[data-th="winter"] select,html[data-th="winter"] textarea{border-color:rgba(186,230,253,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 html[data-th="winter"] .wkcell,html[data-th="winter"] .chip,html[data-th="winter"] .daysqbtn{border-color:rgba(186,230,253,.3)}
 html[data-th="winter"] .motiv{border-inline-start-color:rgba(186,230,253,.4)}
+
+/* v53: Senny Wrapped (in-app year recap, Spotify-gradient design) */
+.w53ovl { position: fixed; inset: 0; z-index: 130; background: rgba(2, 3, 6, 0.94); display: flex; }
+.w53card { position: relative; flex: 1; margin: 10px; border-radius: 24px; overflow: hidden; color: #fff; display: flex; flex-direction: column; background: #070A12; padding: 18px 20px 14px; animation: w53in .28s ease both; }
+@keyframes w53in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .w53card { animation: none; } }
+.w53blob { position: absolute; pointer-events: none; opacity: .8; filter: blur(52px); }
+.w53blob.b1 { width: 135%; height: 52%; top: -22%; left: -32%; }
+.w53blob.b2 { width: 120%; height: 56%; top: 24%; right: -38%; }
+.w53blob.b3 { width: 135%; height: 52%; bottom: -22%; left: -28%; }
+.w53card.p0 .b1 { background: radial-gradient(closest-side, #1ED760, transparent 72%); }
+.w53card.p0 .b2 { background: radial-gradient(closest-side, #7C5CFF, transparent 72%); }
+.w53card.p0 .b3 { background: radial-gradient(closest-side, #FF6F61, transparent 72%); }
+.w53card.p1 .b1 { background: radial-gradient(closest-side, #7C5CFF, transparent 72%); }
+.w53card.p1 .b2 { background: radial-gradient(closest-side, #FF6F61, transparent 72%); }
+.w53card.p1 .b3 { background: radial-gradient(closest-side, #19E8DC, transparent 72%); }
+.w53card.p2 .b1 { background: radial-gradient(closest-side, #FF6F61, transparent 72%); }
+.w53card.p2 .b2 { background: radial-gradient(closest-side, #FFC24B, transparent 72%); }
+.w53card.p2 .b3 { background: radial-gradient(closest-side, #7C5CFF, transparent 72%); }
+.w53card.p3 .b1 { background: radial-gradient(closest-side, #19E8DC, transparent 72%); }
+.w53card.p3 .b2 { background: radial-gradient(closest-side, #FF6F61, transparent 72%); }
+.w53card.p3 .b3 { background: radial-gradient(closest-side, #FFC24B, transparent 72%); }
+.w53card.p4 .b1 { background: radial-gradient(closest-side, #FFC24B, transparent 72%); }
+.w53card.p4 .b2 { background: radial-gradient(closest-side, #7C5CFF, transparent 72%); }
+.w53card.p4 .b3 { background: radial-gradient(closest-side, #19E8DC, transparent 72%); }
+.w53card.p5 .b1 { background: radial-gradient(closest-side, #FF6F61, transparent 72%); }
+.w53card.p5 .b2 { background: radial-gradient(closest-side, #19E8DC, transparent 72%); }
+.w53card.p5 .b3 { background: radial-gradient(closest-side, #7C5CFF, transparent 72%); }
+.w53card.p6 .b1 { background: radial-gradient(closest-side, #1ED760, transparent 72%); }
+.w53card.p6 .b2 { background: radial-gradient(closest-side, #7C5CFF, transparent 72%); }
+.w53card.p6 .b3 { background: radial-gradient(closest-side, #FF6F61, transparent 72%); }
+.w53ink { position: absolute; inset: 0; background: rgba(7, 10, 18, 0.28); pointer-events: none; }
+.w53grain { position: absolute; inset: 0; opacity: .07; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.w53sp { position: absolute; z-index: 1; pointer-events: none; font-size: 15px; line-height: 1; }
+.w53sp.sp1 { top: 15%; left: 10%; color: #19E8DC; opacity: .55; }
+.w53sp.sp2 { top: 30%; right: 12%; color: #FFC24B; opacity: .5; font-size: 19px; }
+.w53sp.sp3 { top: 58%; left: 15%; color: #FF6F61; opacity: .45; font-size: 12px; }
+.w53sp.sp4 { top: 72%; right: 10%; color: #fff; opacity: .4; font-size: 17px; }
+.w53sp.sp5 { top: 10%; right: 30%; color: #fff; opacity: .45; font-size: 11px; }
+.w53x { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); color: #fff; font-size: 15px; cursor: pointer; }
+.w53hdr { position: relative; z-index: 2; text-align: center; padding-top: 4px; }
+.w53wm { font-family: "Cairo", sans-serif; font-weight: 900; font-size: 26px; line-height: 1.3; }
+.w53pill { display: inline-block; margin-top: 3px; padding: 4px 14px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(255,255,255,.06); font-family: "Manrope", sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 2.5px; color: rgba(255,255,255,.75); }
+.w53kick2 { position: relative; z-index: 2; text-align: center; margin-top: 20px; font-family: "Manrope", "Cairo", sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 2.5px; color: rgba(255,255,255,.75); transform: rotate(-2deg); }
+.w53center { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 10px 0; }
+.w53big { font-family: "Manrope", "Cairo", sans-serif; font-weight: 800; font-size: 82px; line-height: 1.05; background: linear-gradient(135deg, #19E8DC, #FF6F61); -webkit-background-clip: text; background-clip: text; color: transparent; direction: ltr; }
+.w53bt { font-family: "Manrope", "Cairo", sans-serif; font-weight: 800; font-size: 42px; line-height: 1.2; background: linear-gradient(135deg, #19E8DC, #FF6F61); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.w53bsub { font-family: "Manrope", "Cairo", sans-serif; font-weight: 800; font-size: 21px; color: #fff; line-height: 1.4; }
+.w53bjoke { font-family: "Manrope", "Cairo", sans-serif; font-weight: 600; font-size: 16px; color: rgba(255,255,255,.55); line-height: 1.5; }
+.w53cover { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.w53clogo svg { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 18px 44px -12px rgba(0,0,0,.55); }
+.w53ct { font-family: "Manrope", "Cairo", sans-serif; font-weight: 800; font-size: 41px; line-height: 1.22; color: #fff; }
+.w53cs { font-family: "Manrope", "Cairo", sans-serif; font-weight: 600; font-size: 17px; color: rgba(255,255,255,.75); }
+.w53rows { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 15px; padding: 8px 6px; }
+.w53row .r1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.w53row .rn { font-family: "Manrope", "Cairo", sans-serif; font-weight: 800; font-size: 17.5px; color: #fff; }
+.w53row .rv { font-family: "Manrope", sans-serif; font-weight: 700; font-size: 14px; color: rgba(255,255,255,.75); white-space: nowrap; direction: ltr; }
+.w53bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+.w53bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #19E8DC, #FF6F61); }
+.w53cap { text-align: center; font-family: "Manrope", "Cairo", sans-serif; font-weight: 600; font-size: 15.5px; color: rgba(255,255,255,.55); margin-top: 8px; }
+.w53cl1 { font-family: "Manrope", "Cairo", sans-serif; font-weight: 800; font-size: 37px; line-height: 1.25; color: #fff; }
+.w53cta { margin-top: 14px; border: 0; cursor: pointer; padding: 13px 26px; border-radius: 999px; background: linear-gradient(135deg, #19E8DC, #FF6F61); color: #070A12; font-family: "Manrope", "Cairo", sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 1px; }
+.w53foot { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; }
+.w53ftooth svg { width: 32px; height: 32px; border-radius: 8px; display: block; }
+.w53fdots { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(255,255,255,.05); }
+.w53dot { width: 7px; height: 7px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.35); cursor: pointer; }
+.w53dot.on { background: #fff; }
+.w53fpg { padding: 8px 13px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(255,255,255,.05); font-family: "Manrope", sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 1.5px; color: rgba(255,255,255,.55); direction: ltr; }
+.w53tap { position: absolute; top: 0; bottom: 0; width: 20%; z-index: 2; cursor: pointer; }
+.w53tap.prev { inset-inline-start: 0; }
+.w53tap.next { inset-inline-end: 0; }
+.w53promo { display: flex; align-items: center; gap: 10px; cursor: pointer; background: #070A12; color: #fff; border: 1px solid rgba(255,255,255,.12); }
+.w53promo .muted { color: rgba(255,255,255,.65); }
+.w53promo b { font-size: 15.5px; background: linear-gradient(90deg, #19E8DC, #FF6F61); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.w53go { font-weight: 800; font-size: 13px; background: linear-gradient(135deg, #19E8DC, #FF6F61); color: #070A12; padding: 7px 13px; border-radius: 999px; white-space: nowrap; font-family: "Manrope", "Cairo", sans-serif; }
 html[data-th="winter"] #skinfx{display:block}
 html[data-th="winter"] #skinfx i{position:absolute;top:-4vh;width:7px;height:7px;border-radius:50%;background:#f0f9ff;box-shadow:0 0 8px 2px rgba(224,242,254,.5);opacity:.92;animation:skFall 10s linear infinite}
 html[data-th="winter"] #skinfx i:nth-child(1){left:5%;animation-delay:0s;animation-duration:9s;width:8px;height:8px}
@@ -7340,14 +7415,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: سِنّي Wrapped 🎧 سنتك في المذاكرة 2026 في سلايدات على طريقة Spotify Wrapped بأرقامك الحقيقية: أكتر مواد ذاكرتها، دقايق مذاكرتك، عداد أقرب امتحان، شخصيتك في المذاكرة وحالتك معاها. افتحها من الكارت فوق في يومي.',
         'جديد: شتا سِنّي ❄️ ثيم جديد بتلج بينزل على الشاشة وكل الكروت والأزرار والقايمة اللي تحت متغطية بالتلج، وشخصيتين شتا في المتجر: سنّان الشتا (500 نجمة) وراجل التلج المتحرك (1000 نجمة). افتحهم بنجومك من المتجر.',
         'جديد: صفحة تتبع الأداء 📈 من البروفايل: داشبورد واحد فيه التحليل الذكي، جاهزيتك، الستريك، خريطة مذاكرتك، ودقايق كل مادة — بدل ما كانت متفرقة في البروفايل.',
-        'جديد: أول ما تسجل دخول، أو تفتح التطبيق وماعملتش اسم مستخدم، هتطلعلك شاشة صغيرة تختاره فيها عشان صحابك يضيفوك بسهولة — وفيها زرار "بعدين" لو مش فاضي.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🎧", t: "سِنّي Wrapped",
+          steps: ["افتح تاب يومي ودوس على كارت سِنّي Wrapped اللي فوق: هتتفتحلك سلايدات بتلخص سنتك في المذاكرة بأرقامك الحقيقية. دوس على طرف الشاشة (أو اسحب) عشان تتنقل بين السلايدات، والنقط اللي تحت بتوديك لأي سلايد على طول."],
+          why: "تشوف حصاد سنتك في ثواني: أكتر موادك، دقايقك، شخصيتك في المذاكرة وأقرب امتحان.",
+          fix: "لو السلايدات فاضية، معناه إن مفيش مذاكرة متسجلة كفاية: سجّل جلساتك من وضع التركيز وخلّص تاسكاتك وهتتملى لوحدها." },
         { i: "🧠", t: "التحليل الذكي",
           steps: ["افتح البروفايل ودوس على بطاقة \"تتبع الأداء\" اللي فوق: هتلاقي التحليل الذكي بيقولك تركز على إيه النهارده، المواد اللي محتاجة تلحقها مع نسبة إنجازك فيها، توقع جاهزيتك قبل كل امتحان بالسرعة الحالية، أفضل وقت بتركز فيه من جلساتك الحقيقية، توزيع وقتك بين المواد، وتقرير أسبوعك مقارنة باللي فات. وتحته لوحة تقدمك كلها: الجاهزية والستريك وخريطة المذاكرة ودقايق كل مادة. كل رقم محسوب من مذاكرتك المتسجلة بس."],
           why: "تعرف واقف فين بالظبط وإيه أهم حاجة تبدأ بيها، من غير حسابات من دماغك.",
@@ -7499,14 +7578,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: Senny Wrapped 🎧 your 2026 year in studying as Spotify-Wrapped-style slides with your real numbers: top subjects, minutes studied, next-exam countdown, your study persona, and your study status. Open it from the card at the top of My Day.',
         'New: Senny Winter ❄️ a new theme with snow falling on your screen and snow piling up on every card, button and the bottom bar, plus two winter characters in the store: Frost Tooth (500 stars) and the animated Snowman (1000 stars). Unlock them with your stars.',
         'New: the Performance tracking page 📈 from your profile: one dashboard with smart analysis, readiness, streak, your study heatmap, and per-subject minutes - instead of being scattered in the profile.',
-        'New: on sign-in, or on your next app open if you never picked a username, a small screen asks you to choose one so friends can add you easily - with a "Later" button if you are busy.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🎧", t: "Senny Wrapped",
+          steps: ["Open My Day and tap the Senny Wrapped card at the top: slides open with your real study numbers. Tap the screen edges (or swipe) to move between slides, and the dots at the bottom jump to any slide."],
+          why: "You see your year at a glance: top subjects, minutes, persona and next exam.",
+          fix: "If slides look empty, not enough study is logged yet: log focus sessions and finish tasks and they fill in by themselves." },
         { i: "🧠", t: "Smart analysis",
           steps: ["Open your profile and tap the \"Performance\" card at the top: smart analysis tells you what to focus on today, subjects to catch up on with your completion in each, a readiness forecast before each exam at your current pace, your best focus time from your real sessions, your time split across subjects, and your weekly report compared to last week. Under it sits your whole progress board: readiness, streak, the study heatmap, and per-subject minutes. Every number is computed from your logged study only."],
           why: "You know exactly where you stand and what matters most, without doing math yourself.",
@@ -7853,6 +7936,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     let h = `<div class="hero"><div class="grow"><b class="hero-title">${esc(greet)}</b>` +
       (motiv ? `<div><span class="motiv">${esc(motiv)}</span></div>` : '') +
       `<div class="muted" style="margin-top:6px">${esc(L().myDaySub)}</div></div>${(window.starChip40 ? window.starChip40() : '')}</div>`;
+    h += wrappedCard53(); // v53
     h += newsCardHtml(); // v27
     if (!state.subjects.length) {
       h += `<div class="card empty"><div class="big">🦷</div><p>${esc(L().noPlan)}</p></div>`;
@@ -9434,6 +9518,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <button class="btn ghost grow" data-act="roomNo">${esc(L().roomNo)}</button></div></div></div>`;
     }
     if (guideOpen) return guideHtml();
+    if (wrappedOpen53) return wrappedHtml53();
     if (planSheet) return planSheetHtml();
     if (outAsk) {
       const anon = !(session && session.email);
@@ -10186,6 +10271,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'tourEnd') { tourClose(); return render(); }
     if (a === 'guideOpen') { guideOpen = true; guideTopic = null; return render(); }
     if (a === 'guideClose') { guideOpen = false; return render(); }
+    if (a === 'wrappedOpen') { wrappedOpen53 = true; wrappedIdx53 = 0; return render(); }
+    if (a === 'wrappedClose') { wrappedOpen53 = false; return render(); }
+    if (a === 'wrappedNext') { wrappedIdx53++; return render(); }
+    if (a === 'wrappedPrev') { wrappedIdx53--; return render(); }
+    if (a === 'wrappedDot') { wrappedIdx53 = parseInt(t.dataset.i || '0', 10) || 0; return render(); }
     if (a === 'guideTopic') {
       const gi = +t.dataset.i;
       const sh0 = document.querySelector('.guidesheet'), top0 = sh0 ? sh0.scrollTop : 0;
@@ -10256,6 +10346,143 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   window.addEventListener('pageshow', () => { try { rollDay(); } catch (e) { /* ignore */ } }); // v35
 
   window.__planner = { get focusRun() { return focusRun; }, fr, todayStr, weekKey: Scheduler.weekKey, cairoToday: Scheduler.cairoToday, boardWeekKey: Scheduler.boardWeekKey, weekScore: (d) => Scheduler.weekScore(state, d || todayStr()), roomAcked, frPayload, mascotShow, mascotLeave, mascotTick, mascotFreq, setMascotFreq, mascotBlock, get mascotEl() { return mascotEl; }, set mascotLast(v) { mascotLast = v; }, get mascotLast() { return mascotLast; }, endTour: () => { tourClose(); render(); }, get state() { return state; }, loadCur, render, tick, loadCloud, pushCloud, save, get focusRun() { return focusRun; }, get session() { return session; }, batchIdle: () => batchPromise || Promise.resolve(), lbDemo: (rows) => { lbRows = rows; lbError = ''; const el = $('lbList'); if (el) el.innerHTML = lbListHtml(); } };
+
+  /* ---------------- v53: Senny Wrapped (in-app year recap) ---------------- */
+  let wrappedOpen53 = false, wrappedIdx53 = 0;
+  const WRAP53 = {
+    ar: {
+      cardT: 'سِنّي Wrapped 🎧', cardS: 'سنتك في المذاكرة · 2026', open: 'اتفرج',
+      pill: 'WRAPPED 2026',
+      s1t: ['سنتك', 'في المذاكرة،', 'في كروت.'], s1s: 'اسحب واتفرج ◂',
+      s2k: 'توب المواد 🎧', s2cap: (n) => n + ' كسبان. تاني.',
+      s3k: 'دقايق المذاكرة', s3s: (x) => 'يعني حوالي ' + x + ' يوم ورا بعض.', s3j: 'من غير نوم. من غير ضهر.',
+      s4k: 'عمري الامتحاني', s4s: (n) => 'يوم على ' + n + '.', s4j: 'لسه تايه في الهستولوجي كإنها أول يوم.',
+      s4none: ['مفيش امتحانات', 'في الطريق'], s4nonej: 'اتمتع بيها وهي لسه مستمرة 🏖',
+      s5k: 'شخصيتك في المذاكرة',
+      s5night: ['عالم', 'نص الليل'], s5nights: 'بيفتح سلايدات المحاضرات الساعة 11 بالليل بالظبط',
+      s5morn: ['فارس', 'الصبحية'], s5morns: 'بيبدأ المحاضرات مع أول قهوة',
+      s6k: 'حالة المذاكرة', s6t: ['علاقة', 'معقدة'], s6s: (n) => 'أنا و ' + n + ' في علاقة مش مفهومة.',
+      s6ok: ['علاقة', 'صحية 💚'], s6oks: 'أنا والمذاكرة تمام',
+      s6j: (b) => 'أطول ستريك: ' + b + ' يوم 🔥',
+      s7t: 'إيه السنة دي 😮‍💨', s7s: 'يلا بينا نرجع للمذاكرة.', s7c: 'يلا نذاكر 💪',
+      nodata: 'لسه مفيش مذاكرة متسجلة السنة دي. ابدأ دلوقتي وارجع هنا ❤️',
+      close: 'قفل', hr: 'س'
+    },
+    en: {
+      cardT: 'Senny Wrapped 🎧', cardS: 'Your year in studying · 2026', open: 'Watch',
+      pill: 'WRAPPED 2026',
+      s1t: ['Your year', 'in studying,', 'in cards.'], s1s: 'swipe through yours ▸',
+      s2k: 'MY TOP GENRES 🎧', s2cap: (n) => n + ' wins. Again.',
+      s3k: 'MINUTES STUDIED', s3s: (x) => "That's " + x + ' days straight.', s3j: 'No sleep. No back.',
+      s4k: 'MY EXAM AGE', s4s: (n) => 'days until ' + n + '.', s4j: "Still lost in histology like it's day one.",
+      s4none: ['No exams', 'on the horizon'], s4nonej: 'Enjoy it while it lasts 🏖',
+      s5k: 'MY STUDY PERSONA',
+      s5night: ['The Midnight', 'Scholar'], s5nights: 'opens the lecture slides at 11 PM sharp',
+      s5morn: ['The Dawn', 'Grinder'], s5morns: 'starts the lectures with the first coffee',
+      s6k: 'MY STUDY STATUS', s6t: ["It's", 'Complicated'], s6s: (n) => n + ' and I are in a situationship.',
+      s6ok: ['In a Healthy', 'Relationship 💚'], s6oks: 'me and studying are good',
+      s6j: (b) => 'Longest streak: ' + b + ' days 🔥',
+      s7t: 'Whew, what a year.', s7s: 'Now get back to studying.', s7c: 'BACK TO STUDYING',
+      nodata: 'No study logged yet this year. Start now and come back ❤️',
+      close: 'Close', hr: 'h'
+    }
+  };
+  const W53 = () => WRAP53[state.lang === 'en' ? 'en' : 'ar'];
+  // Read-only recap from existing local data (focusLog + done tasks, same math as the dashboard).
+  function wrappedData53() {
+    const today = todayStr();
+    const minBySubj = {}; let totalMin = 0; let night = 0, morn = 0;
+    (state.focusLog || []).forEach((f) => {
+      if (!f || !f.date) return;
+      const m = f.minutes || 0; totalMin += m;
+      if (f.subjectId) minBySubj[f.subjectId] = (minBySubj[f.subjectId] || 0) + m;
+      if (f.at) { const h = new Date(f.at).getHours(); if (h >= 21 || h < 5) night++; else if (h >= 5 && h < 12) morn++; }
+    });
+    state.subjects.forEach((s2) => s2.tasks.forEach((t) => {
+      if (t.done && t.doneAt) { const m = Math.round(((t.studyH || 0) + (t.solveH || 0) + (t.workH || 0)) * 60); totalMin += m; minBySubj[s2.id] = (minBySubj[s2.id] || 0) + m; }
+    }));
+    const nameOf = (id) => { const x = state.subjects.find((y) => y.id === id); return x ? x.name : ''; };
+    const top = Object.keys(minBySubj).map((id) => ({ name: nameOf(id), m: minBySubj[id] })).filter((x) => x.name && x.m > 0).sort((a, b) => b.m - a.m).slice(0, 5);
+    let statusS = null;
+    state.subjects.forEach((s2) => { if (!s2.tasks.length) return; const pct = s2.tasks.filter((t) => t.done).length / s2.tasks.length; if (!statusS || pct < statusS.pct) statusS = { name: s2.name, pct }; });
+    const nx = Scheduler.nextExam(state, today);
+    const examDays = nx ? Scheduler.diffDays(today, nx.date) : null;
+    const sk = streakCalc(today);
+    const daysEquiv = Math.round((totalMin / 60 / 24) * 10) / 10;
+    const persona = night > 0 && night >= morn ? 'night' : 'morning';
+    return { totalMin, top, statusS, nx, examDays, sk, daysEquiv, persona };
+  }
+  function wrappedSlides53(d) {
+    const W = W53();
+    const fmt = (n) => Math.round(n).toLocaleString('en-US');
+    const hours = (m) => (Math.round(m / 60)).toLocaleString('en-US') + W.hr;
+    const big = (t) => `<div class="w53big">${esc(t)}</div>`;
+    const bt = (lines) => lines.map((x) => `<div class="w53bt">${esc(x)}</div>`).join('');
+    const sl = [];
+    // 1: cover
+    sl.push({ p: 0, cover: true, html: `<div class="w53cover"><div class="w53clogo">${BRAND_SVG()}</div><div class="w53ct">${W.s1t.map(esc).join('<br>')}</div><div class="w53cs">${esc(W.s1s)}</div></div>` });
+    if (!d.totalMin && !d.top.length) {
+      sl.push({ p: 6, html: `<div class="w53center">${bt([W.nodata])}</div>` });
+      return sl;
+    }
+    // 2: top subjects
+    if (d.top.length) {
+      const max = d.top[0].m;
+      sl.push({ p: 1, kick: W.s2k, html: `<div class="w53rows">` + d.top.map((x, i) =>
+        `<div class="w53row"><div class="r1"><span class="rn">${i + 1}. ${esc(x.name)}</span><span class="rv">${hours(x.m)}</span></div><div class="w53bar"><i style="width:${Math.max(6, Math.round(x.m / max * 100))}%;opacity:${(1 - i * 0.13).toFixed(2)}"></i></div></div>`
+      ).join('') + `<div class="w53cap">${esc(W.s2cap(d.top[0].name))}</div></div>` });
+    }
+    // 3: minutes
+    sl.push({ p: 2, kick: W.s3k, html: `<div class="w53center">${big(fmt(d.totalMin))}<div class="w53bsub">${esc(W.s3s(d.daysEquiv))}</div><div class="w53bjoke">${esc(W.s3j)}</div></div>` });
+    // 4: exam age
+    if (d.examDays != null) sl.push({ p: 3, kick: W.s4k, html: `<div class="w53center">${big(String(d.examDays))}<div class="w53bsub">${esc(W.s4s(d.nx.name))}</div><div class="w53bjoke">${esc(W.s4j)}</div></div>` });
+    else sl.push({ p: 3, kick: W.s4k, html: `<div class="w53center">${bt(W.s4none)}<div class="w53bjoke">${esc(W.s4nonej)}</div></div>` });
+    // 5: persona
+    const pl = d.persona === 'night' ? W.s5night : W.s5morn, ps = d.persona === 'night' ? W.s5nights : W.s5morns;
+    sl.push({ p: 4, kick: W.s5k, html: `<div class="w53center">${bt(pl)}<div class="w53bjoke">${esc(ps)}</div></div>` });
+    // 6: status
+    const complicated = d.statusS && d.statusS.pct < 1;
+    sl.push({ p: 5, kick: W.s6k, html: `<div class="w53center">${bt(complicated ? W.s6t : W.s6ok)}<div class="w53bjoke">${esc(complicated ? W.s6s(d.statusS.name) : W.s6oks)}</div><div class="w53bjoke">${esc(W.s6j(d.sk.best))}</div></div>` });
+    // 7: closing
+    sl.push({ p: 6, html: `<div class="w53center"><div class="w53cl1">${esc(W.s7t)}</div><div class="w53bjoke">${esc(W.s7s)}</div><button type="button" class="w53cta" data-act="wrappedClose">${esc(W.s7c)}</button></div>` });
+    return sl;
+  }
+  function wrappedHtml53() {
+    const W = W53();
+    const sl = wrappedSlides53(wrappedData53());
+    if (wrappedIdx53 >= sl.length) wrappedIdx53 = sl.length - 1;
+    if (wrappedIdx53 < 0) wrappedIdx53 = 0;
+    const cur = sl[wrappedIdx53];
+    const dots = sl.map((_, i) => `<button type="button" class="w53dot${i === wrappedIdx53 ? ' on' : ''}" data-act="wrappedDot" data-i="${i}" aria-label="${i + 1}"></button>`).join('');
+    const hdr = cur.cover ? '' : `<div class="w53hdr"><div class="w53wm">سِنّي</div><div class="w53pill">${esc(W.pill)}</div></div>`;
+    const kick = cur.kick ? `<div class="w53kick2">${esc(cur.kick)}</div>` : '';
+    return `<div class="w53ovl"><div class="w53card p${cur.p}">
+      <div class="w53blob b1"></div><div class="w53blob b2"></div><div class="w53blob b3"></div>
+      <div class="w53ink"></div><div class="w53grain"></div>
+      <span class="w53sp sp1">✦</span><span class="w53sp sp2">✦</span><span class="w53sp sp3">✦</span><span class="w53sp sp4">✦</span><span class="w53sp sp5">✦</span>
+      <button type="button" class="w53x" data-act="wrappedClose" aria-label="${esc(W.close)}">✕</button>
+      ${hdr}${kick}${cur.html}
+      <div class="w53foot"><span class="w53ftooth">${BRAND_SVG()}</span><span class="w53fdots">${dots}</span><span class="w53fpg">${wrappedIdx53 + 1} / ${sl.length}</span></div>
+      <div class="w53tap prev" data-act="wrappedPrev"></div><div class="w53tap next" data-act="wrappedNext"></div>
+    </div></div>`;
+  }
+  function wrappedCard53() {
+    if (sharedData || !state.profile.onboarded) return '';
+    const W = W53();
+    return `<div class="card w53promo" data-act="wrappedOpen"><div class="grow"><b>${esc(W.cardT)}</b><div class="muted sml">${esc(W.cardS)}</div></div><span class="w53go">${esc(W.open)}</span></div>`;
+  }
+  // swipe between slides (stories-style), direction follows the app language
+  let w53tx = null;
+  document.addEventListener('touchstart', (e) => { if (wrappedOpen53 && e.touches.length === 1) w53tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!wrappedOpen53 || w53tx == null) return;
+    const dx = e.changedTouches[0].clientX - w53tx; w53tx = null;
+    if (Math.abs(dx) < 48) return;
+    const fwd = state.lang === 'ar' ? dx > 0 : dx < 0;
+    wrappedIdx53 += fwd ? 1 : -1; render();
+  }, { passive: true });
+  window.__v53 = { wrappedData53, wrappedSlides53 };
+
   render();
   showSplash();
   attLoadMeta();
