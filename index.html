@@ -4583,6 +4583,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       anonAccTitle: 'حساب مؤقت على الجهاز ده بس',
       anonAccSub: 'الحساب ده اتعمل لوحده عشان نقطك تظهر على لوحة الشطار، وهو مربوط بالمتصفح ده بس. عشان تفتح نفس بياناتك من جهاز تاني، اربطه بإيميل.',
       linkBtn: 'اربطه بإيميل عشان تتزامن',
+      adminBtn: '🛠 لوحة المتابعة',
+      adminTitle: 'آخر ظهور للحسابات',
+      adminSub: 'الصفحة دي ليك إنت بس: إيميل كل حساب وآخر مرة فتح فيها التطبيق. التحديث بيتم أول ما صاحب الحساب يفتح.',
+      adminEmpty: 'لسه مفيش ظهور متسجل.',
+      adminRefresh: 'تحديث',
+      adminGuest: '(حساب ضيف)',
+      adminCols: 'الحساب ← آخر ظهور',
       linkTitle: 'اربط حسابك بإيميل',
       linkSub: 'الإيميل والباسورد بيتعملوا حساب واحد ليك، وتقدر تدخل بيه من أي جهاز. اللي على الجهاز ده هيفضل زي ما هو.',
       linkDo: 'اربط الحساب',
@@ -5155,6 +5162,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       anonAccTitle: 'Temporary account on this device only',
       anonAccSub: 'This account was created automatically so your points show on the leaderboard, and it lives in this browser only. Link it to an email to open the same data on another device.',
       linkBtn: 'Link it to an email to sync',
+      adminBtn: '🛠 Activity board',
+      adminTitle: 'Account last-seen',
+      adminSub: 'This page is for you only: each account email and the last time it opened the app. It updates as soon as its owner opens.',
+      adminEmpty: 'No sign-ins recorded yet.',
+      adminRefresh: 'Refresh',
+      adminGuest: '(guest account)',
+      adminCols: 'Account → last seen',
       linkTitle: 'Link your account to an email',
       linkSub: 'The email and password become one account you can sign in with anywhere. What is on this device stays as it is.',
       linkDo: 'Link the account',
@@ -5906,8 +5920,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         const snap = await tx.get(ref);
         const cur = snap.exists ? (snap.data() || {}) : null;
         const same = !!(cur && cur.week === wk);
-        const dStudy = Math.max(0, ws.study - (same ? (Number(cur.seenStudy) || 0) : 0));
-        const dTask = Math.max(0, ws.taskPts - (same ? (Number(cur.seenTask) || 0) : 0));
+        // v55: a brand-new entry starts from zero - the first push only records the baseline,
+        // so a new challenge never inherits progress made before it began. Existing entries
+        // (cur != null) keep their stored score and deltas exactly as before: nothing is wiped.
+        const dStudy = !cur ? 0 : Math.max(0, ws.study - (same ? (Number(cur.seenStudy) || 0) : 0));
+        const dTask = !cur ? 0 : Math.max(0, ws.taskPts - (same ? (Number(cur.seenTask) || 0) : 0));
         const add = chDoc.type === 'task' ? dTask : dStudy;
         const row = {
           name: frFirst(), avatar: (avatarById(state.profile.avatar) || {}).id || 'av01',
@@ -6543,7 +6560,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         if (session) {
           await loadCloud();
           attachCloud();
-          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull(); GB40.pull(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
+          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull(); GB40.pull(); presencePing55(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
           // v32: always
           // v36: a stored challenge is checked at start; a stale one is dropped
           try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
@@ -7511,7 +7528,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "عشان تعرف نقطك جاية منين.",
           fix: "نقط مهمة مش بتزيد؟ غالبًا اتحسبت قبل كده." },
         { i: "⚑", t: "يلا نتحدى (تحديات النقط)",
-          steps: ["من تاب الأصدقاء دوس \"ابدأ التحدي\": اختار نوع النقط والهدف وصحابك، أو ابعت الكود لأي حد. أول واحد يوصل للهدف يكسب."],
+          steps: ["من تاب الأصدقاء دوس \"ابدأ التحدي\": اختار نوع النقط والهدف وصحابك، أو ابعت الكود لأي حد. أول واحد يوصل للهدف يكسب.", "التحدي الجديد بيبدأ من صفر: أي نقطة قبل بدايته مش بتحسب."],
           why: "هدف واضح وصحابك بيذاكروا معاك.",
           fix: "التحديات محتاجة نت." },
         { i: "🦷", t: "الأفتار الصغير والأفتارات",
@@ -7678,7 +7695,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "So you know where your points come from.",
           fix: "Task points not rising? That task was probably counted before." },
         { i: "⚑", t: "Let's Challenge (point duels)",
-          steps: ["In the Friends tab tap \"Start a challenge\": pick the point type, the target and your friends, or share the code with anyone. First to the target wins."],
+          steps: ["In the Friends tab tap \"Start a challenge\": pick the point type, the target and your friends, or share the code with anyone. First to the target wins.", "A new challenge starts from zero: points earned before it began do not count."],
           why: "A clear goal and friends studying with you.",
           fix: "Challenges need internet." },
         { i: "🦷", t: "The little mascot and avatars",
@@ -8397,6 +8414,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       h += profileThemesHtml();
     }
     h += `<div class="card"><b>${esc(L().accountSec)}</b>`;
+    if (isAdmin55()) h += `<div class="row" style="margin-top:8px"><button class="btn ghost grow" data-act="adminOpen">${esc(L().adminBtn)}</button></div>`;
     if (!cloudEnabled()) h += `<p class="muted" style="margin:8px 0 0">${esc(L().localMode)}</p><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button>`;
     else if (session && !session.email) h += `<div style="margin-top:8px"><b>${esc(L().anonAccTitle)}</b>
       <div class="muted" style="margin-top:4px">${esc(L().anonAccSub)}</div>
@@ -9551,6 +9569,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="linkDo">${esc(L().linkDo)}</button>
       <button class="btn ghost" data-act="linkClose">${esc(L().closeBtn)}</button></div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="authGoogle" style="background:#fff;color:#1f2937;border:1px solid #dadce0">${GOOGLE_G54} ${esc(L().googleBtn)}</button></div></div></div>`;
+    if (adminOpen55 && isAdmin55()) return adminHtml55();
     if (tourStep != null) return tourHtml();
     if (unPrompt && session && !fr.username) return unPromptHtml(); // v50
     if (fabOpen) {
@@ -10102,6 +10121,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'linkOpen') { linkOpen = true; return render(); }
     if (a === 'linkClose') { linkOpen = false; return render(); }
     if (a === 'linkDo') { doLink(); return; }
+    if (a === 'adminOpen') { adminOpen55 = true; adminRows55 = null; adminFetch55(); return; }
+      if (a === 'adminClose') { adminOpen55 = false; return render(); }
+      if (a === 'adminRefresh') { adminFetch55(); return; }
     if (a === 'logout') { outAsk = true; return render(); }
     if (a === 'outNo') { outAsk = false; outGuest = false; return render(); }
     if (a === 'verifyOut') { outGuest = false; outAsk = true; return render(); }
@@ -10642,6 +10664,49 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   window.__v54 = { doGoogle54, drawWrappedImage54, shareWrapped54, wrappedKinds53 };
   window.__v53 = { wrappedData53, wrappedSlides53 };
 
+
+  // ===== v55: last-seen presence + hidden admin page (Ahmed only) =====
+  // Allowlist is filled with Ahmed's own app email before packaging.
+  const ADMIN55 = ['adsadek9@gmail.com'];
+  const isAdmin55 = () => !!(session && session.email && ADMIN55.indexOf(String(session.email).toLowerCase()) >= 0);
+  let adminOpen55 = false, adminRows55 = null, adminBusy55 = false;
+  // One timestamp per app open, written to the user's own presence record. Nothing else is collected.
+  function presencePing55() {
+    if (!session || !fbDb || !session.email) return;  // v55: signed-in email accounts only, no guests
+    try {
+      fbDb.collection('presence').doc(session.uid).set({
+        email: session.email || '', lastSeenAt: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v55'
+      }, { merge: true }).catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+  async function adminFetch55() {
+    if (!isAdmin55() || !fbDb) return;
+    adminBusy55 = true; render();
+    try {
+      const q = await fbDb.collection('presence').orderBy('lastSeenAt', 'desc').limit(100).get();
+      adminRows55 = q.docs.map((d) => d.data() || {});
+    } catch (e) { adminRows55 = []; }
+    adminBusy55 = false; render();
+  }
+  function adminTime55(t) {
+    let ms = 0;
+    if (typeof t === 'number') ms = t;
+    else if (t && typeof t.toMillis === 'function') ms = t.toMillis();
+    else if (t && typeof t.seconds === 'number') ms = t.seconds * 1000;
+    if (!ms) return '—';
+    return new Date(ms).toLocaleString(state.lang === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  function adminHtml55() {
+    const rows = adminRows55 || [];
+    return `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().adminTitle)}</b>
+      <p class="muted" style="margin-top:4px">${esc(L().adminSub)}</p>
+      <div class="row" style="margin:8px 0 2px"><b class="sml grow">${esc(L().adminCols)}</b><button class="btn ghost sml" data-act="adminRefresh">${esc(L().adminRefresh)}</button></div>
+      ${rows.length ? rows.map((r) => `<div class="row" style="margin-top:6px;align-items:center"><span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b dir="ltr">${esc(r.email || L().adminGuest)}</b></span><span class="muted sml">${esc(adminTime55(r.lastSeenAt))}</span></div>`).join('')
+        : `<div class="muted" style="margin-top:8px">${esc(L().adminEmpty)}</div>`}
+      <div class="row" style="margin-top:12px"><button class="btn grow" data-act="adminClose">${esc(L().closeBtn)}</button></div></div></div>`;
+  }
+  window.__v55 = { presencePing55, isAdmin55, adminFetch55, adminTime55, ADMIN55, pushChScore, fetchCh };
+  // ===== end v55 =====
   render();
   showSplash();
   attLoadMeta();
