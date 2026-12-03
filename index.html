@@ -1525,6 +1525,7 @@ html[data-th="winter"] #todayLbl{box-shadow:0 0 0 1px rgba(186,230,253,.35), ins
 html[data-th="winter"] input,html[data-th="winter"] select,html[data-th="winter"] textarea{border-color:rgba(186,230,253,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 html[data-th="winter"] .wkcell,html[data-th="winter"] .chip,html[data-th="winter"] .daysqbtn{border-color:rgba(186,230,253,.3)}
 html[data-th="winter"] .motiv{border-inline-start-color:rgba(186,230,253,.4)}
+.onlinechip56{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
 
 /* v53: Senny Wrapped (in-app year recap, gradient design) */
 .w53ovl { position: fixed; inset: 0; z-index: 130; background: rgba(2, 3, 6, 0.94); display: flex; }
@@ -4619,13 +4620,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       anonAccTitle: 'حساب مؤقت على الجهاز ده بس',
       anonAccSub: 'الحساب ده اتعمل لوحده عشان نقطك تظهر على لوحة الشطار، وهو مربوط بالمتصفح ده بس. عشان تفتح نفس بياناتك من جهاز تاني، اربطه بإيميل.',
       linkBtn: 'اربطه بإيميل عشان تتزامن',
-      adminBtn: '🛠 لوحة المتابعة',
-      adminTitle: 'آخر ظهور للحسابات',
-      adminSub: 'الصفحة دي ليك إنت بس: إيميل كل حساب وآخر مرة فتح فيها التطبيق. التحديث بيتم أول ما صاحب الحساب يفتح.',
-      adminEmpty: 'لسه مفيش ظهور متسجل.',
-      adminRefresh: 'تحديث',
-      adminGuest: '(حساب ضيف)',
-      adminCols: 'الحساب ← آخر ظهور',
+      onlineNow: 'أونلاين دلوقتي',
+      onlineNowSub: 'عدد تقريبي للطلبة اللي فاتحين التطبيق في آخر 25 دقيقة. الرقم ده بس اللي بيتسجل، مفيش إيميلات ولا أسماء، والعداد بيتحدث كل شوية مش لحظي عشان يوفر في باقة Firebase المجانية.',
       boardBtn: '🖊 بورد', boardTitle: 'بورد المحاضرة',
       boardPen: 'قلم', boardHi: 'تحديد', boardEraserBrush: 'مساحة فرشة', boardEraserStroke: 'مسح خط كامل', boardPan: 'تحريك', boardUndo: 'تراجع',
       boardColors: 'اللون', boardSize: 'السماكة', boardBgLbl: 'الخلفية',
@@ -4685,7 +4681,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       vfOutWarn: 'هتسجل خروج من الحساب ده؟ هيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول تاني.',
       vfGuestWarn: 'هتكمّل كضيف؟ هتخرج من حسابك وهيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). الضيف شغال على الموبايل بس: من غير مزامنة ومن غير أصدقاء. بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول.',
       privacyTitle: 'الخصوصية', privacyLink: 'الخصوصية', closeBtn: 'تمام',
-      privacy: [["المعلومات اللي بنجمعها", "• الإيميل (لو عملت حساب). الباسورد بيتحفظ عند Firebase مشفّر، ومحدش بيشوفه، ولا حتى صاحب التطبيق.\n• بيانات المذاكرة: موادك، مهامك، جدولك، مواعيد نومك وشغلك، تقدمك، اسمك الأول والأفتار لو كتبتهم.\n• اللوحة والأصدقاء (لو استخدمتهم): النقط، اسم ظاهر (أو \"مجهول\")، اسم مستخدم وكود الصداقة، ودقايق المذاكرة اللي اخترت تشاركها.\n• الملفات اللي بترفعها في المواد بتفضل على موبايلك بس."], ["ليه", "عشان التطبيق يشتغل: نحفظ تقدمك ونفتحه على أكتر من جهاز، ونعمل اللوحة والأصدقاء والتحديات."], ["مين يقدر يشوف", "• بيانات مذاكرتك الشخصية: انت بس (على حسابك).\n• اللوحة: الكل يشوف الأفتار والنقط، والاسم بس لو فعّلت إظهاره.\n• الأصدقاء: اللي قبلتهم يشوفوا اللي اخترت تشاركه.\n• صاحب التطبيق عنده صلاحية دخول كونسول Firebase، فتقنيًا يقدر يشوف المخزّن. الخدمة بتشتغل على Google Firebase."], ["تحذف بياناتك إزاي", "من الملف الشخصي اضغط \"امسح حسابي\": بنمسح حسابك وبياناتك الشخصية والصداقات واسمك من اللوحة، وبنمسح اللي على موبايلك. لو في حاجة عايز تسأل عنها استخدم زرار الاقتراحات والمشاكل في التطبيق."]],
+      privacy: [["المعلومات اللي بنجمعها", "• الإيميل (لو عملت حساب). الباسورد بيتحفظ عند Firebase مشفّر، ومحدش بيشوفه، ولا حتى صاحب التطبيق.\n• بيانات المذاكرة: موادك، مهامك، جدولك، مواعيد نومك وشغلك، تقدمك، اسمك الأول والأفتار لو كتبتهم.\n• اللوحة والأصدقاء (لو استخدمتهم): النقط، اسم ظاهر (أو \"مجهول\")، اسم مستخدم وكود الصداقة، ودقايق المذاكرة اللي اخترت تشاركها.\n• عداد الأونلاين 🟢: وقت آخر مرة فتحت فيها التطبيق بس، من غير إيميل ولا اسم، عشان يظهر للكل عدد مين فاتح دلوقتي.\n• الملفات اللي بترفعها في المواد بتفضل على موبايلك بس."], ["ليه", "عشان التطبيق يشتغل: نحفظ تقدمك ونفتحه على أكتر من جهاز، ونعمل اللوحة والأصدقاء والتحديات."], ["مين يقدر يشوف", "• عداد الأونلاين: الكل يشوف الرقم بس، محدش يقدر يعرف مين بالظبط.\n• بيانات مذاكرتك الشخصية: انت بس (على حسابك).\n• اللوحة: الكل يشوف الأفتار والنقط، والاسم بس لو فعّلت إظهاره.\n• الأصدقاء: اللي قبلتهم يشوفوا اللي اخترت تشاركه.\n• صاحب التطبيق عنده صلاحية دخول كونسول Firebase، فتقنيًا يقدر يشوف المخزّن. الخدمة بتشتغل على Google Firebase."], ["تحذف بياناتك إزاي", "من الملف الشخصي اضغط \"امسح حسابي\": بنمسح حسابك وبياناتك الشخصية والصداقات واسمك من اللوحة وسجل ظهورك في عداد الأونلاين، وبنمسح اللي على موبايلك. لو في حاجة عايز تسأل عنها استخدم زرار الاقتراحات والمشاكل في التطبيق."]],
       passRule: 'الباسورد الجديد لازم 8 حروف أو أرقام على الأقل.', authTabUp: 'أول مرة', authTabIn: 'عندي حساب', pass2Ph: 'تأكيد الباسورد', passMismatch: 'الباسوردين مش متطابقين.',
       wlTitle: 'المذاكرة مش لازم تبقى فوضى', wlSub: 'سِنّي بيرتبلك موادك وجدولك وامتحاناتك في مكان واحد.',
       wlDays: ['السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'],
@@ -5220,13 +5216,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       anonAccTitle: 'Temporary account on this device only',
       anonAccSub: 'This account was created automatically so your points show on the leaderboard, and it lives in this browser only. Link it to an email to open the same data on another device.',
       linkBtn: 'Link it to an email to sync',
-      adminBtn: '🛠 Activity board',
-      adminTitle: 'Account last-seen',
-      adminSub: 'This page is for you only: each account email and the last time it opened the app. It updates as soon as its owner opens.',
-      adminEmpty: 'No sign-ins recorded yet.',
-      adminRefresh: 'Refresh',
-      adminGuest: '(guest account)',
-      adminCols: 'Account → last seen',
+      onlineNow: 'online now',
+      onlineNowSub: 'An approximate count of students who opened the app in the last 25 minutes. Only this count is stored - no emails, no names - and it refreshes every few minutes, not live, to stay inside the free Firebase quota.',
       boardBtn: '🖊 Board', boardTitle: 'Lecture board',
       boardPen: 'Pen', boardHi: 'Highlight', boardEraserBrush: 'Brush eraser', boardEraserStroke: 'Stroke eraser', boardPan: 'Pan', boardUndo: 'Undo',
       boardColors: 'Color', boardSize: 'Thickness', boardBgLbl: 'Background',
@@ -5286,7 +5277,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       vfOutWarn: 'Sign out of this account? This wipes what is on this phone only (anything not yet saved to your account is lost). Your account data on the server is NOT deleted, and comes back when you verify your email and sign in again.',
       vfGuestWarn: 'Continue as a guest? You leave your account and what is on this phone is wiped (anything not yet saved to your account is lost). A guest works on this phone only: no sync and no friends. Your account data on the server is NOT deleted, and comes back when you verify your email and sign in.',
       privacyTitle: 'Privacy', privacyLink: 'Privacy', closeBtn: 'OK',
-      privacy: [["What we collect", "• Your email (if you make an account). The password is stored by Firebase in protected form; nobody can read it, not even the app owner.\n• Study data: your subjects, tasks, schedule, sleep and busy times, progress, and your first name and avatar if you set them.\n• Leaderboard and Friends (if you use them): points, a display name (or \"Anonymous\"), username and friend code, and the study minutes you choose to share.\n• Files you attach to subjects stay on your phone only."], ["Why", "To make the app work: save your progress, open it on more than one device, and run the leaderboard, friends and challenges."], ["Who can see it", "• Your personal study data: only you (on your account).\n• Leaderboard: everyone sees the avatar and points, and the name only if you turned it on.\n• Friends: people you accepted see what you chose to share.\n• The app owner has access to the Firebase console, so technically can see what is stored. The service runs on Google Firebase."], ["How to delete your data", "In your profile tap \"Delete my account\": we delete your account, your personal data, your friendships and your leaderboard name, and we wipe this phone. For questions use the suggestions and problems button in the app."]],
+      privacy: [["What we collect", "• Your email (if you make an account). The password is stored by Firebase in protected form; nobody can read it, not even the app owner.\n• Study data: your subjects, tasks, schedule, sleep and busy times, progress, and your first name and avatar if you set them.\n• Leaderboard and Friends (if you use them): points, a display name (or \"Anonymous\"), username and friend code, and the study minutes you choose to share.\n• The online counter 🟢: only the time you last opened the app, with no email and no name, so everyone can see how many are online.\n• Files you attach to subjects stay on your phone only."], ["Why", "To make the app work: save your progress, open it on more than one device, and run the leaderboard, friends and challenges."], ["Who can see it", "• Online counter: everyone sees only the number; nobody can tell who exactly.\n• Your personal study data: only you (on your account).\n• Leaderboard: everyone sees the avatar and points, and the name only if you turned it on.\n• Friends: people you accepted see what you chose to share.\n• The app owner has access to the Firebase console, so technically can see what is stored. The service runs on Google Firebase."], ["How to delete your data", "In your profile tap \"Delete my account\": we delete your account, your personal data, your friendships, your leaderboard name and your online-presence record, and we wipe this phone. For questions use the suggestions and problems button in the app."]],
       passRule: 'A new password needs at least 8 characters.', authTabUp: 'First time', authTabIn: 'I have an account', pass2Ph: 'Confirm password', passMismatch: 'The two passwords do not match.',
       wlTitle: 'Studying does not have to be chaos', wlSub: 'Senny keeps your subjects, schedule and exams in one place.',
       wlDays: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
@@ -6643,7 +6634,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         if (session) {
           await loadCloud();
           attachCloud();
-          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull(); GB40.pull(); presencePing55(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
+          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull(); GB40.pull(); presenceStart56(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
           // v32: always
           // v36: a stored challenge is checked at start; a stale one is dropped
           try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
@@ -6719,6 +6710,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try { const d = await db.collection('friend_stats').doc(uid).get(); if (d.exists) { const v = d.data() || {}; code = String(v.code || ''); uname = String(v.username || ''); } } catch (e) { /* ignore */ }
     try { if (typeof chCode === 'function' && chCode()) await chLeaveRemote(chCode()); } catch (e) { failed.push({ name: 'challenge', must: false }); }
     await step('challenge_invites', () => db.collection('challenge_invites').doc(uid).delete());
+    await step('presence', () => db.collection('presence').doc(uid).delete());
     let others = [];
     try {
       const fs = await db.collection('friendships').where('members', 'array-contains', uid).limit(200).get();
@@ -7518,6 +7510,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: عداد الأونلاين 🟢 على صفحة يومي: بيوريك كام طالب فاتح التطبيق دلوقتي. الرقم بس اللي بيتسجل، مفيش إيميلات ولا أسماء — ولو مسحت حسابك سجل ظهورك بيتمسح معاه.',
         'جديد في البورد 🖊 قفل الصورة بقى كامل: الصورة المقفولة مش بتتحرك ولا بتتكبر غلط أبد، تقدر تكتب وتحدد وتمسح بالفرشة عليها عادي، والتحريك والتقريب بيشتغلوا من فوقها من غير ما يمسكوها.',
         'جديد في البورد 🖊 مساحة فرشة بتمسح الجزء اللي بتعدي عليه بس (ومساحة الخط الكامل موجودة برضه)، والخلفية بقت 4 أنواع (فاضي، مسطر، نقط، مربعات) مع زر واحد بيبدّل بين الغامق والفاتح.',
         'جديد: بورد المحاضرة 🖊 لكل محاضرة بورد تكتب فيه بالقلم بألوان وتحديد، تحط عليه صور وملفات PDF وتحركها وتكبرها، والخلفية مسطر أو نقط أو مربعات أو فاضي أبيض أو أسود، وكل حاجة بتتحفظ لوحدها على موبايلك. وفيه زر 🖊 جوه جلسة التركيز يفتح البورد من غير ما التايمر يقف. افتحه من زر 🖊 في سطر أي محاضرة.',
@@ -7526,6 +7519,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🟢", t: "عداد الأونلاين",
+          steps: ["على صفحة يومي تحت كارت سِنّي ريكاب هتلاقي شريحة خضرا فيها عدد تقريبي للطلبة اللي فاتحين التطبيق في آخر 25 دقيقة. بتتحدث لوحدها كل شوية (مش لحظي، عشان توفر في باقة Firebase المجانية)، ودوس عليها لو عايز تحدثها فورًا."],
+          why: "تعرف إنك مش لوحدك بتذاكر دلوقتي.",
+          fix: "الرقم بس اللي بيتسجل: مفيش إيميلات ولا أسماء، ومحدش يقدر يعرف مين بالظبط أونلاين. الحسابات اللي من غير تسجيل دخول مش بتتعد ولا بتشوف العداد." },
         { i: "🔵", t: "الدخول بحساب Google",
           steps: ["من شاشة الدخول دوس \"كمّل بحساب Google\" واختار حسابك: دوسة واحدة من غير باسورد ولا إيميل تأكيد. لو عندك حساب قديم بإيميل وباسورد، اختار نفس الإيميل في Google عشان تلاقي داتاك زي ما هي."],
           why: "أسرع طريقة تدخل بيها، وداتاك بتيجي معاك على أي موبايل.",
@@ -7689,6 +7686,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: the online counter 🟢 on your My Day page shows how many students have the app open right now. Only the count is stored - no emails, no names - and deleting your account deletes your presence record with it.',
         'New on the board 🖊 the image lock is now total: a locked image never moves or resizes by accident, you can write, highlight and brush-erase right over it, and pan and zoom pass through without grabbing it.',
         'New on the board 🖊 a brush eraser that erases only what it passes over (the whole-stroke eraser is still there too), and the background is now 4 types (plain, lined, dots, grid) with one button that flips dark and light.',
         'New: the lecture board 🖊 every lecture gets a board you write on with pen colors and a highlighter, drop images and PDF pages on it, move and resize them, with a lined, dotted, grid or plain background in black or white, all auto-saved on your phone. There is also a 🖊 button inside the focus session that opens the board without stopping the timer. Open it from the 🖊 button on any lecture row.',
@@ -7697,6 +7695,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🟢", t: "The online counter",
+          steps: ["On My Day, under the Senny Recap card, a green chip shows an approximate count of students who opened the app in the last 25 minutes. It refreshes every few minutes (not live, to stay inside the free Firebase quota), and you can tap it to refresh now."],
+          why: "So you know you are not studying alone right now.",
+          fix: "Only the count is stored: no emails, no names, and nobody can tell who exactly is online. Guest accounts (no sign-in) are not counted and do not see the chip." },
         { i: "🔵", t: "Sign in with Google",
           steps: ["On the sign-in screen tap \"Continue with Google\" and pick your account: one tap, no password and no verification email. If you already have an email + password account, pick the SAME email in Google so your data stays put."],
           why: "The fastest way in, and your data follows you to any phone.",
@@ -8058,6 +8060,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       (motiv ? `<div><span class="motiv">${esc(motiv)}</span></div>` : '') +
       `<div class="muted" style="margin-top:6px">${esc(L().myDaySub)}</div></div>${(window.starChip40 ? window.starChip40() : '')}</div>`;
     h += wrappedCard53(); // v53
+    { const oc = onlineChip56(); if (oc) h += `<div style="margin:2px 0 8px">${oc}</div>`; } // v56.3
     h += newsCardHtml(); // v27
     if (!state.subjects.length) {
       h += `<div class="card empty"><div class="big">🦷</div><p>${esc(L().noPlan)}</p></div>`;
@@ -8511,7 +8514,6 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       h += profileThemesHtml();
     }
     h += `<div class="card"><b>${esc(L().accountSec)}</b>`;
-    if (isAdmin55()) h += `<div class="row" style="margin-top:8px"><button class="btn ghost grow" data-act="adminOpen">${esc(L().adminBtn)}</button></div>`;
     if (!cloudEnabled()) h += `<p class="muted" style="margin:8px 0 0">${esc(L().localMode)}</p><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button>`;
     else if (session && !session.email) h += `<div style="margin-top:8px"><b>${esc(L().anonAccTitle)}</b>
       <div class="muted" style="margin-top:4px">${esc(L().anonAccSub)}</div>
@@ -9669,7 +9671,6 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="linkDo">${esc(L().linkDo)}</button>
       <button class="btn ghost" data-act="linkClose">${esc(L().closeBtn)}</button></div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="authGoogle" style="background:#fff;color:#1f2937;border:1px solid #dadce0">${GOOGLE_G54} ${esc(L().googleBtn)}</button></div></div></div>`;
-    if (adminOpen55 && isAdmin55()) return adminHtml55();
     if (tourStep != null) return tourHtml();
     if (unPrompt && session && !fr.username) return unPromptHtml(); // v50
     if (fabOpen) {
@@ -10221,9 +10222,6 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'linkOpen') { linkOpen = true; return render(); }
     if (a === 'linkClose') { linkOpen = false; return render(); }
     if (a === 'linkDo') { doLink(); return; }
-    if (a === 'adminOpen') { adminOpen55 = true; adminRows55 = null; adminFetch55(); return; }
-      if (a === 'adminClose') { adminOpen55 = false; return render(); }
-      if (a === 'adminRefresh') { adminFetch55(); return; }
       if (a === 'boardT') { boardOpenUI56(t.dataset.s, t.dataset.l); return; }
       if (a === 'boardFocus') { if (focusRun) boardOpenUI56(focusRun.subjectId, focusRun.taskId); return; }
     if (a === 'logout') { outAsk = true; return render(); }
@@ -10416,6 +10414,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'tourPrev') { tourStep = Math.max(0, tourStep - 1); return render(); }
     if (a === 'tourEnd') { tourClose(); return render(); }
     if (a === 'guideOpen') { guideOpen = true; guideTopic = null; return render(); }
+    if (a === 'onlineRefresh') { presencePing56(); onlineFetch56(); return; }
     if (a === 'guideClose') { guideOpen = false; return render(); }
     if (a === 'wrappedOpen') { wrappedOpen53 = true; wrappedIdx53 = 0; return render(); }
     if (a === 'wrappedClose') { wrappedOpen53 = false; return render(); }
@@ -10778,48 +10777,81 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   window.__v53 = { wrappedData53, wrappedSlides53 };
 
 
-  // ===== v55: last-seen presence + hidden admin page (Ahmed only) =====
-  // Allowlist is filled with Ahmed's own app email before packaging.
-  const ADMIN55 = ['adsadek9@gmail.com'];
-  const isAdmin55 = () => !!(session && session.email && ADMIN55.indexOf(String(session.email).toLowerCase()) >= 0);
-  let adminOpen55 = false, adminRows55 = null, adminBusy55 = false;
-  // One timestamp per app open, written to the user's own presence record. Nothing else is collected.
-  function presencePing55() {
-    if (!session || !fbDb || !session.email) return;  // v55: signed-in email accounts only, no guests
+  // ===== v56.3: aggregate online counter (no emails, no names, no per-user list) =====
+  // Designed for the Firebase Spark (free) daily limits, so it cannot burn the quota:
+  // - each signed-in account writes ONE timestamp to its own presence record on open and
+  //   then only every 10 minutes (not every few seconds). No email, no name, nothing else.
+  // - nobody reads the presence list directly. Everyone reads ONE small counter doc
+  //   (stats/online) that holds just a number and its time.
+  // - the counter is refreshed lazily: the FIRST signed-in user who opens the app after it
+  //   went stale (older than 10 minutes) recounts it once and writes it back. A daily
+  //   recompute budget (RECOMPUTE_CAP56) stops even that if the app ever gets huge, so the
+  //   free quota is never at risk: worst case is capped, and the chip just shows the last
+  //   count with "approximately".
+  // Guests write nothing and see nothing. The record is deleted with the account.
+  const ONLINE_WIN56 = 25 * 60000;     // a ping counts as online for 25 minutes
+  const ONLINE_STALE56 = 10 * 60000;   // counter older than this gets one recompute
+  const PING_EVERY56 = 10 * 60000;     // presence heartbeat while the app is open
+  const RECOMPUTE_CAP56 = 60;          // max recounts per day (60 x up to 301 reads = ~18k, under the 50k/day free read limit)
+  let onlineNow56 = null, onlineT56 = 0;
+  const onlineDay56 = () => new Date().toISOString().slice(0, 10);
+  function presencePing56() {
+    if (!session || !fbDb || !session.email) return;  // signed-in accounts only, no guests
     try {
       fbDb.collection('presence').doc(session.uid).set({
-        email: session.email || '', lastSeenAt: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v55'
-      }, { merge: true }).catch(() => {});
+        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v56.3'
+      }).catch(() => {});  // no merge: a full overwrite wipes the old v55 email field
     } catch (e) { /* ignore */ }
   }
-  async function adminFetch55() {
-    if (!isAdmin55() || !fbDb) return;
-    adminBusy55 = true; render();
+  function presenceDocMs56(d) {
+    const t = d && d.t;
+    if (typeof t === 'number') return t;
+    if (t && typeof t.toMillis === 'function') return t.toMillis();
+    if (t && typeof t.seconds === 'number') return t.seconds * 1000;
+    return 0;
+  }
+  async function onlineRecount56(st) {
+    // one signed-in user does the expensive count, then shares it with everyone
+    const q = await fbDb.collection('presence').orderBy('t', 'desc').limit(301).get();
+    const now = Date.now();
+    const fresh = q.docs.filter((d) => now - presenceDocMs56(d.data()) <= ONLINE_WIN56).length;
+    const n = q.docs.length > 150 ? Math.min(fresh, 150) : fresh; // capped list: never overstate
     try {
-      const q = await fbDb.collection('presence').orderBy('lastSeenAt', 'desc').limit(100).get();
-      adminRows55 = q.docs.map((d) => d.data() || {});
-    } catch (e) { adminRows55 = []; }
-    adminBusy55 = false; render();
+      await fbDb.collection('stats').doc('online').set({
+        n: n, at: window.firebase.firestore.FieldValue.serverTimestamp(),
+        day: onlineDay56(), rc: (st && st.day === onlineDay56() ? (st.rc || 0) : 0) + 1
+      });
+    } catch (e) { /* ignore */ }
+    return n;
   }
-  function adminTime55(t) {
-    let ms = 0;
-    if (typeof t === 'number') ms = t;
-    else if (t && typeof t.toMillis === 'function') ms = t.toMillis();
-    else if (t && typeof t.seconds === 'number') ms = t.seconds * 1000;
-    if (!ms) return '—';
-    return new Date(ms).toLocaleString(state.lang === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  async function onlineFetch56() {
+    if (!session || !fbDb || !session.email) { onlineNow56 = null; return; }
+    try {
+      const d = await fbDb.collection('stats').doc('online').get();   // 1 read for everyone
+      const st = d.exists ? (d.data() || {}) : null;
+      const at = st ? presenceDocMs56({ t: st.at }) : 0;
+      const stale = !at || (Date.now() - at > ONLINE_STALE56);
+      const capped = st && st.day === onlineDay56() && (st.rc || 0) >= RECOMPUTE_CAP56;
+      if (stale && !capped) onlineNow56 = await onlineRecount56(st);
+      else onlineNow56 = st ? (st.n || 0) : null;
+    } catch (e) { /* keep the last count */ }
+    render();
   }
-  function adminHtml55() {
-    const rows = adminRows55 || [];
-    return `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().adminTitle)}</b>
-      <p class="muted" style="margin-top:4px">${esc(L().adminSub)}</p>
-      <div class="row" style="margin:8px 0 2px"><b class="sml grow">${esc(L().adminCols)}</b><button class="btn ghost sml" data-act="adminRefresh">${esc(L().adminRefresh)}</button></div>
-      ${rows.length ? rows.map((r) => `<div class="row" style="margin-top:6px;align-items:center"><span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b dir="ltr">${esc(r.email || L().adminGuest)}</b></span><span class="muted sml">${esc(adminTime55(r.lastSeenAt))}</span></div>`).join('')
-        : `<div class="muted" style="margin-top:8px">${esc(L().adminEmpty)}</div>`}
-      <div class="row" style="margin-top:12px"><button class="btn grow" data-act="adminClose">${esc(L().closeBtn)}</button></div></div></div>`;
+  function onlineTick56() {
+    if (onlineT56) return;
+    onlineT56 = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      presencePing56(); onlineFetch56();
+    }, PING_EVERY56);
   }
-  window.__v55 = { presencePing55, isAdmin55, adminFetch55, adminTime55, ADMIN55, pushChScore, fetchCh };
-  // ===== end v55 =====
+  function presenceStart56() { presencePing56(); onlineFetch56(); onlineTick56(); }
+  function onlineChip56() {
+    if (onlineNow56 == null) return '';
+    return `<span class="onlinechip56" data-act="onlineRefresh" title="${esc(L().onlineNowSub)}">🟢 ${onlineNow56} ${esc(L().onlineNow)}</span>`;
+  }
+  window.__v55 = null; // v56.3: the v55 per-email admin page is gone
+  window.__v563 = { presencePing56, onlineFetch56, onlineTick56, presenceStart56, onlineChip56, onlineRecount56, presenceDocMs56, ONLINE_WIN56, ONLINE_STALE56, PING_EVERY56, RECOMPUTE_CAP56, pushChScore, fetchCh, onlineNow: () => onlineNow56 };
+  // ===== end v56.3 presence =====
   // ===== v56: lecture board (pen canvas + files, on-device) =====
   /* ---- v56.2: Free Board (per subject, mode chosen at creation) ---- */
   let freeSheet56 = null; // { subId }
