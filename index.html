@@ -437,6 +437,79 @@ button.sm { padding: 5px 12px; font-size: 13px; }
 @keyframes wlPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(20,184,166,.45); } 50% { box-shadow: 0 0 0 9px rgba(20,184,166,0); } }
 #wlTidyBtn { animation: wlPulse 2.2s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .wlin > *, .wlfeat .f, #wlTidyBtn, .wlcards .wlcard { animation: none !important; } }
+/* v57.2: landing page redesign */
+.lp { background: var(--bg); }
+.lpin { max-width: 520px; margin: 0 auto; padding: 0 16px 150px; display: flex; flex-direction: column; gap: 14px; }
+.lphero { position: relative; margin: 0 -16px; padding: 22px 20px 6px; text-align: center; overflow: hidden; }
+.lphero::before { content: ''; position: absolute; inset: -30% -20% auto -20%; height: 120%; background: radial-gradient(40% 50% at 25% 30%, rgba(20,184,166,.32), transparent 70%), radial-gradient(38% 45% at 80% 20%, rgba(2,132,199,.28), transparent 70%), radial-gradient(35% 40% at 60% 70%, rgba(167,139,250,.18), transparent 70%); filter: blur(8px); animation: lpAur 9s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes lpAur { from { transform: translate3d(-2%,0,0) scale(1); } to { transform: translate3d(3%,3%,0) scale(1.08); } }
+.lphero > * { position: relative; }
+.lptop { display: flex; justify-content: space-between; align-items: center; }
+.lplang { background: var(--ghost-bg); color: var(--text); border: 1px solid var(--line); border-radius: 20px; padding: 5px 12px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.lppill { display: inline-flex; gap: 6px; align-items: center; background: var(--ghost-bg); border: 1px solid var(--line); border-radius: 20px; padding: 5px 12px; font-size: 11.5px; font-weight: 800; color: var(--primary); margin-top: 12px; }
+.lph1 { font-size: 25px; line-height: 1.3; font-weight: 900; margin: 8px 0 4px; letter-spacing: -.2px; }
+.lph1 { display: block; text-align: center; }
+.lph1 em { display: inline; margin: 0 .2em; font-style: normal; background: linear-gradient(90deg, #2dd4bf, #38bdf8, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lpsub { font-size: 14px; color: var(--muted); margin: 0 auto; max-width: 340px; line-height: 1.7; }
+.lpb { position: relative; height: 310px; border-radius: 20px; overflow: hidden; background: #0b1416; background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1.2px); background-size: 18px 18px; border: 1px solid rgba(45,212,191,.35); box-shadow: 0 22px 50px -22px rgba(13,148,136,.65), 0 0 0 1px rgba(255,255,255,.03) inset; cursor: pointer; direction: ltr; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.lpbar { position: absolute; left: 0; right: 0; top: 0; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.07); font-size: 11px; font-weight: 800; color: #b7cbc8; opacity: 0; transition: opacity .5s; z-index: 4; }
+.lpbar i { width: 8px; height: 8px; border-radius: 50%; background: #f87171; } .lpbar i:nth-child(2) { background: #fbbf24; } .lpbar i:nth-child(3) { background: #4ade80; }
+.lpbar span { margin-inline-start: 6px; direction: auto; }
+.lpb svg.ln { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.lpb svg.ln line { stroke: rgba(94,234,212,.55); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 420; stroke-dashoffset: 420; transition: stroke-dashoffset .6s ease; }
+.lpb svg.ln line.on { stroke-dashoffset: 0; }
+.lpn { position: absolute; transform: translate(-50%,-50%) scale(0); opacity: 0; transition: transform .5s cubic-bezier(.2,1.5,.4,1), opacity .25s; padding: 6px 11px; border-radius: 12px; font-size: 12px; font-weight: 800; white-space: nowrap; z-index: 3; direction: auto; color: #fff; background: #134e4a; border: 1.5px solid #2dd4bf; box-shadow: 0 8px 18px -8px rgba(0,0,0,.7); }
+.lpn.root { background: linear-gradient(135deg,#0d9488,#0284c7); border-color: #99f6e4; font-size: 14px; padding: 9px 15px; box-shadow: 0 0 0 0 rgba(45,212,191,.5), 0 10px 24px -8px rgba(0,0,0,.7); }
+.lpn.on.root { animation: lpGlow 2.4s ease-out infinite; }
+@keyframes lpGlow { 0% { box-shadow: 0 0 0 0 rgba(45,212,191,.5), 0 10px 24px -8px rgba(0,0,0,.7); } 70%,100% { box-shadow: 0 0 0 14px rgba(45,212,191,0), 0 10px 24px -8px rgba(0,0,0,.7); } }
+.lpn.a { background: #3b2a09; border-color: #fbbf24; } .lpn.b { background: #2a1d4d; border-color: #a78bfa; } .lpn.c { background: #0c2d48; border-color: #38bdf8; } .lpn.d { background: #4a1d2b; border-color: #fb7185; }
+.lpn.on { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+.lpn.u { font-size: 11px; padding: 5px 9px; background: #1e293b; border-color: #94a3b8; }
+.lppg { position: absolute; left: 50%; top: 90%; width: 150px; height: 44px; transform: translate(-50%,-30%) rotate(-3deg); opacity: 0; transition: transform .7s cubic-bezier(.2,1.2,.3,1), opacity .4s; background: #f8fafc; border-radius: 6px; box-shadow: 0 12px 24px -10px rgba(0,0,0,.8); z-index: 2; overflow: hidden; }
+.lppg.on { opacity: 1; transform: translate(-50%,-50%) rotate(-2deg); }
+.lppg b { position: absolute; left: 8px; top: 5px; font-size: 9px; color: #475569; direction: ltr; }
+.lppg .tx { position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 2px; background: #cbd5e1; } .lppg .tx.t1 { top: 19px; } .lppg .tx.t2 { top: 27px; right: 40px; } .lppg .tx.t3 { top: 35px; right: 70px; }
+.lppg svg { position: absolute; left: 6px; top: 14px; width: 135px; height: 22px; } .lppg svg path { fill: none; stroke: #f59e0b; stroke-width: 5; stroke-linecap: round; opacity: .6; stroke-dasharray: 150; stroke-dashoffset: 150; transition: stroke-dashoffset .9s ease; } .lppg svg path.on { stroke-dashoffset: 0; }
+.lptr { position: absolute; left: 50%; top: 77%; transform: translate(-50%,-50%) scale(.6); opacity: 0; transition: transform .45s cubic-bezier(.2,1.5,.4,1), opacity .3s; z-index: 5; background: #052e2b; border: 1.5px solid #5eead4; color: #ccfbf1; border-radius: 12px; padding: 6px 11px; font-size: 11.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 10px 22px -8px rgba(0,0,0,.8); direction: ltr; }
+.lptr.on { opacity: 1; transform: translate(-50%,-50%) scale(1); } .lptr span { color: #5eead4; margin-inline-start: 4px; direction: rtl; unicode-bidi: isolate; }
+.lpen { position: absolute; font-size: 20px; z-index: 6; left: 50%; top: 40%; transition: left .7s cubic-bezier(.4,0,.2,1), top .7s cubic-bezier(.4,0,.2,1), opacity .4s; transform: translate(-10%,-90%) rotate(8deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); opacity: 0; pointer-events: none; }
+.lpen.on { opacity: 1; }
+.lphint { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; top: 36px; z-index: 6; opacity: 0; font-size: 10.5px; font-weight: 800; background: rgba(250,204,21,.15); color: #fde68a; border: 1px solid rgba(250,204,21,.45); border-radius: 20px; padding: 3px 10px; animation: lpBob 1.8s ease-in-out infinite; transition: opacity .4s; direction: auto; }
+.lphint.on { opacity: 1; } .lphint.off { opacity: 0 !important; pointer-events: none; }
+@keyframes lpBob { 0%,100% { margin-top: 0; } 50% { margin-top: 3px; } }
+.lprep { position: absolute; right: 10px; bottom: 10px; z-index: 6; background: rgba(255,255,255,.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,.2); border-radius: 20px; padding: 3px 10px; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; display: none; }
+.lpb.user .lprep { display: block; }
+.lpcap { text-align: center; font-size: 12px; color: var(--muted); margin-top: -4px; }
+.lpsec { font-size: 16px; font-weight: 900; margin: 10px 2px 0; }
+.lpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lpc { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-height: 150px; }
+.lpc.wide { grid-column: span 2; }
+.lpc h3 { font-size: 15px; font-weight: 900; margin: 0; line-height: 1.4; } .lpc p { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.65; }
+.lpc .tag { align-self: flex-start; font-size: 10.5px; font-weight: 900; padding: 2px 9px; border-radius: 20px; background: linear-gradient(90deg,#0d9488,#0284c7); color: #fff; }
+.lpc.feat { border-color: rgba(45,212,191,.55); background: linear-gradient(160deg, rgba(13,148,136,.2), var(--card) 55%); }
+.lpc .vis { margin-bottom: 4px; min-height: 52px; display: flex; align-items: center; gap: 6px; }
+.lpc .mm { width: 100%; height: 54px; }
+.lpc .mm line { stroke: rgba(94,234,212,.6); stroke-width: 1.6; } .lpc .mm circle { fill: #134e4a; stroke: #2dd4bf; stroke-width: 1.6; } .lpc .mm circle.r { fill: #0d9488; }
+.lpwk { display: flex; gap: 4px; direction: rtl; width: 100%; }
+.lpwk i { flex: 1; height: 38px; border-radius: 8px; background: var(--ghost-bg); border: 1px solid var(--line); position: relative; }
+.lpwk i::after { content: ''; position: absolute; left: 4px; right: 4px; top: 6px; height: 7px; border-radius: 4px; background: #14b8a6; } .lpwk i:nth-child(2)::after { background: #a78bfa; top: 17px; } .lpwk i:nth-child(3)::after { background: #fb923c; } .lpwk i:nth-child(5)::after { background: #22c55e; } .lpwk i:nth-child(6)::after { background: #f97316; height: 20px; } .lpwk i:nth-child(4)::after, .lpwk i:nth-child(7)::after { display: none; }
+.lpex { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; font-weight: 800; color: #f97316; background: rgba(249,115,22,.12); border: 1px solid rgba(249,115,22,.4); border-radius: 20px; padding: 2px 9px; }
+.lpring { width: 62px; height: 62px; flex: none; position: relative; } .lpring svg { width: 100%; height: 100%; transform: rotate(-90deg); } .lpring circle { fill: none; stroke-width: 7; } .lpring .bg { stroke: var(--line); } .lpring .fg { stroke: url(#lpg); stroke-linecap: round; stroke-dasharray: 176; stroke-dashoffset: 176; animation: lpFill 3.6s ease-in-out infinite; }
+@keyframes lpFill { 0% { stroke-dashoffset: 176; } 70%,100% { stroke-dashoffset: 30; } }
+.lpring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; direction: ltr; }
+.lpav { display: flex; direction: rtl; } .lpav i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 900; color: #fff; border: 2px solid var(--card); margin-inline-start: -8px; } .lpav i:first-child { margin-inline-start: 0; }
+.lpstar { font-size: 12px; font-weight: 900; color: #fbbf24; background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.4); border-radius: 20px; padding: 2px 9px; animation: lpPop 2.2s ease-in-out infinite; }
+@keyframes lpPop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.lpr { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.3,1); } .lpr.in { opacity: 1; transform: none; }
+.lpgrid .lpr:nth-child(2) { transition-delay: .08s; } .lpgrid .lpr:nth-child(3) { transition-delay: .16s; } .lpgrid .lpr:nth-child(4) { transition-delay: .24s; }
+.lptrust { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 4px; }
+.lpcta { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.lpcta .row2 { display: flex; gap: 8px; } .lpcta .btn { flex: 1; padding: 10px 8px; font-size: 13.5px; }
+.lpcta .ghost { background: var(--card); border: 1px solid var(--line); color: var(--text); }
+.lpcta .main { background: linear-gradient(135deg,#0d9488,#0284c7); color: #fff; border: none; box-shadow: 0 10px 24px -10px rgba(13,148,136,.9); }
+.lpcta .lk { text-align: center; margin-top: 2px; font-size: 12px; } .lpcta .lk .linklike { font-size: 12px; padding: 2px; }
+.lphero .brandhero { background: none; border: none; margin: 4px 0 0; padding: 4px; }
+@media (prefers-reduced-motion: reduce) { .lphero::before, .lpn.on.root, .lphint, .lpring .fg, .lpstar { animation: none !important; } .lpring .fg { stroke-dashoffset: 40; } .lpr { opacity: 1; transform: none; } }
 .splash { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 .splash.out { opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
 .splash .stage { position: relative; width: 168px; height: 168px; }
@@ -778,6 +851,11 @@ a.btn { display: inline-block; text-decoration: none; }
 
 /* v27: guide + what's new */
 .newsbar { margin: 8px 0 12px; border-color: var(--primary); }
+.b57card { margin: 8px 0 12px; }
+.b57strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px 2px; -webkit-overflow-scrolling: touch; }
+.b57tile { flex: 0 0 118px; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: start; background: var(--card); color: var(--text); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; font: inherit; cursor: pointer; }
+.b57tile b { font-size: 12.5px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.b57tile .b57i { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; margin-bottom: 2px; }
 .newscard { margin-bottom: 10px; }
 .sheet.guidesheet { max-height: 92vh; overflow-y: auto; }
 .gtopic { padding: 0; margin: 8px 0; }
@@ -7596,6 +7674,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد: البوردات بقت ظاهرة 🖊 في «يومي» فيه كارت «البوردات» بآخر ٥ بوردات فتحتهم (دوسة وتفتح) وزرار «كل البوردات». ولما تدوس «بورد حر» وتختار مادة بتلاقي تحت كل بوردات المحاضرات اللي فيها حاجة، واسم المحاضرة على كل واحد. و«ايه الجديد» بقى إشعار بيظهر مرة واحدة مع كل تحديث جديد وتقفله بـ ✕ (وتلاقيه دايماً في الشرح).',
         'جديد في البورد 🔤 مترجم ومصطلحات طبية: زرار «مترجم» فوق جنب T. الصق فقرة أو اكتب كلمة، وزرار ⇄ بيبدّل إنجليزي ← عربي أو عربي ← إنجليزي. من غير ترجمة آلية: الإنجليزي من MeSH والعربي من ويكيداتا وويكيبيديا العربي، والإنجليزي دايماً جنب العربي. «المصادر متفقة» مش معناها إن دكتور راجعها. لازم ملف senny-glossary.json يتحط جنب index.html.',
         'جديد في البورد ↶ تراجع لأي حاجة: Ctrl+Z (أو زرار ↶ تحت) بيرجّع آخر حاجة عملتها أياً كانت: كتابة، نص، صفحة أو صورة اتحطت أو اتحركت أو اتمسحت، أو خريطة ذهنية. و Ctrl+Y (أو ↷) بيعيدها. وBackspace أو زرار 🗑 بيمسح العنصر المحدد، من غير سؤال لأن التراجع بيرجّعه. التراجع بيبدأ من جديد لما تقفل التطبيق، لكن اللي اتحفظ بيفضل.',
         'جديد في البورد 🧠 خرايط ذهنية كتير: اضغط «ابدأ خريطة» واكتب الاسم، أو اضغط على مكان فاضي في البورد وانت على أداة الخريطة عشان تبدأ واحدة جديدة هناك. اضغط على خريطة تظهرلك خياراتها (فرع جديد، عدّل الكلام، امسح الفرع، احفظ كصورة) وبتختفي لما تضغط في أي مكان تاني. «احفظ كصورة» بيحفظ الخريطة اللي ضغطت عليها بس. خريطتك القديمة زي ما هي.',
@@ -7614,6 +7693,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🖊", t: "كل البوردات في مكان واحد",
+          steps: ["في «يومي» هتلاقي كارت «البوردات» فيه آخر ٥ بوردات فتحتهم أو عدّلتهم: دوس على واحد يفتح.", "دوس «كل البوردات» تشوف كل بوردات كل المواد، متقسمة حسب المادة، واسم المحاضرة على كل بورد.", "من «بورد حر» اختار المادة هتلاقي تحت البورد الدائم وبورد المحاضرة الجاية كل بوردات محاضراتها اللي فيها حاجة."],
+          why: "توصل لأي بورد عملته في دوسة من غير ما تدوّر على المحاضرة.",
+          fix: "البوردات الفاضية (ماتكتبش فيها حاجة) مش بتظهر. ولو بورد مش ظاهر، افتحه من 🖊 جنب المحاضرة مرة وهيظهر بعدها." },
         { i: "🔤", t: "المترجم الطبي",
           steps: ["افتح أي بورد واضغط زرار 🔤 «مترجم» اللي فوق جنب T.", "اختار «فقرة» والصق النص: المصطلحات المعروفة بتتعلّم وتحتها معناها بالعربي، وتحت النص كروت لكل مصطلح. أو اختار «كلمة» واكتب كلمة.", "زرار ⇄ بيبدّل بين إنجليزي ← عربي وعربي ← إنجليزي. الكلمة اللي مكتوبة غلط تقريباً بتظهر بالأصفر مع «قصدك».", "كل كارت فيه الإنجليزي جنب العربي ودرجة المصدر ولينكات المصدر. الملاحظة اللي تحت ثابتة ومش بتختفي."],
           why: "تفهم مصطلحات المحاضرة بسرعة من غير ما تسيب البورد.",
@@ -7789,6 +7872,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New: boards are easier to find 🖊 Today has a "Boards" card with the last 5 boards you opened (one tap to open) and an "All boards" button. Tapping "Free board" and picking a subject now also lists every lecture board that has something on it, with the lecture name on each. And "What\'s new" is now a popup that shows once per update and closes with ✕ (it is always in the Guide).',
         'New on the board 🔤 translator and medical terms: the 🔤 Glossary button at the top, next to T. Paste a paragraph or type a word, and the ⇄ button switches English → Arabic or Arabic → English. No machine translation: English comes from MeSH, Arabic from Wikidata and Arabic Wikipedia, and the English always sits beside the Arabic. "Sources agree" does not mean a doctor checked it. The file senny-glossary.json must sit next to index.html.',
         'New on the board ↶ undo for everything: Ctrl+Z (or the ↶ button at the bottom) takes back the last thing you did, whatever it was: ink, text, a page or image placed, moved or deleted, or a mind map. Ctrl+Y (or ↷) puts it back. Backspace or the 🗑 button deletes the selected item with no question, because undo brings it back. Undo starts fresh when you close the app, but what was saved stays.',
         'New on the board 🧠 several mind maps: tap "Start a map" and type its name, or tap an empty spot on the board while the map tool is on to start a new one right there. Tap a map to see its options (new branch, edit text, delete branch, save as image); they go away when you tap anywhere else. "Save as image" saves only the map you tapped. Your old map stays as it is.',
@@ -7807,6 +7891,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🖊", t: "All your boards in one place",
+          steps: ["On Today you will find a Boards card with the last 5 boards you opened or edited: tap one to open it.", "Tap All boards to see every board of every subject, grouped by subject, with the lecture name on each.", "From Free board, pick a subject: under the permanent board and the next-lecture board you will see all of that subject's lecture boards that have something on them."],
+          why: "You reach any board you made in one tap, without hunting for the lecture.",
+          fix: "Empty boards (nothing written on them) are not listed. If a board does not show, open it once from the 🖊 next to its lecture and it will appear." },
         { i: "🔤", t: "The medical glossary",
           steps: ["Open any board and tap the 🔤 'Glossary' button at the top, next to T.", "Pick 'Paragraph' and paste text: known terms are marked with the Arabic under them, and a card for each term sits below. Or pick 'Word' and type one word.", "The ⇄ button switches between English → Arabic and Arabic → English. A word that looks misspelled shows in amber with 'Did you mean'.", "Every card shows the English beside the Arabic, how strong the source is, and the source links. The notice at the bottom is always visible."],
           why: "You understand lecture terms fast without leaving the board.",
@@ -8181,7 +8269,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       `<div class="muted" style="margin-top:6px">${esc(L().myDaySub)}</div></div>${(window.starChip40 ? window.starChip40() : '')}</div>`;
     h += wrappedCard53(); // v53
     { const oc = onlineChip56(); if (oc) h += `<div style="margin:2px 0 8px">${oc}</div>`; } // v56.3
-    h += newsCardHtml(); // v27
+    h += boardsCardHtml57(); // v57.1: boards strip; What's New is now a one-time popup
     if (!state.subjects.length) {
       h += `<div class="card empty"><div class="big">🦷</div><p>${esc(L().noPlan)}</p></div>`;
       if (curMissing().length) h += `<div class="card"><button class="btn" data-act="loadCur" style="width:100%">${esc(L().loadCurBtn)}</button></div>`;
@@ -9703,23 +9791,91 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     });
     wc.classList.add('tidy');
   }
-  const welcomeHtml = () => `<div class="wlpage"><div class="wlin">${brandHero()}
-    <b style="font-size:20px;display:block;text-align:center;margin-top:4px">${esc(L().wlTitle)}</b>
-    <p class="muted" style="text-align:center;margin:0">${esc(L().wlSub)}</p>
-    <div class="wlcardbox">
-      <div class="wlcards" id="wlCards">
-        <div class="wldays">${L().wlDays.map((d, i) => `<div class="wlday" style="top:${i * 42}px"><span>${esc(d)}</span></div>`).join('')}</div>
-        ${L().wlDemo.map((c, i) => `<span class="wlcard t-${c[2]}" style="left:${WL_SCATTER[i][0]}%;top:${WL_SCATTER[i][1]}px;transform:rotate(${WL_SCATTER[i][2]}deg)"><i class="dot"></i>${esc(c[0] + ' ' + c[1])}</span>`).join('')}
-      </div>
-      <div class="wllegend">${WL_TYPES.map((k) => `<span><i class="dot" style="background:${WL_TYPE_DOT[k]}"></i>${esc(L().wlTy[k])}</span>`).join('')}</div>
-      <div style="margin-top:10px"><button class="btn" data-act="wlTidy" id="wlTidyBtn">${esc(L().wlTidy)}</button></div>
+  // v57.2: landing page redesign. A looping board demo (timeline driven by data-at), a bento of 4 highlights, a sticky call-to-action.
+  const LP57 = {
+    ar: { pill: '✨ جديد: بورد بخرايط ذهنية ومترجم طبي', h1a: 'ذاكر ', h1b: 'بنظام', h1c: ' من مكان واحد', sub: 'بورد ذكي، جدول بيترتب لوحده، جلسات تركيز وأصحابك معاك. كله مجاني.',
+      bar: 'بورد · تشريح', root: 'تشريح الرأس', kids: ['العصب الوجهي', 'عضلات المضغ', 'الشريان', 'الفك السفلي'], pdf: 'lecture.pdf', tr: 'mandible', trAr: 'الفك السفلي',
+      hint: '☝️ دوس على اللوحة وضيف فرع', replay: '↻ من الأول', cap: 'ده شكل البورد جوه سِنّي: خرايط ذهنية، صفحات PDF، وترجمة طبية.', user: ['اسأل الدكتور', 'مهم للامتحان', 'راجع', 'مثال', '⭐ احفظ', 'سؤال'],
+      secT: 'سِنّي بيعمل إيه؟', tag: 'الأقوى',
+      f1t: 'بورد للمذاكرة بجد', f1p: 'ارسم واكتب، حط صفحات PDF وصور، اعمل خرايط ذهنية، وترجم المصطلحات الطبية من جوه نفس اللوحة.',
+      f2t: 'جدول وامتحانات بيترتبوا لوحدهم', f2p: 'اقترح جدول تلقائي لأسبوعك، وعد تنازلي لكل امتحان.', exam: '⏳ الامتحان بعد ١٢ يوم',
+      f3t: 'جلسات تركيز بتتحسب', f3p: 'كل دقيقة تركيز بنقط، وشوف ترتيبك وسط دفعتك.',
+      f4t: 'أصحابك والنجوم', f4p: 'ضيف أصحابك وتحداهم كل أسبوع، واصرف نجومك على ثيمات وألعاب.', star: '⭐ نجوم',
+      trust: ['✓ مجاني', '✓ عربي وإنجليزي', '✓ بيشتغل على الموبايل'] },
+    en: { pill: '✨ New: a board with mind maps and a medical translator', h1a: 'Study with a ', h1b: 'system', h1c: ' from one place', sub: 'A smart board, a schedule that arranges itself, focus sessions and your friends. All free.',
+      bar: 'Board · Anatomy', root: 'Head anatomy', kids: ['Facial nerve', 'Chewing muscles', 'Artery', 'Mandible'], pdf: 'lecture.pdf', tr: 'mandible', trAr: 'الفك السفلي',
+      hint: '☝️ Tap the board to add a branch', replay: '↻ Replay', cap: 'This is the board inside Senny: mind maps, PDF pages and a medical translator.', user: ['Ask the doctor', 'Exam favourite', 'Review', 'Example', '⭐ Memorise', 'Question'],
+      secT: 'What does Senny do?', tag: 'Our strongest',
+      f1t: 'A board built for studying', f1p: 'Draw and write, drop in PDF pages and images, build mind maps, and translate medical terms inside the same board.',
+      f2t: 'Schedule and exams that arrange themselves', f2p: 'Suggest an automatic plan for your week, with a countdown for every exam.', exam: '⏳ Exam in 12 days',
+      f3t: 'Focus sessions that count', f3p: 'Every focus minute earns points, and you see your rank among your year.',
+      f4t: 'Friends and stars', f4p: 'Add friends and challenge them every week, then spend your stars on themes and games.', star: '⭐ stars',
+      trust: ['✓ Free', '✓ Arabic and English', '✓ Works on your phone'] }
+  };
+  const lpT = () => LP57[state.lang === 'en' ? 'en' : 'ar'];
+  const LP_POS = { root: [50, 44], k: [[19, 28], [78, 28], [17, 64], [82, 64]] };
+  function lpBoardHtml() {
+    const t = lpT(), r = LP_POS.root, ks = LP_POS.k, cls = ['a', 'b', 'c', 'd'], at = [1700, 2300, 2900, 3500];
+    return `<div class="lpb" id="lpBoard"><div class="lpbar" data-at="300"><i></i><i></i><i></i><span>🖊 ${esc(t.bar)}</span></div>
+      <svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none">${ks.map((k, i) => `<line data-at="${at[i] - 200}" x1="${r[0]}" y1="${r[1]}" x2="${k[0]}" y2="${k[1]}"/>`).join('')}<g id="lpUL"></g></svg>
+      <span class="lpn root" data-at="800" style="left:${r[0]}%;top:${r[1]}%">${esc(t.root)}</span>
+      ${ks.map((k, i) => `<span class="lpn ${cls[i]}" data-at="${at[i]}" style="left:${k[0]}%;top:${k[1]}%">${esc(t.kids[i])}</span>`).join('')}
+      <div class="lppg" data-at="4600"><b>${esc(t.pdf)}</b><i class="tx t1"></i><i class="tx t2"></i><i class="tx t3"></i><svg viewBox="0 0 135 22"><path data-at="5600" d="M2 16 C 20 6, 30 20, 50 12 S 90 10, 130 14"/></svg></div>
+      <span class="lptr" data-at="6600">${esc(t.tr)} = <span>${esc(t.trAr)}</span></span>
+      <span class="lpen" id="lpPen">✒️</span>
+      <span class="lphint" id="lpHint" data-at="7600">${esc(t.hint)}</span><button class="lprep" data-act="lpReplay" type="button">${esc(t.replay)}</button></div>
+      <div class="lpcap">${esc(t.cap)}</div>`;
+  }
+  const welcomeHtml = () => { const t = lpT(); return `<div class="wlpage lp"><div class="lpin">
+    <div class="lphero"><div class="lptop"><span></span><button class="lplang" data-act="lang" type="button">${state.lang === 'en' ? 'عربي' : 'EN'}</button></div>
+      ${brandHero()}
+      <div class="lppill">${esc(t.pill)}</div>
+      <h1 class="lph1">${esc(t.h1a)}<em>${esc(t.h1b)}</em>${esc(t.h1c)}</h1><p class="lpsub">${esc(t.sub)}</p></div>
+    ${lpBoardHtml()}
+    <div class="lpsec lpr">${esc(t.secT)}</div>
+    <div class="lpgrid">
+      <div class="lpc wide feat lpr"><span class="tag">${esc(t.tag)}</span>
+        <div class="vis"><svg class="mm" viewBox="0 0 200 54"><line x1="100" y1="27" x2="28" y2="10"/><line x1="100" y1="27" x2="172" y2="10"/><line x1="100" y1="27" x2="30" y2="46"/><line x1="100" y1="27" x2="170" y2="46"/><circle class="r" cx="100" cy="27" r="11"/><circle cx="28" cy="10" r="7"/><circle cx="172" cy="10" r="7"/><circle cx="30" cy="46" r="7"/><circle cx="170" cy="46" r="7"/></svg></div>
+        <h3>${esc(t.f1t)}</h3><p>${esc(t.f1p)}</p></div>
+      <div class="lpc lpr"><div class="vis"><div class="lpwk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="lpex">${esc(t.exam)}</span><h3>${esc(t.f2t)}</h3><p>${esc(t.f2p)}</p></div>
+      <div class="lpc lpr"><div class="vis"><div class="lpring"><svg viewBox="0 0 64 64"><defs><linearGradient id="lpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle class="bg" cx="32" cy="32" r="28"/><circle class="fg" cx="32" cy="32" r="28"/></svg><b>25:00</b></div></div><h3>${esc(t.f3t)}</h3><p>${esc(t.f3p)}</p></div>
+      <div class="lpc wide lpr"><div class="vis"><div class="lpav"><i style="background:#0d9488">م</i><i style="background:#a78bfa">س</i><i style="background:#f97316">ن</i><i style="background:#0284c7">ر</i></div><span class="lpstar">${esc(t.star)}</span></div><h3>${esc(t.f4t)}</h3><p>${esc(t.f4p)}</p></div>
     </div>
-    <b style="font-size:14px">${esc(L().wlFeatT)}</b>
-    <div class="wlfeat">${L().wlFeats.map((f) => `<div class="f"><div style="font-size:18px">${f[0]}</div><div><b>${esc(f[1])}</b><span>${esc(f[2])}</span></div></div>`).join('')}</div>
-    <button class="btn grow" data-act="wlSignup">${esc(L().wlBtnUp)}</button>
-    <button class="btn ghost grow" data-act="wlGuest" style="margin-top:8px">${esc(L().skipBtn)}</button>
-    <div style="text-align:center;margin-top:10px"><button class="linklike" data-act="wlLogin">${esc(L().wlHave)}</button></div>
-  </div></div>`;
+    <div class="lptrust">${t.trust.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
+    <div class="lpcta"><div class="row2"><button class="btn main" data-act="wlSignup">${esc(L().wlBtnUp)}</button><button class="btn ghost" data-act="wlGuest">${esc(L().skipBtn)}</button></div>
+      <div class="lk"><button class="linklike" data-act="wlLogin">${esc(L().wlHave)}</button></div></div>
+  </div></div>`; };
+  // timeline player: every element with data-at turns on when the demo has run that long. Re-reads the DOM each tick, so re-renders are safe.
+  let lpEl = null, lpT0 = 0, lpUser = 0, lpAdded = 0;
+  const LP_PEN = [[600, 50, 44], [1800, 19, 28], [2400, 78, 28], [3000, 17, 64], [3600, 82, 64], [4700, 42, 90], [5600, 66, 92], [6700, 50, 76], [8200, 70, 46]];
+  const LP_LOOP = 12500;
+  function lpTick() {
+    const el = document.getElementById('lpBoard');
+    if (!el) { lpEl = null; return; }
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el !== lpEl) { lpEl = el; lpT0 = Date.now(); lpUser = 0; lpAdded = 0; if (!el.dataset.b) { el.dataset.b = 1; el.addEventListener('click', lpClick); } }
+    let ms = Date.now() - lpT0;
+    if (reduce) ms = 9000;
+    if (ms > LP_LOOP && !lpUser) { lpT0 = Date.now(); ms = 0; el.querySelectorAll('.u').forEach((n) => n.remove()); const ul = el.querySelector('#lpUL'); if (ul) ul.textContent = ''; }
+    el.querySelectorAll('[data-at]').forEach((n) => { n.classList.toggle('on', ms >= +n.dataset.at); });
+    const pen = el.querySelector('#lpPen');
+    if (pen) { let w = null; LP_PEN.forEach((p) => { if (ms >= p[0]) w = p; }); if (w && ms < 9500 && !lpUser) { pen.style.left = w[1] + '%'; pen.style.top = w[2] + '%'; pen.classList.add('on'); } else pen.classList.remove('on'); }
+    // scroll reveal
+    document.querySelectorAll('.lpr:not(.in)').forEach((n) => { if (n.getBoundingClientRect().top < innerHeight - 30) n.classList.add('in'); });
+  }
+  function lpClick(e) {
+    const el = document.getElementById('lpBoard'); if (!el || e.target.closest('.lprep')) return;
+    const r = el.getBoundingClientRect(), x = Math.min(92, Math.max(8, (e.clientX - r.left) / r.width * 100)), y = Math.min(90, Math.max(20, (e.clientY - r.top) / r.height * 100));
+    lpUser = 1; el.classList.add('user'); const h = el.querySelector('#lpHint'); if (h) h.classList.add('off');
+    const labels = lpT().user, txt = labels[lpAdded % labels.length]; lpAdded++;
+    const n = document.createElement('span'); n.className = 'lpn u'; n.style.left = x + '%'; n.style.top = y + '%'; n.textContent = txt; el.appendChild(n);
+    const ul = el.querySelector('#lpUL');
+    if (ul) { const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('x1', LP_POS.root[0]); ln.setAttribute('y1', LP_POS.root[1]); ln.setAttribute('x2', x); ln.setAttribute('y2', y); ln.setAttribute('class', 'on'); ln.style.stroke = 'rgba(148,163,184,.7)'; ln.style.strokeDashoffset = 0; ln.dataset.u = 1; ul.appendChild(ln); n._ln = ln; }
+    requestAnimationFrame(() => { n.classList.add('on'); });
+    const us = el.querySelectorAll('.lpn.u'); if (us.length > 6) { const o = us[0]; if (o._ln) o._ln.remove(); o.remove(); }
+  }
+  setInterval(lpTick, 200);
+  window.__v572 = { tick: lpTick, setMs: (ms) => { lpT0 = Date.now() - ms; lpTick(); }, user: () => lpUser };
 
   function overlays() {
     let h = '';
@@ -9773,6 +9929,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (guideOpen) return guideHtml();
     if (wrappedOpen53) return wrappedHtml53();
     if (planSheet) return planSheetHtml();
+    { const np = newsGate57(); if (np && !freeSheet56 && !boardsSheet57) return np; }
+    if (boardsSheet57) return boardsSheetHtml57();
     if (freeSheet56) return freeSheetHtml56();
     if (outAsk) {
       const anon = !(session && session.email);
@@ -10312,6 +10470,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'wlSignup') { welcomed = true; authTab = 'up'; return render(); } // v43
     if (a === 'wlLogin') { welcomed = true; authTab = 'in'; return render(); } // v43
+    if (a === 'lpReplay') { lpT0 = Date.now(); lpUser = 0; lpAdded = 0; const bd = document.getElementById('lpBoard'); if (bd) { bd.classList.remove('user'); bd.querySelectorAll('.u').forEach((n) => n.remove()); const ul = bd.querySelector('#lpUL'); if (ul) ul.textContent = ''; const hh = bd.querySelector('#lpHint'); if (hh) hh.classList.remove('off'); } return; }
     if (a === 'wlGuest') { authSkipped = true; return render(); } // v43
     if (a === 'wlTidy') { const wc = $('wlCards'); if (!wc) return; const tidy = !wc.classList.contains('tidy'); wlLayout(tidy); const wb = $('wlTidyBtn'); if (wb) wb.textContent = tidy ? L().wlUndo : L().wlTidy; return; } // v44
     if (a === 'authTabUp' || a === 'authTabIn') { // v42: switch auth tabs, keep what was typed
@@ -10501,7 +10660,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'planClose') { planSheet = null; return render(); }
     if (a === 'planBack') { if (planSheet) planSheet.subId = ''; return render(); }
     if (a === 'planSub') { if (planSheet) planSheet.subId = t.dataset.sub; return render(); }
-    if (a === 'freeBoard') { freeSheet56 = { subId: '' }; freeMigrate56().then(() => { if (freeSheet56) render(); }); return render(); }
+    if (a === 'freeBoard') { boardsSheet57 = false; boardScan57(); freeSheet56 = { subId: '' }; freeMigrate56().then(() => { if (freeSheet56) render(); }); return render(); }
+    if (a === 'boards57') { boardsSheet57 = true; boardScan57(); return render(); }
+    if (a === 'boards57x') { boardsSheet57 = false; return render(); }
+    if (a === 'boardOpen57') { boardsSheet57 = false; freeSheet56 = null; return boardOpenUI56(t.dataset.s, t.dataset.l); }
+    if (a === 'news57x') { newsMarkSeen57(); return render(); }
+    if (a === 'news57g') { newsMarkSeen57(); guideOpen = true; return render(); }
     if (a === 'freeClose') { freeSheet56 = null; return render(); }
     if (a === 'freeBack') { freeSheet56 = { subId: '' }; return render(); }
     if (a === 'freeSub') { freeSheet56 = { subId: t.dataset.sub }; return render(); }
@@ -11079,6 +11243,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <div class="muted sml" style="margin:6px 0 10px">${esc(L().freeBoardKindQ)}</div>
         <div class="pick" style="margin-bottom:10px"><button data-act="freeKind" data-k="stay">${esc(L().freeBoardStayBtn)}<br><span class="muted sml">${esc(fb.stay ? L().freeBoardExists : L().freeBoardNew)}</span></button>
         <button data-act="freeKind" data-k="next">${esc(L().freeBoardNextBtn)}<br><span class="muted sml">${esc(fb.next ? L().freeBoardExists : L().freeBoardNew)}</span></button></div>`;
+      h += freeListHtml57(st.subId);
     }
     return h + '</div></div>';
   }
@@ -11101,6 +11266,108 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     freeSheet56 = null;
     boardOpenUI56(sid, kind === 'next' ? freeNextKey56(sid) : freeKey56(sid));
   }
+
+  // ===== v57.1: boards on Today + list in Free board + one-time "What's new" popup =====
+  // Nothing here changes the saved board or planner data. Board list = a read-only scan of the board store.
+  // "Last opened" and "popup seen" are two small keys in localStorage, separate from every saved document.
+  const B57_RECENT_KEY = 'senny-board-recent'; // { boardKey: lastOpenedMs }
+  const B57_NEWS_KEY = 'senny-news-seen'; // string: id of the What's New list the user already closed
+  const T57 = {
+    ar: { cardT: 'البوردات', all: 'كل البوردات ›', none: 'لسه معندكش بوردات. ابدأ بورد حر أو دوس 🖊 جنب أي محاضرة.', start: '🖊 ابدأ بورد حر',
+      perm: 'بورد دائم', next: 'بورد المحاضرة الجاية', listT: 'بوردات المادة', listEmpty: 'مفيش بوردات فيها حاجة لسه.', allTitle: 'كل البوردات', allEmpty: 'مفيش بوردات لسه. دوس 🖊 جنب أي محاضرة أو ابدأ بورد حر.',
+      count: (n) => n + (n === 1 ? ' بورد' : ' بوردات'), upd: 'آخر تعديل', newsX: 'إغلاق', guide: '❓ الشرح' },
+    en: { cardT: 'Boards', all: 'All boards ›', none: 'No boards yet. Start a free board or tap 🖊 next to any lecture.', start: '🖊 Start a free board',
+      perm: 'Permanent board', next: 'Next-lecture board', listT: 'Boards in this subject', listEmpty: 'No boards with anything on them yet.', allTitle: 'All boards', allEmpty: 'No boards yet. Tap 🖊 next to any lecture or start a free board.',
+      count: (n) => n + (n === 1 ? ' board' : ' boards'), upd: 'Last edited', newsX: 'Close', guide: '❓ Guide' }
+  };
+  const tr57 = () => T57[state.lang === 'en' ? 'en' : 'ar'];
+  let boardIdx57 = null, boardIdxAt57 = 0, boardIdxBusy57 = false, boardsSheet57 = false, newsPop57 = null;
+  const b57Recent = () => { try { return JSON.parse(localStorage.getItem(B57_RECENT_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  function b57Touch(key) { try { const r = b57Recent(); r[key] = Date.now(); const ks = Object.keys(r).sort((a, b) => r[b] - r[a]).slice(0, 60); const o = {}; ks.forEach((k) => { o[k] = r[k]; }); localStorage.setItem(B57_RECENT_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked: recent list just falls back to last edited */ } }
+  // scan: key -> {u: updatedAt, n: how many things are on it}. Read-only.
+  async function boardScan57() {
+    if (boardIdxBusy57) return; boardIdxBusy57 = true;
+    try {
+      const db = await boardOpenDB56();
+      const out = {};
+      await new Promise((res) => {
+        const rq = db.transaction('boards').objectStore('boards').openCursor();
+        rq.onsuccess = () => { const c = rq.result; if (!c) return res(); const d = c.value || {}; const n = (d.strokes ? d.strokes.length : 0) + (d.placed ? d.placed.length : 0) + (d.texts ? d.texts.length : 0) + (d.mm && d.mm.nodes ? d.mm.nodes.length : 0); out[String(c.key)] = { u: d.updatedAt || 0, n }; c.continue(); };
+        rq.onerror = () => res();
+      });
+      const sig = JSON.stringify(out), old = boardIdx57 ? JSON.stringify(boardIdx57) : null;
+      boardIdx57 = out; boardIdxAt57 = Date.now();
+      if (sig !== old && !boardOpen56) render();
+    } catch (e) { window.__b57err = String(e); if (!boardIdx57) boardIdx57 = {}; }
+    boardIdxBusy57 = false;
+  }
+  // every board that has something on it and still belongs to a subject/lecture, newest first
+  function boardList57(onlySub) {
+    const idx = boardIdx57 || {}, rec = b57Recent(), out = [];
+    Object.keys(idx).forEach((k) => {
+      const e = idx[k]; if (!e || e.n < 1) return;
+      let sid = null, title = '', kind = 'lec';
+      if (k.indexOf('freenext:') === 0) { sid = k.slice(9); kind = 'next'; title = tr57().next; }
+      else if (k.indexOf('free:') === 0) { sid = k.slice(5); kind = 'perm'; title = tr57().perm; }
+      else { state.subjects.forEach((s) => s.tasks.forEach((t) => { if (t.id === k) { sid = s.id; title = t.title; } })); }
+      const sj = sid ? subj(sid) : null; if (!sj) return;
+      if (onlySub && sid !== onlySub) return;
+      out.push({ k, sid, kind, title, sub: sj, u: e.u || 0, seen: Math.max(rec[k] || 0, e.u || 0) });
+    });
+    out.sort((a, b) => b.seen - a.seen);
+    return out;
+  }
+  const b57Date = (ms) => { if (!ms) return ''; try { return new Date(ms).toLocaleDateString(state.lang === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+  function b57Row(b) {
+    return `<button class="pickrow" data-act="boardOpen57" data-s="${esc(b.sid)}" data-l="${esc(b.k)}"><span class="sicon" style="background:${colorOfS(b.sub)}22">${iconOf(b.sub)}</span>
+      <span class="grow"><b>${esc(b.title)}</b><br><span class="muted sml">${esc(b.sub.name)}${b.u ? ' · ' + esc(tr57().upd) + ' ' + esc(b57Date(b.u)) : ''}</span></span></button>`;
+  }
+  function freeListHtml57(sid) {
+    if (!boardIdx57) { boardScan57(); return ''; }
+    const l = boardList57(sid).filter((b) => b.kind === 'lec');
+    return `<div class="muted sml" style="margin:12px 0 6px"><b>${esc(tr57().listT)}</b></div>` + (l.length ? l.map(b57Row).join('') : `<div class="muted sml">${esc(tr57().listEmpty)}</div>`);
+  }
+  function boardsCardHtml57() {
+    if (!boardIdx57 || Date.now() - boardIdxAt57 > 15000) boardScan57(); // read-only refresh, re-renders only if something changed
+    if (!boardIdx57) return '';
+    const l = boardList57(null), t = tr57();
+    if (!l.length) return `<div class="card b57card"><div class="row"><b class="grow">🖊 ${esc(t.cardT)}</b></div><div class="muted sml" style="margin:6px 0 8px">${esc(t.none)}</div><button class="btn" data-act="freeBoard">${esc(t.start)}</button></div>`;
+    const tiles = l.slice(0, 5).map((b) => `<button class="b57tile" data-act="boardOpen57" data-s="${esc(b.sid)}" data-l="${esc(b.k)}" style="border-color:${colorOfS(b.sub)}88">
+      <span class="b57i" style="background:${colorOfS(b.sub)}22">${iconOf(b.sub)}</span><b>${esc(b.title)}</b><span class="muted sml">${esc(b.sub.name)}</span><span class="muted" style="font-size:10.5px">${esc(b57Date(b.seen))}</span></button>`).join('');
+    return `<div class="card b57card"><div class="row"><b class="grow">🖊 ${esc(t.cardT)} <span class="muted sml">${esc(t.count(l.length))}</span></b><button class="btn ghost sm" data-act="boards57">${esc(t.all)}</button></div><div class="b57strip">${tiles}</div></div>`;
+  }
+  function boardsSheetHtml57() {
+    const t = tr57(), l = boardList57(null);
+    let h = `<div class="overlay"><div class="sheet"><div class="row"><b class="grow" style="font-size:17px">🖊 ${esc(t.allTitle)}</b><button class="btn ghost sm" data-act="boards57x">✕</button></div>`;
+    if (!l.length) h += `<div class="muted sml" style="margin:10px 0">${esc(t.allEmpty)}</div><button class="btn" data-act="freeBoard">${esc(t.start)}</button>`;
+    state.subjects.forEach((s) => {
+      const bs = l.filter((b) => b.sid === s.id); if (!bs.length) return;
+      h += `<div class="muted sml" style="margin:12px 0 2px"><b>${esc(s.name)}</b></div>` + bs.map(b57Row).join('');
+    });
+    return h + '</div></div>';
+  }
+  // ----- one-time What's New popup: shown once per new What's New list -----
+  function newsId57() { const g = GUIDE_I(); const s = (g.latestList || []).slice(0, 3).join('|') + '#' + (g.latestList || []).length; let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return 'n' + h.toString(36); }
+  const newsSeen57 = () => { try { return localStorage.getItem(B57_NEWS_KEY); } catch (e) { return 'x'; } };
+  function newsMarkSeen57() { try { localStorage.setItem(B57_NEWS_KEY, newsId57()); } catch (e) { /* storage blocked: popup may show again next open */ } newsPop57 = false; }
+  function b57Clip(x) { x = String(x); if (x.length <= 150) return x; const c = x.slice(0, 150); const k = Math.max(c.lastIndexOf('. '), c.lastIndexOf(': ')); return (k > 60 ? c.slice(0, k + 1) : c.replace(/\s+\S*$/, '') + '…'); }
+  function newsPopupHtml57() {
+    const g = GUIDE_I(), t = tr57();
+    return `<div class="overlay"><div class="sheet"><div class="row"><b class="grow" style="font-size:17px">\uD83C\uDD95 ${esc(g.newsTitle)}</b><button class="btn ghost sm" data-act="news57x" aria-label="${esc(t.newsX)}">\u2715</button></div>
+      <div class="muted sml" style="margin:6px 0 8px">${esc(g.latest)}</div>
+      <ul class="guideul">${g.latestList.slice(0, 3).map((x) => `<li>${esc(b57Clip(x))}</li>`).join('')}</ul>
+      <div class="row" style="margin-top:10px;gap:8px"><a class="btn grow" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">${esc(g.newsBtn)}</a>
+      <button class="btn ghost" data-act="news57g">${esc(t.guide)}</button></div></div></div>`;
+  }
+  // called from render(): returns popup html or ''
+  function newsGate57() {
+    if (newsPop57 === false || sharedData || tourStep != null) return '';
+    if (!state.profile.onboarded) return ''; // a brand-new user has not seen older news: do not show it on first run
+    if (newsPop57 === null) { if (newsSeen57() === newsId57()) { newsPop57 = false; return ''; } newsPop57 = true; }
+    return newsPopupHtml57();
+  }
+  window.__v571 = { scan: boardScan57, list: boardList57, idx: () => boardIdx57, newsId: newsId57, seen: newsSeen57, resetNews: () => { try { localStorage.removeItem(B57_NEWS_KEY); } catch (e) { /* ignore */ } newsPop57 = null; }, popup: () => newsPop57 };
+  // ===== end v57.1 =====
 
   let boardOpen56 = null, boardDoc56 = null, boardGear56 = false, boardTool56 = 'pen';
   let boardColor56 = '#ffffff', boardSize56 = 3, boardSel56 = null, boardRoot56 = null;
@@ -11177,6 +11444,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function boardSubj56() { return boardOpen56 ? subj(boardOpen56.s) : null; }
 
   function boardOpenUI56(sid, tid) {
+    b57Touch(tid);
     boardOpen56 = { s: sid, l: tid };
     boardGear56 = false; boardTool56 = 'pen'; boardSel56 = null; boardPop56 = null; boardRedo56 = []; boardUndo56 = []; boardHistLast56 = null; boardHsv56 = null;
     boardView56 = { x: 0, y: 0, k: 1 };
@@ -11200,7 +11468,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (boardRoot56) { boardRoot56.remove(); boardRoot56 = null; }
     document.removeEventListener('keydown', boardKey56);
     boardOpen56 = null; boardDoc56 = null; boardSel56 = null; boardNode56 = null; boardUndo56 = []; boardRedo56 = []; boardHistLast56 = null;
-    render();
+    render(); setTimeout(boardScan57, 500);
   }
 
   function boardMount56() {
