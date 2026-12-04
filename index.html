@@ -1756,12 +1756,12 @@ html[data-th="winter"] body::after{content:"";position:fixed;inset:0;z-index:0;p
 .b56gl .glk { display:flex; gap:6px; padding:0 12px 8px; }
 .b56gl .glk button { flex:1; background:#142226; color:#cfe3e0; border:1.5px solid transparent; border-radius:11px; padding:9px 6px; font-size:12.5px; font-weight:800; cursor:pointer; }
 .b56gl .glk button.on { background:#0d9488; color:#fff; } .b56gl .glk .dir { flex:1.5; border-color:#2dd4bf66; color:#5eead4; background:#10272a; }
-.b56gl .glb { flex:1; overflow-y:auto; padding:4px 12px 12px; }
+.b56gl .glb { flex:1; min-height:0; overflow-y:auto; padding:4px 12px 12px; }
 .b56gl textarea, .b56gl input { width:100%; box-sizing:border-box; background:#0f1e22; color:#e8f0ef; border:1px solid #234045; border-radius:12px; padding:10px; font-family:'Cairo','Manrope',sans-serif; font-size:15px; }
 .b56gl textarea { min-height:96px; resize:vertical; } .b56gl .go { margin:8px 0; background:#2dd4bf; color:#062e2b; border:none; border-radius:11px; padding:9px 18px; font-weight:800; cursor:pointer; }
-.b56gl .glo { margin:8px 0; padding:10px; background:#142226; border:1px solid #234045; border-radius:12px; line-height:2.5; font-size:15px; white-space:pre-wrap; }
-.b56gl mark { background:#0d948833; color:#e8f0ef; border-bottom:2px solid #2dd4bf; border-radius:5px; padding:0 3px; display:inline-block; line-height:1.25; vertical-align:top; }
-.b56gl mark small { display:block; font-size:11px; color:#5eead4; } .b56gl mark.na small { color:#8fa5a3; }
+.b56gl .glo { margin:8px 0; padding:10px; background:#142226; border:1px solid #234045; border-radius:12px; line-height:3.15; font-size:15px; white-space:pre-wrap; }
+.b56gl mark { background:#0d948833; color:#e8f0ef; border-bottom:2px solid #2dd4bf; border-radius:5px; padding:0 3px 6px; display:inline-block; line-height:1.25; vertical-align:top; }
+.b56gl mark small { display:block; font-size:11px; line-height:1.35; color:#5eead4; } .b56gl mark.na small { color:#8fa5a3; }
 .b56gl .ty { display:inline-block; line-height:1.25; vertical-align:top; border-bottom:2px dotted #f59e0b; color:#fbbf24; }
 .b56gl .ty small { display:block; font-size:11px; color:#fcd34d; }
 .b56gl .glh { margin:12px 0 4px; font-size:12px; font-weight:800; color:#7d9a95; }
@@ -1769,6 +1769,22 @@ html[data-th="winter"] body::after{content:"";position:fixed;inset:0;z-index:0;p
 .b56gl .glr { display:flex; justify-content:space-between; gap:10px; align-items:baseline; } .b56gl .glr b { font-size:14.5px; }
 .b56gl .gla { color:#5eead4; font-weight:800; font-size:17px; text-align:end; } .b56gl .gla.no { color:#8fa5a3; font-size:12px; font-weight:600; }
 .b56gl .glx { margin-top:6px; font-size:13px; color:#b3c6c3; line-height:1.7; text-align:right; }
+/* v57.8: the English sense a Wiktionary word was taken from, under the card */
+.b56gl .glq { margin-top:5px; font-size:11.5px; color:#9fb2b0; line-height:1.5; text-align:left; font-style:italic; }
+/* v57.9: one card per word, senses inside */
+.b56gl .glcnt { font-size:10.5px; color:#7d9a95; font-weight:700; }
+.b56gl .glsn { margin-top:8px; padding-top:7px; border-top:1px solid #1c3338; }
+.b56gl .glsn:first-of-type { margin-top:6px; padding-top:0; border-top:0; }
+.b56gl .glsn.hot .gla { color:#2dd4bf; }
+.b56gl .glsl { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+.b56gl .glsl .glq { margin-top:0; }
+/* v57.9: example sentence pairs from Tatoeba */
+.b56gl .gle { margin-top:6px; padding-top:5px; border-top:1px dashed #234045; }
+.b56gl .gleq { font-size:11.5px; line-height:1.5; margin:2px 0; color:#c7d8d5; }
+.b56gl .gleqa { display:block; color:#8fa5a3; }
+/* v57.12: Tatoeba sentence author named under each example (CC BY 2.0 FR) */
+.b56gl .gleqc { display:block; margin-top:2px; font-size:10.5px; color:#7d9a95; line-height:1.4; font-style:italic; }
+.b56gl .gls .wkt { padding:2px 8px; border-radius:20px; background:#1d3a3a; color:#7dd3fc; text-decoration:none; }
 .b56gl .gls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:7px; font-size:11px; } .b56gl .gls a { color:#7dd3fc; text-decoration:underline; }
 .b56gl .cf { padding:2px 8px; border-radius:20px; font-weight:800; } .b56gl .c2 { background:#0d948844; color:#5eead4; } .b56gl .c1 { background:#54481a; color:#fcd34d; } .b56gl .c0 { background:#27363a; color:#9fb2b0; }
 .b56gl .gll { margin-top:4px; font-size:10.5px; color:#7d9a95; }
@@ -2113,10 +2129,32 @@ html[data-th]:not([data-th="senny"]) .b56gl .glc{background:var(--card);border-c
 html[data-th]:not([data-th="senny"]) .b56gl .glc.hot{border-color:var(--primary)}
 html[data-th]:not([data-th="senny"]) .b56gl .gla{color:var(--teal-ink)}
 html[data-th]:not([data-th="senny"]) .b56gl .glx{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .glq{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .glcnt{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsn{border-top-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsn.hot .gla{color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56gl .gle{border-top-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gl .gleq{color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .gleqa{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .gls .wkt{background:var(--card);color:var(--teal-ink)}
 html[data-th]:not([data-th="senny"]) .b56gl .gln{background:var(--card);border-top-color:var(--line);color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .glcr{color:var(--ink)}
 html[data-th]:not([data-th="senny"]) .b56gl .gll{color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .c2{background:var(--teal-bg);color:var(--teal-ink)}
+</style>
+<style id="senny-gloss-float">
+/* v57.7: the glossary opens as a floating tab over the board (drag, full screen, close). */
+.b56gl.fl{inset:auto;left:8px;top:64px;width:min(300px,calc(100% - 16px));height:min(60%,440px);border-radius:16px;border:1.5px solid #2dd4bf88;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden;z-index:30}
+.b56gl.fl .glt{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:9px 10px 7px;gap:6px}
+.b56gl.fl .glt.drag{cursor:grabbing}
+.b56gl.fl .glt b{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b56gl.fl .glt .glbtns{display:flex;gap:6px;flex:none}
+.b56gl.fl .glt button{padding:6px 11px;min-width:34px}
+.b56gl.fl .gln{max-height:22%;font-size:10px}
+.b56gl.fl:not(.full) .gln{max-height:126px;overflow-y:auto;padding:6px 10px} /* v57.12: the licence notice must be readable, not clipped */
+.b56gl.fl.full{inset:0!important;left:0!important;top:0!important;width:auto!important;height:auto!important;border-radius:0;border:none;box-shadow:none}
+.b56gl.fl.full .glt{cursor:default}
+html[data-th]:not([data-th="senny"]) .b56gl.fl{border-color:var(--primary)}
 </style>
 </head>
 <body>
@@ -7990,13 +8028,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد في التراخيص 📄 التطبيق بقى ماشي بتراخيص كل مصادره: ملف senny-glossary.json بقى مرخّص CC BY-SA 4.0 وقايمة الحقوق مكتوبة في التنبيه، وكل جملة أمثلة من تاتويبا بقى مكتوب جنبها اسم كاتبها على تاتويبا (٩١ جملة)، ومصطلحات مسرد MeSpEn مكتوب إنها اتظبطت واتقسمت، وسطر بيقول إن NLM مش موافقين على التطبيق وإن MeSH نسخة ٢٠٢٦. المحتوى نفسه زي ما هو.',
+        'جديد في المترجم 🔤 القاموس بقى أذكى: الكلمة اللي ليها أكتر من معنى بقت كارت واحد فيه معانيها كلها، وتحت كل معنى اسمه بالإنجليزي (١١٨ كلمة عندها أكتر من معنى)، وتحتها جملة أمثلة إنجليزي وعربي من تاتويبا للمعنى اللي هي بتمثله بالظبط (٧٠ معنى). وفي وضع الفقرة التطبيق بيختار المعنى من الكلام اللي حواليها. والكلمات الأساسية زي is و are مش بتتعلّم في الفقرة خلاص، بس لسه بتتلاقى في وضع الكلمة. زاد ٨٦٠٨ مصطلح جديد: ٧٩١٢ من مسرد MeSpEn الطبي (CC BY 4.0) و٥٩٤ من ويكاموس و٦٧ من ويكيداتا و٣٥ طبي من MeSH، والمصطلحات القديمة زي ما هي بالحرف. مصدر كل واحد مكتوب تحت الكارت، فراجعها مع دكاترتك.',
         'جديد 🎨 البورد بقى بياخد الثيم اللي اخترته من المتجر: الشريط اللي تحت والملفات واللون والخريطة والنص وأي زرار متحدد، بنفس ألوان الثيم. وورقة البورد بتفتح فاتحة مع الثيم الفاتح وغامقة مع الغامق لوحدها، واختيارك (مسطر/نقط/مربعات/فاضي) وزرار فاتح/غامق شغالين وبيتفتكروا، وبدون ثيم البورد زي ما كان.',
         'جديد 🎭 ٤ شخصيات متحركة جداد في المتجر بـ ١٠٠٠ نجمة للواحدة: دكتورة الأسنان المحجبة (المراية بتلمع والسماعة بتتهز)، وكابتن الكورة (بينطط الكورة)، والفنانة (الفرشة بترسم خط ألوان)، وكابتن الطيارة (طيارة بتعدي من وراه). الشخصيات اللي عندك زي ما هي ومفيش حاجة اتغيرت.',
         'جديد 🎨 ٦ ثيمات جداد في المتجر بـ ١٠٠٠ نجمة للواحد: نيون القاهرة (دارك) فيه مبنى القاهرة بينوّر وأرضية شبكة بتتحرك، والمجرة الوردي (لايت) فيها نجوم بتلمع ونيزك، والمحيط العميق (دارك) فيه أشعة وفقاقيع، وورقة وقلم (لايت) فيه قلم بيرسم خط تحت الاسم، وجليتش (دارك) فيه خطوط شاشة، وروز جولد (دارك) فيه لمعة دهبية وغبار دهبي. دوس 👁 معاينة قبل ما تشتري. كل ثيم ليه وضع واحد ثابت، ومحدش من ثيماتك الحالية اتغير.',
         'جديد 📌 اختيار التاسك في بلوك المذاكرة: أول ما تختار التاسك القايمة بتتقفل ويفضل التاسك اللي اخترته بس، وفوقه زرار «‹ رجوع للقايمة» لو عايز تغيّره. وبعدها تظبط المدة (٣٠ لـ ١٢٠ دقيقة) وتقدّمه أو تأخّره زي ما انت عايز. والتاسكات اللي حطيتها في اليوم مابتظهرش تاني.',
         'اتظبط: الشريط اللي تحت بقى من غير النقط البيضا بتاعة ثيم الشتا، وعداد «أونلاين» بقى أخف وأخصّ: بيحسب أرقام بس ومفيش حد يقدر يشوف نشاط حد.',
         'جديد: البوردات بقت ظاهرة 🖊 في «يومي» فيه كارت «البوردات» بآخر ٥ بوردات فتحتهم (دوسة وتفتح) وزرار «كل البوردات». ولما تدوس «بورد حر» وتختار مادة بتلاقي تحت كل بوردات المحاضرات اللي فيها حاجة، واسم المحاضرة على كل واحد. و«ايه الجديد» بقى إشعار بيظهر مرة واحدة مع كل تحديث جديد وتقفله بـ ✕ (وتلاقيه دايماً في الشرح).',
-        'جديد في البورد 🔤 مترجم ومصطلحات طبية: زرار «مترجم» فوق جنب T. الصق فقرة أو اكتب كلمة، وزرار ⇄ بيبدّل إنجليزي ← عربي أو عربي ← إنجليزي. من غير ترجمة آلية: الإنجليزي من MeSH والعربي من ويكيداتا وويكيبيديا العربي، والإنجليزي دايماً جنب العربي. «المصادر متفقة» مش معناها إن دكتور راجعها. لازم ملف senny-glossary.json يتحط جنب index.html.',
+        'جديد في البورد 🔤 مترجم ومصطلحات طبية: زرار «مترجم» فوق جنب T. الصق فقرة أو اكتب كلمة، وزرار ⇄ بيبدّل إنجليزي ← عربي أو عربي ← إنجليزي. من غير ترجمة آلية: الإنجليزي من MeSH والعربي من ويكيداتا وويكيبيديا العربي، والإنجليزي دايماً جنب العربي. الكلمة اللي ليها أكتر من معنى بتظهر في كارت واحد، وجمل الأمثلة من تاتويبا (CC BY 2.0 FR) تحت المعنى اللي بتمثله. «المصادر متفقة» مش معناها إن دكتور راجعها. لازم ملف senny-glossary.json يتحط جنب index.html.',
         'جديد في البورد ↶ تراجع لأي حاجة: Ctrl+Z (أو زرار ↶ تحت) بيرجّع آخر حاجة عملتها أياً كانت: كتابة، نص، صفحة أو صورة اتحطت أو اتحركت أو اتمسحت، أو خريطة ذهنية. و Ctrl+Y (أو ↷) بيعيدها. وBackspace أو زرار 🗑 بيمسح العنصر المحدد، من غير سؤال لأن التراجع بيرجّعه. التراجع بيبدأ من جديد لما تقفل التطبيق، لكن اللي اتحفظ بيفضل.',
         'جديد في البورد 🧠 خرايط ذهنية كتير: اضغط «ابدأ خريطة» واكتب الاسم، أو اضغط على مكان فاضي في البورد وانت على أداة الخريطة عشان تبدأ واحدة جديدة هناك. اضغط على خريطة تظهرلك خياراتها (فرع جديد، عدّل الكلام، امسح الفرع، احفظ كصورة) وبتختفي لما تضغط في أي مكان تاني. «احفظ كصورة» بيحفظ الخريطة اللي ضغطت عليها بس. خريطتك القديمة زي ما هي.',
         'جديد في البورد 🎨 اختيار ألوان حقيقي: زرار اللون بيفتح مربع فيه الدرجة (فاتح وغامق) وتحته شريط الألوان بتسحب عليه. النص المحدد بيتلوّن وقت ما تختار، والقلم بياخد اللون اللي اخترته. من غير عجلة ألوان.',
@@ -8193,13 +8233,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New in licensing 📄 the app now meets every source licence in full: the file senny-glossary.json is licensed CC BY-SA 4.0 and the credit list is in the notice, every Tatoeba example sentence now names its Tatoeba author (91 sentences), the MeSpEn terms are marked as cleaned and split, and a line says NLM does not endorse the app and that the MeSH data is the 2026 release. The content itself is unchanged.',
+        'New in the glossary 🔤 the dictionary got smarter: a word with more than one meaning is now one card listing all its senses, each with its English label (118 words have more than one sense), and example sentences in English and Arabic from Tatoeba sit under the sense they actually illustrate (70 senses). In paragraph mode the app picks the sense from the words around it. Basic words like is and are are no longer marked in a paragraph, though they still come up in Word mode. 8,608 new terms: 7,912 from the MeSpEn medical glossary (CC BY 4.0), 594 from Wiktionary, 67 from Wikidata and 35 medical from MeSH; your old terms are unchanged. Each card names its source, so check them with your doctors.',
         'New 🎨 The board now takes the store theme you picked: the bottom bar, files, colour, map, text and any selected button follow the theme colours. The board paper opens light with a light theme and dark with a dark one by itself, your choice (lined/dots/grid/plain) and the light/dark switch still work and are remembered, and with no theme the board looks as it did.',
         'New 🎭 4 new animated characters in the Store, 1000 stars each: the Hijabi Dentist (the mirror glints and the stethoscope sways), the Football Captain (bouncing the ball), the Artist (the brush draws a stroke of colour) and the Pilot Captain (a plane crosses behind him). The characters you own are unchanged.',
         'New 🎨 6 new themes in the Store, 1000 stars each: Neon Cairo (Dark) has a glowing Cairo skyline and a moving grid floor, Pink Galaxy (Light) has twinkling stars and a shooting star, Deep Ocean (Dark) has light rays and bubbles, Paper (Light) has a pen that draws a line under the name, Glitch (Dark) has scanlines, and Rose Gold (Dark) has a gold shimmer and falling gold dust. Tap 👁 Preview before you buy. Each theme has one fixed mode, and none of your current themes changed.',
         'New 📌 picking a task for a study block: as soon as you pick a task the list closes and only your chosen task stays, with a "‹ Back to the list" button on top if you want to change it. Then set the length (30 to 120 minutes) and move it earlier or later as you like. Tasks you already placed on the day are not offered again.',
         'Fixed: the bottom bar no longer has the white snow dots from the Winter theme, and the "online now" counter is lighter and more private: it only adds up numbers and nobody can see anyone else\'s activity.',
         'New: boards are easier to find 🖊 Today has a "Boards" card with the last 5 boards you opened (one tap to open) and an "All boards" button. Tapping "Free board" and picking a subject now also lists every lecture board that has something on it, with the lecture name on each. And "What\'s new" is now a popup that shows once per update and closes with ✕ (it is always in the Guide).',
-        'New on the board 🔤 translator and medical terms: the 🔤 Glossary button at the top, next to T. Paste a paragraph or type a word, and the ⇄ button switches English → Arabic or Arabic → English. No machine translation: English comes from MeSH, Arabic from Wikidata and Arabic Wikipedia, and the English always sits beside the Arabic. "Sources agree" does not mean a doctor checked it. The file senny-glossary.json must sit next to index.html.',
+        'New on the board 🔤 translator and medical terms: the 🔤 Glossary button at the top, next to T. Paste a paragraph or type a word, and the ⇄ button switches English → Arabic or Arabic → English. No machine translation: English comes from MeSH, Arabic from Wikidata and Arabic Wikipedia, and the English always sits beside the Arabic. A word with more than one meaning sits in one card, and the example sentences come from Tatoeba (CC BY 2.0 FR) under the sense they illustrate. "Sources agree" does not mean a doctor checked it. The file senny-glossary.json must sit next to index.html.',
         'New on the board ↶ undo for everything: Ctrl+Z (or the ↶ button at the bottom) takes back the last thing you did, whatever it was: ink, text, a page or image placed, moved or deleted, or a mind map. Ctrl+Y (or ↷) puts it back. Backspace or the 🗑 button deletes the selected item with no question, because undo brings it back. Undo starts fresh when you close the app, but what was saved stays.',
         'New on the board 🧠 several mind maps: tap "Start a map" and type its name, or tap an empty spot on the board while the map tool is on to start a new one right there. Tap a map to see its options (new branch, edit text, delete branch, save as image); they go away when you tap anywhere else. "Save as image" saves only the map you tapped. Your old map stays as it is.',
         'New on the board 🎨 a real colour picker: the colour button opens a square with the shade (light and dark) and a colour bar under it that you slide. Selected text changes colour as you pick, and the pen uses the colour you picked. No colour wheel.',
@@ -12819,49 +12861,88 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   // ===== v57.0: dental and medical glossary box inside the Board (offline, no AI, no machine translation) =====
   // Data lives in ONE file (senny-glossary.json, next to index.html). It is fetched only when the box is opened, then kept
   // in its own IndexedDB ('senny-glossary'), never in the planner or board stores. Rows are
-  // [en, ar, conf (2 sources agree, 1 one source, 0 none), meshId, wikidataQ, arWikiTitle, arExplanation].
-  // More terms later = append rows to the file (same 7 columns). The app does not change.
+  // [en, ar, conf (2 sources agree, 1 one source, 0 none), meshId, wikidataQ, arWikiTitle, arExplanation, source].
+  // v57.8: column 8 is "wikt:<english sense>" for English Wiktionary rows (CC BY-SA 4.0), empty for MeSH rows.
+  // More terms later = append rows to the file (same 8 columns). The app does not change.
   const GL_URL = 'senny-glossary.json';
+  const GL_VER = 'v57.12'; // bump when the glossary file changes, so a cached older copy is replaced
   let glData = null, glIdx = null, glDir = 'en', glTab = 'para', glLoading = false, glErr = '';
   const GL_T = {
     ar: {
       btn: 'مترجم', title: 'قاموس طبي', para: 'فقرة', word: 'كلمة', close: 'اقفل',
       dirEn: 'إنجليزي ← عربي', dirAr: 'عربي ← إنجليزي', dirTip: 'اضغط عشان تبدّل الاتجاه',
       phPara: 'الصق فقرة هنا…', phWordEn: 'اكتب كلمة بالإنجليزي…', phWordAr: 'اكتب كلمة بالعربي…',
-      go: 'ترجم', loading: 'بيحمّل القاموس…', missing: 'ملف القاموس (senny-glossary.json) مش موجود جنب index.html. ارفعه مع الملفات وجرّب تاني.',
+      srcMespen: 'مسرد MeSpEn', srcArMespen: 'العربي من مسرد MeSpEn',
+    labelArMespen: 'المعنى الإنجليزي من ويكاموس، والكلمة العربية من مسرد MeSpEn الطبي (CC BY 4.0)', labelMespen: 'المصطلح من مسرد MeSpEn الطبي (CC BY 4.0) · جامعة برشلونة',
+    senses: (n) => n + ' معاني', never: 'كلمات أساسية مش بتتعلّم',
+    go: 'ترجم', loading: 'بيحمّل القاموس…', missing: 'ملف القاموس (senny-glossary.json) مش موجود جنب index.html. ارفعه مع الملفات وجرّب تاني.',
       found: 'المصطلحات اللي لقيتها', none: 'مفيش مصطلحات معروفة في النص.', didyou: 'قصدك:', unknown: 'مش في القاموس', noAr: 'مفيش مصدر عربي لسه',
-      agree: 'المصادر متفقة', single: 'مصدر واحد بس', srcAr: 'ويكيبيديا العربي', srcWd: 'ويكيداتا', srcMesh: 'MeSH', lic: 'CC BY-SA 4.0 · الجملة متقصّرة ومتعدّلة',
+      agree: 'المصادر متفقة', single: 'مصدر واحد بس', srcAr: 'ويكيبيديا العربي', srcWd: 'ويكيداتا', srcMesh: 'MeSH', srcWkt: 'ويكاموس', lic: 'CC BY-SA 4.0 · الجملة متقصّرة ومتعدّلة',
+      labelWkt: 'الكلمة من ويكاموس (CC BY-SA 4.0) · المعنى الإنجليزي اللي الكلمة مأخوذة منه',
       labelWd: 'الاسم العربي: ويكيداتا (CC0)', count: (n) => n + ' مصطلح', noRes: 'مفيش نتيجة.',
-      notice: 'قاموس للمذاكرة مش مرجع طبي، والمصادر مش بتضمن إن الكلام صح. الإنجليزي من {V} بتاع NLM. الاسم العربي من ويكيداتا (CC0)، والجملة الشارحة من ويكيبيديا العربي (CC BY-SA 4.0) بعد ما اتقصّرت واتعدّلت. «المصادر متفقة» معناها إن ويكيداتا وويكيبيديا قالوا نفس الكلمة، مش إن حد متخصص راجعها (ممكن يكونوا ناقلين من نفس المصدر). NLM: «لا تقدم أي ضمانات … بخصوص دقة البيانات أو اكتمالها». ويكيبيديا: «لا تضمن صحة المعلومات»، وبتنصح تسأل مختص مرخّص في الأمور الطبية. راجع مع دكاترتك وكتبك. مشروع طلابي مستقل، ومش معتمد ولا تابع لـ NLM أو ويكيميديا.',
-      credit: 'المصدر: المكتبة الوطنية الأمريكية للطب (NLM) · {V}'
+      notice: 'قاموس للمذاكرة مش مرجع طبي، والمصادر مش بتضمن إن الكلام صح. الإنجليزي من {V} بتاع NLM. الاسم العربي من ويكيداتا (CC0)، والجملة الشارحة من ويكيبيديا العربي (CC BY-SA 4.0) بعد ما اتقصّرت واتعدّلت. «المصادر متفقة» معناها إن ويكيداتا وويكيبيديا قالوا نفس الكلمة، مش إن حد متخصص راجعها (ممكن يكونوا ناقلين من نفس المصدر). الكلمات الإنجليزية العامة الجديدة (وصف الأشعة والأوصاف والكلام اليومي) من ويكاموس (CC BY-SA 4.0) زي ما هي، ومصدرها واحد، فممكن يكون معناها مش أدق معنى في الطب. بعض الكلمات اللي ملهاش عربي في ويكاموس خدنا اسمها العربي من ويكيداتا (CC0). وجُمل الأمثلة من تاتويبا (CC BY 2.0 FR) زي ما هي، ومش من كلامنا. والمصطلحات اللي جاية من مسرد MeSpEn الطبي (CC BY 4.0) من جامعة برشلونة، ومصدرها واحد برضه. NLM: «لا تقدم أي ضمانات … بخصوص دقة البيانات أو اكتمالها». ويكيبيديا: «لا تضمن صحة المعلومات»، وبتنصح تسأل مختص مرخّص في الأمور الطبية. راجع مع دكاترتك وكتبك. مشروع طلابي مستقل، ومش معتمد ولا تابع لـ NLM أو ويكيميديا. ومصطلحات مسرد MeSpEn اتظبطت واتقسمت واتصلّحت الصفوف المقلوبة (التغييرات مذكورة زي ما ترخيص CC BY 4.0 بيطلب). وNLM مش موافقين على التطبيق ومش مسؤولين عنه، وبيانات MeSH هنا نسخة من إصدار ٢٠٢٦ وممكن تكون مش آخر إصدار. وملف senny-glossary.json متاح تحت رخصة CC BY-SA 4.0، وقايمة الحقوق كلها مكتوبة في التنبيه ده.',
+      credit: 'المصادر: المكتبة الوطنية الأمريكية للطب (NLM) · {V} · ويكاموس (CC BY-SA 4.0) · ويكيداتا (CC0) · مسرد MeSpEn الطبي (CC BY 4.0) · جُمل الأمثلة: تاتويبا (CC BY 2.0 FR)، وكل جملة مكتوب جنبها اسم كاتبها على تاتويبا · ملف senny-glossary.json نفسه مرخّص CC BY-SA 4.0'
     },
     en: {
       btn: 'Glossary', title: 'Medical glossary', para: 'Paragraph', word: 'Word', close: 'Close',
       dirEn: 'English → Arabic', dirAr: 'Arabic → English', dirTip: 'Tap to switch direction',
       phPara: 'Paste a paragraph here…', phWordEn: 'Type an English word…', phWordAr: 'Type an Arabic word…',
-      go: 'Translate', loading: 'Loading the glossary…', missing: 'The glossary file (senny-glossary.json) is not next to index.html. Upload it with the other files and try again.',
+      srcMespen: 'MeSpEn', srcArMespen: 'Arabic from MeSpEn',
+    labelArMespen: 'English sense from Wiktionary, Arabic term from the MeSpEn medical glossary (CC BY 4.0)', labelMespen: 'Term from the MeSpEn medical glossary (CC BY 4.0), Barcelona Supercomputing Center',
+    senses: (n) => n + (n === 2 ? ' senses' : ' senses'), never: 'basic words, never marked',
+    go: 'Translate', loading: 'Loading the glossary…', missing: 'The glossary file (senny-glossary.json) is not next to index.html. Upload it with the other files and try again.',
       found: 'Terms found', none: 'No known terms in the text.', didyou: 'Did you mean:', unknown: 'not in the glossary', noAr: 'no Arabic source yet',
-      agree: 'Sources agree', single: 'One source only', srcAr: 'Arabic Wikipedia', srcWd: 'Wikidata', srcMesh: 'MeSH', lic: 'CC BY-SA 4.0 · sentence shortened and changed',
+      agree: 'Sources agree', single: 'One source only', srcAr: 'Arabic Wikipedia', srcWd: 'Wikidata', srcMesh: 'MeSH', srcWkt: 'Wiktionary', lic: 'CC BY-SA 4.0 · sentence shortened and changed',
+      labelWkt: 'Word from Wiktionary (CC BY-SA 4.0) · the English sense it was taken from',
       labelWd: 'Arabic name: Wikidata (CC0)', count: (n) => n + ' terms', noRes: 'No result.',
-      notice: 'A study glossary, not a medical reference, and the sources do not guarantee it is correct. English terms: {V} from NLM. Arabic names: Wikidata (CC0). Arabic explanations: Arabic Wikipedia (CC BY-SA 4.0), shortened and changed. "Sources agree" means Wikidata and Arabic Wikipedia gave the same word, not that an expert checked it (they can share underlying sources). NLM: "makes no warranties express or implied … regarding the accuracy or completeness of the data". Wikipedia: "cannot guarantee the validity of the information", and says to seek a licensed professional for medical matters. Check with your doctors and textbooks. Independent student project, not endorsed by or affiliated with NLM or Wikimedia.',
-      credit: 'Source: U.S. National Library of Medicine (NLM) · {V}'
+      notice: 'A study glossary, not a medical reference, and the sources do not guarantee it is correct. English terms: {V} from NLM. Arabic names: Wikidata (CC0). Arabic explanations: Arabic Wikipedia (CC BY-SA 4.0), shortened and changed. "Sources agree" means Wikidata and Arabic Wikipedia gave the same word, not that an expert checked it (they can share underlying sources). The new general English words (radiology wording, description wording and everyday lecture words) come from English Wiktionary (CC BY-SA 4.0) as they are, from one source, so the sense may not be the exact medical one. Some words with no Arabic in Wiktionary take their Arabic name from Wikidata (CC0). Example sentences are from Tatoeba (CC BY 2.0 FR), quoted as they are. Terms marked MeSpEn come from the MeSpEn medical glossary (CC BY 4.0), Barcelona Supercomputing Center, single source. NLM: "makes no warranties express or implied … regarding the accuracy or completeness of the data". Wikipedia: "cannot guarantee the validity of the information", and says to seek a licensed professional for medical matters. Check with your doctors and textbooks. Independent student project, not endorsed by or affiliated with NLM or Wikimedia. The MeSpEn terms were cleaned, split and the reversed rows were fixed, as CC BY 4.0 asks us to indicate. NLM does not endorse this app and is not responsible for it, and the MeSH data here is a snapshot of the 2026 release and may lag the current one. The glossary file senny-glossary.json is released under CC BY-SA 4.0, with the credit list above.',
+      credit: 'Sources: U.S. National Library of Medicine (NLM) · {V} · Wiktionary (CC BY-SA 4.0) · Wikidata (CC0) · MeSpEn medical glossary (CC BY 4.0) · example sentences: Tatoeba (CC BY 2.0 FR), each sentence credited to its Tatoeba author · the file senny-glossary.json itself is licensed CC BY-SA 4.0'
     }
   };
   const glL = () => GL_T[state.lang === 'en' ? 'en' : 'ar'];
   const glNormEn = (s) => String(s || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z0-9\u00c0-\u024f]+/g, ' ').trim();
   const glSing = (w) => (w.length > 4 && /ies$/.test(w)) ? w.slice(0, -3) + 'y' : ((w.length > 4 && /(ses|xes|ches|shes)$/.test(w)) ? w.slice(0, -2) : ((w.length > 3 && /s$/.test(w) && !/(ss|us|is)$/.test(w)) ? w.slice(0, -1) : w));
   const glKeyEn = (s) => glNormEn(s).split(' ').map(glSing).join(' ');
+  // v57.8: a single word in -ed / -ing also finds its base form (increased -> increase), so a normal inflected
+  // word is looked up instead of being called a typo. Only used when the exact key is missing.
+  const glStems = (k) => { if (k.indexOf(' ') >= 0) return []; const o = [];
+    if (/ied$/.test(k) && k.length > 4) o.push(k.slice(0, -3) + 'y');
+    if (/ed$/.test(k) && k.length > 4) { o.push(k.slice(0, -2)); o.push(k.slice(0, -1)); }
+    if (/ing$/.test(k) && k.length > 5) { o.push(k.slice(0, -3)); o.push(k.slice(0, -3) + 'e'); }
+    return o; };
   const glNormAr = (s) => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/[^\u0600-\u06FF0-9a-zA-Z]+/g, ' ').trim().split(' ').map((w) => w.replace(/^\u0627\u0644/, '')).join(' ');
   const glV = () => (glData && glData.meta && glData.meta.mesh_version ? String(glData.meta.mesh_version).replace(/\s*\(.*$/, '') : 'MeSH 2026');
   function glBuild(d) {
-    const en = new Map(), ar = new Map(), single = [];
+    const en = new Map(), ar = new Map(), single = [], all = new Map();
+    const add = (m, k, i) => { if (!k) return; if (!m.has(k)) m.set(k, []); const a = m.get(k); if (a.indexOf(i) < 0) a.push(i); };
     d.t.forEach((r, i) => {
       const k = glKeyEn(r[0]); if (k && !en.has(k)) en.set(k, i);
       const k2 = glNormEn(r[0]); if (k2 && !en.has(k2)) en.set(k2, i);
+      add(all, k, i); add(all, k2, i);
       if (r[1]) { const a = glNormAr(r[1]); if (a) { if (!ar.has(a)) ar.set(a, []); ar.get(a).push(i); } }
       if (k && k.indexOf(' ') < 0 && k.length >= 5) single.push([k, i]);
     });
-    return { en, ar, single };
+    return { en, ar, single, all };
+  }
+  // v57.9: a row marked "common" is a word every student knows; it stays searchable but never marks a paragraph
+  const glCommon = (i) => { const r = glData.t[i]; return !!(r[7] && String(r[7]).indexOf('common') >= 0); };
+  const glSense = (i) => { const r = glData.t[i], v = r[7] ? String(r[7]) : ''; return v.indexOf('wikt:') === 0 ? v.slice(5).replace('|common', '').replace('|armespen', '') : ''; };
+  // v57.9: words no student can miss (forms of be, do and have, pronouns, articles, preps, modals, numbers). They are never
+  // marked inside a paragraph, whatever the glossary file says. They stay findable in Word mode.
+  const GL_NEVER = new Set(('am is are was were be been being do does did done doing have has had having ' +
+    'i you he she it we they me him her us them my your his its our their mine yours ours theirs myself yourself himself herself itself ourselves themselves ' +
+    'a an the this that these those there here who whom whose which what when where why how ' +
+    'and or but so if then than because as of to in on at by for with from into onto over under about above below between among during after before through without within upon ' +
+    'not no nor too also just only even still yet ever never always can could may might must shall should will would ' +
+    'one two three four five six seven eight nine ten').split(' '));
+  const glGrpKeyOf = (i) => { const r = glData.t[i]; return glKeyEn(r[0]) || glNormEn(r[0]) || ('#' + i); };
+  function glGroupOf(i) { if (!glIdx) return [i]; const a = glIdx.all.get(glGrpKeyOf(i)); return a && a.length ? a.slice() : [i]; }
+  // v57.9: when a word carries several senses, choose the one whose English label shares the most words with the sentence
+  function glPick(list, ctx) {
+    if (!list || list.length < 2) return list && list.length ? list[0] : -1;
+    let best = list[0], bs = -1;
+    list.forEach((i) => { const t = glSense(i).toLowerCase().split(/[^a-z]+/); let sc = 0; t.forEach((w) => { if (w.length > 2 && ctx.has(w)) sc++; }); if (sc > bs) { bs = sc; best = i; } });
+    return best;
   }
   function glLev(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -12880,40 +12961,102 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (glData) return true;
     let d = null;
     try { if (window.__glSrc) d = window.__glSrc; } catch (e) { /* ignore */ }
-    if (!d) { try { const db = await glDb(); d = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get('data'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { d = null; } }
+    let cached = null;
+    if (!d) { try { const db = await glDb(); cached = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get('data'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { cached = null; } }
+    // v57.9: a cached copy from an older version of the file is stale (old senses, old marks), so fetch once more
+    if (cached && cached.meta && cached.meta.version === GL_VER) d = cached;
     if (!d) {
       try {
         const r = await fetch(GL_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error('http ' + r.status);
         d = await r.json();
         try { const db = await glDb(); db.transaction('kv', 'readwrite').objectStore('kv').put(d, 'data'); } catch (e) { /* storage full or blocked: works this session only */ }
-      } catch (e) { glErr = 'missing'; return false; }
+      } catch (e) { if (cached && Array.isArray(cached.t)) d = cached; else { glErr = 'missing'; return false; } }
     }
     if (!d || !Array.isArray(d.t)) { glErr = 'missing'; return false; }
     glData = d; glIdx = glBuild(d); glErr = ''; return true;
   }
   function glConf(c) { const t = glL(); return c === 2 ? t.agree : (c === 1 ? t.single : t.noAr); }
   function glTrim(x) { x = String(x); if (/[.!؟。]$/.test(x)) return x; const k = x.search(/[.؟!][^.؟!]*$/); if (k > 60) return x.slice(0, k + 1); return x.replace(/\s*\S*$/, '').replace(/[\s(،,:؛-]+$/, '') + '…'; }
+  // v57.9: a word with several senses is ONE card, the senses listed inside it, the picked sense first
+  function glCardGroup(i, grp, hot) {
+    const t = glL(), el = document.createElement('div'); el.className = 'glc grp' + (hot ? ' hot' : ''); el.dataset.i = i;
+    const main = grp.indexOf(i) >= 0 ? i : grp[0], r0 = glData.t[main];
+    const row = document.createElement('div'); row.className = 'glr';
+    const b = document.createElement('b'); b.dir = 'ltr'; b.textContent = r0[0];
+    const c = document.createElement('span'); c.className = 'glcnt'; c.textContent = t.senses(grp.length);
+    row.appendChild(b); row.appendChild(c); el.appendChild(row);
+    const ex = (r, host) => {
+      if (!r[8]) return;
+      const eb = document.createElement('div'); eb.className = 'gle';
+      String(r[8]).split('~~').forEach((pair) => {
+        const f = pair.split('||'); if (f.length < 2) return;
+        const one = document.createElement('div'); one.className = 'gleq';
+        const en = document.createElement('span'); en.dir = 'ltr'; en.textContent = f[0];
+        const ar = document.createElement('span'); ar.className = 'gleqa'; ar.dir = 'rtl'; ar.textContent = f[1];
+        one.appendChild(en); one.appendChild(ar);
+        if (f.length > 3 && f[2] && f[3]) { const au = document.createElement('span'); au.className = 'gleqc'; au.dir = 'ltr'; au.textContent = '\u2014 ' + f[2] + ' / ' + f[3] + ' \u00b7 Tatoeba (CC BY 2.0 FR)'; one.appendChild(au); }
+        eb.appendChild(one);
+      });
+      if (eb.children.length) host.appendChild(eb);
+    };
+    [main].concat(grp.filter((x) => x !== main)).forEach((j, k) => {
+      const r = glData.t[j], sn = document.createElement('div'); sn.className = 'glsn' + (k === 0 && hot ? ' hot' : '');
+      const line = document.createElement('div'); line.className = 'glsl';
+      const a = document.createElement('span'); a.className = 'gla' + (r[1] ? '' : ' no'); a.dir = r[1] ? 'rtl' : (state.lang === 'en' ? 'ltr' : 'rtl'); a.textContent = r[1] || t.noAr;
+      line.appendChild(a);
+      const lab = glSense(j);
+      if (lab) { const q = document.createElement('span'); q.className = 'glq'; q.dir = 'ltr'; q.textContent = lab; line.appendChild(q); }
+      sn.appendChild(line);
+      if (r[6]) { const x = document.createElement('div'); x.className = 'glx'; x.dir = 'rtl'; x.textContent = glTrim(r[6]); sn.appendChild(x); }
+      ex(r, sn);
+      el.appendChild(sn);
+    });
+    const st = document.createElement('div'); st.className = 'gls';
+    const conf = document.createElement('span'); conf.className = 'cf c' + r0[2]; conf.textContent = glConf(r0[2]); st.appendChild(conf);
+    const link = (txt, url) => { const l = document.createElement('a'); l.href = url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = txt; st.appendChild(l); };
+    if (r0[3]) link(t.srcMesh, 'https://meshb.nlm.nih.gov/record/ui?ui=' + encodeURIComponent(r0[3]));
+    if (r0[4]) link(t.srcWd, 'https://www.wikidata.org/wiki/' + encodeURIComponent(r0[4]));
+    if (r0[5]) link(t.srcAr, 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(r0[5]));
+    if (glSense(main)) { const w = document.createElement('a'); w.className = 'wkt'; w.href = 'https://en.wiktionary.org/wiki/' + encodeURIComponent(r0[0]); w.target = '_blank'; w.rel = 'noopener'; w.textContent = t.srcWkt; st.appendChild(w); }
+    if (r0[7] && r0[7].indexOf('mespen') === 0) { const w = document.createElement('a'); w.className = 'wkt'; w.href = 'https://doi.org/10.5281/zenodo.2205690'; w.target = '_blank'; w.rel = 'noopener'; w.textContent = t.srcMespen; st.appendChild(w); }
+    if (r0[7] && r0[7].indexOf('armespen') >= 0) { const w = document.createElement('a'); w.className = 'wkt'; w.href = 'https://doi.org/10.5281/zenodo.2205690'; w.target = '_blank'; w.rel = 'noopener'; w.textContent = t.srcArMespen; st.appendChild(w); }
+    el.appendChild(st);
+    const lb = document.createElement('div'); lb.className = 'gll'; lb.textContent = (r0[7] && r0[7].indexOf('armespen') >= 0) ? t.labelArMespen : (glSense(main) ? t.labelWkt : (r0[7] && r0[7].indexOf('mespen') === 0 ? t.labelMespen : t.labelWd)); el.appendChild(lb);
+    return el;
+  }
   function glCard(i, hot) {
+    if (glIdx && glData) { const grp = glGroupOf(i); if (grp.length > 1) return glCardGroup(i, grp, hot); }
     const r = glData.t[i], t = glL(), el = document.createElement('div'); el.className = 'glc' + (hot ? ' hot' : ''); el.dataset.i = i;
     const row = document.createElement('div'); row.className = 'glr';
     const e = document.createElement('b'); e.dir = 'ltr'; e.textContent = r[0];
     const a = document.createElement('span'); a.className = 'gla' + (r[1] ? '' : ' no'); a.dir = r[1] ? 'rtl' : (state.lang === 'en' ? 'ltr' : 'rtl'); a.textContent = r[1] || t.noAr;
     row.appendChild(e); row.appendChild(a); el.appendChild(row);
     if (r[6]) { const x = document.createElement('div'); x.className = 'glx'; x.dir = 'rtl'; x.textContent = glTrim(r[6]); el.appendChild(x); }
+    if (r[7] && r[7].indexOf('wikt:') === 0) { const q = document.createElement('div'); q.className = 'glq'; q.dir = 'ltr'; q.textContent = r[7].slice(5); el.appendChild(q); }
+    if (r[8]) { const eb = document.createElement('div'); eb.className = 'gle'; String(r[8]).split('~~').forEach((pair) => { const f = pair.split('||'); if (f.length < 2) return; const one = document.createElement('div'); one.className = 'gleq'; const en = document.createElement('span'); en.dir = 'ltr'; en.textContent = f[0]; const ar = document.createElement('span'); ar.className = 'gleqa'; ar.dir = 'rtl'; ar.textContent = f[1]; one.appendChild(en); one.appendChild(ar); if (f.length > 3 && f[2] && f[3]) { const au = document.createElement('span'); au.className = 'gleqc'; au.dir = 'ltr'; au.textContent = '\u2014 ' + f[2] + ' / ' + f[3] + ' \u00b7 Tatoeba (CC BY 2.0 FR)'; one.appendChild(au); } eb.appendChild(one); }); if (eb.children.length) el.appendChild(eb); }
     const s = document.createElement('div'); s.className = 'gls';
     const conf = document.createElement('span'); conf.className = 'cf c' + r[2]; conf.textContent = glConf(r[2]); s.appendChild(conf);
     const link = (txt, url) => { const l = document.createElement('a'); l.href = url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = txt; s.appendChild(l); };
     if (r[3]) link(t.srcMesh, 'https://meshb.nlm.nih.gov/record/ui?ui=' + encodeURIComponent(r[3]));
     if (r[4]) link(t.srcWd, 'https://www.wikidata.org/wiki/' + encodeURIComponent(r[4]));
     if (r[5]) link(t.srcAr, 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(r[5]));
+    if (r[7] && r[7].indexOf('wikt:') === 0) { const w = document.createElement('a'); w.className = 'wkt'; w.href = 'https://en.wiktionary.org/wiki/' + encodeURIComponent(r[0]); w.target = '_blank'; w.rel = 'noopener'; w.textContent = t.srcWkt; s.appendChild(w); }
+    if (r[7] && r[7].indexOf('mespen') === 0) { const w = document.createElement('a'); w.className = 'wkt'; w.href = 'https://doi.org/10.5281/zenodo.2205690'; w.target = '_blank'; w.rel = 'noopener'; w.textContent = t.srcMespen; s.appendChild(w); }
+    if (r[7] && r[7].indexOf('armespen') >= 0) { const w = document.createElement('a'); w.className = 'wkt'; w.href = 'https://doi.org/10.5281/zenodo.2205690'; w.target = '_blank'; w.rel = 'noopener'; w.textContent = t.srcArMespen; s.appendChild(w); }
     el.appendChild(s);
     if (r[5] && r[6]) { const l = document.createElement('div'); l.className = 'gll'; l.textContent = t.srcAr + ': ' + t.lic; el.appendChild(l); }
+    else if (r[7] && r[7].indexOf('armespen') >= 0) { const l = document.createElement('div'); l.className = 'gll'; l.textContent = t.labelArMespen; el.appendChild(l); }
+    else if (r[7] && r[7].indexOf('wikt:') === 0) { const l = document.createElement('div'); l.className = 'gll'; l.textContent = t.labelWkt; el.appendChild(l); }
+    else if (r[7] && r[7].indexOf('mespen') === 0) { const l = document.createElement('div'); l.className = 'gll'; l.textContent = t.labelMespen; el.appendChild(l); }
     else if (r[1]) { const l = document.createElement('div'); l.className = 'gll'; l.textContent = t.labelWd; el.appendChild(l); }
     return el;
   }
   function glLookup(q) {
     if (!glIdx) return [];
-    if (glDir === 'en') { const k = glKeyEn(q); const i = glIdx.en.get(k); if (i !== undefined) return [i]; const k2 = glNormEn(q); const j = glIdx.en.get(k2); return j !== undefined ? [j] : []; }
+    if (glDir === 'en') { const k = glKeyEn(q); const i = glIdx.all.get(k); if (i) return i.slice(); const k2 = glNormEn(q); const j = glIdx.all.get(k2); if (j) return j.slice();
+      const st = glStems(k); for (let z = 0; z < st.length; z++) { const t = glIdx.all.get(st[z]); if (t) return t.slice(); }
+      const st2 = glStems(k2); for (let z = 0; z < st2.length; z++) { const t = glIdx.all.get(st2[z]); if (t) return t.slice(); }
+      return []; }
     const a = glNormAr(q); return glIdx.ar.get(a) || [];
   }
   function glSuggest(q, n) {
@@ -12945,6 +13088,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const toks = []; const re = /[\p{L}\p{N}][\p{L}\p{N}'\u2019\-]*/gu; let m;
     while ((m = re.exec(text))) toks.push({ s: m[0], a: m.index, b: m.index + m[0].length });
     const maxN = glDir === 'en' ? 6 : 5, hits = [], covered = new Array(toks.length).fill(false), cards = [], seenCard = new Set();
+    const ctx = new Set(); if (glDir === 'en') toks.forEach((t) => { const w = glNormEn(t.s); if (w.length > 2) ctx.add(w); });
     for (let i = 0; i < toks.length; i++) {
       if (covered[i]) continue;
       let hit = null;
@@ -12953,14 +13097,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         if (n === 1 && phrase.length < 3) continue;
         let idx = glLookup(phrase);
         if (glDir === 'ar') idx = idx.filter((x) => glData.t[x][0]);
-        if (idx.length) hit = { from: i, to: i + n - 1, i: idx[0] };
+        if (idx.length) { const j = glPick(idx, ctx); const basic = n === 1 && (glCommon(j) || GL_NEVER.has(glNormEn(phrase))); if (basic) idx = []; else hit = { from: i, to: i + n - 1, i: j }; }
       }
-      if (hit) { hits.push(hit); for (let k = hit.from; k <= hit.to; k++) covered[k] = true; if (!seenCard.has(hit.i)) { seenCard.add(hit.i); cards.push(hit.i); } }
+      if (hit) { hits.push(hit); for (let k = hit.from; k <= hit.to; k++) covered[k] = true; const gk = glGrpKeyOf(hit.i); if (!seenCard.has(gk)) { seenCard.add(gk); cards.push(hit.i); } }
     }
     const typos = [];
     if (glDir === 'en' && glIdx) {
       for (let i = 0; i < toks.length && typos.length < 60; i++) {
         if (covered[i]) continue; const w = glNormEn(toks[i].s); if (w.length < 6 || w.indexOf(' ') >= 0) continue;
+        if (glStems(w).some((x) => glIdx.en.has(x))) continue; // an inflected form of a term we have, not a typo
         const max = w.length >= 9 ? 2 : 1; let best = null;
         for (let k = 0; k < glIdx.single.length; k++) {
           const c = glIdx.single[k]; if (c[0][0] !== w[0] || Math.abs(c[0].length - w.length) > max) continue;
@@ -13013,14 +13158,16 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!glLookup(q).length) glSuggest(q, 4).forEach((i) => { if (res.indexOf(i) < 0) sug.push(i); });
     if (!res.length && !sug.length) { const n = document.createElement('div'); n.className = 'glh'; n.textContent = t.noRes + ' ' + t.unknown; host.appendChild(n); return []; }
     if (sug.length) { const h = document.createElement('div'); h.className = 'glh'; h.textContent = t.didyou; host.appendChild(h); sug.forEach((i) => host.appendChild(glCard(i, true))); }
-    if (res.length) { const h = document.createElement('div'); h.className = 'glh'; h.textContent = t.count(res.length); host.appendChild(h); res.slice(0, 25).forEach((i, k) => host.appendChild(glCard(i, k === 0 && glLookup(q).length > 0))); }
+    const seenG = new Set(), res2 = [];
+    res.forEach((i) => { const k = glGrpKeyOf(i); if (!seenG.has(k)) { seenG.add(k); res2.push(i); } });
+    if (res2.length) { const h = document.createElement('div'); h.className = 'glh'; h.textContent = t.count(res2.length); host.appendChild(h); res2.slice(0, 25).forEach((i, k) => host.appendChild(glCard(i, k === 0 && glLookup(q).length > 0))); }
     return res.concat(sug);
   }
   function glRender56() {
     const root = boardRoot56 && boardRoot56.querySelector('#b56gl'); if (!root) return; const t = glL(), ar = state.lang !== 'en';
     root.dir = ar ? 'rtl' : 'ltr';
     const prevPara = (root.querySelector('#glIn') || {}).value, prevWord = (root.querySelector('#glQ') || {}).value;
-    root.innerHTML = `<div class="glt"><b>🔤 ${esc(t.title)}</b><button data-gl="close">✕ ${esc(t.close)}</button></div>
+    root.innerHTML = `<div class="glt" data-gl-drag="1"><b>🔤 ${esc(t.title)}</b><span class="glbtns"><button data-gl="full" aria-label="${ar ? (glFull ? 'تصغير' : 'ملء الشاشة') : (glFull ? 'Window' : 'Full screen')}" title="${ar ? (glFull ? 'تصغير' : 'ملء الشاشة') : (glFull ? 'Window' : 'Full screen')}">${glFull ? '🗗' : '⛶'}</button><button data-gl="close" aria-label="${esc(t.close)}" title="${esc(t.close)}">✕</button></span></div>
       <div class="glk"><button class="${glTab === 'para' ? 'on' : ''}" data-gl="tab" data-t="para">${esc(t.para)}</button><button class="${glTab === 'word' ? 'on' : ''}" data-gl="tab" data-t="word">${esc(t.word)}</button>
         <button class="dir" data-gl="dir" title="${esc(t.dirTip)}" aria-label="${esc(t.dirTip)}">⇄ ${esc(glDir === 'en' ? t.dirEn : t.dirAr)}</button></div>
       <div class="glb" id="glBody">${glTab === 'para'
@@ -13041,14 +13188,32 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (glTab === 'para') { const v = (root.querySelector('#glIn') || {}).value || ''; if (v.trim()) glRenderPara(out, v); else out.textContent = ''; }
     else glRenderWord(out, (root.querySelector('#glQ') || {}).value || '');
   }
+  let glFull = false, glPos = null;
+  function glPlace(root) {
+    if (!root || !boardRoot56) return; root.classList.toggle('full', glFull);
+    if (glFull) return;
+    const R = boardRoot56.getBoundingClientRect(), w = root.offsetWidth || 340, h = root.offsetHeight || 400;
+    if (!glPos) glPos = { x: Math.max(8, R.width - w - 8), y: 64 };
+    glPos.x = Math.min(Math.max(0, glPos.x), Math.max(0, R.width - w)); glPos.y = Math.min(Math.max(0, glPos.y), Math.max(0, R.height - 44));
+    root.style.left = glPos.x + 'px'; root.style.top = glPos.y + 'px';
+  }
   async function glOpen56() {
     if (!boardRoot56) return;
     let root = boardRoot56.querySelector('#b56gl');
     if (root) { root.remove(); return; } // the button toggles the box
-    root = document.createElement('div'); root.id = 'b56gl'; root.className = 'b56gl'; boardRoot56.appendChild(root);
+    root = document.createElement('div'); root.id = 'b56gl'; root.className = 'b56gl fl'; boardRoot56.appendChild(root); glPlace(root);
+    root.addEventListener('pointerdown', (e) => {
+      const hd = e.target.closest('[data-gl-drag]'); if (!hd || e.target.closest('button') || glFull) return;
+      const R = boardRoot56.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = root.offsetLeft, oy = root.offsetTop;
+      hd.classList.add('drag'); try { hd.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+      const mv = (ev) => { glPos = { x: ox + ev.clientX - sx, y: oy + ev.clientY - sy }; glPlace(root); };
+      const up = () => { hd.classList.remove('drag'); hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); };
+      hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up); e.preventDefault();
+    });
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-gl]'); if (!b) return; const a = b.dataset.gl;
       if (a === 'close') { root.remove(); return; }
+      if (a === 'full') { glFull = !glFull; glPlace(root); glRender56(); return; }
       if (a === 'tab') { glTab = b.dataset.t; glRender56(); return; }
       if (a === 'dir') { glDir = glDir === 'en' ? 'ar' : 'en'; glRender56(); return; }
       if (a === 'go') { glRun56(); return; }
