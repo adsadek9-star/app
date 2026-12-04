@@ -2040,6 +2040,84 @@ html[data-th="rosegold"] #fab,html[data-th="rosegold"] nav button.on{background-
 html[data-th="rosegold"] #appTitle{background-image:linear-gradient(100deg,#fff1ea,#f4c7b8 25%,#e0a094 50%,#f4c7b8 75%,#fff1ea);background-repeat:repeat-x;background-size:250% 100%}
 html[data-th="rosegold"] .starchip{background:var(--teal-bg);color:var(--ink);border:1px solid var(--line);font-weight:800;opacity:1}
 </style>
+<style id="senny-avatars-4">
+/* v57.5: four new premium animated characters. Only new class names; transform/opacity only. */
+.pzBounce{transform-box:fill-box;transform-origin:50% 100%;animation:pzBnc 1.1s cubic-bezier(.3,.1,.7,.9) infinite}
+@keyframes pzBnc{0%,100%{transform:translateY(0) scale(1.12,.88)}12%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-130px) scale(1,1)}88%{transform:translateY(0) scale(1,1)}}
+.pzBallSh{transform-box:fill-box;transform-origin:center;animation:pzBsh 1.1s ease-in-out infinite}
+@keyframes pzBsh{0%,100%{transform:scale(1.1);opacity:.28}50%{transform:scale(.55);opacity:.12}}
+.pzDraw{stroke-dasharray:100;animation:pzDr 3.6s ease-in-out infinite}
+@keyframes pzDr{0%{stroke-dashoffset:100;opacity:1}60%{stroke-dashoffset:0;opacity:1}88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.pzBrush{animation:pzBr 3.6s ease-in-out infinite}
+@keyframes pzBr{0%{transform:translate(0,0)}60%{transform:translate(122px,-46px)}78%{transform:translate(122px,-46px)}100%{transform:translate(0,0)}}
+.pzPlane{animation:pzPl 7s linear infinite}
+@keyframes pzPl{from{transform:translateX(-120px)}to{transform:translateX(620px)}}
+.pzVisorT{transform-box:fill-box;transform-origin:50% 100%;animation:pzVs 4.2s ease-in-out infinite}
+@keyframes pzVs{0%,68%,100%{transform:rotate(0)}76%{transform:rotate(-5deg) translateY(-4px)}86%{transform:rotate(0)}}
+@media (prefers-reduced-motion: reduce){.pzBounce,.pzBallSh,.pzDraw,.pzBrush,.pzPlane,.pzVisorT{animation:none}.pzDraw{stroke-dashoffset:0}}
+</style>
+<style id="senny-board-themes">
+/* v57.6: the board chrome follows the active store theme. Every rule is scoped to a non-default theme, so base Senny is untouched. Colours come only from the theme variables. The paper (lined/dots/grid/plain) and its light/dark switch are not changed here. */
+html[data-th]:not([data-th="senny"]) .b56root{background:var(--bg);background:radial-gradient(520px 300px at 88% -6%,color-mix(in srgb,var(--primary) 26%,transparent),transparent 70%),radial-gradient(480px 300px at 0% 100%,color-mix(in srgb,var(--primary-2) 14%,transparent),transparent 70%),var(--bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56top{box-shadow:0 1px 0 var(--line)}
+html[data-th]:not([data-th="senny"]) .b56tt span{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56btn{background:var(--ghost-bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-th]:not([data-th="senny"]) .b56btn span[style]{color:var(--muted)!important}
+html[data-th]:not([data-th="senny"]) .b56chip{background:var(--teal-bg);border-color:var(--primary);color:var(--teal-ink)}
+html[data-th]:not([data-th="senny"]) .b56saved{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56bar{background:var(--card);border-color:var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 22px -8px var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56t{color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56t.on{background:var(--teal-bg);box-shadow:0 0 0 2px var(--primary),0 0 12px -2px var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56cd{border-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56pop{background:var(--card);border-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56strip{background:var(--card);border-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56pop .sz{background:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56pop .sz.on{outline-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56strip button{color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56strip small{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56strip input[type=range]{accent-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56strip .szrow b{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gear{background:var(--card);border-inline-start-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gx{background:var(--card);border-bottom-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gx button{background:var(--ghost-bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gsec{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gbtn{background:var(--ghost-bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gbtn span{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gbtn.on{border-color:var(--primary);background:var(--teal-bg)}
+html[data-th]:not([data-th="senny"]) .b56c{border-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56c.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56fn{background:var(--ghost-bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56add{border-color:var(--line);color:var(--teal-ink)}
+html[data-th]:not([data-th="senny"]) .b56note{background:var(--ghost-bg);color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56muted{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56te{background:rgba(0,0,0,.55)}
+html[data-th]:not([data-th="senny"]) .b56te .p{background:var(--card);border-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56te textarea{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56te .ok{background:var(--primary);color:#fff}
+html[data-th]:not([data-th="senny"]) .b56te .no{background:var(--ghost-bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56pdf{background:var(--bg)}
+html[data-th]:not([data-th="senny"]) .b56prow{background:var(--card)}
+html[data-th]:not([data-th="senny"]) .b56gl{background:var(--bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glt button{background:var(--ghost-bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glk button{background:var(--ghost-bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glk button.on{background:var(--primary);color:#fff}
+html[data-th]:not([data-th="senny"]) .b56gl .glk .dir{background:var(--teal-bg);color:var(--teal-ink);border-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56gl textarea{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gl input{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gl .go{background:var(--primary);color:#fff}
+html[data-th]:not([data-th="senny"]) .b56gl .glo{background:var(--card);border-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gl mark{background:var(--teal-bg);color:var(--ink);border-bottom-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56gl mark small{color:var(--teal-ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glh{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .glc{background:var(--card);border-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gl .glc.hot{border-color:var(--primary)}
+html[data-th]:not([data-th="senny"]) .b56gl .gla{color:var(--teal-ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glx{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .gln{background:var(--card);border-top-color:var(--line);color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .glcr{color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .gll{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .c2{background:var(--teal-bg);color:var(--teal-ink)}
+</style>
 </head>
 <body>
 <header>
@@ -7912,6 +7990,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🎨 البورد بقى بياخد الثيم اللي اخترته من المتجر: الشريط اللي تحت والملفات واللون والخريطة والنص وأي زرار متحدد، بنفس ألوان الثيم. وورقة البورد بتفتح فاتحة مع الثيم الفاتح وغامقة مع الغامق لوحدها، واختيارك (مسطر/نقط/مربعات/فاضي) وزرار فاتح/غامق شغالين وبيتفتكروا، وبدون ثيم البورد زي ما كان.',
+        'جديد 🎭 ٤ شخصيات متحركة جداد في المتجر بـ ١٠٠٠ نجمة للواحدة: دكتورة الأسنان المحجبة (المراية بتلمع والسماعة بتتهز)، وكابتن الكورة (بينطط الكورة)، والفنانة (الفرشة بترسم خط ألوان)، وكابتن الطيارة (طيارة بتعدي من وراه). الشخصيات اللي عندك زي ما هي ومفيش حاجة اتغيرت.',
         'جديد 🎨 ٦ ثيمات جداد في المتجر بـ ١٠٠٠ نجمة للواحد: نيون القاهرة (دارك) فيه مبنى القاهرة بينوّر وأرضية شبكة بتتحرك، والمجرة الوردي (لايت) فيها نجوم بتلمع ونيزك، والمحيط العميق (دارك) فيه أشعة وفقاقيع، وورقة وقلم (لايت) فيه قلم بيرسم خط تحت الاسم، وجليتش (دارك) فيه خطوط شاشة، وروز جولد (دارك) فيه لمعة دهبية وغبار دهبي. دوس 👁 معاينة قبل ما تشتري. كل ثيم ليه وضع واحد ثابت، ومحدش من ثيماتك الحالية اتغير.',
         'جديد 📌 اختيار التاسك في بلوك المذاكرة: أول ما تختار التاسك القايمة بتتقفل ويفضل التاسك اللي اخترته بس، وفوقه زرار «‹ رجوع للقايمة» لو عايز تغيّره. وبعدها تظبط المدة (٣٠ لـ ١٢٠ دقيقة) وتقدّمه أو تأخّره زي ما انت عايز. والتاسكات اللي حطيتها في اليوم مابتظهرش تاني.',
         'اتظبط: الشريط اللي تحت بقى من غير النقط البيضا بتاعة ثيم الشتا، وعداد «أونلاين» بقى أخف وأخصّ: بيحسب أرقام بس ومفيش حد يقدر يشوف نشاط حد.',
@@ -8113,6 +8193,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🎨 The board now takes the store theme you picked: the bottom bar, files, colour, map, text and any selected button follow the theme colours. The board paper opens light with a light theme and dark with a dark one by itself, your choice (lined/dots/grid/plain) and the light/dark switch still work and are remembered, and with no theme the board looks as it did.',
+        'New 🎭 4 new animated characters in the Store, 1000 stars each: the Hijabi Dentist (the mirror glints and the stethoscope sways), the Football Captain (bouncing the ball), the Artist (the brush draws a stroke of colour) and the Pilot Captain (a plane crosses behind him). The characters you own are unchanged.',
         'New 🎨 6 new themes in the Store, 1000 stars each: Neon Cairo (Dark) has a glowing Cairo skyline and a moving grid floor, Pink Galaxy (Light) has twinkling stars and a shooting star, Deep Ocean (Dark) has light rays and bubbles, Paper (Light) has a pen that draws a line under the name, Glitch (Dark) has scanlines, and Rose Gold (Dark) has a gold shimmer and falling gold dust. Tap 👁 Preview before you buy. Each theme has one fixed mode, and none of your current themes changed.',
         'New 📌 picking a task for a study block: as soon as you pick a task the list closes and only your chosen task stays, with a "‹ Back to the list" button on top if you want to change it. Then set the length (30 to 120 minutes) and move it earlier or later as you like. Tasks you already placed on the day are not offered again.',
         'Fixed: the bottom bar no longer has the white snow dots from the Winter theme, and the "online now" counter is lighter and more private: it only adds up numbers and nobody can see anyone else\'s activity.',
@@ -11702,7 +11784,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     boardLoad56(tid).then((doc) => {
       if (!boardOpen56 || boardOpen56.l !== tid) return;
       boardDoc56 = doc;
-      boardColor56 = doc.bgc === 'white' ? '#16323a' : '#ffffff';
+      boardColor56 = b56White(doc) ? '#16323a' : '#ffffff';
       // v56.7 fix: placed pages and images live in IndexedDB as blobs, and the pictures were only held
       // in memory when they were placed. After closing and reopening the app nothing loaded them again,
       // so every placed page came back as an empty rectangle. Load them here.
@@ -11768,7 +11850,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'color') { boardColor56 = b.dataset.c; { const tx = boardTextSel56 && boardTexts56().find((x) => x.id === boardTextSel56); if (tx) { tx.c = b.dataset.c; boardSaveSoon56(); draw56(); } } if (boardTool56 === 'pan' || boardTool56 === 'erase' || boardTool56 === 'erasePart' || boardTool56 === 'mm') boardTool56 = 'pen'; boardPop56 = null; boardGearRender56(); return; }
       if (a === 'size') { boardSize56 = +b.dataset.w; boardPop56 = null; boardGearRender56(); return; }
       if (a === 'bg') { if (boardDoc56) { boardDoc56.bg = b.dataset.b; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
-      if (a === 'bgmode') { if (boardDoc56) { boardDoc56.bgc = boardDoc56.bgc === 'white' ? 'dark' : 'white'; if (boardDoc56.bgc === 'white' && boardColor56 === '#ffffff') boardColor56 = '#16323a'; if (boardDoc56.bgc !== 'white' && boardColor56 === '#16323a') boardColor56 = '#ffffff'; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
+      if (a === 'bgmode') { if (boardDoc56) { const wasW = b56White(boardDoc56); boardDoc56.bgc = wasW ? 'dark' : 'white'; boardDoc56.bgu = 1; if (boardDoc56.bgc === 'white' && boardColor56 === '#ffffff') boardColor56 = '#16323a'; if (boardDoc56.bgc !== 'white' && boardColor56 === '#16323a') boardColor56 = '#ffffff'; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
       if (a === 'mmroot') return mmRoot56();
       if (a === 'mmadd') return mmAdd56();
       if (a === 'mmedit') return mmEdit56();
@@ -11943,7 +12025,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const opts = eras ? [[0.6, 8], [1, 14], [1.7, 22]] : [[1, 7], [2, 10], [3, 14], [5, 18], [8, 24]];
       pop = `<div class="b56pop" id="b56pop" data-for="${boardTool56}">${opts.map(([v, d]) => `<button class="sz ${(eras ? boardEraseM56 === v : boardSize56 === v) ? 'on' : ''}" data-b56="${eras ? 'esize' : 'size'}" data-w="${v}" style="width:${d}px;height:${d}px" aria-label="${esc(L().barSizeLbl)}"></button>`).join('')}</div>`;
     } else if (boardPop56 === 'color') {
-      const colors = (boardDoc56 && boardDoc56.bgc === 'white') ? ['#16323a', '#d33', '#e7a13c', '#2456c4', '#0d7a5f'] : ['#ffffff', '#e05b5b', '#e7c94c', '#4d8df7', '#2dd4bf'];
+      const colors = b56White(boardDoc56) ? ['#16323a', '#d33', '#e7a13c', '#2456c4', '#0d7a5f'] : ['#ffffff', '#e05b5b', '#e7c94c', '#4d8df7', '#2dd4bf'];
       pop = `<div class="b56pop col" id="b56pop" data-for="color"><div class="pre">${colors.map((c) => `<button class="b56c ${boardColor56 === c ? 'on' : ''}" style="background:${c}" data-b56="color" data-c="${c}"></button>`).join('')}</div><div class="b56pick"><canvas id="b56sv" width="420" height="240" aria-label="${esc(L().pickShade)}"></canvas><canvas id="b56hue" width="420" height="36" aria-label="${esc(L().pickHue)}"></canvas></div></div>`;
     }
     let strip = '';
@@ -12050,7 +12132,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const t = boardTask56();
     const files = (attMeta[boardOpen56.l] || []);
     const toolBtn = (id, ic, lbl) => `<button class="b56gbtn ${boardTool56 === id ? 'on' : ''}" data-b56="tool" data-t="${id}">${ic}<span>${esc(lbl)}</span></button>`;
-    const colors = (boardDoc56 && boardDoc56.bgc === 'white')
+    const colors = b56White(boardDoc56)
       ? ['#16323a', '#d33', '#e7a13c', '#2456c4', '#0d7a5f']
       : ['#ffffff', '#e05b5b', '#e7c94c', '#4d8df7', '#2dd4bf'];
     const bgs = [['plain', L().bgPlain], ['lined', L().bgLined], ['dots', L().bgDots], ['grid', L().bgGrid]];
@@ -12059,7 +12141,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       <div class="b56gsec" style="margin-top:0;font-weight:800">${esc(L().barPageTitle)}</div>
       <div class="b56gsec">${esc(L().boardBgLbl)}</div>
       <div class="b56grow" style="flex-wrap:wrap">${bgs.map(([b, lb]) => `<button class="b56gbtn ${boardDoc56 && boardDoc56.bg === b ? 'on' : ''}" data-b56="bg" data-b="${b}"><span>${esc(lb)}</span></button>`).join('')}
-        <button class="b56gbtn" data-b56="bgmode"><span>${esc(boardDoc56 && boardDoc56.bgc === 'white' ? L().boardBgToDark : L().boardBgToLight)}</span></button></div>
+        <button class="b56gbtn" data-b56="bgmode"><span>${esc(b56White(boardDoc56) ? L().boardBgToDark : L().boardBgToLight)}</span></button></div>
       <div class="b56gsec">${esc(L().boardFiles)}</div>
       <div class="b56files">
         ${files.length ? files.map((m) => `<div class="b56f"><button class="b56fn" data-b56="fileopen" data-f="${esc(m.id)}">${boardIsPpt56(m) ? '<span class="b56fx-pp">❌</span>' : (m.type && m.type.indexOf('pdf') >= 0 ? '📄' : (m.type && m.type.indexOf('image') >= 0 ? '🖼' : '📎'))} ${esc(m.name)}</button><button class="b56fx" data-b56="filedel" data-f="${esc(m.id)}">✕</button></div>`).join('') : `<div class="b56muted">${esc(L().boardNoFiles)}</div>`}
@@ -12120,6 +12202,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     b56inkStats56 = { total: strokes.length, drawn, mode: 'vector' };
   }
 
+  /* v57.6: board follows the store theme. Base Senny (no theme) gets the original colours. */
+  /* paper kind: the user's own switch wins once used (doc.bgu); a board already on white stays white; otherwise a themed (mode-locked) skin picks light or dark paper. Base Senny and unlocked themes: the stored bgc, as before. */
+  function b56White(d) { if (!d) return false; if (d.bgu) return d.bgc === 'white'; if (d.bgc === 'white') return true; return skinLockMode(state.skin) === 'light'; }
+  let b56ThC = null;
+  function b56Th() { const h = document.documentElement, th = h.dataset.th; if (!th || th === 'senny') return null; const k = th + '|' + (h.dataset.theme || ''); if (b56ThC && b56ThC.k === k) return b56ThC; const cs = getComputedStyle(h); const g = (n) => (cs.getPropertyValue(n) || '').trim(); b56ThC = { k: k, bg: g('--bg'), acc: g('--primary') }; return b56ThC; }
+  function b56Lum(hx) { const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hx || ''); if (!m) return null; let s = m[1]; if (s.length === 3) s = s.replace(/./g, '$&$&'); const r = parseInt(s.slice(0, 2), 16), g = parseInt(s.slice(2, 4), 16), b = parseInt(s.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
+  function bPaper56(dark) { const t = b56Th(); if (t) { const l = b56Lum(t.bg); if (l !== null && (l < 0.5) === dark) return t.bg; } return dark ? '#0b1416' : '#f7f9f8'; }
+  function bAcc56() { const t = b56Th(); return t && t.acc ? t.acc : '#2dd4bf'; }
+
   function draw56() {
     const cv = boardRoot56 && boardRoot56.querySelector('#b56cv');
     if (!cv || !boardDoc56) return;
@@ -12128,8 +12219,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const c = cv.getContext('2d');
     const k = boardView56.k * dpr;
-    const dark = boardDoc56.bgc !== 'white';
-    c.fillStyle = dark ? '#0b1416' : '#f7f9f8';
+    const dark = !b56White(boardDoc56);
+    c.fillStyle = bPaper56(dark);
     c.fillRect(0, 0, W, H);
     // background pattern in world space
     const tl = s2w56(0, 0), br = s2w56(cv.clientWidth, cv.clientHeight);
@@ -12177,7 +12268,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const ax = rtl ? sp.x * dpr + bw : sp.x * dpr;
       lines.forEach((ln, i) => { c.fillText(ln, ax, sp.y * dpr + i * fs * 1.35); });
       if (boardTextSel56 === tx.id) {
-        c.strokeStyle = '#2dd4bf'; c.setLineDash([5, 4]); c.lineWidth = 2;
+        c.strokeStyle = bAcc56(); c.setLineDash([5, 4]); c.lineWidth = 2;
         c.strokeRect(sp.x * dpr - 6, sp.y * dpr - 6, tx.w * boardView56.k * dpr + 12, (tx._h || tx.size) * boardView56.k * dpr + 12);
         c.setLineDash([]);
       }
@@ -12190,9 +12281,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (boardSel56 !== p.id) return;
       const sp = w2s56(p.x, p.y);
       const w = p.w * boardView56.k * dpr, h = p.h * boardView56.k * dpr;
-      c.strokeStyle = '#2dd4bf'; c.setLineDash([6, 4]); c.lineWidth = 2;
+      c.strokeStyle = bAcc56(); c.setLineDash([6, 4]); c.lineWidth = 2;
       c.strokeRect(sp.x * dpr - 2, sp.y * dpr - 2, w + 4, h + 4); c.setLineDash([]);
-      if (!p.lock) { c.fillStyle = '#2dd4bf'; c.fillRect(sp.x * dpr + w - 12, sp.y * dpr + h - 12, 14, 14); }
+      if (!p.lock) { c.fillStyle = bAcc56(); c.fillRect(sp.x * dpr + w - 12, sp.y * dpr + h - 12, 14, 14); }
       if (p.lock) { c.font = `${12 * dpr}px sans-serif`; c.fillText('🔒', sp.x * dpr + w - 16 * dpr, sp.y * dpr + 14 * dpr); }
     });
     // live stroke
@@ -12315,7 +12406,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       sub.forEach((n) => { const z = mmSize56(n); x0 = Math.min(x0, n.x - z.w / 2); x1 = Math.max(x1, n.x + z.w / 2); y0 = Math.min(y0, n.y - z.h / 2); y1 = Math.max(y1, n.y + z.h / 2); });
       const pad = 30, W = Math.ceil(x1 - x0 + 2 * pad), H = Math.ceil(y1 - y0 + 2 * pad), sc = Math.min(2, 2400 / Math.max(W, H));
       const oc = document.createElement('canvas'); oc.width = Math.max(1, Math.round(W * sc)); oc.height = Math.max(1, Math.round(H * sc));
-      const dark = !(boardDoc56 && boardDoc56.bgc === 'white'), cx = oc.getContext('2d');
+      const dark = !b56White(boardDoc56), cx = oc.getContext('2d');
       cx.fillStyle = dark ? '#0e1a1d' : '#ffffff'; cx.fillRect(0, 0, oc.width, oc.height);
       const view0 = boardView56, nodes0 = boardDoc56.mm.nodes, sel0 = boardNode56;
       try { boardView56 = { x: x0 - pad, y: y0 - pad, k: 1 }; boardDoc56.mm.nodes = sub; boardNode56 = null; drawMM56(cx, dark, sc); }
@@ -13046,6 +13137,34 @@ function DEFS(){return '<defs>'
 +'<radialGradient id="gFire" cx=".4" cy=".75" r=".9"><stop offset="0" stop-color="#fff7cc"/><stop offset=".45" stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></radialGradient>'
 +'</defs>'}
 var PREM={
+hijabi:function(){
+ var pre='<path d="M256 40Q108 44 98 196Q92 270 112 344Q150 366 256 360Q362 366 400 344Q420 270 414 196Q404 44 256 40z" fill="#8b6fd6" stroke="#4c3a9a" stroke-width="6" stroke-linejoin="round"/>';
+ var frame='<path d="M104 214Q100 84 256 78Q412 84 408 214Q388 148 256 138Q124 148 104 214z" fill="#8b6fd6" stroke="#4c3a9a" stroke-width="6" stroke-linejoin="round"/><path d="M150 120Q256 84 362 120" stroke="#b9a6f2" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>';
+ var blush='<circle cx="168" cy="258" r="20" fill="#fb7185" opacity=".35"/><circle cx="344" cy="258" r="20" fill="#fb7185" opacity=".35"/>';
+ var worn=kit('<path d="M70 312Q256 282 442 312L442 350Q256 328 70 350z" fill="#8b6fd6"/><path d="M70 312Q256 282 442 312" stroke="#4c3a9a" stroke-width="6" fill="none"/><path d="M70 338Q256 316 442 338V480H70z" fill="#fff"/><path d="M70 338Q256 316 442 338" stroke="#cfd8e3" stroke-width="5" fill="none"/><path d="M210 326L256 398L302 326z" fill="#14b8a6"/><path d="M204 324L256 406M308 324L256 406" stroke="#cfd8e3" stroke-width="5" fill="none"/><rect x="322" y="380" width="52" height="42" rx="6" fill="none" stroke="#cfd8e3" stroke-width="4"/><path d="M338 380v-14M350 380v-10" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/>','hj');
+ var steth='<g class="pzSway"><path d="M198 334Q184 388 256 378Q328 388 314 334" stroke="#334155" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="256" cy="384" r="16" fill="#e2e8f0" stroke="#475569" stroke-width="5"/><circle cx="256" cy="384" r="6" fill="#94a3b8"/></g>';
+ var mirror='<path d="M412 384L446 300" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/><circle cx="456" cy="262" r="38" fill="#e0f2fe" stroke="#64748b" stroke-width="9"/><path d="M434 250q10-18 30-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>'+spkA(478,242,15,'#fff',1,'pzGlint')+'<circle cx="410" cy="388" r="22" fill="#fff" stroke="#bfe3de" stroke-width="5"/>';
+ return plP(pre,frame+blush+worn+steth+mirror,eyesG(),mS())},
+captain:function(){
+ var worn=kit('<path d="M60 318Q256 286 452 318V480H60z" fill="#dc2626"/><path d="M60 318Q256 286 452 318" stroke="#7f1d1d" stroke-width="6" fill="none"/><path d="M214 306L256 340L298 306" stroke="#fff" stroke-width="14" fill="none" stroke-linejoin="round"/><path d="M214 306L256 340L298 306" stroke="#7f1d1d" stroke-width="3" fill="none" stroke-linejoin="round" opacity=".5"/><text x="256" y="386" text-anchor="middle" font-size="48" font-weight="900" fill="#fff" font-family="Arial,Helvetica,sans-serif">10</text><path d="M104 322L150 316L154 346L108 352z" fill="#facc15" stroke="#a16207" stroke-width="4" stroke-linejoin="round"/><text x="130" y="344" text-anchor="middle" font-size="24" font-weight="900" fill="#1e293b" font-family="Arial,Helvetica,sans-serif">C</text>','cp');
+ var hair='<g class="pzSway"><path d="M118 168L124 104L156 134L172 72L204 122L230 58L258 116L292 62L312 124L348 78L360 134L394 102L396 170Q256 124 118 168z" fill="#4a2c17" stroke="#2a160a" stroke-width="5" stroke-linejoin="round"/></g>';
+ var brow='<path d="M182 190l52-12M278 178l52 12" stroke="#2a160a" stroke-width="12" stroke-linecap="round"/>';
+ var ballg='<ellipse class="pzBallSh" cx="442" cy="470" rx="38" ry="8" fill="#042f2e" opacity=".25"/><g class="pzBounce"><circle cx="442" cy="428" r="38" fill="#fff" stroke="#111827" stroke-width="5"/><polygon points="'+star(442,428,19,19,5)+'" fill="#111827"/><path d="M442 409V392M458 422l17-6M451 443l10 15M433 443l-10 15M426 422l-17-6" stroke="#111827" stroke-width="4" stroke-linecap="round"/></g>';
+ return plP('',worn+hair+brow+ballg,eyesN(),mSmirk())},
+artist:function(){
+ var pre='<path d="M130 160Q66 250 94 360Q132 346 142 300z" fill="#3b2314" stroke="#24150b" stroke-width="5" stroke-linejoin="round"/><path d="M382 160Q446 250 418 360Q380 346 370 300z" fill="#3b2314" stroke="#24150b" stroke-width="5" stroke-linejoin="round"/>';
+ var worn=kit('<path d="M60 318Q256 286 452 318V480H60z" fill="#fde68a"/><path d="M60 318Q256 286 452 318" stroke="#b45309" stroke-width="6" fill="none"/><path d="M210 306L256 352L302 306" stroke="#b45309" stroke-width="9" fill="none" stroke-linejoin="round"/><circle cx="150" cy="372" r="13" fill="#ef4444"/><circle cx="196" cy="428" r="10" fill="#3b82f6"/><circle cx="330" cy="404" r="12" fill="#22c55e"/><circle cx="370" cy="360" r="9" fill="#a855f7"/><circle cx="130" cy="430" r="8" fill="#f97316"/>','ar');
+ var beret='<path d="M110 172Q102 70 262 60Q412 64 406 170Q332 128 262 134Q190 128 110 172z" fill="#e11d48" stroke="#9f1239" stroke-width="6" stroke-linejoin="round"/><circle cx="304" cy="56" r="11" fill="#9f1239"/><path d="M178 102Q230 76 292 84" stroke="#fb7185" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/>';
+ var blush='<circle cx="168" cy="258" r="20" fill="#fb7185" opacity=".35"/><circle cx="344" cy="258" r="20" fill="#fb7185" opacity=".35"/>';
+ var pal='<g transform="translate(-4 -72) rotate(-14 110 500)"><path d="M36 474Q26 420 96 418Q178 416 192 470Q198 524 142 540Q112 520 90 544Q28 544 36 474z" fill="#d9a066" stroke="#8a5a2a" stroke-width="6" stroke-linejoin="round"/><circle cx="80" cy="474" r="13" fill="#fef3c7" stroke="#8a5a2a" stroke-width="4"/><circle cx="112" cy="448" r="12" fill="#ef4444"/><circle cx="148" cy="456" r="12" fill="#facc15"/><circle cx="152" cy="494" r="12" fill="#3b82f6"/><circle cx="108" cy="504" r="11" fill="#22c55e"/></g>';
+ var stroke='<g transform="translate(0 -86)"><path class="pzDraw" pathLength="100" d="M394 398Q432 340 472 380T528 352" stroke="#f97316" stroke-width="15" fill="none" stroke-linecap="round"/></g>';
+ var brush='<g transform="translate(0 -86)"><g class="pzBrush"><path d="M474 604L402 466" stroke="#a16207" stroke-width="12" stroke-linecap="round"/><path d="M402 466L388 440" stroke="#cbd5e1" stroke-width="12" stroke-linecap="round"/><path d="M388 440Q374 414 390 400Q408 414 402 442z" fill="#f97316" stroke="#9a3412" stroke-width="3"/><circle cx="438" cy="449" r="20" fill="#fff" stroke="#bfe3de" stroke-width="5"/></g></g>';
+ return plP(pre,worn+beret+blush+pal+stroke+brush,eyesG(),mS())},
+pilot:function(){
+ var plane='<g class="pzPlane"><path d="M-60 150h100" stroke="#fff" stroke-width="5" opacity=".7" stroke-linecap="round"/><g transform="translate(70 150) scale(1.15)"><ellipse rx="34" ry="9" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><path d="M-6 0L-24 -30H-10L12 0zM-6 0L-24 30H-10L12 0z" fill="#94a3b8" stroke="#64748b" stroke-width="3" stroke-linejoin="round"/><path d="M-30 0L-40 -16H-30L-22 0z" fill="#94a3b8" stroke="#64748b" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="-1" r="2.5" fill="#0ea5e9"/><circle cx="8" cy="-1" r="2.5" fill="#0ea5e9"/></g></g>';
+ var worn=kit('<path d="M60 318Q256 286 452 318V480H60z" fill="#1f3a5f"/><path d="M60 318Q256 286 452 318" stroke="#0f172a" stroke-width="6" fill="none"/><path d="M204 306L256 366L308 306z" fill="#f8fafc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><path d="M256 366V480" stroke="#0f172a" stroke-width="4"/><circle cx="238" cy="410" r="5" fill="#facc15"/><circle cx="274" cy="410" r="5" fill="#facc15"/><path d="M256 334L244 352L256 384L268 352z" fill="#1e293b"/><rect x="98" y="324" width="58" height="24" rx="5" fill="#0b1426" transform="rotate(-8 126 336)"/><path d="M114 320v26M128 318v26M142 316v26" stroke="#facc15" stroke-width="5"/><rect x="356" y="320" width="58" height="24" rx="5" fill="#0b1426" transform="rotate(8 386 332)"/><path d="M372 316v26M386 318v26M400 320v26" stroke="#facc15" stroke-width="5"/><path d="M158 372q28-20 56-6q-28 6-56 6z" fill="#facc15" stroke="#a16207" stroke-width="3"/><circle cx="186" cy="366" r="5" fill="#facc15"/><circle cx="256" cy="412" r="6" fill="#facc15"/>','pi');
+ var cap='<g transform="translate(0 -34)"><path d="M124 176Q124 56 256 52Q388 56 388 176z" fill="#1e293b" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/><path d="M140 132Q256 108 372 132" stroke="#facc15" stroke-width="5" fill="none"/><circle cx="256" cy="108" r="22" fill="#facc15" stroke="#a16207" stroke-width="4"/><polygon points="'+star(256,108,13,6,5)+'" fill="#1e293b"/><g class="pzVisorT"><path d="M118 176Q256 150 394 176Q382 212 256 216Q130 212 118 176z" fill="#0f172a" stroke="#020617" stroke-width="5" stroke-linejoin="round"/><path d="M142 182Q256 162 370 182" stroke="#facc15" stroke-width="6" fill="none" stroke-linecap="round"/></g></g>';
+ return plP(plane,worn+cap,eyesN(),mBig())},
 dragon:function(){
  var wing='<g transform="translate(250 250) scale(1.28) translate(-250 -250)"><path d="M250 210Q140 70 18 96Q90 140 52 196Q124 206 96 266Q168 262 150 322Q214 300 246 258z" fill="url(#gWing)" stroke="#0b5c2c" stroke-width="6" stroke-linejoin="round"/>'
  +'<path d="M244 240L22 98M238 252L56 198M230 268L100 268" stroke="#0b5c2c" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
@@ -13316,7 +13435,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     { id: 'anubis', ar: 'أنوبيس', en: 'Anubis', dar: 'إله مصري قديم: ودان ابن آوى وياقة دهب وعين حورس بتنبض وجزيئات دهب بتطلع.', den: 'An ancient Egyptian god: jackal ears, a gold collar, a pulsing Eye of Horus and rising gold particles.' },
     { id: 'astro', ar: 'رائد الفضاء', en: 'Astronaut', dar: 'خوذة فضاء وبدلة كاملة بشاشة وأزرار وشنطة أكسجين. بيطفو والنجوم بتلف حواليه.', den: 'A space helmet, a full suit with a screen and buttons, and an oxygen pack. Floating with stars orbiting him.' },
     { id: 'ice', ar: 'ملكة التلج', en: 'Ice Queen', dar: 'تاج تلج وشعر طويل متجمد وعباية شفافة. التلج بينزل حواليها ونَفَسها بارد.', den: 'An ice crown, long frozen hair and a sheer cape. Snow falls around her and her breath is cold.' },
-    { id: 'butterfly', ar: 'ملكة الفراشات', en: 'Butterfly Queen', dar: 'جناحات فراشة كبيرة بترفرف وتاج دهب وخصلات على خدودها ولمعة.', den: 'Big fluttering butterfly wings, a gold crown, cheek curls and sparkle.' }
+    { id: 'butterfly', ar: 'ملكة الفراشات', en: 'Butterfly Queen', dar: 'جناحات فراشة كبيرة بترفرف وتاج دهب وخصلات على خدودها ولمعة.', den: 'Big fluttering butterfly wings, a gold crown, cheek curls and sparkle.' },
+    { id: 'hijabi', ar: 'دكتورة الأسنان المحجبة', en: 'Hijabi Dentist', dar: 'ايشارب لافندر ومعطف أبيض وسماعة حوالين الرقبة بتتهز، ومراية الأسنان في إيدها بتلمع. دكتورة المستقبل.', den: 'A lavender hijab, a white coat, a stethoscope around the neck that sways, and a dental mirror in hand that glints. The doctor of the future.' },
+    { id: 'captain', ar: 'كابتن الكورة', en: 'Football Captain', dar: 'تيشرت كورة حمرا رقم ١٠ وشارة الكابتن وشعر منكوش، والكورة بتنط جنبه طول الوقت.', den: 'A red football shirt with number 10, the captain armband and scruffy hair, with the ball bouncing next to him all the time.' },
+    { id: 'artist', ar: 'الفنانة', en: 'The Artist', dar: 'بيريه وباليتة ألوان وفرشاة بترسم خط ألوان قدامك. كل امتحان لوحة.', den: 'A beret, a paint palette, and a brush that draws a stroke of colour in front of you. Every exam is a painting.' },
+    { id: 'pilot', ar: 'كابتن الطيارة', en: 'Pilot Captain', dar: 'كاب طيار بشارة دهب وبرجل بيتحرك، وطيارة بتعدي من وراه. رحلتك لأعلى درجة.', den: 'A pilot cap with a gold badge and a moving visor, and a small plane crossing behind him. Flying to the top grade.' }
   ];
   const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || S40_PREM.find((c) => c.id === id) || null;
   const shopPriceOf = (id) => S40_PREM.some((c) => c.id === id) ? S40_PRICE_PREM : S40_PRICE_CHAR;
