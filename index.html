@@ -1752,7 +1752,19 @@ html[data-th="winter"] body::after{content:"";position:fixed;inset:0;z-index:0;p
 
 .b56gl { position:absolute; inset:0; z-index:30; background:#0b1416; display:flex; flex-direction:column; color:#e8f0ef; }
 .b56gl .glt { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; }
-.b56gl .glt b { font-size:16px; } .b56gl .glt button { background:#1b3036; color:#e8f0ef; border:none; border-radius:10px; padding:7px 14px; font-size:13px; font-weight:800; cursor:pointer; }
+.b56gl .glt b { font-size:16px; }
+/* v57.13: sources notice moved behind a ? button; one short line stays at the bottom */
+.b56gl .glbtns{display:flex;gap:6px;flex:none;align-items:center}
+.b56gl .glqbtn{padding:7px 11px !important;min-width:34px;line-height:1}
+.b56gl .glsrcrow{display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #234045;background:#0e1a1d;flex:none}
+.b56gl .glsrcline{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#8fa5a3}
+.b56gl .glsheet{position:absolute;inset:0;z-index:6;background:#0b1416;display:flex;flex-direction:column}
+.b56gl .glsheet[hidden]{display:none}
+.b56gl .glsh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 10px;border-bottom:1px solid #234045;flex:none}
+.b56gl .glsh b{font-size:15px}
+.b56gl .glsh button{background:#1b3036;color:#e8f0ef;border:none;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:800;cursor:pointer}
+.b56gl .glsb{overflow-y:auto;padding:12px 14px 18px;font-size:11.5px;line-height:1.65;color:#8fa5a3}
+.b56gl .glnt{margin-top:8px} .b56gl .glt button { background:#1b3036; color:#e8f0ef; border:none; border-radius:10px; padding:7px 14px; font-size:13px; font-weight:800; cursor:pointer; }
 .b56gl .glk { display:flex; gap:6px; padding:0 12px 8px; }
 .b56gl .glk button { flex:1; background:#142226; color:#cfe3e0; border:1.5px solid transparent; border-radius:11px; padding:9px 6px; font-size:12.5px; font-weight:800; cursor:pointer; }
 .b56gl .glk button.on { background:#0d9488; color:#fff; } .b56gl .glk .dir { flex:1.5; border-color:#2dd4bf66; color:#5eead4; background:#10272a; }
@@ -2139,6 +2151,12 @@ html[data-th]:not([data-th="senny"]) .b56gl .gleqa{color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .gls .wkt{background:var(--card);color:var(--teal-ink)}
 html[data-th]:not([data-th="senny"]) .b56gl .gln{background:var(--card);border-top-color:var(--line);color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .glcr{color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsrcrow{background:var(--card);border-top-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsrcline{color:var(--muted)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsheet{background:var(--card)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsh{border-bottom-color:var(--line)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsh button{background:var(--ghost-bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsb{color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .gll{color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .c2{background:var(--teal-bg);color:var(--teal-ink)}
 </style>
@@ -8028,6 +8046,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 📄 تنبيه المصادر بقى مخفي ورا زرار «؟» في فتحة القاموس، واللي تحت بقى سطر واحد قصير. دوس «؟» تشوف المصادر والتراخيص كاملة زي ما هي، ودوس ✕ تقفلها. الكروت رجعتلها مساحتها.',
         'جديد في التراخيص 📄 التطبيق بقى ماشي بتراخيص كل مصادره: ملف senny-glossary.json بقى مرخّص CC BY-SA 4.0 وقايمة الحقوق مكتوبة في التنبيه، وكل جملة أمثلة من تاتويبا بقى مكتوب جنبها اسم كاتبها على تاتويبا (٩١ جملة)، ومصطلحات مسرد MeSpEn مكتوب إنها اتظبطت واتقسمت، وسطر بيقول إن NLM مش موافقين على التطبيق وإن MeSH نسخة ٢٠٢٦. المحتوى نفسه زي ما هو.',
         'جديد في المترجم 🔤 القاموس بقى أذكى: الكلمة اللي ليها أكتر من معنى بقت كارت واحد فيه معانيها كلها، وتحت كل معنى اسمه بالإنجليزي (١١٨ كلمة عندها أكتر من معنى)، وتحتها جملة أمثلة إنجليزي وعربي من تاتويبا للمعنى اللي هي بتمثله بالظبط (٧٠ معنى). وفي وضع الفقرة التطبيق بيختار المعنى من الكلام اللي حواليها. والكلمات الأساسية زي is و are مش بتتعلّم في الفقرة خلاص، بس لسه بتتلاقى في وضع الكلمة. زاد ٨٦٠٨ مصطلح جديد: ٧٩١٢ من مسرد MeSpEn الطبي (CC BY 4.0) و٥٩٤ من ويكاموس و٦٧ من ويكيداتا و٣٥ طبي من MeSH، والمصطلحات القديمة زي ما هي بالحرف. مصدر كل واحد مكتوب تحت الكارت، فراجعها مع دكاترتك.',
         'جديد 🎨 البورد بقى بياخد الثيم اللي اخترته من المتجر: الشريط اللي تحت والملفات واللون والخريطة والنص وأي زرار متحدد، بنفس ألوان الثيم. وورقة البورد بتفتح فاتحة مع الثيم الفاتح وغامقة مع الغامق لوحدها، واختيارك (مسطر/نقط/مربعات/فاضي) وزرار فاتح/غامق شغالين وبيتفتكروا، وبدون ثيم البورد زي ما كان.',
@@ -8233,6 +8252,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 📄 the sources notice now sits behind a "?" button in the glossary header, and the bottom line is one short line. Tap "?" to read the full sources and licence text, and ✕ to close it. The cards get their space back.',
         'New in licensing 📄 the app now meets every source licence in full: the file senny-glossary.json is licensed CC BY-SA 4.0 and the credit list is in the notice, every Tatoeba example sentence now names its Tatoeba author (91 sentences), the MeSpEn terms are marked as cleaned and split, and a line says NLM does not endorse the app and that the MeSH data is the 2026 release. The content itself is unchanged.',
         'New in the glossary 🔤 the dictionary got smarter: a word with more than one meaning is now one card listing all its senses, each with its English label (118 words have more than one sense), and example sentences in English and Arabic from Tatoeba sit under the sense they actually illustrate (70 senses). In paragraph mode the app picks the sense from the words around it. Basic words like is and are are no longer marked in a paragraph, though they still come up in Word mode. 8,608 new terms: 7,912 from the MeSpEn medical glossary (CC BY 4.0), 594 from Wiktionary, 67 from Wikidata and 35 medical from MeSH; your old terms are unchanged. Each card names its source, so check them with your doctors.',
         'New 🎨 The board now takes the store theme you picked: the bottom bar, files, colour, map, text and any selected button follow the theme colours. The board paper opens light with a light theme and dark with a dark one by itself, your choice (lined/dots/grid/plain) and the light/dark switch still work and are remembered, and with no theme the board looks as it did.',
@@ -12865,7 +12885,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   // v57.8: column 8 is "wikt:<english sense>" for English Wiktionary rows (CC BY-SA 4.0), empty for MeSH rows.
   // More terms later = append rows to the file (same 8 columns). The app does not change.
   const GL_URL = 'senny-glossary.json';
-  const GL_VER = 'v57.12'; // bump when the glossary file changes, so a cached older copy is replaced
+  const GL_VER = 'v57.12'; // glossary data unchanged in v57.13, so the cached copy stays valid // bump when the glossary file changes, so a cached older copy is replaced
   let glData = null, glIdx = null, glDir = 'en', glTab = 'para', glLoading = false, glErr = '';
   const GL_T = {
     ar: {
@@ -12881,6 +12901,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       labelWkt: 'الكلمة من ويكاموس (CC BY-SA 4.0) · المعنى الإنجليزي اللي الكلمة مأخوذة منه',
       labelWd: 'الاسم العربي: ويكيداتا (CC0)', count: (n) => n + ' مصطلح', noRes: 'مفيش نتيجة.',
       notice: 'قاموس للمذاكرة مش مرجع طبي، والمصادر مش بتضمن إن الكلام صح. الإنجليزي من {V} بتاع NLM. الاسم العربي من ويكيداتا (CC0)، والجملة الشارحة من ويكيبيديا العربي (CC BY-SA 4.0) بعد ما اتقصّرت واتعدّلت. «المصادر متفقة» معناها إن ويكيداتا وويكيبيديا قالوا نفس الكلمة، مش إن حد متخصص راجعها (ممكن يكونوا ناقلين من نفس المصدر). الكلمات الإنجليزية العامة الجديدة (وصف الأشعة والأوصاف والكلام اليومي) من ويكاموس (CC BY-SA 4.0) زي ما هي، ومصدرها واحد، فممكن يكون معناها مش أدق معنى في الطب. بعض الكلمات اللي ملهاش عربي في ويكاموس خدنا اسمها العربي من ويكيداتا (CC0). وجُمل الأمثلة من تاتويبا (CC BY 2.0 FR) زي ما هي، ومش من كلامنا. والمصطلحات اللي جاية من مسرد MeSpEn الطبي (CC BY 4.0) من جامعة برشلونة، ومصدرها واحد برضه. NLM: «لا تقدم أي ضمانات … بخصوص دقة البيانات أو اكتمالها». ويكيبيديا: «لا تضمن صحة المعلومات»، وبتنصح تسأل مختص مرخّص في الأمور الطبية. راجع مع دكاترتك وكتبك. مشروع طلابي مستقل، ومش معتمد ولا تابع لـ NLM أو ويكيميديا. ومصطلحات مسرد MeSpEn اتظبطت واتقسمت واتصلّحت الصفوف المقلوبة (التغييرات مذكورة زي ما ترخيص CC BY 4.0 بيطلب). وNLM مش موافقين على التطبيق ومش مسؤولين عنه، وبيانات MeSH هنا نسخة من إصدار ٢٠٢٦ وممكن تكون مش آخر إصدار. وملف senny-glossary.json متاح تحت رخصة CC BY-SA 4.0، وقايمة الحقوق كلها مكتوبة في التنبيه ده.',
+      srcShort: 'المصادر والتراخيص', srcTitle: 'المصادر والتراخيص',
       credit: 'المصادر: المكتبة الوطنية الأمريكية للطب (NLM) · {V} · ويكاموس (CC BY-SA 4.0) · ويكيداتا (CC0) · مسرد MeSpEn الطبي (CC BY 4.0) · جُمل الأمثلة: تاتويبا (CC BY 2.0 FR)، وكل جملة مكتوب جنبها اسم كاتبها على تاتويبا · ملف senny-glossary.json نفسه مرخّص CC BY-SA 4.0'
     },
     en: {
@@ -12896,6 +12917,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       labelWkt: 'Word from Wiktionary (CC BY-SA 4.0) · the English sense it was taken from',
       labelWd: 'Arabic name: Wikidata (CC0)', count: (n) => n + ' terms', noRes: 'No result.',
       notice: 'A study glossary, not a medical reference, and the sources do not guarantee it is correct. English terms: {V} from NLM. Arabic names: Wikidata (CC0). Arabic explanations: Arabic Wikipedia (CC BY-SA 4.0), shortened and changed. "Sources agree" means Wikidata and Arabic Wikipedia gave the same word, not that an expert checked it (they can share underlying sources). The new general English words (radiology wording, description wording and everyday lecture words) come from English Wiktionary (CC BY-SA 4.0) as they are, from one source, so the sense may not be the exact medical one. Some words with no Arabic in Wiktionary take their Arabic name from Wikidata (CC0). Example sentences are from Tatoeba (CC BY 2.0 FR), quoted as they are. Terms marked MeSpEn come from the MeSpEn medical glossary (CC BY 4.0), Barcelona Supercomputing Center, single source. NLM: "makes no warranties express or implied … regarding the accuracy or completeness of the data". Wikipedia: "cannot guarantee the validity of the information", and says to seek a licensed professional for medical matters. Check with your doctors and textbooks. Independent student project, not endorsed by or affiliated with NLM or Wikimedia. The MeSpEn terms were cleaned, split and the reversed rows were fixed, as CC BY 4.0 asks us to indicate. NLM does not endorse this app and is not responsible for it, and the MeSH data here is a snapshot of the 2026 release and may lag the current one. The glossary file senny-glossary.json is released under CC BY-SA 4.0, with the credit list above.',
+      srcShort: 'Sources and licences', srcTitle: 'Sources and licences',
       credit: 'Sources: U.S. National Library of Medicine (NLM) · {V} · Wiktionary (CC BY-SA 4.0) · Wikidata (CC0) · MeSpEn medical glossary (CC BY 4.0) · example sentences: Tatoeba (CC BY 2.0 FR), each sentence credited to its Tatoeba author · the file senny-glossary.json itself is licensed CC BY-SA 4.0'
     }
   };
@@ -13167,14 +13189,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const root = boardRoot56 && boardRoot56.querySelector('#b56gl'); if (!root) return; const t = glL(), ar = state.lang !== 'en';
     root.dir = ar ? 'rtl' : 'ltr';
     const prevPara = (root.querySelector('#glIn') || {}).value, prevWord = (root.querySelector('#glQ') || {}).value;
-    root.innerHTML = `<div class="glt" data-gl-drag="1"><b>🔤 ${esc(t.title)}</b><span class="glbtns"><button data-gl="full" aria-label="${ar ? (glFull ? 'تصغير' : 'ملء الشاشة') : (glFull ? 'Window' : 'Full screen')}" title="${ar ? (glFull ? 'تصغير' : 'ملء الشاشة') : (glFull ? 'Window' : 'Full screen')}">${glFull ? '🗗' : '⛶'}</button><button data-gl="close" aria-label="${esc(t.close)}" title="${esc(t.close)}">✕</button></span></div>
+    root.innerHTML = `<div class="glt" data-gl-drag="1"><b>🔤 ${esc(t.title)}</b><span class="glbtns"><button data-gl="src" class="glqbtn" aria-label="${esc(t.srcTitle)}" title="${esc(t.srcTitle)}">?</button><button data-gl="full" aria-label="${ar ? (glFull ? 'تصغير' : 'ملء الشاشة') : (glFull ? 'Window' : 'Full screen')}" title="${ar ? (glFull ? 'تصغير' : 'ملء الشاشة') : (glFull ? 'Window' : 'Full screen')}">${glFull ? '🗗' : '⛶'}</button><button data-gl="close" aria-label="${esc(t.close)}" title="${esc(t.close)}">✕</button></span></div>
       <div class="glk"><button class="${glTab === 'para' ? 'on' : ''}" data-gl="tab" data-t="para">${esc(t.para)}</button><button class="${glTab === 'word' ? 'on' : ''}" data-gl="tab" data-t="word">${esc(t.word)}</button>
         <button class="dir" data-gl="dir" title="${esc(t.dirTip)}" aria-label="${esc(t.dirTip)}">⇄ ${esc(glDir === 'en' ? t.dirEn : t.dirAr)}</button></div>
       <div class="glb" id="glBody">${glTab === 'para'
         ? `<textarea id="glIn" dir="auto" placeholder="${esc(t.phPara)}"></textarea><button class="go" data-gl="go">${esc(t.go)}</button>`
         : `<input id="glQ" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(glDir === 'en' ? t.phWordEn : t.phWordAr)}">`}
         <div id="glOut"></div></div>
-      <div class="gln"><div class="glcr">${esc(t.credit.replace('{V}', glV()))}</div>${esc(t.notice.replace('{V}', glV()))}</div>`;
+      <div class="glsrcrow"><span class="glsrcline">${esc(t.srcShort)}</span><button data-gl="src" class="glqbtn" aria-label="${esc(t.srcTitle)}" title="${esc(t.srcTitle)}">?</button></div><div class="glsheet" id="glSheet" hidden><div class="glsh"><b>${esc(t.srcTitle)}</b><button data-gl="src" aria-label="${esc(t.close)}" title="${esc(t.close)}">✕</button></div><div class="glsb"><div class="glcr">${esc(t.credit.replace('{V}', glV()))}</div><div class="glnt">${esc(t.notice.replace('{V}', glV()))}</div></div></div>`;
     const inp = root.querySelector('#glIn'), q = root.querySelector('#glQ');
     if (inp && prevPara) { inp.value = prevPara; }
     if (q && prevWord) { q.value = prevWord; }
@@ -13216,6 +13238,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'full') { glFull = !glFull; glPlace(root); glRender56(); return; }
       if (a === 'tab') { glTab = b.dataset.t; glRender56(); return; }
       if (a === 'dir') { glDir = glDir === 'en' ? 'ar' : 'en'; glRender56(); return; }
+      if (a === 'src') { const s = root.querySelector('#glSheet'); if (s) s.hidden = !s.hidden; return; }
       if (a === 'go') { glRun56(); return; }
     });
     glRender56();
