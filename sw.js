@@ -1,40 +1,68 @@
-/* Senny service worker (v38.5: fresh manifest and icons)
-   Lives next to index.html, so its scope is the site's own folder (/app/).
+/* Senny service worker (v57.16: heavy files kept out of the release cache)
+   Lives next to index.html, so its scope is the site's own folder.
    All paths are relative so nothing depends on the domain or subpath.
+
+   Two caches, on purpose:
+   - VERSION  (dsp-v57-16) holds index.html and the small app files. It changes
+     with every release, so a new version re-downloads only these.
+   - LIB_CACHE (senny-lib-v1) holds pdf.js, tesseract.js, its worker, the wasm
+     core and the English language data. Its name never changes with a release,
+     so those 8 MB are downloaded once and then never again. A version bump
+     leaves this cache completely alone.
 
    Strategy:
    - Page navigations: network-first, falling back to the cached index.html.
-     Online students ALWAYS get the newest version; the cache is only the
-     offline fallback, so a stale index.html can never stick.
-   - App files (manifest, icons, sheets.json): network-first, cache fallback.
-   - The Google Sheet CSVs (docs.google.com gviz): network-first, cache
-     fallback - offline students see the last lectures/exams they synced.
-   - Firebase/font CDNs (versioned files): cache-first so the app boots fast;
-     Firestore/Auth calls themselves always go to the network. */
-const CACHE = 'dsp-v57.12';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+     Online students always get the newest version.
+   - /lib/ files: cache-first. They are downloaded on the first visit and then
+     served from the device, online or offline.
+   - Google Sheet CSVs (docs.google.com gviz) and sheets.json: network-first.
+   - Firebase/font CDNs: cache-first so the app boots fast.
+   - Everything else on our origin: network-first, cache fallback.
+
+   To release: change VERSION below. Nothing else needs touching. */
+const VERSION = 'dsp-v57-16';
+const LIB_CACHE = 'senny-lib-v1';
+
+// index.html is not precached here on purpose: every navigation already stores it,
+// and precaching it would download the same megabyte twice on a first visit
+const SHELL = ['manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+const LIB = [
+  './lib/pdf.min.js',
+  './lib/pdf.worker.min.js',
+  './lib/tesseract.min.js',
+  './lib/tesseract.worker.min.js',
+  './lib/tesseract-core-simd.wasm.js',
+  './lib/eng.traineddata.js',
+];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then((c) => Promise.allSettled(SHELL.map((u) => c.add(u))))
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    const app = await caches.open(VERSION);
+    await Promise.allSettled(SHELL.map((u) => app.add(u)));
+    // heavy files: only fetch the ones this device does not already hold, so a
+    // version bump never re-downloads them
+    const lib = await caches.open(LIB_CACHE);
+    for (const u of LIB) {
+      const hit = await lib.match(u);
+      if (!hit) { try { await lib.add(u); } catch (err) { /* retried on first use */ } }
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k !== VERSION && k !== LIB_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-function networkFirst(req) {
+function networkFirst(req, cacheName) {
   return fetch(req).then((res) => {
     if (res && (res.ok || res.type === 'opaque')) {
       const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy));
+      caches.open(cacheName).then((c) => c.put(req, copy));
     }
     return res;
   }).catch(() => caches.match(req).then((m) => {
@@ -54,7 +82,7 @@ self.addEventListener('fetch', (e) => {
       fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('index.html', copy));
+          caches.open(VERSION).then((c) => c.put('index.html', copy));
         }
         return res;
       }).catch(() => caches.match('index.html'))
@@ -62,10 +90,21 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // the year's Google Sheet CSV + the sheets manifest: fresh data when
-  // online, last synced data when offline
+  // v57.16: pdf.js, tesseract.js, the wasm core and the language data live in
+  // their own cache that a release never clears
+  if (url.origin === location.origin && url.pathname.indexOf('/lib/') >= 0) {
+    e.respondWith(
+      caches.open(LIB_CACHE).then((c) => c.match(req).then((m) => m || fetch(req).then((res) => {
+        if (res && res.ok) c.put(req, res.clone());
+        return res;
+      })))
+    );
+    return;
+  }
+
+  // the year's Google Sheet CSV + the sheets manifest: fresh data when online
   if (url.hostname === 'docs.google.com' || url.pathname.endsWith('sheets.json')) {
-    e.respondWith(networkFirst(req));
+    e.respondWith(networkFirst(req, VERSION));
     return;
   }
 
@@ -75,7 +114,7 @@ self.addEventListener('fetch', (e) => {
       caches.match(req).then((m) => m || fetch(req).then((res) => {
         if (res && (res.ok || res.type === 'opaque')) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          caches.open(VERSION).then((c) => c.put(req, copy));
         }
         return res;
       }))
@@ -83,20 +122,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // v38.5: manifest and icons are network-first (revalidated), so a new name or icon reaches
-  // installed copies. Offline they still come from the cache.
+  // everything else on our origin: network-first, cache fallback
   if (url.origin === location.origin) {
-    e.respondWith(
-      fetch(req, { cache: 'no-cache' }).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => caches.match(req).then((m) => {
-        if (m) return m;
-        throw new Error('offline and not cached');
-      }))
-    );
+    e.respondWith(networkFirst(req, VERSION));
   }
 });
