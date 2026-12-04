@@ -1659,7 +1659,18 @@ html[data-th="winter"] body::after{content:"";position:fixed;inset:0;z-index:0;p
 .b56strip small { width:100%; text-align:center; color:#8fb3ad; font-size:10.5px; }
 .b56saved { bottom:76px; }
 .b56fl { display:flex; flex-direction:column; align-items:center; line-height:1; font-size:9px; gap:2px; }
-.b56gear { position:absolute; top:0; bottom:0; inset-inline-end:0; width:min(300px,86%); background:#0e1a1d; border-inline-start:1px solid #1e3236; overflow-y:auto; padding:12px; box-shadow:0 0 24px rgba(0,0,0,.45); z-index:2; }
+.b56gear { position:absolute; top:0; bottom:84px; inset-inline-end:0; width:min(300px,86%); background:#0e1a1d; border-inline-start:1px solid #1e3236; overflow-y:auto; padding:12px; box-shadow:0 0 24px rgba(0,0,0,.45); z-index:2; }
+.b56gx { position:sticky; top:-12px; z-index:3; display:flex; justify-content:flex-end; margin:-12px -12px 6px; padding:8px 10px; background:#0e1a1d; border-bottom:1px solid #1e3236; }
+.b56gx button { background:#1b3036; color:#e8f0ef; border:none; border-radius:10px; padding:7px 14px; font-size:13px; font-weight:800; cursor:pointer; }
+.b56pop.col { flex-direction:column; align-items:stretch; gap:9px; }
+.b56pop .pre { display:flex; gap:12px; align-items:center; justify-content:center; }
+.b56pick canvas { display:block; width:210px; max-width:100%; border-radius:10px; touch-action:none; cursor:crosshair; }
+.b56pick #b56hue { height:18px; margin-top:9px; border-radius:9px; }
+.b56pick #b56sv { height:120px; }
+.b56strip input[type=range] { flex:1; min-width:90px; accent-color:#2dd4bf; }
+.b56strip .szrow { display:flex; align-items:center; gap:6px; width:100%; }
+.b56strip .szrow b { min-width:26px; text-align:center; font-size:12px; color:#8fb3ad; }
+.b56t:disabled { opacity:.35; }
 .b56gsec { font-size:11px; font-weight:800; color:#7d9a95; margin:12px 0 6px; }
 .b56gsec:first-child { margin-top:0; }
 .b56grow { display:flex; gap:6px; align-items:center; }
@@ -4651,7 +4662,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       exploreBanner: '🧪 وضع الاستكشاف: مفيش حاجة بتتسيف',
       exploreYear: 'السنة',
       exploreUni: 'الكلية',
-      mmTool: 'خريطة ذهنية', mmSec: 'خريطة ذهنية 🧠', mmStart: 'ابدأ خريطة', mmAdd: 'فرع جديد', mmEdit: 'عدّل الكلام', mmDel: 'امسح الفرع', mmSave: 'احفظ كصورة',
+      mmTool: 'خريطة ذهنية', mmSec: 'خريطة ذهنية 🧠', mmStart: 'ابدأ خريطة', mmAdd: 'فرع جديد', mmEdit: 'عدّل الكلام', mmDel: 'امسح الفرع', gearClose: 'اقفل', delSel: 'امسح المحدد', txtSmaller: 'تصغير الخط', txtBigger: 'تكبير الخط', txtSize: 'حجم الخط', pickShade: 'درجة اللون', pickHue: 'اختيار اللون', mmHint2: 'اضغط على خريطة عشان تظهرلك الخيارات، أو على مكان فاضي عشان تبدأ خريطة جديدة.', mmSave: 'احفظ كصورة',
       mmPromptRoot: 'اسم الفكرة الرئيسية (مثلاً اسم المحاضرة):', mmPromptChild: 'اكتب الفرع الجديد:', mmPromptEdit: 'عدّل الكلام:', mmDelAsk: 'تمسح الفرع ده وكل اللي متفرّع منه؟', mmNeedSel: 'اضغط على فرع الأول عشان تضيف منه.', mmSaved: 'الصورة اتحفظت.', mmHint: 'اضغط على فرع تحدده، وجرّ لتحريكه (اللي متفرّع منه بيتحرك معاه).',
       barFiles: 'ملفات وصفحة', barRedo: 'إعادة', barSizeLbl: 'الحجم', barColorLbl: 'اللون', barPageTitle: 'الصفحة والملفات',
       boardBtn: '🖊 بورد', boardTitle: 'بورد المحاضرة',
@@ -5258,7 +5269,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       exploreBanner: '🧪 Explore mode: nothing is saved',
       exploreYear: 'Year',
       exploreUni: 'College',
-      mmTool: 'Mind map', mmSec: 'Mind map 🧠', mmStart: 'Start a map', mmAdd: 'New branch', mmEdit: 'Edit text', mmDel: 'Delete branch', mmSave: 'Save as image',
+      mmTool: 'Mind map', mmSec: 'Mind map 🧠', mmStart: 'Start a map', mmAdd: 'New branch', mmEdit: 'Edit text', mmDel: 'Delete branch', gearClose: 'Close', delSel: 'Delete selected', txtSmaller: 'Smaller text', txtBigger: 'Bigger text', txtSize: 'Text size', pickShade: 'Shade', pickHue: 'Colour', mmHint2: 'Tap a map to see its options, or tap an empty spot to start a new map.', mmSave: 'Save as image',
       mmPromptRoot: 'Main idea (for example the lecture name):', mmPromptChild: 'Type the new branch:', mmPromptEdit: 'Edit the text:', mmDelAsk: 'Delete this branch and everything under it?', mmNeedSel: 'Tap a branch first, then add from it.', mmSaved: 'Image saved.', mmHint: 'Tap a branch to select it and drag to move it (its sub-branches move with it).',
       barFiles: 'Files & page', barRedo: 'Redo', barSizeLbl: 'Size', barColorLbl: 'Color', barPageTitle: 'Page and files',
       boardBtn: '🖊 Board', boardTitle: 'Lecture board',
@@ -7560,6 +7571,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد في البورد ↶ تراجع لأي حاجة: Ctrl+Z (أو زرار ↶ تحت) بيرجّع آخر حاجة عملتها أياً كانت: كتابة، نص، صفحة أو صورة اتحطت أو اتحركت أو اتمسحت، أو خريطة ذهنية. و Ctrl+Y (أو ↷) بيعيدها. وBackspace أو زرار 🗑 بيمسح العنصر المحدد، من غير سؤال لأن التراجع بيرجّعه. التراجع بيبدأ من جديد لما تقفل التطبيق، لكن اللي اتحفظ بيفضل.',
+        'جديد في البورد 🧠 خرايط ذهنية كتير: اضغط «ابدأ خريطة» واكتب الاسم، أو اضغط على مكان فاضي في البورد وانت على أداة الخريطة عشان تبدأ واحدة جديدة هناك. اضغط على خريطة تظهرلك خياراتها (فرع جديد، عدّل الكلام، امسح الفرع، احفظ كصورة) وبتختفي لما تضغط في أي مكان تاني. «احفظ كصورة» بيحفظ الخريطة اللي ضغطت عليها بس. خريطتك القديمة زي ما هي.',
+        'جديد في البورد 🎨 اختيار ألوان حقيقي: زرار اللون بيفتح مربع فيه الدرجة (فاتح وغامق) وتحته شريط الألوان بتسحب عليه. النص المحدد بيتلوّن وقت ما تختار، والقلم بياخد اللون اللي اخترته. من غير عجلة ألوان.',
+        'جديد في البورد 🔠 حجم النص: لما تحدد نص بيظهر شريط تسحبه وزراري A− و A+ لتكبير وتصغير الخط. ولوحة الملفات بقى فيها زرار «اقفل» وبتقف فوق الشريط اللي تحت، فمش بتغطي أدواتك.',
         'جديد في البورد ⌨️ اختصارات بالكيبورد على اللابتوب: B قلم، M ماركر، E مساحة، H تحريك، N خريطة ذهنية، T مربع نص، و [ و ] بيصغّروا ويكبّروا المقاس. ومش بيشتغلوا وانت بتكتب في مربع نص أو في أي خانة كتابة.',
         'الحبر بقى حاد في أي زوم: القلم والماركر بقوا خطوط حقيقية بدل صورة واحدة بتتكبر، فلو كبّرت البورد أو كتبت فوق صفحة صغيرة الخطوط بتفضل واضحة زي ما هي.',
         'جديد في البورد 🔤 نص بالكيبورد: زرار T اللي فوق بيضيف مربع نص على البورد بخط التطبيق عادي (مش تقيل ولا رفيع)، تكتب فيه وتعدّله، وتحرّكه بأداة التحريك 🖐، وبيتحفظ مع البورد.',
@@ -7744,6 +7759,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New on the board ↶ undo for everything: Ctrl+Z (or the ↶ button at the bottom) takes back the last thing you did, whatever it was: ink, text, a page or image placed, moved or deleted, or a mind map. Ctrl+Y (or ↷) puts it back. Backspace or the 🗑 button deletes the selected item with no question, because undo brings it back. Undo starts fresh when you close the app, but what was saved stays.',
+        'New on the board 🧠 several mind maps: tap "Start a map" and type its name, or tap an empty spot on the board while the map tool is on to start a new one right there. Tap a map to see its options (new branch, edit text, delete branch, save as image); they go away when you tap anywhere else. "Save as image" saves only the map you tapped. Your old map stays as it is.',
+        'New on the board 🎨 a real colour picker: the colour button opens a square with the shade (light and dark) and a colour bar under it that you slide. Selected text changes colour as you pick, and the pen uses the colour you picked. No colour wheel.',
+        'New on the board 🔠 text size: select a text and a bar appears that you slide, plus A− and A+ buttons to make the font bigger or smaller. The files panel now has a Close button and stops above the bottom toolbar, so it no longer covers your tools.',
         'New on the board ⌨️ keyboard shortcuts on a laptop: B pen, M highlighter, E eraser, H hand, N mind map, T text box, and [ and ] step the size up and down. They stay out of the way while you are typing in a text box or any input.',
         'Ink stays sharp at any zoom: the pen and highlighter are drawn as real lines instead of one big picture being stretched, so zooming in or writing over a small page keeps the edges clean.',
         'New on the board 🔤 typed text: the T button at the top adds a text box in the app font, regular weight. Write in it, edit it, move it with the hand tool 🖐, and it saves with the board.',
@@ -10866,7 +10885,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!session || !fbDb || !session.email) return;  // signed-in accounts only, no guests
     try {
       fbDb.collection('presence').doc(session.uid).set({
-        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v56.7'
+        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v56.9'
       }).catch(() => {});  // no merge: a full overwrite wipes the old v55 email field
     } catch (e) { /* ignore */ }
   }
@@ -11085,7 +11104,36 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       await idbReq(db.transaction('boards', 'readwrite').objectStore('boards').put(doc56, key56));
     } catch (e) { /* storage unavailable */ }
   }
-  function boardSaveSoon56() { clearTimeout(boardSaveT56); boardSaveT56 = setTimeout(boardSaveNow56, 800); }
+  // v56.9: ONE shared history for every board action (ink, text, pages and images, mind maps), used by Ctrl+Z / Ctrl+Y
+  // and by the on-screen buttons. It snapshots the board each time a change is saved: the snapshot before the change goes
+  // on the undo stack. Nothing about the saved board format changes, and the history lives in memory only.
+  let boardUndo56 = [], boardHistLast56 = null, boardHistBusy56 = false, boardHistT56 = 0, boardHistEras56 = false;
+  function b56Snap() {
+    const d = boardDoc56;
+    return { strokes: (d.strokes || []).slice(), placed: JSON.stringify(d.placed || []),
+      texts: JSON.stringify((Array.isArray(d.texts) ? d.texts : []).map((t) => { const o = Object.assign({}, t); delete o._h; return o; })),
+      mm: JSON.stringify(d.mm || null) };
+  }
+  function b56SnapEq(a, b) {
+    if (a.placed !== b.placed || a.texts !== b.texts || a.mm !== b.mm || a.strokes.length !== b.strokes.length) return false;
+    for (let i = 0; i < a.strokes.length; i++) if (a.strokes[i] !== b.strokes[i]) return false;
+    return true;
+  }
+  function b56HistNote() {
+    if (boardHistBusy56 || !boardDoc56) return;
+    const cur = b56Snap();
+    if (!boardHistLast56) { boardHistLast56 = cur; return; }
+    if (b56SnapEq(cur, boardHistLast56)) return;
+    const now = Date.now(), last = boardHistLast56;
+    const onlyStrokes = last.placed === cur.placed && last.texts === cur.texts && last.mm === cur.mm;
+    const eras = onlyStrokes && (boardTool56 === 'erase' || boardTool56 === 'erasePart');
+    if (!(eras && boardHistEras56 && now - boardHistT56 < 700)) {
+      boardUndo56.push(last); if (boardUndo56.length > 100) boardUndo56.shift();
+      boardRedo56 = [];
+    }
+    boardHistEras56 = eras; boardHistT56 = now; boardHistLast56 = cur;
+  }
+  function boardSaveSoon56() { b56HistNote(); clearTimeout(boardSaveT56); boardSaveT56 = setTimeout(boardSaveNow56, 800); }
   async function boardDel56(tid) {
     try { const db = await boardOpenDB56(); await idbReq(db.transaction('boards', 'readwrite').objectStore('boards').delete(tid)); } catch (e) { /* ignore */ }
   }
@@ -11095,7 +11143,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   function boardOpenUI56(sid, tid) {
     boardOpen56 = { s: sid, l: tid };
-    boardGear56 = false; boardTool56 = 'pen'; boardSel56 = null; boardPop56 = null; boardRedo56 = [];
+    boardGear56 = false; boardTool56 = 'pen'; boardSel56 = null; boardPop56 = null; boardRedo56 = []; boardUndo56 = []; boardHistLast56 = null; boardHsv56 = null;
     boardView56 = { x: 0, y: 0, k: 1 };
     boardColor56 = '#ffffff'; boardSize56 = 3;
     boardDoc56 = null; boardBake56 = null; boardBakeBox56 = null;
@@ -11108,6 +11156,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       // in memory when they were placed. After closing and reopening the app nothing loaded them again,
       // so every placed page came back as an empty rectangle. Load them here.
       boardLoadPlaced56();
+      boardHistLast56 = b56Snap();
       bake56(); draw56(); boardGearRender56();
     });
   }
@@ -11115,7 +11164,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     clearTimeout(boardSaveT56); boardSaveNow56();
     if (boardRoot56) { boardRoot56.remove(); boardRoot56 = null; }
     document.removeEventListener('keydown', boardKey56);
-    boardOpen56 = null; boardDoc56 = null; boardSel56 = null; boardNode56 = null;
+    boardOpen56 = null; boardDoc56 = null; boardSel56 = null; boardNode56 = null; boardUndo56 = []; boardRedo56 = []; boardHistLast56 = null;
     render();
   }
 
@@ -11145,7 +11194,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (!b) return;
       const a = b.dataset.b56;
       if (a === 'close') return boardClose56();
-      if (a === 'gear') { boardGear56 = !boardGear56; boardGearRender56(); return; }
+      if (a === 'gear') { boardGear56 = !boardGear56; boardPop56 = null; boardGearRender56(); return; }
       if (a === 'text') { boardTextNew56(); return; }
       if (a === 'textsave') { boardTextClose56(true); return; }
       if (a === 'textcancel') { boardTextClose56(false); return; }
@@ -11157,10 +11206,13 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         boardPop56 = (['pen', 'hi', 'erasePart', 'erase'].indexOf(boardTool56) >= 0) ? ((same && boardPop56 === 'size') ? null : 'size') : null;
         boardGearRender56(); draw56(); return;
       }
-      if (a === 'colorbtn') { boardPop56 = boardPop56 === 'color' ? null : 'color'; boardGearRender56(); return; }
+      if (a === 'colorbtn') { boardPop56 = boardPop56 === 'color' ? null : 'color'; boardHsv56 = null; boardGearRender56(); return; }
       if (a === 'esize') { boardEraseM56 = +b.dataset.w; boardPop56 = null; boardGearRender56(); return; }
-      if (a === 'redo') { if (boardDoc56 && boardRedo56.length) { boardDoc56.strokes.push(boardRedo56.pop()); boardSaveSoon56(); bake56(); draw56(); boardGearRender56(); } return; }
-      if (a === 'color') { boardColor56 = b.dataset.c; if (boardTool56 === 'pan' || boardTool56 === 'erase' || boardTool56 === 'erasePart' || boardTool56 === 'mm') boardTool56 = 'pen'; boardPop56 = null; boardGearRender56(); return; }
+      if (a === 'redo') { boardRedoStep56(); return; }
+      if (a === 'delsel') { boardDeleteSel56(); return; }
+      if (a === 'gearclose') { boardGear56 = false; boardGearRender56(); return; }
+      if (a === 'textbig' || a === 'textsmall') { b56TextSize56(a === 'textbig' ? 1 : -1); return; }
+      if (a === 'color') { boardColor56 = b.dataset.c; { const tx = boardTextSel56 && boardTexts56().find((x) => x.id === boardTextSel56); if (tx) { tx.c = b.dataset.c; boardSaveSoon56(); draw56(); } } if (boardTool56 === 'pan' || boardTool56 === 'erase' || boardTool56 === 'erasePart' || boardTool56 === 'mm') boardTool56 = 'pen'; boardPop56 = null; boardGearRender56(); return; }
       if (a === 'size') { boardSize56 = +b.dataset.w; boardPop56 = null; boardGearRender56(); return; }
       if (a === 'bg') { if (boardDoc56) { boardDoc56.bg = b.dataset.b; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
       if (a === 'bgmode') { if (boardDoc56) { boardDoc56.bgc = boardDoc56.bgc === 'white' ? 'dark' : 'white'; if (boardDoc56.bgc === 'white' && boardColor56 === '#ffffff') boardColor56 = '#16323a'; if (boardDoc56.bgc !== 'white' && boardColor56 === '#16323a') boardColor56 = '#ffffff'; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
@@ -11169,7 +11221,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'mmedit') return mmEdit56();
       if (a === 'mmdel') return mmDel56();
       if (a === 'mmsave') return mmSave56();
-      if (a === 'undo') { if (boardDoc56 && boardDoc56.strokes.length) { boardRedo56.push(boardDoc56.strokes.pop()); boardSaveSoon56(); bake56(); draw56(); boardGearRender56(); } return; }
+      if (a === 'undo') { boardUndoStep56(); return; }
       if (a === 'lock') { const p = boardSelPlaced56(); if (p) { p.lock = !p.lock; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
       if (a === 'delimg') { const p = boardSelPlaced56(); if (p && boardDoc56) { boardDoc56.placed = boardDoc56.placed.filter((x) => x.id !== p.id); boardSel56 = null; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
       if (a === 'fileopen') { boardFileOpen56(b.dataset.f); return; }
@@ -11195,15 +11247,46 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   // v56.7: Ctrl+Z / Ctrl+Y (and Ctrl+Shift+Z) on a laptop - the same undo/redo as the bar buttons.
   // They are ignored while he is typing in a text box or any input.
+  function b56Apply(sn) {
+    const d = boardDoc56;
+    boardHistBusy56 = true;
+    try {
+      d.strokes = sn.strokes.slice(); d.placed = JSON.parse(sn.placed); d.texts = JSON.parse(sn.texts);
+      const mm = JSON.parse(sn.mm); if (mm) d.mm = mm; else delete d.mm;
+      if (boardSel56 && !d.placed.some((p) => p.id === boardSel56)) boardSel56 = null;
+      if (boardTextSel56 && !d.texts.some((t) => t.id === boardTextSel56)) boardTextSel56 = null;
+      if (boardNode56 && !mmNodes56().some((n) => n.id === boardNode56)) boardNode56 = null;
+      boardLoadPlaced56();
+      clearTimeout(boardSaveT56); boardSaveT56 = setTimeout(boardSaveNow56, 800);
+    } finally { boardHistBusy56 = false; }
+    boardHistLast56 = b56Snap();
+    bake56(); draw56(); boardGearRender56();
+  }
   function boardUndoStep56() {
-    if (!boardDoc56 || !boardDoc56.strokes.length) return;
-    boardRedo56.push(boardDoc56.strokes.pop());
-    boardSaveSoon56(); bake56(); draw56(); boardGearRender56();
+    if (!boardDoc56 || !boardUndo56.length) return;
+    boardRedo56.push(boardHistLast56 || b56Snap());
+    b56Apply(boardUndo56.pop());
   }
   function boardRedoStep56() {
     if (!boardDoc56 || !boardRedo56.length) return;
-    boardDoc56.strokes.push(boardRedo56.pop());
-    boardSaveSoon56(); bake56(); draw56(); boardGearRender56();
+    boardUndo56.push(boardHistLast56 || b56Snap());
+    b56Apply(boardRedo56.pop());
+  }
+  // v56.9: delete whatever is selected (text, placed page or image, mind map branch). Undo brings it back.
+  function boardHasSel56() {
+    if (!boardDoc56) return false;
+    return !!(boardTextSel56 || boardSelPlaced56() || (boardTool56 === 'mm' && boardNode56 && mmNodes56().some((n) => n.id === boardNode56)));
+  }
+  function boardDeleteSel56() {
+    if (!boardDoc56) return false;
+    if (boardTextSel56 && !boardTextEdit56) {
+      boardDoc56.texts = boardTexts56().filter((x) => x.id !== boardTextSel56); boardTextSel56 = null;
+      boardSaveSoon56(); draw56(); boardGearRender56(); return true;
+    }
+    const p = boardSelPlaced56();
+    if (p) { boardDoc56.placed = boardDoc56.placed.filter((x) => x.id !== p.id); boardSel56 = null; boardSaveSoon56(); draw56(); boardGearRender56(); return true; }
+    if (boardTool56 === 'mm' && boardNode56 && mmNodes56().some((n) => n.id === boardNode56)) { mmDel56(true); return true; }
+    return false;
   }
   function boardStepSize56(dir) {
     const eras = boardTool56 === 'erase' || boardTool56 === 'erasePart';
@@ -11227,6 +11310,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (k === 't') { e.preventDefault(); boardTextNew56(); return; }
       if (k === '[' || k === ']') { e.preventDefault(); boardStepSize56(k === ']' ? 1 : -1); return; }
     }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Backspace' || e.key === 'Delete')) { if (boardDeleteSel56()) e.preventDefault(); return; }
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); boardUndoStep56(); }
     else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); boardRedoStep56(); }
@@ -11307,13 +11391,17 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       pop = `<div class="b56pop" id="b56pop" data-for="${boardTool56}">${opts.map(([v, d]) => `<button class="sz ${(eras ? boardEraseM56 === v : boardSize56 === v) ? 'on' : ''}" data-b56="${eras ? 'esize' : 'size'}" data-w="${v}" style="width:${d}px;height:${d}px" aria-label="${esc(L().barSizeLbl)}"></button>`).join('')}</div>`;
     } else if (boardPop56 === 'color') {
       const colors = (boardDoc56 && boardDoc56.bgc === 'white') ? ['#16323a', '#d33', '#e7a13c', '#2456c4', '#0d7a5f'] : ['#ffffff', '#e05b5b', '#e7c94c', '#4d8df7', '#2dd4bf'];
-      pop = `<div class="b56pop" id="b56pop" data-for="color">${colors.map((c) => `<button class="b56c ${boardColor56 === c ? 'on' : ''}" style="background:${c}" data-b56="color" data-c="${c}"></button>`).join('')}</div>`;
+      pop = `<div class="b56pop col" id="b56pop" data-for="color"><div class="pre">${colors.map((c) => `<button class="b56c ${boardColor56 === c ? 'on' : ''}" style="background:${c}" data-b56="color" data-c="${c}"></button>`).join('')}</div><div class="b56pick"><canvas id="b56sv" width="420" height="240" aria-label="${esc(L().pickShade)}"></canvas><canvas id="b56hue" width="420" height="36" aria-label="${esc(L().pickHue)}"></canvas></div></div>`;
     }
     let strip = '';
+    const mmSelNow = !!(boardNode56 && mmNodes56().some((n) => n.id === boardNode56));
     if (boardTool56 === 'mm') {
-      strip = `<div class="b56strip">${hasMM ? `<button data-b56="mmadd">➕ ${esc(L().mmAdd)}</button><button data-b56="mmedit">✏️ ${esc(L().mmEdit)}</button><button data-b56="mmdel">🗑 ${esc(L().mmDel)}</button>` : `<button data-b56="mmroot">➕ ${esc(L().mmStart)}</button>`}<button data-b56="mmsave">💾 ${esc(L().mmSave)}</button><small>${esc(L().mmHint)}</small></div>`;
+      strip = mmSelNow
+        ? `<div class="b56strip"><button data-b56="mmadd">➕ ${esc(L().mmAdd)}</button><button data-b56="mmedit">✏️ ${esc(L().mmEdit)}</button><button data-b56="mmdel">🗑 ${esc(L().mmDel)}</button><button data-b56="mmsave">💾 ${esc(L().mmSave)}</button></div>`
+        : `<div class="b56strip"><button data-b56="mmroot">➕ ${esc(L().mmStart)}</button><small>${esc(L().mmHint2)}</small></div>`;
     } else if (boardTextSel56) {
-      strip = `<div class="b56strip"><button data-b56="textedit">${esc(L().boardTextEdit)}</button><button data-b56="textdel">${esc(L().boardTextDel)}</button></div>`;
+      const tsx = boardTexts56().find((x) => x.id === boardTextSel56);
+      strip = `<div class="b56strip"><div class="szrow" dir="ltr"><button data-b56="textsmall" aria-label="${esc(L().txtSmaller)}">A−</button><input type="range" id="b56tsz" min="10" max="120" step="1" value="${tsx ? Math.round(tsx.size) : 20}" aria-label="${esc(L().txtSize)}"><button data-b56="textbig" aria-label="${esc(L().txtBigger)}">A+</button><b id="b56tszn">${tsx ? Math.round(tsx.size) : 20}</b></div><button data-b56="textedit">${esc(L().boardTextEdit)}</button><button data-b56="textdel">${esc(L().boardTextDel)}</button></div>`;
     } else if (selImg) {
       strip = `<div class="b56strip"><button data-b56="lock">${selImg.lock ? '🔓' : '🔒'} ${esc(L().boardLockT)}</button><button data-b56="delimg">🗑 ${esc(L().boardDelImg)}</button></div>`;
     }
@@ -11321,12 +11409,83 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     w.innerHTML = `${strip}${pop}<div class="b56bar" id="b56bar">
       <div class="g">${colorBtn}</div>
       <div class="g">${tb('pen', '✒️', L().boardPen)}${tb('hi', '🖍', L().boardHi)}${tb('erasePart', '🧽', L().boardEraserBrush)}${tb('erase', '✖️', L().boardEraserStroke)}${tb('pan', '🖐', L().boardPan)}${tb('mm', '🧠', L().mmTool)}</div>
-      <div class="g"><button class="b56t" data-b56="undo" aria-label="${esc(L().boardUndo)}" title="${esc(L().boardUndo)}">↶</button><button class="b56t" data-b56="redo" aria-label="${esc(L().barRedo)}" title="${esc(L().barRedo)}" ${boardRedo56.length ? '' : 'disabled'}>↷</button></div></div>`;
+      <div class="g"><button class="b56t" data-b56="undo" aria-label="${esc(L().boardUndo)}" title="${esc(L().boardUndo)}">↶</button><button class="b56t" data-b56="redo" aria-label="${esc(L().barRedo)}" title="${esc(L().barRedo)}" ${boardRedo56.length ? '' : 'disabled'}>↷</button><button class="b56t" data-b56="delsel" aria-label="${esc(L().delSel)}" title="${esc(L().delSel)}" ${boardHasSel56() ? '' : 'disabled'}>🗑</button></div></div>`;
+    const tsz = w.querySelector('#b56tsz');
+    if (tsz) {
+      tsz.addEventListener('input', () => { const tx = boardTexts56().find((x) => x.id === boardTextSel56); if (!tx) return; tx.size = +tsz.value; const n = w.querySelector('#b56tszn'); if (n) n.textContent = tsz.value; draw56(); });
+      tsz.addEventListener('change', () => boardSaveSoon56());
+    }
+    b56PickerWire56(w);
     const pe = w.querySelector('#b56pop');
     if (pe) {
       const wr = w.getBoundingClientRect(), tgt = w.querySelector(boardPop56 === 'color' ? '[data-b56=colorbtn]' : `[data-t="${boardTool56}"]`);
+      { const se = w.querySelector('.b56strip'); if (se) pe.style.bottom = (80 + se.offsetHeight + 8) + 'px'; }
       if (tgt) { const r = tgt.getBoundingClientRect(); const pw = pe.offsetWidth || 120; let left = r.left - wr.left + r.width / 2 - pw / 2; left = Math.max(10, Math.min(left, (wr.width || 360) - pw - 10)); pe.style.left = left + 'px'; }
     }
+  }
+
+  // v56.9: colour picker - a square (light/dark and strength) with a hue bar under it. No colour wheel.
+  let boardHsv56 = null;
+  function b56HexToHsv(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return { h: 170, s: 0.8, v: 0.8 };
+    const n = parseInt(m[1], 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0; if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    return { h, s: mx ? d / mx : 0, v: mx };
+  }
+  function b56HsvToHex(h, s, v) {
+    const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    const to = (u) => Math.round((u + m) * 255).toString(16).padStart(2, '0');
+    return '#' + to(r) + to(g) + to(b);
+  }
+  function b56PickerPaint56(root) {
+    const sv = root.querySelector('#b56sv'), hu = root.querySelector('#b56hue');
+    if (!sv || !hu || !boardHsv56) return;
+    let c = sv.getContext('2d'), W = sv.width, H = sv.height;
+    c.fillStyle = b56HsvToHex(boardHsv56.h, 1, 1); c.fillRect(0, 0, W, H);
+    let g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const px = boardHsv56.s * W, py = (1 - boardHsv56.v) * H;
+    c.lineWidth = 4; c.strokeStyle = '#fff'; c.beginPath(); c.arc(px, py, 12, 0, 7); c.stroke();
+    c.lineWidth = 2; c.strokeStyle = '#000'; c.beginPath(); c.arc(px, py, 14, 0, 7); c.stroke();
+    c = hu.getContext('2d'); W = hu.width; H = hu.height;
+    g = c.createLinearGradient(0, 0, W, 0); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, b56HsvToHex(i * 60 % 360, 1, 1)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const hx = boardHsv56.h / 360 * W; c.fillStyle = '#fff'; c.fillRect(hx - 4, 0, 8, H); c.strokeStyle = '#000'; c.lineWidth = 2; c.strokeRect(hx - 4, 1, 8, H - 2);
+  }
+  function b56PickApply56(root, final) {
+    const hex = b56HsvToHex(boardHsv56.h, boardHsv56.s, boardHsv56.v);
+    boardColor56 = hex;
+    if (boardTool56 === 'pan' || boardTool56 === 'erase' || boardTool56 === 'erasePart' || boardTool56 === 'mm') boardTool56 = 'pen';
+    const tx = boardTextSel56 && boardTexts56().find((x) => x.id === boardTextSel56);
+    if (tx) tx.c = hex;
+    const dot = root.querySelector('.b56cd'); if (dot) dot.style.background = hex;
+    b56PickerPaint56(root); draw56();
+    if (final) { boardSaveSoon56(); boardBarRender56(); }
+  }
+  function b56PickerWire56(root) {
+    if (boardPop56 !== 'color') return;
+    const sv = root.querySelector('#b56sv'), hu = root.querySelector('#b56hue');
+    if (!sv || !hu) return;
+    if (!boardHsv56) boardHsv56 = b56HexToHsv(boardColor56);
+    b56PickerPaint56(root);
+    const bind = (cv, fn) => {
+      let down = false;
+      const at = (e) => { const r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))), y: Math.max(0, Math.min(1, (e.clientY - r.top) / (r.height || 1))) }; };
+      cv.addEventListener('pointerdown', (e) => { down = true; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } fn(at(e)); b56PickApply56(root, false); e.stopPropagation(); });
+      cv.addEventListener('pointermove', (e) => { if (!down) return; fn(at(e)); b56PickApply56(root, false); });
+      const end = (e) => { if (!down) return; down = false; b56PickApply56(root, true); };
+      cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    };
+    bind(sv, (p) => { boardHsv56.s = p.x; boardHsv56.v = 1 - p.y; });
+    bind(hu, (p) => { boardHsv56.h = Math.min(359.9, p.x * 360); });
+  }
+  function b56TextSize56(dir) {
+    const tx = boardTextSel56 && boardTexts56().find((x) => x.id === boardTextSel56);
+    if (!tx) return;
+    const cur = tx.size || 20;
+    tx.size = dir > 0 ? Math.min(120, Math.max(cur + 2, Math.round(cur * 1.12))) : Math.max(10, Math.min(cur - 2, Math.round(cur / 1.12)));
+    boardSaveSoon56(); draw56(); boardGearRender56();
   }
 
   function boardGearRender56() {
@@ -11343,6 +11502,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       : ['#ffffff', '#e05b5b', '#e7c94c', '#4d8df7', '#2dd4bf'];
     const bgs = [['plain', L().bgPlain], ['lined', L().bgLined], ['dots', L().bgDots], ['grid', L().bgGrid]];
     g.innerHTML = `
+      <div class="b56gx"><button data-b56="gearclose">✕ ${esc(L().gearClose)}</button></div>
       <div class="b56gsec" style="margin-top:0;font-weight:800">${esc(L().barPageTitle)}</div>
       <div class="b56gsec">${esc(L().boardBgLbl)}</div>
       <div class="b56grow" style="flex-wrap:wrap">${bgs.map(([b, lb]) => `<button class="b56gbtn ${boardDoc56 && boardDoc56.bg === b ? 'on' : ''}" data-b56="bg" data-b="${b}"><span>${esc(lb)}</span></button>`).join('')}
@@ -11454,7 +11614,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       c.save();
       c.textBaseline = 'top';
       c.font = '400 ' + fs + 'px Cairo, Manrope, sans-serif';
-      c.fillStyle = dark ? '#e8f0ef' : '#10262a';
+      c.fillStyle = tx.c || (dark ? '#e8f0ef' : '#10262a');
       const rtl = /[\u0600-\u06FF]/.test(tx.t);
       c.direction = rtl ? 'rtl' : 'ltr';
       c.textAlign = rtl ? 'right' : 'left';
@@ -11548,14 +11708,19 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   const mmId56 = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const mmAsk56 = (msg, def) => { try { const v = window.prompt(msg, def || ''); return v === null ? null : String(v).trim().slice(0, 60); } catch (e) { return null; } };
   function mmCommit56() { boardSaveSoon56(); draw56(); boardGearRender56(); }
-  function mmRoot56(text) {
+  // v56.9: several maps on one board. Every node with no parent is the root (and the name) of its own map;
+  // starting another map adds a root, it never replaces what is there. Old boards keep their one map as it is.
+  function mmRoot56(text, pos) {
     if (!boardDoc56) return;
     const t = text !== undefined ? text : mmAsk56(L().mmPromptRoot, '');
     if (!t) return;
     const cv = boardRoot56 && boardRoot56.querySelector('#b56cv');
-    const w = s2w56(cv ? cv.clientWidth / 2 : 160, cv ? cv.clientHeight / 2 : 240);
-    boardDoc56.mm = { nodes: [{ id: mmId56(), x: w.x, y: w.y, t, p: null }] };
-    boardNode56 = boardDoc56.mm.nodes[0].id; boardTool56 = 'mm'; mmCommit56();
+    let w = pos;
+    if (!w) { w = s2w56(cv ? cv.clientWidth / 2 : 160, cv ? cv.clientHeight / 2 : 240); const nr = mmNodes56().filter((x) => !x.p).length; w = { x: w.x + nr * 70 / boardView56.k, y: w.y + nr * 90 / boardView56.k }; } // a new map never lands on top of an older one
+    if (!boardDoc56.mm || !Array.isArray(boardDoc56.mm.nodes)) boardDoc56.mm = { nodes: [] };
+    const nn = { id: mmId56(), x: w.x, y: w.y, t, p: null };
+    boardDoc56.mm.nodes.push(nn);
+    boardNode56 = nn.id; boardTool56 = 'mm'; mmCommit56();
   }
   function mmAdd56(text) {
     if (!boardDoc56) return;
@@ -11582,14 +11747,30 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const ns = mmNodes56(); const n = ns.find((x) => x.id === boardNode56);
     if (!n) { toast(L().mmNeedSel); return; }
     const ids = mmSubtree56(n.id);
-    if (!force) { let ok = true; try { ok = window.confirm(L().mmDelAsk); } catch (e) { ok = true; } if (!ok) return; }
     boardDoc56.mm.nodes = ns.filter((x) => ids.indexOf(x.id) < 0);
     boardNode56 = null; mmCommit56();
   }
   function mmSave56() {
     const cv = boardRoot56 && boardRoot56.querySelector('#b56cv'); if (!cv) return;
-    boardNode56 = null; draw56();
-    cv.toBlob(async (blob) => {
+    const ns = mmNodes56(), sel = ns.find((x) => x.id === boardNode56);
+    let src = cv;
+    if (sel) {
+      // v56.9: save only the map that was tapped, cropped, not the whole screen
+      let r = sel; for (let g = 0; g < 60 && r.p; g++) { const q = ns.find((x) => x.id === r.p); if (!q) break; r = q; }
+      const ids = mmSubtree56(r.id), sub = ns.filter((n) => ids.indexOf(n.id) >= 0);
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      sub.forEach((n) => { const z = mmSize56(n); x0 = Math.min(x0, n.x - z.w / 2); x1 = Math.max(x1, n.x + z.w / 2); y0 = Math.min(y0, n.y - z.h / 2); y1 = Math.max(y1, n.y + z.h / 2); });
+      const pad = 30, W = Math.ceil(x1 - x0 + 2 * pad), H = Math.ceil(y1 - y0 + 2 * pad), sc = Math.min(2, 2400 / Math.max(W, H));
+      const oc = document.createElement('canvas'); oc.width = Math.max(1, Math.round(W * sc)); oc.height = Math.max(1, Math.round(H * sc));
+      const dark = !(boardDoc56 && boardDoc56.bgc === 'white'), cx = oc.getContext('2d');
+      cx.fillStyle = dark ? '#0e1a1d' : '#ffffff'; cx.fillRect(0, 0, oc.width, oc.height);
+      const view0 = boardView56, nodes0 = boardDoc56.mm.nodes, sel0 = boardNode56;
+      try { boardView56 = { x: x0 - pad, y: y0 - pad, k: 1 }; boardDoc56.mm.nodes = sub; boardNode56 = null; drawMM56(cx, dark, sc); }
+      finally { boardView56 = view0; boardDoc56.mm.nodes = nodes0; boardNode56 = sel0; }
+      src = oc;
+    }
+    boardNode56 = null; draw56(); boardBarRender56();
+    src.toBlob(async (blob) => {
       if (!blob) return;
       const file = (typeof File === 'function') ? new File([blob], 'senny-mindmap.png', { type: 'image/png' }) : null;
       try {
@@ -11600,7 +11781,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       toast(L().mmSaved);
     }, 'image/png');
   }
-  window.__v565 = { root: mmRoot56, add: mmAdd56, edit: mmEdit56, del: mmDel56, nodes: mmNodes56, select: (id) => { boardNode56 = id; draw56(); }, hit: mmHit56 };
+  window.__v565 = { root: mmRoot56, add: mmAdd56, edit: mmEdit56, del: mmDel56, nodes: mmNodes56, select: (id) => { boardNode56 = id; draw56(); boardBarRender56(); }, hit: mmHit56 };
   // ===== end v56.5 mind map =====
 
   let boardLive56 = null;
@@ -11636,6 +11817,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const r = cv.getBoundingClientRect();
       const px = e.clientX - r.left, py = e.clientY - r.top;
       boardPtrs56[e.pointerId] = { x: px, y: py };
+      if (boardGear56 && e.pointerType !== 'mouse' || boardGear56 && e.button === 0) { boardGear56 = false; boardGearRender56(); delete boardPtrs56[e.pointerId]; return; }
       if (boardPop56) { boardPop56 = null; boardBarRender56(); }
       // v56.6: hold the middle mouse button to pan by hand whatever tool is active - it never draws
       if (e.button === 1) {
@@ -11690,7 +11872,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
           boardNode56 = nd.id;
           const sub = mmSubtree56(nd.id).map((id) => { const o = boardDoc56.mm.nodes.find((x) => x.id === id); return { id, dx: o.x - nd.x, dy: o.y - nd.y }; });
           boardDrag56 = { node: nd.id, ox: w.x - nd.x, oy: w.y - nd.y, sub };
-        } else { boardNode56 = null; boardDrag56 = { pan: true, sx: px, sy: py, vx: boardView56.x, vy: boardView56.y }; }
+          boardBarRender56();
+        } else { const had = boardNode56; boardNode56 = null; boardDrag56 = { pan: true, sx: px, sy: py, vx: boardView56.x, vy: boardView56.y, tapNew: !had, wx: w.x, wy: w.y }; if (had) boardBarRender56(); }
         draw56(); return;
       }
       if (boardTool56 === 'pan') { boardDrag56 = { pan: true, sx: px, sy: py, vx: boardView56.x, vy: boardView56.y }; draw56(); return; }
@@ -11716,6 +11899,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       }
       const w = s2w56(px, py);
       if (boardDrag56 && boardDrag56.pan) {
+        if (Math.hypot(px - boardDrag56.sx, py - boardDrag56.sy) > 8) boardDrag56.moved = true;
         boardView56.x = boardDrag56.vx - (px - boardDrag56.sx) / boardView56.k;
         boardView56.y = boardDrag56.vy - (py - boardDrag56.sy) / boardView56.k;
         draw56(); return;
@@ -11760,7 +11944,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         boardSaveSoon56(); bake56(); draw56(); if (hadRedo56) boardBarRender56();
       }
       if (boardDrag56 && !boardDrag56.pan) { boardSaveSoon56(); }
+      const tapNew = boardDrag56 && boardDrag56.pan && boardDrag56.tapNew && !boardDrag56.moved && boardTool56 === 'mm' ? { x: boardDrag56.wx, y: boardDrag56.wy } : null;
       boardDrag56 = null;
+      if (tapNew) mmRoot56(undefined, tapNew);
       cv.style.cursor = '';
     };
     cv.addEventListener('pointerup', up);
@@ -11987,6 +12173,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
 
   window.__v56 = {
+    selText: (id) => { boardTextSel56 = id; boardSel56 = null; draw56(); boardGearRender56(); }, undo: boardUndoStep56, redo: boardRedoStep56, delSel: boardDeleteSel56, histDepth: () => boardUndo56.length, redoDepth: () => boardRedo56.length, hsv: () => boardHsv56, setNode: (id) => { boardNode56 = id; draw56(); boardBarRender56(); }, mmSave: mmSave56,
     open: boardOpenUI56, close: boardClose56, doc: () => boardDoc56, view: () => boardView56,
     tool: (t) => { boardTool56 = t; boardGearRender56(); }, toolGet: () => boardTool56, sizeGet: () => boardSize56, eraseGet: () => boardEraseM56, ink: () => b56inkStats56, placedLoaded: () => (boardDoc56 && boardDoc56.placed ? boardDoc56.placed.filter((p) => !!boardImg56[p.blobId]).length : 0), placedGone: () => Object.keys(boardImgGone56).length, reloadPlaced: () => { boardLoadPlaced56(); return 1; }, gear: (g) => { boardGear56 = g; boardGearRender56(); },
     addStroke: (pts, c, w, t2) => { if (boardDoc56) { boardDoc56.strokes.push({ c: c || '#ffffff', w: w || 3, t: t2 || 'pen', pts }); boardSaveSoon56(); bake56(); draw56(); } },
