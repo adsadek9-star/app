@@ -1671,6 +1671,31 @@ html[data-th="winter"] body::after{content:"";position:fixed;inset:0;z-index:0;p
 .b56strip .szrow { display:flex; align-items:center; gap:6px; width:100%; }
 .b56strip .szrow b { min-width:26px; text-align:center; font-size:12px; color:#8fb3ad; }
 .b56t:disabled { opacity:.35; }
+
+.b56gl { position:absolute; inset:0; z-index:30; background:#0b1416; display:flex; flex-direction:column; color:#e8f0ef; }
+.b56gl .glt { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; }
+.b56gl .glt b { font-size:16px; } .b56gl .glt button { background:#1b3036; color:#e8f0ef; border:none; border-radius:10px; padding:7px 14px; font-size:13px; font-weight:800; cursor:pointer; }
+.b56gl .glk { display:flex; gap:6px; padding:0 12px 8px; }
+.b56gl .glk button { flex:1; background:#142226; color:#cfe3e0; border:1.5px solid transparent; border-radius:11px; padding:9px 6px; font-size:12.5px; font-weight:800; cursor:pointer; }
+.b56gl .glk button.on { background:#0d9488; color:#fff; } .b56gl .glk .dir { flex:1.5; border-color:#2dd4bf66; color:#5eead4; background:#10272a; }
+.b56gl .glb { flex:1; overflow-y:auto; padding:4px 12px 12px; }
+.b56gl textarea, .b56gl input { width:100%; box-sizing:border-box; background:#0f1e22; color:#e8f0ef; border:1px solid #234045; border-radius:12px; padding:10px; font-family:'Cairo','Manrope',sans-serif; font-size:15px; }
+.b56gl textarea { min-height:96px; resize:vertical; } .b56gl .go { margin:8px 0; background:#2dd4bf; color:#062e2b; border:none; border-radius:11px; padding:9px 18px; font-weight:800; cursor:pointer; }
+.b56gl .glo { margin:8px 0; padding:10px; background:#142226; border:1px solid #234045; border-radius:12px; line-height:2.5; font-size:15px; white-space:pre-wrap; }
+.b56gl mark { background:#0d948833; color:#e8f0ef; border-bottom:2px solid #2dd4bf; border-radius:5px; padding:0 3px; display:inline-block; line-height:1.25; vertical-align:top; }
+.b56gl mark small { display:block; font-size:11px; color:#5eead4; } .b56gl mark.na small { color:#8fa5a3; }
+.b56gl .ty { display:inline-block; line-height:1.25; vertical-align:top; border-bottom:2px dotted #f59e0b; color:#fbbf24; }
+.b56gl .ty small { display:block; font-size:11px; color:#fcd34d; }
+.b56gl .glh { margin:12px 0 4px; font-size:12px; font-weight:800; color:#7d9a95; }
+.b56gl .glc { margin:6px 0; padding:10px; border:1px solid #234045; border-radius:12px; background:#112126; } .b56gl .glc.hot { border-color:#2dd4bf; }
+.b56gl .glr { display:flex; justify-content:space-between; gap:10px; align-items:baseline; } .b56gl .glr b { font-size:14.5px; }
+.b56gl .gla { color:#5eead4; font-weight:800; font-size:17px; text-align:end; } .b56gl .gla.no { color:#8fa5a3; font-size:12px; font-weight:600; }
+.b56gl .glx { margin-top:6px; font-size:13px; color:#b3c6c3; line-height:1.7; text-align:right; }
+.b56gl .gls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:7px; font-size:11px; } .b56gl .gls a { color:#7dd3fc; text-decoration:underline; }
+.b56gl .cf { padding:2px 8px; border-radius:20px; font-weight:800; } .b56gl .c2 { background:#0d948844; color:#5eead4; } .b56gl .c1 { background:#54481a; color:#fcd34d; } .b56gl .c0 { background:#27363a; color:#9fb2b0; }
+.b56gl .gll { margin-top:4px; font-size:10.5px; color:#7d9a95; }
+.b56gl .gln { padding:8px 12px 12px; border-top:1px solid #234045; background:#0e1a1d; font-size:10.5px; line-height:1.55; color:#8fa5a3; max-height:30%; overflow-y:auto; }
+.b56gl .glcr { font-weight:800; color:#b7cbc8; font-size:11px; margin-bottom:3px; }
 .b56gsec { font-size:11px; font-weight:800; color:#7d9a95; margin:12px 0 6px; }
 .b56gsec:first-child { margin-top:0; }
 .b56grow { display:flex; gap:6px; align-items:center; }
@@ -7571,6 +7596,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد في البورد 🔤 مترجم ومصطلحات طبية: زرار «مترجم» فوق جنب T. الصق فقرة أو اكتب كلمة، وزرار ⇄ بيبدّل إنجليزي ← عربي أو عربي ← إنجليزي. من غير ترجمة آلية: الإنجليزي من MeSH والعربي من ويكيداتا وويكيبيديا العربي، والإنجليزي دايماً جنب العربي. «المصادر متفقة» مش معناها إن دكتور راجعها. لازم ملف senny-glossary.json يتحط جنب index.html.',
         'جديد في البورد ↶ تراجع لأي حاجة: Ctrl+Z (أو زرار ↶ تحت) بيرجّع آخر حاجة عملتها أياً كانت: كتابة، نص، صفحة أو صورة اتحطت أو اتحركت أو اتمسحت، أو خريطة ذهنية. و Ctrl+Y (أو ↷) بيعيدها. وBackspace أو زرار 🗑 بيمسح العنصر المحدد، من غير سؤال لأن التراجع بيرجّعه. التراجع بيبدأ من جديد لما تقفل التطبيق، لكن اللي اتحفظ بيفضل.',
         'جديد في البورد 🧠 خرايط ذهنية كتير: اضغط «ابدأ خريطة» واكتب الاسم، أو اضغط على مكان فاضي في البورد وانت على أداة الخريطة عشان تبدأ واحدة جديدة هناك. اضغط على خريطة تظهرلك خياراتها (فرع جديد، عدّل الكلام، امسح الفرع، احفظ كصورة) وبتختفي لما تضغط في أي مكان تاني. «احفظ كصورة» بيحفظ الخريطة اللي ضغطت عليها بس. خريطتك القديمة زي ما هي.',
         'جديد في البورد 🎨 اختيار ألوان حقيقي: زرار اللون بيفتح مربع فيه الدرجة (فاتح وغامق) وتحته شريط الألوان بتسحب عليه. النص المحدد بيتلوّن وقت ما تختار، والقلم بياخد اللون اللي اخترته. من غير عجلة ألوان.',
@@ -7588,10 +7614,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🔤", t: "المترجم الطبي",
+          steps: ["افتح أي بورد واضغط زرار 🔤 «مترجم» اللي فوق جنب T.", "اختار «فقرة» والصق النص: المصطلحات المعروفة بتتعلّم وتحتها معناها بالعربي، وتحت النص كروت لكل مصطلح. أو اختار «كلمة» واكتب كلمة.", "زرار ⇄ بيبدّل بين إنجليزي ← عربي وعربي ← إنجليزي. الكلمة اللي مكتوبة غلط تقريباً بتظهر بالأصفر مع «قصدك».", "كل كارت فيه الإنجليزي جنب العربي ودرجة المصدر ولينكات المصدر. الملاحظة اللي تحت ثابتة ومش بتختفي."],
+          why: "تفهم مصطلحات المحاضرة بسرعة من غير ما تسيب البورد.",
+          fix: "ملف senny-glossary.json لازم يكون جنب index.html (بيتحمّل أول مرة وبعدها بيشتغل من غير نت). مفيش ترجمة آلية: لو مفيش مصدر عربي بيقولك كده. «المصادر متفقة» مش معناها إن دكتور راجعها، فراجع مع دكاترتك وكتبك." },
         { i: "🧠", t: "الخريطة الذهنية",
-          steps: ["افتح أي بورد (محاضرة أو بورد حر) واضغط زرار 🧠 في الشريط اللي تحت.", "اضغط 'ابدأ خريطة' واكتب الفكرة الرئيسية. بعدها اضغط على أي فرع تحدده واضغط 'فرع جديد' عشان تفرّع منه.", "جرّ أي فرع تحركه (اللي تحته بيتحرك معاه). 'عدّل الكلام' و'امسح الفرع' للتعديل، و'احفظ كصورة' تنزلها وتبعتها.", "القلم والصور شغالين فوق الخريطة عادي."],
+          steps: ["افتح أي بورد (محاضرة أو بورد حر) واضغط زرار 🧠 في الشريط اللي تحت.", "اضغط 'ابدأ خريطة' واكتب الفكرة الرئيسية (أو اضغط على مكان فاضي وانت على أداة الخريطة وماحدش متحدد، وهتبدأ خريطة جديدة هناك: تقدر تعمل خرايط كتير). بعدها اضغط على أي فرع تحدده واضغط 'فرع جديد' عشان تفرّع منه.", "جرّ أي فرع تحركه (اللي تحته بيتحرك معاه). 'عدّل الكلام' و'امسح الفرع' للتعديل، و'احفظ كصورة' تنزلها وتبعتها.", "القلم والصور شغالين فوق الخريطة عادي."],
           why: "ترتب المحاضرة في دماغك وتشوف الصورة الكبيرة قبل الامتحان.",
-          fix: "الخريطة بتتحفظ على موبايلك مع البورد (مش على الكلاود): لو غيرت الموبايل أو مسحت بيانات المتصفح بتضيع، فاحفظها كصورة لو مهمة. 'احفظ كصورة' بتحفظ اللي ظاهر على الشاشة، فصغّر الخريطة لحد ما تبان كلها." },
+          fix: "الخريطة بتتحفظ على موبايلك مع البورد (مش على الكلاود): لو غيرت الموبايل أو مسحت بيانات المتصفح بتضيع، فاحفظها كصورة لو مهمة. 'احفظ كصورة' بتحفظ الخريطة اللي دوست عليها بس، مقصوصة." },
         { i: "🟢", t: "عداد الأونلاين",
           steps: ["على صفحة يومي تحت كارت سِنّي ريكاب هتلاقي شريحة خضرا فيها عدد تقريبي للطلبة اللي فاتحين التطبيق في آخر 25 دقيقة. بتتحدث لوحدها كل شوية (مش لحظي، عشان توفر في باقة Firebase المجانية)، ودوس عليها لو عايز تحدثها فورًا."],
           why: "تعرف إنك مش لوحدك بتذاكر دلوقتي.",
@@ -7759,6 +7789,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New on the board 🔤 translator and medical terms: the 🔤 Glossary button at the top, next to T. Paste a paragraph or type a word, and the ⇄ button switches English → Arabic or Arabic → English. No machine translation: English comes from MeSH, Arabic from Wikidata and Arabic Wikipedia, and the English always sits beside the Arabic. "Sources agree" does not mean a doctor checked it. The file senny-glossary.json must sit next to index.html.',
         'New on the board ↶ undo for everything: Ctrl+Z (or the ↶ button at the bottom) takes back the last thing you did, whatever it was: ink, text, a page or image placed, moved or deleted, or a mind map. Ctrl+Y (or ↷) puts it back. Backspace or the 🗑 button deletes the selected item with no question, because undo brings it back. Undo starts fresh when you close the app, but what was saved stays.',
         'New on the board 🧠 several mind maps: tap "Start a map" and type its name, or tap an empty spot on the board while the map tool is on to start a new one right there. Tap a map to see its options (new branch, edit text, delete branch, save as image); they go away when you tap anywhere else. "Save as image" saves only the map you tapped. Your old map stays as it is.',
         'New on the board 🎨 a real colour picker: the colour button opens a square with the shade (light and dark) and a colour bar under it that you slide. Selected text changes colour as you pick, and the pen uses the colour you picked. No colour wheel.',
@@ -7776,10 +7807,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🔤", t: "The medical glossary",
+          steps: ["Open any board and tap the 🔤 'Glossary' button at the top, next to T.", "Pick 'Paragraph' and paste text: known terms are marked with the Arabic under them, and a card for each term sits below. Or pick 'Word' and type one word.", "The ⇄ button switches between English → Arabic and Arabic → English. A word that looks misspelled shows in amber with 'Did you mean'.", "Every card shows the English beside the Arabic, how strong the source is, and the source links. The notice at the bottom is always visible."],
+          why: "You understand lecture terms fast without leaving the board.",
+          fix: "The file senny-glossary.json has to sit next to index.html (it loads once, then works offline). There is no machine translation: when there is no Arabic source it says so. 'Sources agree' does not mean a doctor checked it, so check with your doctors and textbooks." },
         { i: "🧠", t: "The mind map",
-          steps: ["Open any board (lecture or free board) and tap the 🧠 button on the bottom toolbar.", "Tap 'Start a map' and type the main idea. Then tap any branch to select it and tap 'New branch' to grow from it.", "Drag any branch to move it (its sub-branches move with it). 'Edit text' and 'Delete branch' change it, 'Save as image' exports it.", "The pen and images still work on top of the map."],
+          steps: ["Open any board (lecture or free board) and tap the 🧠 button on the bottom toolbar.", "Tap 'Start a map' and type the main idea (or tap an empty spot with the map tool on and nothing selected to start a new map right there: you can have many maps). Then tap any branch to select it and tap 'New branch' to grow from it.", "Drag any branch to move it (its sub-branches move with it). 'Edit text' and 'Delete branch' change it, 'Save as image' exports it.", "The pen and images still work on top of the map."],
           why: "It organises the lecture in your head and shows the big picture before the exam.",
-          fix: "The map is saved on your phone with the board (not in the cloud): if you change phones or clear browser data it is lost, so save it as an image if it matters. 'Save as image' saves what is on screen, so zoom out until the whole map shows." },
+          fix: "The map is saved on your phone with the board (not in the cloud): if you change phones or clear browser data it is lost, so save it as an image if it matters. 'Save as image' saves only the map you tapped, cropped." },
         { i: "🟢", t: "The online counter",
           steps: ["On My Day, under the Senny Recap card, a green chip shows an approximate count of students who opened the app in the last 25 minutes. It refreshes every few minutes (not live, to stay inside the free Firebase quota), and you can tap it to refresh now."],
           why: "So you know you are not studying alone right now.",
@@ -10885,7 +10920,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!session || !fbDb || !session.email) return;  // signed-in accounts only, no guests
     try {
       fbDb.collection('presence').doc(session.uid).set({
-        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v56.9'
+        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v57.0'
       }).catch(() => {});  // no merge: a full overwrite wipes the old v55 email field
     } catch (e) { /* ignore */ }
   }
@@ -11179,6 +11214,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <div class="b56tt"><b>🖊 ${esc(boardOpen56.l.indexOf('freenext:') === 0 ? L().freeNextTitle : (boardOpen56.l.indexOf('free:') === 0 ? L().freeBoardTitle : L().boardTitle))}</b><span>${sj ? esc(sj.name) : ''}${t ? ' · ' + esc(t.title) : ''}</span></div>
         ${focusRun ? '<span class="b56chip" id="boardTimer56">--:--</span>' : ''}
         <button class="b56btn" data-b56="text" aria-label="${esc(L().boardText)}" title="${esc(L().boardText)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:16px;line-height:1;font-weight:800">T</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(L().boardText)}</span></button>
+        <button class="b56btn" data-b56="gloss" aria-label="${esc(glL().btn)}" title="${esc(glL().btn)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:16px;line-height:1">🔤</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(glL().btn)}</span></button>
         <button class="b56btn" data-b56="gear" aria-label="${esc(L().barFiles)}" title="${esc(L().barFiles)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:17px;line-height:1">📁</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(L().barFiles)}</span></button>
       </div>
       <div class="b56body">
@@ -11194,6 +11230,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (!b) return;
       const a = b.dataset.b56;
       if (a === 'close') return boardClose56();
+      if (a === 'gloss') { glOpen56(); return; }
       if (a === 'gear') { boardGear56 = !boardGear56; boardPop56 = null; boardGearRender56(); return; }
       if (a === 'text') { boardTextNew56(); return; }
       if (a === 'textsave') { boardTextClose56(true); return; }
@@ -12171,6 +12208,249 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     boardPdfView56(null);
     toast(total > cap ? L().boardPdfAllCap(cap, total) : L().boardPdfAllDone(n));
   }
+
+  // ===== v57.0: dental and medical glossary box inside the Board (offline, no AI, no machine translation) =====
+  // Data lives in ONE file (senny-glossary.json, next to index.html). It is fetched only when the box is opened, then kept
+  // in its own IndexedDB ('senny-glossary'), never in the planner or board stores. Rows are
+  // [en, ar, conf (2 sources agree, 1 one source, 0 none), meshId, wikidataQ, arWikiTitle, arExplanation].
+  // More terms later = append rows to the file (same 7 columns). The app does not change.
+  const GL_URL = 'senny-glossary.json';
+  let glData = null, glIdx = null, glDir = 'en', glTab = 'para', glLoading = false, glErr = '';
+  const GL_T = {
+    ar: {
+      btn: 'مترجم', title: 'قاموس طبي', para: 'فقرة', word: 'كلمة', close: 'اقفل',
+      dirEn: 'إنجليزي ← عربي', dirAr: 'عربي ← إنجليزي', dirTip: 'اضغط عشان تبدّل الاتجاه',
+      phPara: 'الصق فقرة هنا…', phWordEn: 'اكتب كلمة بالإنجليزي…', phWordAr: 'اكتب كلمة بالعربي…',
+      go: 'ترجم', loading: 'بيحمّل القاموس…', missing: 'ملف القاموس (senny-glossary.json) مش موجود جنب index.html. ارفعه مع الملفات وجرّب تاني.',
+      found: 'المصطلحات اللي لقيتها', none: 'مفيش مصطلحات معروفة في النص.', didyou: 'قصدك:', unknown: 'مش في القاموس', noAr: 'مفيش مصدر عربي لسه',
+      agree: 'المصادر متفقة', single: 'مصدر واحد بس', srcAr: 'ويكيبيديا العربي', srcWd: 'ويكيداتا', srcMesh: 'MeSH', lic: 'CC BY-SA 4.0 · الجملة متقصّرة ومتعدّلة',
+      labelWd: 'الاسم العربي: ويكيداتا (CC0)', count: (n) => n + ' مصطلح', noRes: 'مفيش نتيجة.',
+      notice: 'قاموس للمذاكرة مش مرجع طبي، والمصادر مش بتضمن إن الكلام صح. الإنجليزي من {V} بتاع NLM. الاسم العربي من ويكيداتا (CC0)، والجملة الشارحة من ويكيبيديا العربي (CC BY-SA 4.0) بعد ما اتقصّرت واتعدّلت. «المصادر متفقة» معناها إن ويكيداتا وويكيبيديا قالوا نفس الكلمة، مش إن حد متخصص راجعها (ممكن يكونوا ناقلين من نفس المصدر). NLM: «لا تقدم أي ضمانات … بخصوص دقة البيانات أو اكتمالها». ويكيبيديا: «لا تضمن صحة المعلومات»، وبتنصح تسأل مختص مرخّص في الأمور الطبية. راجع مع دكاترتك وكتبك. مشروع طلابي مستقل، ومش معتمد ولا تابع لـ NLM أو ويكيميديا.',
+      credit: 'المصدر: المكتبة الوطنية الأمريكية للطب (NLM) · {V}'
+    },
+    en: {
+      btn: 'Glossary', title: 'Medical glossary', para: 'Paragraph', word: 'Word', close: 'Close',
+      dirEn: 'English → Arabic', dirAr: 'Arabic → English', dirTip: 'Tap to switch direction',
+      phPara: 'Paste a paragraph here…', phWordEn: 'Type an English word…', phWordAr: 'Type an Arabic word…',
+      go: 'Translate', loading: 'Loading the glossary…', missing: 'The glossary file (senny-glossary.json) is not next to index.html. Upload it with the other files and try again.',
+      found: 'Terms found', none: 'No known terms in the text.', didyou: 'Did you mean:', unknown: 'not in the glossary', noAr: 'no Arabic source yet',
+      agree: 'Sources agree', single: 'One source only', srcAr: 'Arabic Wikipedia', srcWd: 'Wikidata', srcMesh: 'MeSH', lic: 'CC BY-SA 4.0 · sentence shortened and changed',
+      labelWd: 'Arabic name: Wikidata (CC0)', count: (n) => n + ' terms', noRes: 'No result.',
+      notice: 'A study glossary, not a medical reference, and the sources do not guarantee it is correct. English terms: {V} from NLM. Arabic names: Wikidata (CC0). Arabic explanations: Arabic Wikipedia (CC BY-SA 4.0), shortened and changed. "Sources agree" means Wikidata and Arabic Wikipedia gave the same word, not that an expert checked it (they can share underlying sources). NLM: "makes no warranties express or implied … regarding the accuracy or completeness of the data". Wikipedia: "cannot guarantee the validity of the information", and says to seek a licensed professional for medical matters. Check with your doctors and textbooks. Independent student project, not endorsed by or affiliated with NLM or Wikimedia.',
+      credit: 'Source: U.S. National Library of Medicine (NLM) · {V}'
+    }
+  };
+  const glL = () => GL_T[state.lang === 'en' ? 'en' : 'ar'];
+  const glNormEn = (s) => String(s || '').toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z0-9\u00c0-\u024f]+/g, ' ').trim();
+  const glSing = (w) => (w.length > 4 && /ies$/.test(w)) ? w.slice(0, -3) + 'y' : ((w.length > 4 && /(ses|xes|ches|shes)$/.test(w)) ? w.slice(0, -2) : ((w.length > 3 && /s$/.test(w) && !/(ss|us|is)$/.test(w)) ? w.slice(0, -1) : w));
+  const glKeyEn = (s) => glNormEn(s).split(' ').map(glSing).join(' ');
+  const glNormAr = (s) => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/[^\u0600-\u06FF0-9a-zA-Z]+/g, ' ').trim().split(' ').map((w) => w.replace(/^\u0627\u0644/, '')).join(' ');
+  const glV = () => (glData && glData.meta && glData.meta.mesh_version ? String(glData.meta.mesh_version).replace(/\s*\(.*$/, '') : 'MeSH 2026');
+  function glBuild(d) {
+    const en = new Map(), ar = new Map(), single = [];
+    d.t.forEach((r, i) => {
+      const k = glKeyEn(r[0]); if (k && !en.has(k)) en.set(k, i);
+      const k2 = glNormEn(r[0]); if (k2 && !en.has(k2)) en.set(k2, i);
+      if (r[1]) { const a = glNormAr(r[1]); if (a) { if (!ar.has(a)) ar.set(a, []); ar.get(a).push(i); } }
+      if (k && k.indexOf(' ') < 0 && k.length >= 5) single.push([k, i]);
+    });
+    return { en, ar, single };
+  }
+  function glLev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = []; for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let mn = i;
+      for (let j = 1; j <= b.length; j++) { const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); cur[j] = v; if (v < mn) mn = v; }
+      if (mn > max) return max + 1; prev = cur;
+    }
+    return prev[b.length];
+  }
+  function glDb() {
+    return new Promise((res, rej) => { const q = indexedDB.open('senny-glossary', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  }
+  async function glLoad() {
+    if (glData) return true;
+    let d = null;
+    try { if (window.__glSrc) d = window.__glSrc; } catch (e) { /* ignore */ }
+    if (!d) { try { const db = await glDb(); d = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get('data'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { d = null; } }
+    if (!d) {
+      try {
+        const r = await fetch(GL_URL, { cache: 'no-cache' }); if (!r.ok) throw new Error('http ' + r.status);
+        d = await r.json();
+        try { const db = await glDb(); db.transaction('kv', 'readwrite').objectStore('kv').put(d, 'data'); } catch (e) { /* storage full or blocked: works this session only */ }
+      } catch (e) { glErr = 'missing'; return false; }
+    }
+    if (!d || !Array.isArray(d.t)) { glErr = 'missing'; return false; }
+    glData = d; glIdx = glBuild(d); glErr = ''; return true;
+  }
+  function glConf(c) { const t = glL(); return c === 2 ? t.agree : (c === 1 ? t.single : t.noAr); }
+  function glTrim(x) { x = String(x); if (/[.!؟。]$/.test(x)) return x; const k = x.search(/[.؟!][^.؟!]*$/); if (k > 60) return x.slice(0, k + 1); return x.replace(/\s*\S*$/, '').replace(/[\s(،,:؛-]+$/, '') + '…'; }
+  function glCard(i, hot) {
+    const r = glData.t[i], t = glL(), el = document.createElement('div'); el.className = 'glc' + (hot ? ' hot' : ''); el.dataset.i = i;
+    const row = document.createElement('div'); row.className = 'glr';
+    const e = document.createElement('b'); e.dir = 'ltr'; e.textContent = r[0];
+    const a = document.createElement('span'); a.className = 'gla' + (r[1] ? '' : ' no'); a.dir = r[1] ? 'rtl' : (state.lang === 'en' ? 'ltr' : 'rtl'); a.textContent = r[1] || t.noAr;
+    row.appendChild(e); row.appendChild(a); el.appendChild(row);
+    if (r[6]) { const x = document.createElement('div'); x.className = 'glx'; x.dir = 'rtl'; x.textContent = glTrim(r[6]); el.appendChild(x); }
+    const s = document.createElement('div'); s.className = 'gls';
+    const conf = document.createElement('span'); conf.className = 'cf c' + r[2]; conf.textContent = glConf(r[2]); s.appendChild(conf);
+    const link = (txt, url) => { const l = document.createElement('a'); l.href = url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = txt; s.appendChild(l); };
+    if (r[3]) link(t.srcMesh, 'https://meshb.nlm.nih.gov/record/ui?ui=' + encodeURIComponent(r[3]));
+    if (r[4]) link(t.srcWd, 'https://www.wikidata.org/wiki/' + encodeURIComponent(r[4]));
+    if (r[5]) link(t.srcAr, 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(r[5]));
+    el.appendChild(s);
+    if (r[5] && r[6]) { const l = document.createElement('div'); l.className = 'gll'; l.textContent = t.srcAr + ': ' + t.lic; el.appendChild(l); }
+    else if (r[1]) { const l = document.createElement('div'); l.className = 'gll'; l.textContent = t.labelWd; el.appendChild(l); }
+    return el;
+  }
+  function glLookup(q) {
+    if (!glIdx) return [];
+    if (glDir === 'en') { const k = glKeyEn(q); const i = glIdx.en.get(k); if (i !== undefined) return [i]; const k2 = glNormEn(q); const j = glIdx.en.get(k2); return j !== undefined ? [j] : []; }
+    const a = glNormAr(q); return glIdx.ar.get(a) || [];
+  }
+  function glSuggest(q, n) {
+    const out = []; if (!glData) return out;
+    if (glDir === 'en') {
+      const k = glKeyEn(q); if (k.length < 3) return out; const max = k.length >= 9 ? 2 : (k.length >= 5 ? 1 : 1);
+      glData.t.forEach((r, i) => { const x = glKeyEn(r[0]); if (x[0] !== k[0]) return; const d = glLev(k, x, max); if (d <= max) out.push([d, i]); });
+    } else {
+      const a = glNormAr(q); if (a.length < 3) return out; const max = a.length >= 8 ? 2 : 1;
+      glData.t.forEach((r, i) => { if (!r[1]) return; const x = glNormAr(r[1]); const d = glLev(a, x, max); if (d <= max) out.push([d, i]); });
+    }
+    out.sort((x, y) => x[0] - y[0]); return out.slice(0, n || 4).map((x) => x[1]);
+  }
+  function glSearch(q) {
+    const res = [], seen = new Set(), push = (i) => { if (!seen.has(i)) { seen.add(i); res.push(i); } };
+    glLookup(q).forEach(push);
+    if (glDir === 'en') {
+      const k = glNormEn(q); if (k.length >= 2) {
+        glData.t.forEach((r, i) => { if (res.length < 30 && glNormEn(r[0]).indexOf(k) === 0) push(i); });
+        glData.t.forEach((r, i) => { if (res.length < 30 && (' ' + glNormEn(r[0])).indexOf(' ' + k) >= 0) push(i); });
+      }
+    } else {
+      const a = glNormAr(q); if (a.length >= 2) glData.t.forEach((r, i) => { if (res.length < 30 && r[1] && glNormAr(r[1]).indexOf(a) >= 0) push(i); });
+    }
+    return res;
+  }
+  // paragraph: greedy longest match; unknown long words that look like a typo get a suggestion
+  function glMark(text) {
+    const toks = []; const re = /[\p{L}\p{N}][\p{L}\p{N}'\u2019\-]*/gu; let m;
+    while ((m = re.exec(text))) toks.push({ s: m[0], a: m.index, b: m.index + m[0].length });
+    const maxN = glDir === 'en' ? 6 : 5, hits = [], covered = new Array(toks.length).fill(false), cards = [], seenCard = new Set();
+    for (let i = 0; i < toks.length; i++) {
+      if (covered[i]) continue;
+      let hit = null;
+      for (let n = Math.min(maxN, toks.length - i); n >= 1 && !hit; n--) {
+        const phrase = toks.slice(i, i + n).map((x) => x.s).join(' ');
+        if (n === 1 && phrase.length < 3) continue;
+        let idx = glLookup(phrase);
+        if (glDir === 'ar') idx = idx.filter((x) => glData.t[x][0]);
+        if (idx.length) hit = { from: i, to: i + n - 1, i: idx[0] };
+      }
+      if (hit) { hits.push(hit); for (let k = hit.from; k <= hit.to; k++) covered[k] = true; if (!seenCard.has(hit.i)) { seenCard.add(hit.i); cards.push(hit.i); } }
+    }
+    const typos = [];
+    if (glDir === 'en' && glIdx) {
+      for (let i = 0; i < toks.length && typos.length < 60; i++) {
+        if (covered[i]) continue; const w = glNormEn(toks[i].s); if (w.length < 6 || w.indexOf(' ') >= 0) continue;
+        const max = w.length >= 9 ? 2 : 1; let best = null;
+        for (let k = 0; k < glIdx.single.length; k++) {
+          const c = glIdx.single[k]; if (c[0][0] !== w[0] || Math.abs(c[0].length - w.length) > max) continue;
+          const d = glLev(w, c[0], max); if (d >= 1 && d <= max && (!best || d < best.d)) best = { d, i: c[1] };
+        }
+        if (best) typos.push({ tok: i, i: best.i });
+      }
+    }
+    return { toks, hits, cards, typos };
+  }
+  function glRenderPara(host, text) {
+    host.textContent = '';
+    const t = glL(); const r = glMark(text);
+    const out = document.createElement('div'); out.className = 'glo'; out.dir = 'auto';
+    const starts = new Map(); r.hits.forEach((h) => starts.set(h.from, h)); const tyAt = new Map(); r.typos.forEach((x) => tyAt.set(x.tok, x));
+    let pos = 0;
+    for (let k = 0; k < r.toks.length; k++) {
+      const tk = r.toks[k];
+      if (starts.has(k)) {
+        const h = starts.get(k), last = r.toks[h.to];
+        if (tk.a > pos) out.appendChild(document.createTextNode(text.slice(pos, tk.a)));
+        const mk = document.createElement('mark'); mk.dataset.i = h.i;
+        const w = document.createElement('span'); w.textContent = text.slice(tk.a, last.b); mk.appendChild(w);
+        const sm = document.createElement('small'); const row = glData.t[h.i];
+        sm.textContent = glDir === 'en' ? (row[1] || t.noAr) : row[0]; sm.dir = glDir === 'en' ? 'rtl' : 'ltr'; mk.appendChild(sm);
+        if (glDir === 'en' && !row[1]) mk.className = 'na';
+        out.appendChild(mk); pos = last.b; k = h.to; continue;
+      }
+      if (tyAt.has(k)) {
+        if (tk.a > pos) out.appendChild(document.createTextNode(text.slice(pos, tk.a)));
+        const sp = document.createElement('span'); sp.className = 'ty'; sp.textContent = tk.s;
+        const sm = document.createElement('small'); sm.dir = 'ltr'; sm.textContent = t.didyou + ' ' + glData.t[tyAt.get(k).i][0]; sp.appendChild(sm);
+        out.appendChild(sp); pos = tk.b; continue;
+      }
+    }
+    if (pos < text.length) out.appendChild(document.createTextNode(text.slice(pos)));
+    host.appendChild(out);
+    const lab = document.createElement('div'); lab.className = 'glh';
+    lab.textContent = r.cards.length ? t.found + ' (' + r.cards.length + ')' : t.none; host.appendChild(lab);
+    r.cards.slice(0, 40).forEach((i) => host.appendChild(glCard(i)));
+    if (r.typos.length) {
+      const sh = document.createElement('div'); sh.className = 'glh'; sh.textContent = t.didyou; host.appendChild(sh);
+      const seen = new Set(); r.typos.forEach((x) => { if (!seen.has(x.i)) { seen.add(x.i); host.appendChild(glCard(x.i)); } });
+    }
+    return r;
+  }
+  function glRenderWord(host, q) {
+    host.textContent = ''; const t = glL(); q = String(q || '').trim(); if (!q) return [];
+    let res = glSearch(q); const sug = [];
+    if (!glLookup(q).length) glSuggest(q, 4).forEach((i) => { if (res.indexOf(i) < 0) sug.push(i); });
+    if (!res.length && !sug.length) { const n = document.createElement('div'); n.className = 'glh'; n.textContent = t.noRes + ' ' + t.unknown; host.appendChild(n); return []; }
+    if (sug.length) { const h = document.createElement('div'); h.className = 'glh'; h.textContent = t.didyou; host.appendChild(h); sug.forEach((i) => host.appendChild(glCard(i, true))); }
+    if (res.length) { const h = document.createElement('div'); h.className = 'glh'; h.textContent = t.count(res.length); host.appendChild(h); res.slice(0, 25).forEach((i, k) => host.appendChild(glCard(i, k === 0 && glLookup(q).length > 0))); }
+    return res.concat(sug);
+  }
+  function glRender56() {
+    const root = boardRoot56 && boardRoot56.querySelector('#b56gl'); if (!root) return; const t = glL(), ar = state.lang !== 'en';
+    root.dir = ar ? 'rtl' : 'ltr';
+    const prevPara = (root.querySelector('#glIn') || {}).value, prevWord = (root.querySelector('#glQ') || {}).value;
+    root.innerHTML = `<div class="glt"><b>🔤 ${esc(t.title)}</b><button data-gl="close">✕ ${esc(t.close)}</button></div>
+      <div class="glk"><button class="${glTab === 'para' ? 'on' : ''}" data-gl="tab" data-t="para">${esc(t.para)}</button><button class="${glTab === 'word' ? 'on' : ''}" data-gl="tab" data-t="word">${esc(t.word)}</button>
+        <button class="dir" data-gl="dir" title="${esc(t.dirTip)}" aria-label="${esc(t.dirTip)}">⇄ ${esc(glDir === 'en' ? t.dirEn : t.dirAr)}</button></div>
+      <div class="glb" id="glBody">${glTab === 'para'
+        ? `<textarea id="glIn" dir="auto" placeholder="${esc(t.phPara)}"></textarea><button class="go" data-gl="go">${esc(t.go)}</button>`
+        : `<input id="glQ" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(glDir === 'en' ? t.phWordEn : t.phWordAr)}">`}
+        <div id="glOut"></div></div>
+      <div class="gln"><div class="glcr">${esc(t.credit.replace('{V}', glV()))}</div>${esc(t.notice.replace('{V}', glV()))}</div>`;
+    const inp = root.querySelector('#glIn'), q = root.querySelector('#glQ');
+    if (inp && prevPara) { inp.value = prevPara; }
+    if (q && prevWord) { q.value = prevWord; }
+    if (q) q.addEventListener('input', () => { clearTimeout(glRender56.t); glRender56.t = setTimeout(() => glRun56(), 160); });
+    glRun56();
+  }
+  function glRun56() {
+    const root = boardRoot56 && boardRoot56.querySelector('#b56gl'); if (!root) return; const out = root.querySelector('#glOut'); if (!out) return;
+    if (glLoading) { out.textContent = glL().loading; return; }
+    if (!glData) { out.textContent = glErr === 'missing' ? glL().missing : glL().loading; return; }
+    if (glTab === 'para') { const v = (root.querySelector('#glIn') || {}).value || ''; if (v.trim()) glRenderPara(out, v); else out.textContent = ''; }
+    else glRenderWord(out, (root.querySelector('#glQ') || {}).value || '');
+  }
+  async function glOpen56() {
+    if (!boardRoot56) return;
+    let root = boardRoot56.querySelector('#b56gl');
+    if (root) { root.remove(); return; } // the button toggles the box
+    root = document.createElement('div'); root.id = 'b56gl'; root.className = 'b56gl'; boardRoot56.appendChild(root);
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-gl]'); if (!b) return; const a = b.dataset.gl;
+      if (a === 'close') { root.remove(); return; }
+      if (a === 'tab') { glTab = b.dataset.t; glRender56(); return; }
+      if (a === 'dir') { glDir = glDir === 'en' ? 'ar' : 'en'; glRender56(); return; }
+      if (a === 'go') { glRun56(); return; }
+    });
+    glRender56();
+    if (!glData) { glLoading = true; glRun56(); await glLoad(); glLoading = false; if (boardRoot56 && boardRoot56.querySelector('#b56gl')) glRender56(); }
+  }
+  window.__v570 = { open: glOpen56, load: glLoad, data: () => glData, mark: (t) => glMark(t), dir: (d) => { glDir = d; }, tab: (t) => { glTab = t; }, lookup: glLookup, suggest: glSuggest, search: glSearch, notice: () => glL().notice, setSrc: (d) => { window.__glSrc = d; glData = null; glIdx = null; }, render: glRender56 };
+  // ===== end v57.0 glossary =====
 
   window.__v56 = {
     selText: (id) => { boardTextSel56 = id; boardSel56 = null; draw56(); boardGearRender56(); }, undo: boardUndoStep56, redo: boardRedoStep56, delSel: boardDeleteSel56, histDepth: () => boardUndo56.length, redoDepth: () => boardRedo56.length, hsv: () => boardHsv56, setNode: (id) => { boardNode56 = id; draw56(); boardBarRender56(); }, mmSave: mmSave56,
