@@ -1675,6 +1675,17 @@ html[data-th="winter"] body::after{content:"";position:fixed;inset:0;z-index:0;p
 .b56add { display:block; border:1.5px dashed #24444a; color:#5b8f88; border-radius:10px; text-align:center; font-size:11.5px; padding:9px 0; cursor:pointer; }
 .b56note { background:#142226; border-radius:10px; padding:9px 10px; font-size:11.5px; color:#9fb8b4; white-space:pre-wrap; }
 .b56muted { font-size:11.5px; color:#7d9a95; padding:6px 2px; }
+.b56pptx { margin-top:8px; background:#2a1618; border:1px solid #7a2f33; color:#ffb3b3; border-radius:10px; padding:8px 10px; font-size:11.5px; line-height:1.7; }
+.b56pptx b { color:#ff8b8b; }
+.b56pptx a { color:#ff8b8b; font-weight:800; text-decoration:underline; }
+.b56fx-pp { color:#e05b5b; font-weight:800; }
+.b56te { position:absolute; inset:0; z-index:20; background:rgba(3,8,9,.72); display:flex; align-items:center; justify-content:center; padding:16px; }
+.b56te .p { width:100%; max-width:420px; background:#0e1a1d; border:1px solid #2dd4bf55; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.b56te textarea { width:100%; min-height:110px; background:#0b1416; color:#e8f0ef; border:1px solid #21403d; border-radius:12px; padding:10px; font-family:'Cairo','Manrope',sans-serif; font-size:16px; font-weight:400; resize:vertical; }
+.b56te .row { display:flex; gap:8px; justify-content:flex-end; }
+.b56te button { border:none; border-radius:12px; padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+.b56te .ok { background:#2dd4bf; color:#062e2b; }
+.b56te .no { background:#1b2c30; color:#cfe0dd; }
 .b56pdf { position:absolute; inset:0; background:#0b1416; z-index:3; display:flex; flex-direction:column; }
 .b56phead { display:flex; align-items:center; gap:8px; padding:12px; }
 .b56phead b { flex:1; min-width:0; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -4653,6 +4664,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       boardSaved: '✓ حفظ تلقائي على جهازك',
       boardPdfLoading: 'بيجهز الـ PDF…', boardPdfFail: 'عارض الـ PDF محتاج نت أول مرة يشتغل. جرب تاني وإنت متصل بالنت.',
       boardPdfPlace: 'حطها على البورد',
+      boardPdfAll: 'حط كل الصفحات', boardPdfAllDone: (n) => 'اتحطت ' + n + ' صفحة في شبكة على البورد', boardPdfAllCap: (c, t) => 'الملف فيه ' + t + ' صفحة، حطيت أول ' + c + ' بس عشان البورد ميبطأش',
+      boardText: 'نص', boardTextPh: 'اكتب هنا…', boardTextSave: 'حفظ', boardTextCancel: 'إلغاء', boardTextEdit: '✏️ عدّل', boardTextDel: '🗑 امسح',
+      boardPptxNote: 'ملف PowerPoint مش بيتفتح جوه البورد. حوّله PDF من الرابط ده الأول، وبعدها ارفع الـ PDF هنا عادي.',
+      boardPptxLink: 'حوّل PowerPoint لـ PDF',
+      boardPptxToast: 'ملف PowerPoint: حوّله PDF الأول من الرابط اللي في لوحة الملفات، وبعدها ارفعه تاني.',
       freeBoardBtn: '🖊 بورد حر', freeBoardTitle: 'البورد الحر', freeNextTitle: 'بورد المحاضرة الجاية',
       freeBoardSub: 'مساحة رسم حرة لكل مادة: بورد دائم يفضل معاك، وبورد بينتقل لأول محاضرة جديدة لوحدها.',
       freeBoardPick: 'البورد الحر لمادة إيه؟',
@@ -5255,6 +5271,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       boardSaved: '✓ Auto-saved on your device',
       boardPdfLoading: 'Loading the PDF…', boardPdfFail: 'The PDF viewer needs internet the first time it runs. Try again while online.',
       boardPdfPlace: 'Place on board',
+      boardPdfAll: 'Place all pages', boardPdfAllDone: (n) => n + ' pages placed in a grid on the board', boardPdfAllCap: (c, t) => 'The file has ' + t + ' pages, only the first ' + c + ' were placed so the board stays fast',
+      boardText: 'Text', boardTextPh: 'Type here…', boardTextSave: 'Save', boardTextCancel: 'Cancel', boardTextEdit: '✏️ Edit', boardTextDel: '🗑 Delete',
+      boardPptxNote: 'PowerPoint files do not open inside the board. Convert it to PDF from this link first, then upload the PDF here.',
+      boardPptxLink: 'Convert PowerPoint to PDF',
+      boardPptxToast: 'PowerPoint file: convert it to PDF first (link in the files panel), then upload it again.',
       freeBoardBtn: '🖊 Free board', freeBoardTitle: 'Free board', freeNextTitle: 'Next-lecture board',
       freeBoardSub: 'A free drawing space for every subject: a permanent board that stays with you, and a board that moves onto the next new lecture by itself.',
       freeBoardPick: 'Free board for which subject?',
@@ -7539,12 +7560,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد في البورد ⌨️ اختصارات بالكيبورد على اللابتوب: B قلم، M ماركر، E مساحة، H تحريك، N خريطة ذهنية، T مربع نص، و [ و ] بيصغّروا ويكبّروا المقاس. ومش بيشتغلوا وانت بتكتب في مربع نص أو في أي خانة كتابة.',
+        'الحبر بقى حاد في أي زوم: القلم والماركر بقوا خطوط حقيقية بدل صورة واحدة بتتكبر، فلو كبّرت البورد أو كتبت فوق صفحة صغيرة الخطوط بتفضل واضحة زي ما هي.',
+        'جديد في البورد 🔤 نص بالكيبورد: زرار T اللي فوق بيضيف مربع نص على البورد بخط التطبيق عادي (مش تقيل ولا رفيع)، تكتب فيه وتعدّله، وتحرّكه بأداة التحريك 🖐، وبيتحفظ مع البورد.',
+        'جديد في البورد 📌 زرار «حط كل الصفحات» في عارض الـ PDF بيحط كل صفحات الملف مرة واحدة في شبكة من الشمال لليمين وبعدين لتحت، بدل صفحة صفحة (لحد 20 صفحة عشان البورد يفضل سريع).',
+        'ملفات PowerPoint: البورد بيعلم عليها ❌ ويقولك حوّلها PDF الأول من رابط مجاني وبعدها ارفع الـ PDF، بدل ما يحاول يفتحها.',
         'جديد في البورد 🔍 على اللابتوب: اضغط Ctrl ولف عجلة الماوس (أو اعمل pinch على التراك باد) والبورد هو اللي بيكبر ويصغر حوالين مكان الماوس، والشريط والأزرار بتفضل زي ما هي — مش هيحصل تكبير للصفحة كلها تاني.',
         'جديد في البورد ✒️ القلم والماركر والمساحة والخريطة الذهنية كلهم بيشتغلوا فوق الـ PDF والصور: تكتب وتحدد وتمسح وترسم الخريطة فوق الصفحة اللي انت حاططها، مش تحتها.',
         'جديد في البورد 📐 زودنا مقاسين للقلم والماركر: واحد أرفع وواحد أتخن، فبقى فيهم ٥ مقاسات.',
-        'جديد في البورد 🖱 على اللابتوب: اضغط بكرة الماوس (الزرار اللي في النص) واسحب، تتحرك في الصفحة زي أداة التحريك بالظبط، وأول ما تسيبها القلم بيرجع — ومش هتكتب ولا هترسم وانت ماسكها.',
-        'جديد في البورد 🖊 شريط أدوات ثابت تحت الشاشة: قلم وماركر ومساحتين وتحريك ✋ وزرار الخريطة الذهنية 🧠. دوس على أي أداة تفتحلك مقاساتها وتقفل أول ما تختار، اللون من النقطة الملوّنة في طرف الشريط، وتراجع وإعادة في الطرف التاني، والترس ⚙ القديم بقى زرار 📁 للملفات وإعدادات الصفحة.',
-        'جديد في البورد 🧠 خريطة ذهنية: دوس زرار 🧠 في الشريط اللي تحت، ابدأ بفكرة رئيسية وفرّع منها، جرّ أي فرع (والفروع اللي تحته بتتحرك معاه)، وارسم فوقها بالقلم عادي. بتتحفظ على موبايلك مع البورد، وتقدر تحفظها كصورة.',
       ],
       steps: 'الخطوات',
       why: 'بتفيدك ازاي',
@@ -7643,7 +7666,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "عشان تعرف نقطك جاية منين.",
           fix: "نقط مهمة مش بتزيد؟ غالبًا اتحسبت قبل كده." },
         { i: "🖊", t: "بورد المحاضرة",
-          steps: ["من سطر أي محاضرة دوس 🖊: البورد بيفتح بشريط أدوات تحت الشاشة: نقطة اللون، قلم ✒️، ماركر 🖍، مساحتين 🧽 و✖️، تحريك 🖐، وزرار الخريطة الذهنية 🧠. دوس على أي أداة تفتح مقاساتها وتقفل أول ما تختار (القلم والماركر بقى فيهم ٥ مقاسات من الأرفع للأتخن)، وزرار 📁 اللي فوق فيه خلفية الصفحة (مسطر أو نقط أو مربعات أو فاضي، مع 🌙/☀️) وملفات الـ PDF والصور.", "الصور وصفحات الـ PDF بتتحط على البورد، والقلم والماركر والمساحة والخريطة الذهنية كلهم بيشتغلوا فوقها مش تحتها. وعشان تحرك صورة أو تكبّرها أو تقفلها بـ 🔒 استخدم أداة التحريك 🖐 وبعدها المسها.", "تقدر تحرك اللوحة وتقرّب بأكتر من طريقة: اسحب بصباعين، أو استخدم أداة 🖐، أو على اللابتوب اضغط Ctrl ولف عجلة الماوس عشان تقرّب وتصغّر البورد نفسه (الشريط والأزرار بتفضل زي ما هي)، أو اضغط بكرة الماوس نفسها واسحب عشان تتحرك في الصفحة ولما تسيبها القلم بيرجع. كل حاجة بتتحفظ لوحدها على موبايلك.", "ملفاتك اللي كنت رافعها قبل كده وملاحظاتك القديمة زي ما هي: الملفات بتظهر في قائمة الملفات، والملاحظة بتظهر للقراءة جوه البورد."],
+          steps: ["من سطر أي محاضرة دوس 🖊: البورد بيفتح بشريط أدوات تحت الشاشة: نقطة اللون، قلم ✒️، ماركر 🖍، مساحتين 🧽 و✖️، تحريك 🖐، وزرار الخريطة الذهنية 🧠. دوس على أي أداة تفتح مقاساتها وتقفل أول ما تختار (القلم والماركر بقى فيهم ٥ مقاسات من الأرفع للأتخن)، وزرار 📁 اللي فوق فيه خلفية الصفحة (مسطر أو نقط أو مربعات أو فاضي، مع 🌙/☀️) وملفات الـ PDF والصور.", "الصور وصفحات الـ PDF بتتحط على البورد، والقلم والماركر والمساحة والخريطة الذهنية كلهم بيشتغلوا فوقها مش تحتها. وعشان تحرك صورة أو تكبّرها أو تقفلها بـ 🔒 استخدم أداة التحريك 🖐 وبعدها المسها.", "تقدر تحرك اللوحة وتقرّب بأكتر من طريقة: اسحب بصباعين، أو استخدم أداة 🖐، أو على اللابتوب اضغط Ctrl ولف عجلة الماوس عشان تقرّب وتصغّر البورد نفسه (الشريط والأزرار بتفضل زي ما هي)، أو اضغط بكرة الماوس نفسها واسحب عشان تتحرك في الصفحة ولما تسيبها القلم بيرجع. كل حاجة بتتحفظ لوحدها على موبايلك.", "على اللابتوب أو لو وصّلت كيبورد: B قلم، M ماركر، E مساحة، H تحريك، N خريطة ذهنية، T مربع نص، و [ و ] بيصغّروا ويكبّروا المقاس. الاختصارات بتتجاهلك وانت بتكتب في مربع نص أو في أي خانة كتابة.", "زرار T اللي فوق بيضيف مربع نص بخط التطبيق عادي: تكتب فيه وتعدّله، وتحرّكه أو تمسحه من الشريط اللي بيظهر لما تلمسه بأداة التحريك 🖐. وفي عارض الـ PDF فيه زرار «حط كل الصفحات» بيوزّع كل صفحات الملف في شبكة مرة واحدة من الشمال لليمين وبعدين لتحت (لحد 20 صفحة). ولو حطيت ملف PowerPoint البورد هيقولك حوّله PDF الأول من رابط مجاني.", "ملفاتك اللي كنت رافعها قبل كده وملاحظاتك القديمة زي ما هي: الملفات بتظهر في قائمة الملفات، والملاحظة بتظهر للقراءة جوه البورد."],
           why: "كل شغلك على المحاضرة في مكان واحد: تكتب وتحدد وترسم على ملفاتها.",
           fix: "البورد بيتحفظ على جهازك: مسح بيانات المتصفح بيمسحه. ولقطة الـ PDF محتاجة نت أول مرة." },
         { i: "⚑", t: "يلا نتحدى (تحديات النقط)",
@@ -7721,12 +7744,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New on the board ⌨️ keyboard shortcuts on a laptop: B pen, M highlighter, E eraser, H hand, N mind map, T text box, and [ and ] step the size up and down. They stay out of the way while you are typing in a text box or any input.',
+        'Ink stays sharp at any zoom: the pen and highlighter are drawn as real lines instead of one big picture being stretched, so zooming in or writing over a small page keeps the edges clean.',
+        'New on the board 🔤 typed text: the T button at the top adds a text box in the app font, regular weight. Write in it, edit it, move it with the hand tool 🖐, and it saves with the board.',
+        'New on the board 📌 a "Place all pages" button in the PDF viewer drops every page onto the board at once in a grid, left to right then down, instead of one page at a time (up to 20 pages so the board stays fast).',
+        'PowerPoint files: the board marks them ❌ and tells you to convert to PDF from a free link first, then upload that, instead of trying to open them.',
         'New on the board 🔍 on a laptop hold Ctrl and turn the mouse wheel (or pinch on the trackpad): the board itself zooms around the pointer, and the toolbar and buttons keep their size. The page no longer zooms as a whole.',
         'New on the board ✒️ the pen, the highlighter, the eraser and the mind map all work on top of a PDF or an image: you write, highlight, erase and build the map over the page you placed, not under it.',
         'New on the board 📐 two more pen sizes: one thinner and one thicker, so the pen and the highlighter now have five.',
-        'New on the board 🖱 on a laptop, hold the middle mouse button and drag: the page moves under your hand exactly like the pan tool, and the pen comes back when you let go. Holding it never draws.',
-        'New on the board 🖊 a fixed bottom toolbar: pen, highlighter, two erasers, pan ✋ and the mind-map button 🧠. Tap a tool to open its sizes (they close once you pick), the colour dot sits at one end, undo and redo at the other, and the old gear ⚙ is now a 📁 files & page button.',
-        'New on the board 🧠 a hand-built mind map: tap the 🧠 button on the bottom toolbar, start with a main idea and branch out, drag any branch (its sub-branches move with it), and still draw over it with the pen. It saves on your phone with the board and you can save it as an image.',
       ],
       steps: 'Steps',
       why: 'Why it helps',
@@ -7825,7 +7850,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "So you know where your points come from.",
           fix: "Task points not rising? That task was probably counted before." },
         { i: "🖊", t: "The lecture board",
-          steps: ["Tap 🖊 on any lecture row: the board opens with a bottom toolbar: the colour dot, pen ✒️, highlighter 🖍, two erasers 🧽 and ✖️, pan 🖐 and the mind map 🧠. Tap a tool to open its sizes and they close once you pick (the pen and highlighter now have five, from very thin to thick), and the 📁 button at the top holds the page background (lined, dots, grid or plain, with 🌙/☀️) and your PDFs and images.", "Images and PDF pages sit on the board, and the pen, highlighter, eraser and mind map all work on top of them, not under. To move, resize or lock an image with 🔒 use the pan tool 🖐 and then tap it.", "You can move and zoom the board more than one way: drag with two fingers, use the 🖐 tool, or on a laptop hold Ctrl and turn the mouse wheel to zoom the board itself (the toolbar and buttons keep their size), or hold the middle mouse button and drag to move the page, and the pen comes back when you let go. Everything auto-saves on your phone.", "Files you uploaded before and your old notes are untouched: files show in the board's file list and the note shows read-only inside the board."],
+          steps: ["Tap 🖊 on any lecture row: the board opens with a bottom toolbar: the colour dot, pen ✒️, highlighter 🖍, two erasers 🧽 and ✖️, pan 🖐 and the mind map 🧠. Tap a tool to open its sizes and they close once you pick (the pen and highlighter now have five, from very thin to thick), and the 📁 button at the top holds the page background (lined, dots, grid or plain, with 🌙/☀️) and your PDFs and images.", "Images and PDF pages sit on the board, and the pen, highlighter, eraser and mind map all work on top of them, not under. To move, resize or lock an image with 🔒 use the pan tool 🖐 and then tap it.", "You can move and zoom the board more than one way: drag with two fingers, use the 🖐 tool, or on a laptop hold Ctrl and turn the mouse wheel to zoom the board itself (the toolbar and buttons keep their size), or hold the middle mouse button and drag to move the page, and the pen comes back when you let go. Everything auto-saves on your phone.", "On a laptop, or with a keyboard attached: B pen, M highlighter, E eraser, H hand, N mind map, T text box, and [ and ] step the size. The shortcuts are ignored while you type in a text box or any input.", "The T button at the top adds a text box in the app font, regular weight: type in it, edit it, and move or delete it from the strip that appears when you tap it with the hand tool 🖐. In the PDF viewer, \"Place all pages\" drops every page onto the board in a grid at once, left to right then down (up to 20 pages). If you add a PowerPoint file, the board tells you to convert it to PDF from a free link first.", "Files you uploaded before and your old notes are untouched: files show in the board's file list and the note shows read-only inside the board."],
           why: "All your work on a lecture in one place: write, highlight and draw over its files.",
           fix: "The board saves on your device: clearing browser data wipes it. The PDF viewer needs internet the first time." },
         { i: "⚑", t: "Let's Challenge (point duels)",
@@ -10841,7 +10866,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!session || !fbDb || !session.email) return;  // signed-in accounts only, no guests
     try {
       fbDb.collection('presence').doc(session.uid).set({
-        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v56.6'
+        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v56.7'
       }).catch(() => {});  // no merge: a full overwrite wipes the old v55 email field
     } catch (e) { /* ignore */ }
   }
@@ -11025,6 +11050,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   let boardOpen56 = null, boardDoc56 = null, boardGear56 = false, boardTool56 = 'pen';
   let boardColor56 = '#ffffff', boardSize56 = 3, boardSel56 = null, boardRoot56 = null;
+  let boardTextSel56 = null, boardTextEdit56 = null;
   let boardDb56 = null, boardSaveT56 = 0, boardPdfLib56 = null;
   let boardView56 = { x: 0, y: 0, k: 1 };
   const boardImg56 = {}; // blobId -> HTMLImageElement
@@ -11047,7 +11073,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const doc = await idbReq(db.transaction('boards').objectStore('boards').get(tid));
       if (doc && Array.isArray(doc.strokes) && Array.isArray(doc.placed)) return doc;
     } catch (e) { /* fresh board */ }
-    return { strokes: [], placed: [], bg: 'dots', bgc: 'dark' };
+    return { strokes: [], placed: [], texts: [], bg: 'dots', bgc: 'dark' };
   }
   async function boardSaveNow56() {
     if (!boardOpen56 || !boardDoc56) return;
@@ -11083,6 +11109,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function boardClose56() {
     clearTimeout(boardSaveT56); boardSaveNow56();
     if (boardRoot56) { boardRoot56.remove(); boardRoot56 = null; }
+    document.removeEventListener('keydown', boardKey56);
     boardOpen56 = null; boardDoc56 = null; boardSel56 = null; boardNode56 = null;
     render();
   }
@@ -11097,6 +11124,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <button class="b56btn" data-b56="close" aria-label="${esc(L().closeBtn)}">${state.lang === 'en' ? '←' : '→'}</button>
         <div class="b56tt"><b>🖊 ${esc(boardOpen56.l.indexOf('freenext:') === 0 ? L().freeNextTitle : (boardOpen56.l.indexOf('free:') === 0 ? L().freeBoardTitle : L().boardTitle))}</b><span>${sj ? esc(sj.name) : ''}${t ? ' · ' + esc(t.title) : ''}</span></div>
         ${focusRun ? '<span class="b56chip" id="boardTimer56">--:--</span>' : ''}
+        <button class="b56btn" data-b56="text" aria-label="${esc(L().boardText)}" title="${esc(L().boardText)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:16px;line-height:1;font-weight:800">T</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(L().boardText)}</span></button>
         <button class="b56btn" data-b56="gear" aria-label="${esc(L().barFiles)}" title="${esc(L().barFiles)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:17px;line-height:1">📁</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(L().barFiles)}</span></button>
       </div>
       <div class="b56body">
@@ -11113,6 +11141,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const a = b.dataset.b56;
       if (a === 'close') return boardClose56();
       if (a === 'gear') { boardGear56 = !boardGear56; boardGearRender56(); return; }
+      if (a === 'text') { boardTextNew56(); return; }
+      if (a === 'textsave') { boardTextClose56(true); return; }
+      if (a === 'textcancel') { boardTextClose56(false); return; }
+      if (a === 'textedit') { if (boardTextSel56) boardTextOpen56(boardTextSel56); return; }
+      if (a === 'textdel') { if (boardDoc56 && boardTextSel56) { boardDoc56.texts = boardTexts56().filter((x) => x.id !== boardTextSel56); boardTextSel56 = null; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
       if (a === 'tool') {
         const same = boardTool56 === b.dataset.t;
         boardTool56 = b.dataset.t; boardSel56 = null;
@@ -11137,6 +11170,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'fileopen') { boardFileOpen56(b.dataset.f); return; }
       if (a === 'filedel') { const m = (attMeta[boardOpen56.l] || []).find((x) => x.id === b.dataset.f); if (m) attDelete(m.id, boardOpen56.l).then(() => boardGearRender56()); return; }
       if (a === 'pdfpage') { boardPdfPagePlace56(+b.dataset.p); return; }
+      if (a === 'pdfall') { boardPdfPlaceAll56(); return; }
       if (a === 'pdfclose') { boardPdfView56(null); return; }
     });
     const fi = root.querySelector('#b56file');
@@ -11147,11 +11181,108 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const cv = root.querySelector('#b56cv');
     boardBind56(cv);
     root.addEventListener('wheel', boardWheel56, { passive: false });
+    document.addEventListener('keydown', boardKey56);
     boardGearRender56();
     const saved = root.querySelector('#b56saved');
     if (saved) setTimeout(() => { saved.style.opacity = '0.85'; }, 60);
     updateFocusText();
   }
+
+  // v56.7: Ctrl+Z / Ctrl+Y (and Ctrl+Shift+Z) on a laptop - the same undo/redo as the bar buttons.
+  // They are ignored while he is typing in a text box or any input.
+  function boardUndoStep56() {
+    if (!boardDoc56 || !boardDoc56.strokes.length) return;
+    boardRedo56.push(boardDoc56.strokes.pop());
+    boardSaveSoon56(); bake56(); draw56(); boardGearRender56();
+  }
+  function boardRedoStep56() {
+    if (!boardDoc56 || !boardRedo56.length) return;
+    boardDoc56.strokes.push(boardRedo56.pop());
+    boardSaveSoon56(); bake56(); draw56(); boardGearRender56();
+  }
+  function boardStepSize56(dir) {
+    const eras = boardTool56 === 'erase' || boardTool56 === 'erasePart';
+    const opts = eras ? [0.6, 1, 1.7] : [1, 2, 3, 5, 8];
+    const cur = eras ? boardEraseM56 : boardSize56;
+    let i = opts.indexOf(cur);
+    if (i < 0) i = eras ? 1 : 2;
+    i = Math.max(0, Math.min(opts.length - 1, i + dir));
+    if (eras) boardEraseM56 = opts[i]; else boardSize56 = opts[i];
+    boardPop56 = null; boardGearRender56();
+  }
+  function boardKey56(e) {
+    const tg = e.target;
+    const tag = tg && tg.tagName ? String(tg.tagName).toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (tg && tg.isContentEditable)) return;
+    const k = String(e.key || '').toLowerCase();
+    // v56.7: single-key tools, Photoshop style
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      const map = { b: 'pen', m: 'hi', e: 'erasePart', h: 'pan', n: 'mm' };
+      if (map[k]) { e.preventDefault(); boardTool56 = map[k]; boardPop56 = null; boardSel56 = null; boardTextSel56 = null; boardGearRender56(); draw56(); return; }
+      if (k === 't') { e.preventDefault(); boardTextNew56(); return; }
+      if (k === '[' || k === ']') { e.preventDefault(); boardStepSize56(k === ']' ? 1 : -1); return; }
+    }
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); boardUndoStep56(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); boardRedoStep56(); }
+  }
+
+  // v56.7: typed text boxes on the board (app font, regular weight)
+  const boardTexts56 = () => { if (!boardDoc56) return []; if (!Array.isArray(boardDoc56.texts)) boardDoc56.texts = []; return boardDoc56.texts; };
+  function boardWrap56(c, t, maxW) {
+    const out = [];
+    String(t || '').split('\n').forEach((para) => {
+      let line = '';
+      para.split(/\s+/).forEach((word) => {
+        if (!word) return;
+        const test = line ? line + ' ' + word : word;
+        if (c.measureText(test).width > maxW && line) { out.push(line); line = word; } else line = test;
+      });
+      out.push(line);
+    });
+    return out.length ? out : [''];
+  }
+  function boardTextNew56() {
+    const cv = boardRoot56 && boardRoot56.querySelector('#b56cv');
+    if (!cv || !boardDoc56) return;
+    const c = s2w56(cv.clientWidth / 2 - 100, cv.clientHeight / 2 - 40);
+    const tx = { id: 'tx' + Date.now().toString(36), x: c.x, y: c.y, w: 200, size: 20, t: '' };
+    boardTexts56().push(tx);
+    boardTextSel56 = tx.id; boardSel56 = null;
+    boardTextOpen56(tx.id);
+  }
+  function boardTextOpen56(id) {
+    const tx = boardTexts56().find((x) => x.id === id);
+    if (!tx || !boardRoot56) return;
+    boardTextEdit56 = id;
+    let el = boardRoot56.querySelector('#b56te');
+    if (el) el.remove();
+    el = document.createElement('div'); el.className = 'b56te'; el.id = 'b56te';
+    el.innerHTML = '<div class="p"><textarea id="b56teIn" placeholder="' + esc(L().boardTextPh) + '">' + esc(tx.t) + '</textarea><div class="row"><button class="no" data-b56="textcancel">' + esc(L().boardTextCancel) + '</button><button class="ok" data-b56="textsave">' + esc(L().boardTextSave) + '</button></div></div>';
+    boardRoot56.appendChild(el);
+    const ta = el.querySelector('#b56teIn');
+    setTimeout(() => { try { ta.focus(); } catch (e) { /* ignore */ } }, 30);
+    draw56();
+  }
+  function boardTextClose56(save) {
+    const el = boardRoot56 && boardRoot56.querySelector('#b56te');
+    const id = boardTextEdit56;
+    let val = null;
+    if (el) { const ta = el.querySelector('#b56teIn'); val = ta ? ta.value : ''; el.remove(); }
+    boardTextEdit56 = null;
+    const tx = boardTexts56().find((x) => x.id === id);
+    if (tx) {
+      // cancel keeps the old text; an empty box never stays on the board
+      if (save && val && val.trim()) { tx.t = val.trim(); }
+      else if (save || !tx.t) { boardDoc56.texts = boardTexts56().filter((x) => x.id !== id); boardTextSel56 = null; }
+      boardSaveSoon56();
+    }
+    draw56(); boardGearRender56();
+  }
+
+  // v56.7: a PowerPoint file cannot be rendered in the browser, so the board flags it and points to a free converter
+  const boardIsPpt56 = (m) => /powerpoint|presentation|\.pptx?\s*$/.test(((m && (m.type || '') + ' ' + (m.name || '')) || '').toLowerCase());
+  const boardPptxUrl56 = () => state.lang === 'en' ? 'https://www.ilovepdf.com/powerpoint_to_pdf' : 'https://www.ilovepdf.com/ar/powerpoint_to_pdf';
 
   function boardSelPlaced56() {
     if (!boardDoc56 || !boardSel56) return null;
@@ -11176,6 +11307,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     let strip = '';
     if (boardTool56 === 'mm') {
       strip = `<div class="b56strip">${hasMM ? `<button data-b56="mmadd">➕ ${esc(L().mmAdd)}</button><button data-b56="mmedit">✏️ ${esc(L().mmEdit)}</button><button data-b56="mmdel">🗑 ${esc(L().mmDel)}</button>` : `<button data-b56="mmroot">➕ ${esc(L().mmStart)}</button>`}<button data-b56="mmsave">💾 ${esc(L().mmSave)}</button><small>${esc(L().mmHint)}</small></div>`;
+    } else if (boardTextSel56) {
+      strip = `<div class="b56strip"><button data-b56="textedit">${esc(L().boardTextEdit)}</button><button data-b56="textdel">${esc(L().boardTextDel)}</button></div>`;
     } else if (selImg) {
       strip = `<div class="b56strip"><button data-b56="lock">${selImg.lock ? '🔓' : '🔒'} ${esc(L().boardLockT)}</button><button data-b56="delimg">🗑 ${esc(L().boardDelImg)}</button></div>`;
     }
@@ -11211,9 +11344,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <button class="b56gbtn" data-b56="bgmode"><span>${esc(boardDoc56 && boardDoc56.bgc === 'white' ? L().boardBgToDark : L().boardBgToLight)}</span></button></div>
       <div class="b56gsec">${esc(L().boardFiles)}</div>
       <div class="b56files">
-        ${files.length ? files.map((m) => `<div class="b56f"><button class="b56fn" data-b56="fileopen" data-f="${esc(m.id)}">${m.type && m.type.indexOf('pdf') >= 0 ? '📄' : (m.type && m.type.indexOf('image') >= 0 ? '🖼' : '📎')} ${esc(m.name)}</button><button class="b56fx" data-b56="filedel" data-f="${esc(m.id)}">✕</button></div>`).join('') : `<div class="b56muted">${esc(L().boardNoFiles)}</div>`}
+        ${files.length ? files.map((m) => `<div class="b56f"><button class="b56fn" data-b56="fileopen" data-f="${esc(m.id)}">${boardIsPpt56(m) ? '<span class="b56fx-pp">❌</span>' : (m.type && m.type.indexOf('pdf') >= 0 ? '📄' : (m.type && m.type.indexOf('image') >= 0 ? '🖼' : '📎'))} ${esc(m.name)}</button><button class="b56fx" data-b56="filedel" data-f="${esc(m.id)}">✕</button></div>`).join('') : `<div class="b56muted">${esc(L().boardNoFiles)}</div>`}
         <label class="b56add">${esc(L().boardAdd)}<input type="file" id="b56file" multiple hidden></label>
       </div>
+      ${files.some(boardIsPpt56) ? `<div class="b56pptx" id="b56pptxnote"><b>❌</b> ${esc(L().boardPptxNote)}<br><a href="${boardPptxUrl56()}" target="_blank" rel="noopener">${esc(L().boardPptxLink)}</a></div>` : ''}
       ${t && t.note ? `<div class="b56gsec">${esc(L().boardOldNote)}</div><div class="b56note">${esc(t.note)}</div>` : ''}`;
     const fi = g.querySelector('#b56file');
     if (fi) fi.addEventListener('change', () => {
@@ -11228,22 +11362,44 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   const s2w56 = (px, py) => ({ x: px / boardView56.k + boardView56.x, y: py / boardView56.k + boardView56.y });
   const w2s56 = (wx, wy) => ({ x: (wx - boardView56.x) * boardView56.k, y: (wy - boardView56.y) * boardView56.k });
 
-  function bake56() {
-    if (!boardDoc56) return;
-    if (!boardBake56) { boardBake56 = document.createElement('canvas'); boardBake56.width = B56_BOX.s; boardBake56.height = B56_BOX.s; boardBakeBox56 = { x: B56_BOX.x, y: B56_BOX.y }; }
-    const c = boardBake56.getContext('2d');
-    c.clearRect(0, 0, boardBake56.width, boardBake56.height);
+  // v56.7: the ink is no longer baked into one 2400x2400 bitmap and scaled up. It is drawn as real
+  // strokes at the current zoom, so a line stays sharp at any zoom and on top of a small page.
+  // Strokes that are off screen are skipped, which is what keeps a full page of ink fast on a phone.
+  const b56bb56 = new WeakMap();
+  let b56inkStats56 = { total: 0, drawn: 0, mode: 'vector' };
+  function b56StrokeBox(st) {
+    let bb = b56bb56.get(st);
+    if (bb) return bb;
+    const p = st.pts || [];
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < p.length; i++) { const q = p[i]; if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
+    const pad = (st.w || 1) * (st.t === 'hi' ? 3 : 1) + 2;
+    bb = { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+    b56bb56.set(st, bb);
+    return bb;
+  }
+  function bake56() { /* v56.7: nothing to bake any more - drawInk56 renders the strokes live. */ }
+  function drawInk56(c, dpr, tl, br) {
+    const strokes = (boardDoc56 && boardDoc56.strokes) || [];
+    let drawn = 0;
     c.lineCap = 'round'; c.lineJoin = 'round';
-    const bx = boardBakeBox56.x, by = boardBakeBox56.y;
-    boardDoc56.strokes.forEach((st) => {
-      if (!st.pts || st.pts.length < 2) return;
-      c.strokeStyle = st.c; c.globalAlpha = st.t === 'hi' ? 0.45 : 1; c.lineWidth = st.w * (st.t === 'hi' ? 3 : 1);
+    for (let i = 0; i < strokes.length; i++) {
+      const st = strokes[i];
+      if (!st.pts || st.pts.length < 2) continue;
+      const bb = b56StrokeBox(st);
+      if (bb.x1 < tl.x || bb.x0 > br.x || bb.y1 < tl.y || bb.y0 > br.y) continue;
+      drawn++;
+      c.strokeStyle = st.c;
+      c.globalAlpha = st.t === 'hi' ? 0.45 : 1;
+      c.lineWidth = Math.max(0.6, st.w * (st.t === 'hi' ? 3 : 1) * boardView56.k * dpr);
       c.beginPath();
-      c.moveTo(st.pts[0][0] - bx, st.pts[0][1] - by);
-      for (let i = 1; i < st.pts.length; i++) c.lineTo(st.pts[i][0] - bx, st.pts[i][1] - by);
+      const p0 = w2s56(st.pts[0][0], st.pts[0][1]);
+      c.moveTo(p0.x * dpr, p0.y * dpr);
+      for (let j = 1; j < st.pts.length; j++) { const p = w2s56(st.pts[j][0], st.pts[j][1]); c.lineTo(p.x * dpr, p.y * dpr); }
       c.stroke();
-    });
+    }
     c.globalAlpha = 1;
+    b56inkStats56 = { total: strokes.length, drawn, mode: 'vector' };
   }
 
   function draw56() {
@@ -11283,11 +11439,31 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       else { c.fillStyle = dark ? '#142226' : '#ffffff'; c.fillRect(sp.x * dpr, sp.y * dpr, w, h); }
     });
     drawMM56(c, dark, dpr);
-    // baked strokes
-    if (boardBake56 && boardBakeBox56) {
-      const bp = w2s56(boardBakeBox56.x, boardBakeBox56.y);
-      c.drawImage(boardBake56, bp.x * dpr, bp.y * dpr, boardBake56.width * boardView56.k * dpr, boardBake56.height * boardView56.k * dpr);
-    }
+    // v56.7: typed text boxes - app font, regular weight, wrapped to their width
+    boardTexts56().forEach((tx) => {
+      const sp = w2s56(tx.x, tx.y);
+      const fs = Math.max(6, tx.size * boardView56.k) * dpr;
+      c.save();
+      c.textBaseline = 'top';
+      c.font = '400 ' + fs + 'px Cairo, Manrope, sans-serif';
+      c.fillStyle = dark ? '#e8f0ef' : '#10262a';
+      const rtl = /[\u0600-\u06FF]/.test(tx.t);
+      c.direction = rtl ? 'rtl' : 'ltr';
+      c.textAlign = rtl ? 'right' : 'left';
+      const bw = Math.max(20, tx.w * boardView56.k * dpr);
+      const lines = boardWrap56(c, tx.t, bw);
+      tx._h = lines.length * tx.size * 1.35;
+      const ax = rtl ? sp.x * dpr + bw : sp.x * dpr;
+      lines.forEach((ln, i) => { c.fillText(ln, ax, sp.y * dpr + i * fs * 1.35); });
+      if (boardTextSel56 === tx.id) {
+        c.strokeStyle = '#2dd4bf'; c.setLineDash([5, 4]); c.lineWidth = 2;
+        c.strokeRect(sp.x * dpr - 6, sp.y * dpr - 6, tx.w * boardView56.k * dpr + 12, (tx._h || tx.size) * boardView56.k * dpr + 12);
+        c.setLineDash([]);
+      }
+      c.restore();
+    });
+    // v56.7: vector ink, sharp at any zoom, only the strokes on screen
+    drawInk56(c, dpr, tl, br);
     // selection frame for placed images, above the ink so it stays visible
     boardDoc56.placed.forEach((p) => {
       if (boardSel56 !== p.id) return;
@@ -11472,6 +11648,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       // v56.6: an image is grabbed only with the hand tool, so the pen, highlighter, eraser and
       // mind map always work on top of a placed PDF page or image instead of moving it.
       if (boardTool56 === 'pan' && boardDoc56) {
+        const txs = boardTexts56();
+        for (let i = txs.length - 1; i >= 0; i--) {
+          const tx = txs[i];
+          if (w.x >= tx.x && w.x <= tx.x + tx.w && w.y >= tx.y && w.y <= tx.y + (tx._h || tx.size * 1.4)) {
+            boardTextSel56 = tx.id; boardSel56 = null;
+            boardDrag56 = { text: tx.id, ox: w.x - tx.x, oy: w.y - tx.y };
+            draw56(); boardGearRender56(); return;
+          }
+        }
         for (let i = boardDoc56.placed.length - 1; i >= 0; i--) {
           const p = boardDoc56.placed[i];
           if (w.x >= p.x && w.x <= p.x + p.w && w.y >= p.y && w.y <= p.y + p.h) {
@@ -11489,7 +11674,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
           }
         }
       }
-      boardSel56 = null;
+      boardSel56 = null; boardTextSel56 = null;
       boardGearRender56();
       if (boardTool56 === 'mm') {
         const nd = mmHit56(w.x, w.y);
@@ -11531,6 +11716,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const nx = w.x - boardDrag56.ox, ny = w.y - boardDrag56.oy;
         boardDrag56.sub.forEach((o) => { const nn = boardDoc56.mm.nodes.find((x) => x.id === o.id); if (nn) { nn.x = nx + o.dx; nn.y = ny + o.dy; } });
         draw56(); return;
+      }
+      if (boardDrag56 && boardDrag56.text && boardDoc56) {
+        const tx = boardTexts56().find((x) => x.id === boardDrag56.text);
+        if (tx) { tx.x = w.x - boardDrag56.ox; tx.y = w.y - boardDrag56.oy; draw56(); }
+        return;
       }
       if (boardDrag56 && boardDoc56) {
         const p = boardDoc56.placed.find((x) => x.id === boardDrag56.id);
@@ -11641,6 +11831,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const m = (attMeta[boardOpen56.l] || []).find((x) => x.id === fid);
     if (!m) return;
     if (m.type && m.type.indexOf('image') >= 0) { boardPlaceFile56(m); return; }
+    if (boardIsPpt56(m)) { toast(L().boardPptxToast); boardGear56 = true; boardGearRender56(); return; }
     if (m.type && m.type.indexOf('pdf') >= 0) { boardPdfView56(m); return; }
     try { const b = await boardBlob56(m.id); if (b) window.open(URL.createObjectURL(b), '_blank'); } catch (e) { /* ignore */ }
   }
@@ -11697,7 +11888,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       boardRoot56.appendChild(el);
     }
     const p = boardPdf56;
-    el.innerHTML = `<div class="b56phead"><b>📄 ${esc(p.meta.name)}</b><button class="b56btn" data-b56="pdfclose">✕</button></div>
+    el.innerHTML = `<div class="b56phead"><b>📄 ${esc(p.meta.name)}</b>${p.status === 'ready' ? `<button class="b56btn" data-b56="pdfall" title="${esc(L().boardPdfAll)}" style="font-size:11.5px;font-weight:800;padding:0 10px">📌 ${esc(L().boardPdfAll)}</button>` : ''}<button class="b56btn" data-b56="pdfclose">✕</button></div>
       <div class="b56pbody" id="b56pbody">${p.status === 'loading' ? `<div class="b56muted">${esc(L().boardPdfLoading)}</div>` : ''}
       ${p.status === 'fail' ? `<div class="b56muted">${esc(L().boardPdfFail)}</div>` : ''}</div>`;
     if (p.status === 'ready') {
@@ -11744,9 +11935,48 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     } catch (e) { /* ignore */ }
   }
 
+  // v56.7: place every page at once, laid out left to right then down (capped so a big file cannot lag the board)
+  async function boardPdfPlaceAll56() {
+    const p = boardPdf56;
+    if (!p || !p.doc || !boardDoc56 || p.busy) return;
+    p.busy = true;
+    const total = p.n || p.doc.numPages || 0;
+    const cap = 20, n = Math.min(total, cap);
+    const cols = 4, W = 230, GAP = 22;
+    const base = s2w56(30, 30);
+    const cvEl = boardRoot56 && boardRoot56.querySelector('#b56cv');
+    let rowH = 0;
+    for (let i = 1; i <= n; i++) {
+      try {
+        const page = await p.doc.getPage(i);
+        const vp0 = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: 1.25 });
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.82));
+        const blobId = 'bp' + Date.now().toString(36) + '_' + i;
+        await boardBlobPut56(blobId, blob);
+        const h = W * (vp.height / (vp.width || 1));
+        if (!rowH) rowH = h;
+        const col = (i - 1) % cols, row = Math.floor((i - 1) / cols);
+        boardDoc56.placed.push({ id: blobId, blobId, x: base.x + col * (W + GAP), y: base.y + row * (rowH + GAP), w: W, h, lock: false });
+        const img = new Image();
+        img.onload = () => { boardImg56[blobId] = img; draw56(); };
+        img.src = URL.createObjectURL(blob);
+        if (boardDoc56) draw56();
+      } catch (e) { /* skip a page that fails to render */ }
+    }
+    p.busy = false;
+    boardSel56 = null;
+    boardSaveSoon56(); draw56(); boardGearRender56();
+    boardPdfView56(null);
+    toast(total > cap ? L().boardPdfAllCap(cap, total) : L().boardPdfAllDone(n));
+  }
+
   window.__v56 = {
     open: boardOpenUI56, close: boardClose56, doc: () => boardDoc56, view: () => boardView56,
-    tool: (t) => { boardTool56 = t; boardGearRender56(); }, gear: (g) => { boardGear56 = g; boardGearRender56(); },
+    tool: (t) => { boardTool56 = t; boardGearRender56(); }, toolGet: () => boardTool56, sizeGet: () => boardSize56, eraseGet: () => boardEraseM56, ink: () => b56inkStats56, gear: (g) => { boardGear56 = g; boardGearRender56(); },
     addStroke: (pts, c, w, t2) => { if (boardDoc56) { boardDoc56.strokes.push({ c: c || '#ffffff', w: w || 3, t: t2 || 'pen', pts }); boardSaveSoon56(); bake56(); draw56(); } },
     panBy: (dx, dy) => { boardView56.x += dx; boardView56.y += dy; draw56(); },
     zoomAt: (k) => { boardView56.k = Math.min(4, Math.max(0.3, k)); draw56(); },
@@ -11756,7 +11986,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     moveSel: (dx, dy) => { const p = boardSelPlaced56(); if (p && !p.lock) { p.x += dx; p.y += dy; draw56(); } return p ? { x: p.x, y: p.y } : null; },
     resizeSel: (f) => { const p = boardSelPlaced56(); if (p && !p.lock) { p.w = Math.max(40, p.w * f); p.h = Math.max(40, p.h * f); draw56(); } return p ? { w: p.w, h: p.h } : null; },
     lockSel: () => { const p = boardSelPlaced56(); if (p) { p.lock = !p.lock; draw56(); } return p ? p.lock : null; },
-    placeFile: boardPlaceFile56, openFile: boardFileOpen56, pdf: loadPdfJs56, pdfView: boardPdfView56, pdfPlace: boardPdfPagePlace56, pdfState: () => boardPdf56,
+    placeFile: boardPlaceFile56, openFile: boardFileOpen56, pdf: loadPdfJs56, pdfView: boardPdfView56, pdfPlace: boardPdfPagePlace56, pdfAll: boardPdfPlaceAll56, pdfRender: boardPdfRender56, pdfState: () => boardPdf56,
     undo: () => { if (boardDoc56 && boardDoc56.strokes.length) { boardDoc56.strokes.pop(); boardSaveSoon56(); bake56(); draw56(); } },
     saveNow: boardSaveNow56, load: boardLoad56, del: boardDel56, draw: draw56, bake: bake56, imgFor: boardImgFor56,
     attMeta: () => attMeta, attAdd: attAdd,
