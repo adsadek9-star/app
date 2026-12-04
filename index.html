@@ -1753,6 +1753,12 @@ html[data-th="winter"] body::after{content:"";position:fixed;inset:0;z-index:0;p
 .b56gl { position:absolute; inset:0; z-index:30; background:#0b1416; display:flex; flex-direction:column; color:#e8f0ef; }
 .b56gl .glt { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; }
 .b56gl .glt b { font-size:16px; }
+/* v57.14: speaker buttons for pronunciation, browser speech synthesis only */
+.b56gl .glhw{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.b56gl .glaw{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.b56gl .glsay{background:#1b3036;color:#e8f0ef;border:none;border-radius:8px;padding:4px 7px;font-size:12px;line-height:1;cursor:pointer;flex:none}
+.b56gl .glsay.ar{background:transparent;border:1px solid #2b4147;color:#9fb2b0;font-size:10px;padding:2px 5px;opacity:.85}
+.b56gl .glsay:active{transform:scale(.94)}
 /* v57.13: sources notice moved behind a ? button; one short line stays at the bottom */
 .b56gl .glbtns{display:flex;gap:6px;flex:none;align-items:center}
 .b56gl .glqbtn{padding:7px 11px !important;min-width:34px;line-height:1}
@@ -2151,6 +2157,8 @@ html[data-th]:not([data-th="senny"]) .b56gl .gleqa{color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .gls .wkt{background:var(--card);color:var(--teal-ink)}
 html[data-th]:not([data-th="senny"]) .b56gl .gln{background:var(--card);border-top-color:var(--line);color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .glcr{color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsay{background:var(--ghost-bg);color:var(--ink)}
+html[data-th]:not([data-th="senny"]) .b56gl .glsay.ar{background:transparent;border-color:var(--line);color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .glsrcrow{background:var(--card);border-top-color:var(--line)}
 html[data-th]:not([data-th="senny"]) .b56gl .glsrcline{color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .glsheet{background:var(--card)}
@@ -12901,7 +12909,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       labelWkt: 'الكلمة من ويكاموس (CC BY-SA 4.0) · المعنى الإنجليزي اللي الكلمة مأخوذة منه',
       labelWd: 'الاسم العربي: ويكيداتا (CC0)', count: (n) => n + ' مصطلح', noRes: 'مفيش نتيجة.',
       notice: 'قاموس للمذاكرة مش مرجع طبي، والمصادر مش بتضمن إن الكلام صح. الإنجليزي من {V} بتاع NLM. الاسم العربي من ويكيداتا (CC0)، والجملة الشارحة من ويكيبيديا العربي (CC BY-SA 4.0) بعد ما اتقصّرت واتعدّلت. «المصادر متفقة» معناها إن ويكيداتا وويكيبيديا قالوا نفس الكلمة، مش إن حد متخصص راجعها (ممكن يكونوا ناقلين من نفس المصدر). الكلمات الإنجليزية العامة الجديدة (وصف الأشعة والأوصاف والكلام اليومي) من ويكاموس (CC BY-SA 4.0) زي ما هي، ومصدرها واحد، فممكن يكون معناها مش أدق معنى في الطب. بعض الكلمات اللي ملهاش عربي في ويكاموس خدنا اسمها العربي من ويكيداتا (CC0). وجُمل الأمثلة من تاتويبا (CC BY 2.0 FR) زي ما هي، ومش من كلامنا. والمصطلحات اللي جاية من مسرد MeSpEn الطبي (CC BY 4.0) من جامعة برشلونة، ومصدرها واحد برضه. NLM: «لا تقدم أي ضمانات … بخصوص دقة البيانات أو اكتمالها». ويكيبيديا: «لا تضمن صحة المعلومات»، وبتنصح تسأل مختص مرخّص في الأمور الطبية. راجع مع دكاترتك وكتبك. مشروع طلابي مستقل، ومش معتمد ولا تابع لـ NLM أو ويكيميديا. ومصطلحات مسرد MeSpEn اتظبطت واتقسمت واتصلّحت الصفوف المقلوبة (التغييرات مذكورة زي ما ترخيص CC BY 4.0 بيطلب). وNLM مش موافقين على التطبيق ومش مسؤولين عنه، وبيانات MeSH هنا نسخة من إصدار ٢٠٢٦ وممكن تكون مش آخر إصدار. وملف senny-glossary.json متاح تحت رخصة CC BY-SA 4.0، وقايمة الحقوق كلها مكتوبة في التنبيه ده.',
-      srcShort: 'المصادر والتراخيص', srcTitle: 'المصادر والتراخيص',
+      srcShort: 'المصادر والتراخيص', srcTitle: 'المصادر والتراخيص', say: 'اسمع النطق',
       credit: 'المصادر: المكتبة الوطنية الأمريكية للطب (NLM) · {V} · ويكاموس (CC BY-SA 4.0) · ويكيداتا (CC0) · مسرد MeSpEn الطبي (CC BY 4.0) · جُمل الأمثلة: تاتويبا (CC BY 2.0 FR)، وكل جملة مكتوب جنبها اسم كاتبها على تاتويبا · ملف senny-glossary.json نفسه مرخّص CC BY-SA 4.0'
     },
     en: {
@@ -12917,7 +12925,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       labelWkt: 'Word from Wiktionary (CC BY-SA 4.0) · the English sense it was taken from',
       labelWd: 'Arabic name: Wikidata (CC0)', count: (n) => n + ' terms', noRes: 'No result.',
       notice: 'A study glossary, not a medical reference, and the sources do not guarantee it is correct. English terms: {V} from NLM. Arabic names: Wikidata (CC0). Arabic explanations: Arabic Wikipedia (CC BY-SA 4.0), shortened and changed. "Sources agree" means Wikidata and Arabic Wikipedia gave the same word, not that an expert checked it (they can share underlying sources). The new general English words (radiology wording, description wording and everyday lecture words) come from English Wiktionary (CC BY-SA 4.0) as they are, from one source, so the sense may not be the exact medical one. Some words with no Arabic in Wiktionary take their Arabic name from Wikidata (CC0). Example sentences are from Tatoeba (CC BY 2.0 FR), quoted as they are. Terms marked MeSpEn come from the MeSpEn medical glossary (CC BY 4.0), Barcelona Supercomputing Center, single source. NLM: "makes no warranties express or implied … regarding the accuracy or completeness of the data". Wikipedia: "cannot guarantee the validity of the information", and says to seek a licensed professional for medical matters. Check with your doctors and textbooks. Independent student project, not endorsed by or affiliated with NLM or Wikimedia. The MeSpEn terms were cleaned, split and the reversed rows were fixed, as CC BY 4.0 asks us to indicate. NLM does not endorse this app and is not responsible for it, and the MeSH data here is a snapshot of the 2026 release and may lag the current one. The glossary file senny-glossary.json is released under CC BY-SA 4.0, with the credit list above.',
-      srcShort: 'Sources and licences', srcTitle: 'Sources and licences',
+      srcShort: 'Sources and licences', srcTitle: 'Sources and licences', say: 'Hear it',
       credit: 'Sources: U.S. National Library of Medicine (NLM) · {V} · Wiktionary (CC BY-SA 4.0) · Wikidata (CC0) · MeSpEn medical glossary (CC BY 4.0) · example sentences: Tatoeba (CC BY 2.0 FR), each sentence credited to its Tatoeba author · the file senny-glossary.json itself is licensed CC BY-SA 4.0'
     }
   };
@@ -13000,13 +13008,57 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function glConf(c) { const t = glL(); return c === 2 ? t.agree : (c === 1 ? t.single : t.noAr); }
   function glTrim(x) { x = String(x); if (/[.!؟。]$/.test(x)) return x; const k = x.search(/[.؟!][^.؟!]*$/); if (k > 60) return x.slice(0, k + 1); return x.replace(/\s*\S*$/, '').replace(/[\s(،,:؛-]+$/, '') + '…'; }
   // v57.9: a word with several senses is ONE card, the senses listed inside it, the picked sense first
+  /* ---- v57.14: pronunciation with the browser's own speech synthesis (no API, no key, no cost) ---- */
+  let glEnVoice = null, glArVoice = null;
+  function glPickVoices() {
+    if (!window.speechSynthesis) return;
+    let vs = [];
+    try { vs = window.speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
+    if (!vs.length) return;
+    const pick = (pre) => {
+      const c = vs.filter((v) => String(v.lang || '').toLowerCase().indexOf(pre) === 0);
+      return c.find((v) => v.localService) || c[0] || null;
+    };
+    glEnVoice = pick('en'); glArVoice = pick('ar');
+  }
+  glPickVoices();
+  if (window.speechSynthesis) {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      const had = !!glEnVoice;
+      glPickVoices();
+      if (!had && glEnVoice && boardRoot56 && boardRoot56.querySelector('#b56gl')) glRender56();
+    });
+  }
+  function glSay(text, lang) {
+    if (!window.speechSynthesis || !text) return;
+    try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    const u = new SpeechSynthesisUtterance(String(text));
+    const v = lang === 'ar' ? glArVoice : glEnVoice;
+    try { if (v) u.voice = v; } catch (e) { /* voice not assignable on this device: fall back to lang */ }
+    u.lang = (v && v.lang) ? v.lang : (lang === 'ar' ? 'ar' : 'en');
+    u.rate = 0.9; u.pitch = 1;
+    try { window.speechSynthesis.speak(u); } catch (e) { /* ignore */ }
+  }
+  function glSayBtn(text, lang, t) {
+    if (lang === 'ar' ? !glArVoice : !glEnVoice) return null;
+    if (!text) return null;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'glsay' + (lang === 'ar' ? ' ar' : '');
+    b.dataset.gl = 'say'; b.dataset.say = String(text); b.dataset.lang = lang;
+    b.textContent = '\uD83D\uDD0A';
+    b.title = (t && t.say) || 'listen';
+    b.setAttribute('aria-label', b.title + ': ' + text);
+    return b;
+  }
   function glCardGroup(i, grp, hot) {
     const t = glL(), el = document.createElement('div'); el.className = 'glc grp' + (hot ? ' hot' : ''); el.dataset.i = i;
     const main = grp.indexOf(i) >= 0 ? i : grp[0], r0 = glData.t[main];
     const row = document.createElement('div'); row.className = 'glr';
     const b = document.createElement('b'); b.dir = 'ltr'; b.textContent = r0[0];
+    const hw = document.createElement('span'); hw.className = 'glhw'; hw.appendChild(b);
+    const sb = glSayBtn(r0[0], 'en', t); if (sb) hw.appendChild(sb);
     const c = document.createElement('span'); c.className = 'glcnt'; c.textContent = t.senses(grp.length);
-    row.appendChild(b); row.appendChild(c); el.appendChild(row);
+    row.appendChild(hw); row.appendChild(c); el.appendChild(row);
     const ex = (r, host) => {
       if (!r[8]) return;
       const eb = document.createElement('div'); eb.className = 'gle';
@@ -13025,6 +13077,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const r = glData.t[j], sn = document.createElement('div'); sn.className = 'glsn' + (k === 0 && hot ? ' hot' : '');
       const line = document.createElement('div'); line.className = 'glsl';
       const a = document.createElement('span'); a.className = 'gla' + (r[1] ? '' : ' no'); a.dir = r[1] ? 'rtl' : (state.lang === 'en' ? 'ltr' : 'rtl'); a.textContent = r[1] || t.noAr;
+      const asb = glSayBtn(r[1], 'ar', t); if (asb) line.appendChild(asb);
       line.appendChild(a);
       const lab = glSense(j);
       if (lab) { const q = document.createElement('span'); q.className = 'glq'; q.dir = 'ltr'; q.textContent = lab; line.appendChild(q); }
@@ -13052,7 +13105,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const row = document.createElement('div'); row.className = 'glr';
     const e = document.createElement('b'); e.dir = 'ltr'; e.textContent = r[0];
     const a = document.createElement('span'); a.className = 'gla' + (r[1] ? '' : ' no'); a.dir = r[1] ? 'rtl' : (state.lang === 'en' ? 'ltr' : 'rtl'); a.textContent = r[1] || t.noAr;
-    row.appendChild(e); row.appendChild(a); el.appendChild(row);
+    const hw = document.createElement('span'); hw.className = 'glhw'; hw.appendChild(e);
+    const sb = glSayBtn(r[0], 'en', t); if (sb) hw.appendChild(sb);
+    const aw = document.createElement('span'); aw.className = 'glaw';
+    const asb = glSayBtn(r[1], 'ar', t); if (asb) aw.appendChild(asb);
+    aw.appendChild(a);
+    row.appendChild(hw); row.appendChild(aw); el.appendChild(row);
     if (r[6]) { const x = document.createElement('div'); x.className = 'glx'; x.dir = 'rtl'; x.textContent = glTrim(r[6]); el.appendChild(x); }
     if (r[7] && r[7].indexOf('wikt:') === 0) { const q = document.createElement('div'); q.className = 'glq'; q.dir = 'ltr'; q.textContent = r[7].slice(5); el.appendChild(q); }
     if (r[8]) { const eb = document.createElement('div'); eb.className = 'gle'; String(r[8]).split('~~').forEach((pair) => { const f = pair.split('||'); if (f.length < 2) return; const one = document.createElement('div'); one.className = 'gleq'; const en = document.createElement('span'); en.dir = 'ltr'; en.textContent = f[0]; const ar = document.createElement('span'); ar.className = 'gleqa'; ar.dir = 'rtl'; ar.textContent = f[1]; one.appendChild(en); one.appendChild(ar); if (f.length > 3 && f[2] && f[3]) { const au = document.createElement('span'); au.className = 'gleqc'; au.dir = 'ltr'; au.textContent = '\u2014 ' + f[2] + ' / ' + f[3] + ' \u00b7 Tatoeba (CC BY 2.0 FR)'; one.appendChild(au); } eb.appendChild(one); }); if (eb.children.length) el.appendChild(eb); }
@@ -13204,6 +13262,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     glRun56();
   }
   function glRun56() {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
     const root = boardRoot56 && boardRoot56.querySelector('#b56gl'); if (!root) return; const out = root.querySelector('#glOut'); if (!out) return;
     if (glLoading) { out.textContent = glL().loading; return; }
     if (!glData) { out.textContent = glErr === 'missing' ? glL().missing : glL().loading; return; }
@@ -13234,7 +13293,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     });
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-gl]'); if (!b) return; const a = b.dataset.gl;
-      if (a === 'close') { root.remove(); return; }
+      if (a === 'close') { try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } root.remove(); return; }
+      if (a === 'say') { glSay(b.dataset.say, b.dataset.lang); return; }
       if (a === 'full') { glFull = !glFull; glPlace(root); glRender56(); return; }
       if (a === 'tab') { glTab = b.dataset.t; glRender56(); return; }
       if (a === 'dir') { glDir = glDir === 'en' ? 'ar' : 'en'; glRender56(); return; }
