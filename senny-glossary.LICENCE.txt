@@ -1,0 +1,45 @@
+senny-glossary.json - licence and credits
+=========================================
+
+This file, senny-glossary.json, is released under the Creative Commons
+Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+You may copy, share and adapt it, including for commercial use, as long as you:
+  1. give the credit listed below, and
+  2. keep any copy or adapted version under the same CC BY-SA 4.0 licence.
+
+If you redistribute a changed version, say what you changed.
+
+Credits (all of these sources are mixed inside this one file)
+-------------------------------------------------------------
+1. English medical terms and their structure: U.S. National Library of Medicine
+   (NLM), MeSH, 2026 release.
+   https://www.nlm.nih.gov/databases/download/terms_and_conditions_mesh.html
+   NLM does not endorse this app and is not responsible for it. This file is a
+   snapshot of the 2026 MeSH release and may lag the current one.
+
+2. MeSpEn_Glossaries (Barcelona Supercomputing Center / PlanTL), CC BY 4.0,
+   DOI 10.5281/zenodo.2205690, https://zenodo.org/records/2205690
+   Licence text: https://creativecommons.org/licenses/by/4.0/
+   Changes made: the MeSpEn terms were cleaned, split into separate entries, and
+   the reversed rows were fixed.
+
+3. English Wiktionary (pulled through Wiktextract), CC BY-SA 4.0.
+   https://en.wiktionary.org/wiki/Wiktionary:Copyrights
+
+4. Wikidata labels, CC0 1.0 (public domain dedication).
+   https://www.wikidata.org/wiki/Wikidata:Licensing
+
+5. Arabic Wikipedia explanations, CC BY-SA 4.0, shortened and changed.
+   https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+
+6. Example sentences: Tatoeba, CC BY 2.0 FR.
+   https://tatoeba.org/en/terms_of_use
+   Each example sentence in the file names its Tatoeba author.
+
+بالعربي
+-------
+ملف senny-glossary.json مرخّص CC BY-SA 4.0: تقدر تشاركه وتعدّل فيه، حتى للاستخدام
+التجاري، بشرط تذكر المصادر اللي فوق زي ما هي، وتخلي أي نسخة أو تعديل بنفس الترخيص
+CC BY-SA 4.0. ولو نشرت نسخة معدّلة، اكتب إنك غيّرت إيه.

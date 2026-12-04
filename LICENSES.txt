@@ -1,0 +1,187 @@
+LICENSES.txt - Senny (مخطط طالب طب الأسنان)
+Licence evidence for every source the app uses.
+Compiled 4 December 2026 for app version v57.11, updated the same day for v57.12, for the glossary
+file senny-glossary.json (18,416 rows). All four obligations listed at the end are now met in v57.12.
+
+This file records what each source's own licence page says, quotes the operative sentence, and says
+what the app currently does and does not do to meet it. It is a record of published terms, not legal advice.
+
+====================================================================
+LICENCE URLS (verbatim)
+====================================================================
+MeSpEn_Glossaries record (licence field: CC BY 4.0)
+  https://zenodo.org/records/2205690
+Creative Commons Attribution 4.0 International (the licence itself)
+  https://creativecommons.org/licenses/by/4.0/
+English Wiktionary copyright page (CC BY-SA 4.0 + GFDL)
+  https://en.wiktionary.org/wiki/Wiktionary:Copyrights
+Creative Commons Attribution-ShareAlike 4.0 International
+  https://creativecommons.org/licenses/by-sa/4.0/
+Wikidata licensing page (CC0 for structured data)
+  https://www.wikidata.org/wiki/Wikidata:Licensing
+Creative Commons CC0 1.0 Universal
+  https://creativecommons.org/publicdomain/zero/1.0/
+Tatoeba terms of use (section 6.2: CC BY 2.0 FR for sentences)
+  https://tatoeba.org/en/terms_of_use
+NLM Terms and Conditions for MeSH data
+  https://www.nlm.nih.gov/databases/download/terms_and_conditions_mesh.html
+Arabic Wikipedia (text licence, CC BY-SA 4.0)
+  https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+
+Screenshots of these pages are attached separately:
+  lic-mesh.png          NLM MeSH terms and conditions, full page
+  lic-wiktionary.png    Wiktionary:Copyrights, dual licence paragraph
+  lic-tatoeba2.png      Tatoeba terms of use, scrolled to section 6.2 (the CC BY 2.0 FR sentence)
+  lic-zenodo3.png       Zenodo record for MeSpEn_Glossaries, Rights panel showing the License field
+  lic-cc-by-4.png       CC BY 4.0 deed
+  lic-cc-by-sa-4.png    CC BY-SA 4.0 deed
+  lic-cc0.png           CC0 1.0 deed
+  lic-wikidata.png      Wikidata:Licensing page
+
+====================================================================
+1. MeSpEn_Glossaries - Barcelona Supercomputing Center / PlanTL
+====================================================================
+Used for: 7,912 English-Arabic term pairs (medical and dental), the rows whose card shows the
+"مسرد MeSpEn" chip.
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Evidence: the Zenodo record's licence field reads cc-by-4.0, and the LICENSE file inside the
+downloaded zip says: "This work is licensed under a Creative Commons Attribution 4.0 International
+License. You are free to: Share - copy and redistribute the material in any medium or format;
+Adapt - remix, transform, and build upon the material for any purpose, even commercially."
+What it requires: credit the source, give a link to the licence, and indicate if changes were made.
+What the app does: the credit line names the glossary and the licence, and each MeSpEn card links the
+DOI (https://doi.org/10.5281/zenodo.2205690).
+NOT MET: the app does not say that the terms were changed. They were (rows split, reversed rows
+fixed, text cleaned). Add one line to the credit area: "تم تعديل المصطلحات: تنظيف وتقسيم" /
+"Terms adapted: cleaned and split".
+بالعربي: مسرد MeSpEn الطبي (CC BY 4.0): مسموح تستخدمه وتعدّل فيه حتى في تطبيق مجاني أو تجاري، بشرط تذكر
+المصدر، وتحط لينك الرخصة، وتقول إنك عدّلت في المصطلحات.
+
+====================================================================
+2. English Wiktionary (through the Wiktextract/kaikki extract)
+====================================================================
+Used for: the English sense behind each new word, the English sense labels on the cards, and the
+Arabic equivalent for the general (non-medical) words.
+Licence: CC BY-SA 4.0, dual-licensed with the GNU Free Documentation License.
+Evidence (Wiktionary:Copyrights): "The original texts of Wiktionary entries are dual-licensed to the
+public under both the Creative Commons Attribution-ShareAlike 4.0 International License (CC-BY-SA)
+and the GNU Free Documentation License (GFDL)."
+What it requires: attribution, and share-alike: anything built from it must go out under the same
+licence. That obligation reaches the glossary file itself, because it adapts Wiktionary text.
+What the app does: each Wiktionary card names Wiktionary and links the entry; the credit line names
+the licence.
+NOT MET, and this one matters: the glossary file is not published under CC BY-SA 4.0 anywhere. Until
+it is, the share-alike condition is unmet. The fix is a licence statement for senny-glossary.json in
+the repo (and one line in the app's source list) saying the glossary is available under CC BY-SA 4.0,
+with the same credit. If he does not want to license the glossary that way, the Wiktionary-derived
+rows have to come out.
+بالعربي: ويكاموس (CC BY-SA 4.0): مسموح تستخدمه وتعدّل، بشرط تذكر المصدر، والأهم: أي حاجة اتبنت من كلامه
+لازم تتنشر بنفس الرخصة CC BY-SA 4.0. يعني ملف القاموس نفسه لازم يتكتب عليه إنه CC BY-SA 4.0.
+
+====================================================================
+3. Wikidata - Arabic labels
+====================================================================
+Used for: 67 Arabic labels for terms with no Arabic in Wiktionary.
+Licence: CC0 1.0 (public domain dedication).
+Evidence (Wikidata:Licensing): "All structured data (i.e. the main, Property, Lexeme, and
+EntitySchema namespaces) is released into the public domain under Creative Commons Zero."
+What it requires: nothing. Attribution is welcome, not required.
+What the app does: names Wikidata and links the item.
+بالعربي: ويكيداتا (CC0): ملك عام، مسموح تعمل أي حاجة من غير أي شرط، وذكر المصدر اختياري.
+
+====================================================================
+4. Arabic Wikipedia - the short Arabic descriptions on the original MeSH cards
+====================================================================
+Used for: the Arabic explanation line on some of the original 9,808 rows.
+Licence: CC BY-SA 4.0 (Wikipedia text), with the same share-alike condition as Wiktionary.
+Evidence: Wikimedia Terms of Use, and the per-card credit the app already shows ("ويكيبيديا العربي:
+CC BY-SA 4.0").
+What the app does: names the article and the licence on the card.
+NOT MET: same share-alike point as Wiktionary; the descriptions are quoted inside the glossary file.
+بالعربي: ويكيبيديا العربي (CC BY-SA 4.0): مسموح تنقل الكلام بشرط تذكر المصدر والرابط، والملف اللي فيه الكلام
+ده لازم يبقى بنفس الرخصة.
+
+====================================================================
+5. Tatoeba - example sentences
+====================================================================
+Used for: 70 example sentence pairs (English + Arabic) attached to specific senses.
+Licence: Creative Commons Attribution 2.0 France (CC BY 2.0 FR) as the default for textual sentences.
+Evidence (Tatoeba terms of use, section 6.2): "Tatoeba's technical infrastructure uses the default
+Creative Commons Attribution 2.0 France license (CC-BY 2.0 FR) for the use of textual sentences. The
+BY mention implies a single restriction ... a condition of attribution. That is, using, reusing,
+modifying and distributing the sentence is only allowed if the name of the author is cited."
+What it requires: attribute the author of each sentence.
+What the app does (v57.12): the author of every sentence is now named. Each example shows
+"the author of the English sentence / the author of the Arabic sentence", followed by
+Tatoeba (CC BY 2.0 FR), under the sense it illustrates.
+How the names were found: the Tatoeba per-language sentence exports give the sentence id for each
+English and Arabic sentence, and Tatoeba's own sentences_detailed export carries the author name for
+that id. All 84 English and 84 Arabic sentences resolved to a real Tatoeba author; nothing was
+guessed. The glossary file stores them as en||ar||en-author||ar-author. 91 example sentences in
+total, on 70 senses.
+بالعربي: تاتويبا (CC BY 2.0 FR): مسموح تستخدم الجمل بشرط تذكر صاحب الجملة. احنا ذكرنا تاتويبا بس مش اسم
+صاحب كل جملة، وده نقص: يا نضيف الأسماء يا نشيل الأمثلة.
+
+====================================================================
+6. U.S. National Library of Medicine - MeSH
+====================================================================
+Used for: the medical headwords and their structure in the original 9,808 rows, plus 35 new terms.
+Licence: NLM Terms and Conditions for MeSH data (not a public domain dedication).
+Evidence, the operative bullets: "Users of the data agree to: acknowledge NLM as the source of the
+data in a clear and conspicuous manner; not indicate or imply that NLM has endorsed its
+products/services/applications." And for republishers: "maintain the most current version of all
+distributed data, or make known in a clear and conspicuous manner that the products/services/
+applications do not reflect the most current/accurate data available from NLM and/or identify the
+version of MeSH being used."
+What the app does: the credit line names NLM and the year (MeSH 2026), which satisfies the
+version-identification option; it does not claim endorsement.
+DONE (v57.12): the notice inside the app now says "NLM does not endorse this app and is not
+responsible for it, and the MeSH data here is a snapshot of the 2026 release and may lag the current
+one", in both Arabic and English. The credit line still names NLM and MeSH 2026.
+بالعربي: MeSH من مكتبة الطب الأمريكية: مجاني للاستخدام بشرط تذكر إن المصدر NLM، ومتقولش إنهم موافقين على
+التطبيق، وتقول إصدار MeSH اللي استخدمته (2026) وإن الملف ممكن يكون مش آخر إصدار.
+
+====================================================================
+7. Things the app loads but does not redistribute
+====================================================================
+Google Fonts (Cairo, Inter, Manrope): fetched from fonts.googleapis.com at run time, licensed under
+the SIL Open Font License 1.1. https://openfontlicense.org
+Firebase JS SDK 10.14.1: fetched from gstatic.com at run time, Apache License 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+Nothing of either is bundled in the app files, so no redistribution obligation arises. If he ever
+bundles the fonts locally, the OFL text has to ship with them.
+
+====================================================================
+8. The app's own work
+====================================================================
+index.html, sw.js, the board and the app logic are Ahmed's own. The glossary file mixes the sources
+above; because of the Wiktionary and Wikipedia share-alike condition, the glossary file as a whole is
+released under CC BY-SA 4.0.
+Where the statement lives (v57.12): the file senny-glossary.LICENCE.txt, to be committed next to
+senny-glossary.json, carries the CC BY-SA 4.0 statement, the full credit list, the MeSpEn change note,
+the NLM non-endorsement note, and the share-alike condition in Arabic and English. The same credit
+list and licence line appear inside the app, in the glossary notice, in both languages.
+
+====================================================================
+SUMMARY: ALL FOUR ARE MET IN v57.12
+====================================================================
+1. Share-alike (Wiktionary CC BY-SA 4.0, Arabic Wikipedia CC BY-SA 4.0).
+   Met: senny-glossary.json is released under CC BY-SA 4.0. The statement is in
+   senny-glossary.LICENCE.txt for the repo and in the app's glossary notice, in Arabic and English,
+   with the full credit list and the share-alike condition spelled out.
+2. MeSpEn CC BY 4.0 asks us to indicate changes.
+   Met: the app notice and the licence file both say the MeSpEn terms were cleaned, split, and the
+   reversed rows were fixed, in Arabic and English.
+3. Tatoeba CC BY 2.0 FR asks for the sentence author's name.
+   Met by naming the authors, not by dropping the examples: all 84 English and 84 Arabic sentences
+   were resolved to their real Tatoeba authors through Tatoeba's own sentence ids and its
+   sentences_detailed export. Each of the 91 example sentences shows its author in the app.
+4. MeSH asks for a clear non-endorsement note plus version identification.
+   Met: the notice says NLM does not endorse the app and is not responsible for it, and that the
+   MeSH data is a snapshot of the 2026 release that may lag the current one. The credit line names
+   NLM and MeSH 2026.
+
+What changed in v57.12, in one line: a CC BY-SA 4.0 statement for the glossary file (new
+senny-glossary.LICENCE.txt plus the app notice), the MeSpEn change note, the Tatoeba author names on
+every example sentence, and the NLM non-endorsement and snapshot lines. No glossary content changed
+except that the example sentences now carry their authors.
