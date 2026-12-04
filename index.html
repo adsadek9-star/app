@@ -11054,6 +11054,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   let boardDb56 = null, boardSaveT56 = 0, boardPdfLib56 = null;
   let boardView56 = { x: 0, y: 0, k: 1 };
   const boardImg56 = {}; // blobId -> HTMLImageElement
+  const boardImgGone56 = {}; // v56.7: blobId whose file is no longer in storage
   const B56_BOX = { x: -1200, y: -1200, s: 2400 };
   let boardBake56 = null, boardBakeBox56 = null;
 
@@ -11103,6 +11104,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (!boardOpen56 || boardOpen56.l !== tid) return;
       boardDoc56 = doc;
       boardColor56 = doc.bgc === 'white' ? '#16323a' : '#ffffff';
+      // v56.7 fix: placed pages and images live in IndexedDB as blobs, and the pictures were only held
+      // in memory when they were placed. After closing and reopening the app nothing loaded them again,
+      // so every placed page came back as an empty rectangle. Load them here.
+      boardLoadPlaced56();
       bake56(); draw56(); boardGearRender56();
     });
   }
@@ -11436,7 +11441,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const sp = w2s56(p.x, p.y);
       const w = p.w * boardView56.k * dpr, h = p.h * boardView56.k * dpr;
       if (img && img.complete) c.drawImage(img, sp.x * dpr, sp.y * dpr, w, h);
-      else { c.fillStyle = dark ? '#142226' : '#ffffff'; c.fillRect(sp.x * dpr, sp.y * dpr, w, h); }
+      else {
+        c.fillStyle = dark ? '#142226' : '#ffffff'; c.fillRect(sp.x * dpr, sp.y * dpr, w, h);
+        if (boardImgGone56[p.blobId]) { c.fillStyle = dark ? 'rgba(224,91,91,0.85)' : 'rgba(190,40,40,0.85)'; c.font = Math.max(11, 14 * dpr) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', sp.x * dpr + w / 2, sp.y * dpr + h / 2); c.textAlign = 'start'; c.textBaseline = 'alphabetic'; }
+      }
     });
     drawMM56(c, dark, dpr);
     // v56.7: typed text boxes - app font, regular weight, wrapped to their width
@@ -11816,11 +11824,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const db = await attOpenDB();
     await idbReq(db.transaction('blobs', 'readwrite').objectStore('blobs').put(blob, id));
   }
+  function boardLoadPlaced56() {
+    if (!boardDoc56 || !Array.isArray(boardDoc56.placed)) return;
+    boardDoc56.placed.forEach((p) => { if (p && p.blobId && !boardImg56[p.blobId]) boardImgFor56(p.blobId); });
+  }
   function boardImgFor56(blobId) {
     if (boardImg56[blobId]) return boardImg56[blobId];
     boardImg56[blobId] = null;
     boardBlob56(blobId).then((b) => {
-      if (!b) return;
+      if (!b) { boardImgGone56[blobId] = true; draw56(); return; }
       const img = new Image();
       img.onload = () => { boardImg56[blobId] = img; draw56(); };
       img.src = URL.createObjectURL(b);
@@ -11976,7 +11988,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   window.__v56 = {
     open: boardOpenUI56, close: boardClose56, doc: () => boardDoc56, view: () => boardView56,
-    tool: (t) => { boardTool56 = t; boardGearRender56(); }, toolGet: () => boardTool56, sizeGet: () => boardSize56, eraseGet: () => boardEraseM56, ink: () => b56inkStats56, gear: (g) => { boardGear56 = g; boardGearRender56(); },
+    tool: (t) => { boardTool56 = t; boardGearRender56(); }, toolGet: () => boardTool56, sizeGet: () => boardSize56, eraseGet: () => boardEraseM56, ink: () => b56inkStats56, placedLoaded: () => (boardDoc56 && boardDoc56.placed ? boardDoc56.placed.filter((p) => !!boardImg56[p.blobId]).length : 0), placedGone: () => Object.keys(boardImgGone56).length, reloadPlaced: () => { boardLoadPlaced56(); return 1; }, gear: (g) => { boardGear56 = g; boardGearRender56(); },
     addStroke: (pts, c, w, t2) => { if (boardDoc56) { boardDoc56.strokes.push({ c: c || '#ffffff', w: w || 3, t: t2 || 'pen', pts }); boardSaveSoon56(); bake56(); draw56(); } },
     panBy: (dx, dy) => { boardView56.x += dx; boardView56.y += dy; draw56(); },
     zoomAt: (k) => { boardView56.k = Math.min(4, Math.max(0.3, k)); draw56(); },
