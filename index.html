@@ -2159,6 +2159,16 @@ html[data-th]:not([data-th="senny"]) .b56gl .gln{background:var(--card);border-t
 html[data-th]:not([data-th="senny"]) .b56gl .glcr{color:var(--ink)}
 html[data-th]:not([data-th="senny"]) .b56gl .glsay{background:var(--ghost-bg);color:var(--ink)}
 html[data-th]:not([data-th="senny"]) .b56gl .glsay.ar{background:transparent;border-color:var(--line);color:var(--muted)}
+/* v57.15: selectable text layer over placed PDF pages, live only in select mode */
+.b56txt{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.b56txt .in{position:absolute;left:0;top:0;transform-origin:0 0}
+.b56txt .pg{position:absolute;overflow:hidden}
+.b56txt .w{position:absolute;color:transparent;white-space:pre;line-height:1;cursor:text;font-family:serif}
+.b56txt.on{pointer-events:auto;user-select:text;-webkit-user-select:text}
+.b56txt.on .w::selection{background:rgba(45,212,191,.45);color:transparent}
+.b56txt .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;background:#112126;color:#cfeeea;font-size:11.5px;padding:6px 12px;border-radius:10px;display:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.b56txt.on .hint{display:block}
+html[data-th]:not([data-th="senny"]) .b56txt .hint{background:var(--card);color:var(--ink)}
 html[data-th]:not([data-th="senny"]) .b56gl .glsrcrow{background:var(--card);border-top-color:var(--line)}
 html[data-th]:not([data-th="senny"]) .b56gl .glsrcline{color:var(--muted)}
 html[data-th]:not([data-th="senny"]) .b56gl .glsheet{background:var(--card)}
@@ -5144,6 +5154,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       barFiles: 'ملفات وصفحة', barRedo: 'إعادة', barSizeLbl: 'الحجم', barColorLbl: 'اللون', barPageTitle: 'الصفحة والملفات',
       boardBtn: '🖊 بورد', boardTitle: 'بورد المحاضرة',
       boardPen: 'قلم', boardHi: 'تحديد', boardEraserBrush: 'مساحة فرشة', boardEraserStroke: 'مسح خط كامل', boardPan: 'تحريك', boardUndo: 'تراجع',
+      b56Sel: 'تحديد النص', b56SelHint: 'وضع تحديد النص: اسحب على الكلام وانسخه، والقلم واقف. دوس على الزرار تاني ترجع للقلم.',
+      b56Ocr: 'نص تقريبي بالـ OCR', b56OcrRun: 'بقرأ الصفحة…',
       boardColors: 'اللون', boardSize: 'السماكة', boardBgLbl: 'الخلفية',
       bgPlain: 'فاضي', bgLined: 'مسطر', bgDots: 'نقط', bgGrid: 'مربعات', boardBgToLight: '☀️ فاتح', boardBgToDark: '🌙 غامق',
       boardFiles: 'الملفات', boardAdd: '+ أضف ملف', boardNoFiles: 'مفيش ملفات لسه. زوّد PDF أو صور من هنا.',
@@ -5751,6 +5763,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       barFiles: 'Files & page', barRedo: 'Redo', barSizeLbl: 'Size', barColorLbl: 'Color', barPageTitle: 'Page and files',
       boardBtn: '🖊 Board', boardTitle: 'Lecture board',
       boardPen: 'Pen', boardHi: 'Highlight', boardEraserBrush: 'Brush eraser', boardEraserStroke: 'Stroke eraser', boardPan: 'Pan', boardUndo: 'Undo',
+      b56Sel: 'Select text', b56SelHint: 'Select mode: drag over the text and copy it, the pen is off. Tap the button again to get the pen back.',
+      b56Ocr: 'approximate, from OCR', b56OcrRun: 'Reading the page…',
       boardColors: 'Color', boardSize: 'Thickness', boardBgLbl: 'Background',
       bgPlain: 'Plain', bgLined: 'Lined', bgDots: 'Dots', bgGrid: 'Grid', boardBgToLight: '☀️ Light', boardBgToDark: '🌙 Dark',
       boardFiles: 'Files', boardAdd: '+ Add file', boardNoFiles: 'No files yet. Add PDFs or images here.',
@@ -11907,7 +11921,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'textdel') { if (boardDoc56 && boardTextSel56) { boardDoc56.texts = boardTexts56().filter((x) => x.id !== boardTextSel56); boardTextSel56 = null; boardSaveSoon56(); draw56(); boardGearRender56(); } return; }
       if (a === 'tool') {
         const same = boardTool56 === b.dataset.t;
-        boardTool56 = b.dataset.t; boardSel56 = null;
+        boardTool56 = b.dataset.t; boardSel56 = null; try { b56TextLayer56(); } catch (e) { /* ignore */ }
+        if (boardTool56 === 'select') { try { b56OcrRun56(); } catch (e) { /* ignore */ } }
         boardPop56 = (['pen', 'hi', 'erasePart', 'erase'].indexOf(boardTool56) >= 0) ? ((same && boardPop56 === 'size') ? null : 'size') : null;
         boardGearRender56(); draw56(); return;
       }
@@ -12113,7 +12128,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const colorBtn = `<button class="b56t ${boardPop56 === 'color' ? 'on' : ''}" data-b56="colorbtn" aria-label="${esc(L().barColorLbl)}" title="${esc(L().barColorLbl)}"><i class="b56cd" style="background:${boardColor56}"></i></button>`;
     w.innerHTML = `${strip}${pop}<div class="b56bar" id="b56bar">
       <div class="g">${colorBtn}</div>
-      <div class="g">${tb('pen', '✒️', L().boardPen)}${tb('hi', '🖍', L().boardHi)}${tb('erasePart', '🧽', L().boardEraserBrush)}${tb('erase', '✖️', L().boardEraserStroke)}${tb('pan', '🖐', L().boardPan)}${tb('mm', '🧠', L().mmTool)}</div>
+      <div class="g">${tb('pen', '✒️', L().boardPen)}${tb('hi', '🖍', L().boardHi)}${tb('erasePart', '🧽', L().boardEraserBrush)}${tb('erase', '✖️', L().boardEraserStroke)}${tb('pan', '🖐', L().boardPan)}${tb('mm', '🧠', L().mmTool)}${tb('select', '⧉', L().b56Sel)}</div>
       <div class="g"><button class="b56t" data-b56="undo" aria-label="${esc(L().boardUndo)}" title="${esc(L().boardUndo)}">↶</button><button class="b56t" data-b56="redo" aria-label="${esc(L().barRedo)}" title="${esc(L().barRedo)}" ${boardRedo56.length ? '' : 'disabled'}>↷</button><button class="b56t" data-b56="delsel" aria-label="${esc(L().delSel)}" title="${esc(L().delSel)}" ${boardHasSel56() ? '' : 'disabled'}>🗑</button></div></div>`;
     const tsz = w.querySelector('#b56tsz');
     if (tsz) {
@@ -12281,6 +12296,81 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function bPaper56(dark) { const t = b56Th(); if (t) { const l = b56Lum(t.bg); if (l !== null && (l < 0.5) === dark) return t.bg; } return dark ? '#0b1416' : '#f7f9f8'; }
   function bAcc56() { const t = b56Th(); return t && t.acc ? t.acc : '#2dd4bf'; }
 
+  // v57.15: pull a page's own text (no OCR) and keep it in page fractions so it scales with the board
+  async function b56PageText56(page) {
+    try {
+      const tc = await page.getTextContent();
+      const vp = page.getViewport({ scale: 1 });
+      const out = [];
+      (tc.items || []).forEach((it) => {
+        if (!it || !it.str || !String(it.str).trim()) return;
+        const tr = window.pdfjsLib.Util.transform(vp.transform, it.transform);
+        const hh = Math.hypot(tr[2], tr[3]) || 10;
+        // tr[5] is the baseline; the span box starts one line-height above it
+        out.push({ s: String(it.str), x: tr[4] / vp.width, y: (tr[5] - hh) / vp.height, w: Math.max(0.004, (it.width || 0) / vp.width), h: hh / vp.height });
+      });
+      return out.length ? out : null;
+    } catch (e) { return null; }
+  }
+  function b56TxtEl56() {
+    if (!boardRoot56) return null;
+    let el = boardRoot56.querySelector('#b56txt');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'b56txt'; el.className = 'b56txt';
+      el.innerHTML = '<div class="in"></div><div class="hint">' + esc(L().b56SelHint) + '</div>';
+      // v57.15 fix: the canvas lives inside .b56body, under the header, so the layer must sit in the
+      // same box or every glyph lands one header-height above its page image.
+      const body = boardRoot56.querySelector('.b56body') || boardRoot56;
+      body.appendChild(el);
+    }
+    return el;
+  }
+  function b56TextLayer56() {
+    if (!boardRoot56 || !boardDoc56) return;
+    const el = b56TxtEl56(); if (!el) return;
+    el.classList.toggle('on', boardTool56 === 'select');
+    // leaving select mode must drop the browser's own selection, or the blue highlight stays painted
+    // over the page image while the pen is active
+    if (boardTool56 !== 'select') {
+      try {
+        const s0 = window.getSelection();
+        if (s0 && s0.rangeCount) {
+          const n0 = s0.anchorNode, e0 = n0 && (n0.nodeType === 1 ? n0 : n0.parentNode);
+          if (e0 && e0.closest && e0.closest('#b56txt')) s0.removeAllRanges();
+        }
+      } catch (e) { /* ignore */ }
+    }
+    const inn = el.querySelector('.in');
+    const v = boardView56;
+    inn.style.transform = 'translate(' + (-v.x * v.k) + 'px,' + (-v.y * v.k) + 'px) scale(' + v.k + ')';
+    const pages = (boardDoc56.placed || []).filter((p) => p && ((p.txt && p.txt.length) || (p.ocr && p.ocr.length)));
+    const hintEl = el.querySelector('.hint');
+    if (hintEl) {
+      const approx = pages.some((p) => !(p.txt && p.txt.length) && p.ocr && p.ocr.length);
+      hintEl.textContent = (approx ? L().b56Ocr + ' · ' : '') + L().b56SelHint;
+    }
+    const keep = {};
+    pages.forEach((p) => { keep[p.id] = 1; });
+    [...inn.children].forEach((c) => { if (!keep[c.dataset.id]) c.remove(); });
+    pages.forEach((p) => {
+      let d = inn.querySelector('[data-id="' + p.id + '"]');
+      if (!d) { d = document.createElement('div'); d.className = 'pg'; d.dataset.id = p.id; inn.appendChild(d); }
+      d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.style.width = p.w + 'px'; d.style.height = p.h + 'px';
+      const items = (p.txt && p.txt.length) ? p.txt : p.ocr;
+      if (d.dataset.n !== String(items.length)) {
+        d.textContent = '';
+        items.forEach((it) => {
+          const sp = document.createElement('span'); sp.className = 'w';
+          sp.style.left = (it.x * 100) + '%'; sp.style.top = (it.y * 100) + '%';
+          sp.style.width = (it.w * 100) + '%'; sp.style.height = (it.h * 100) + '%';
+          sp.style.fontSize = Math.max(6, it.h * p.h) + 'px';
+          sp.textContent = it.s;
+          d.appendChild(sp);
+        });
+        d.dataset.n = String(items.length);
+      }
+    });
+  }
   function draw56() {
     const cv = boardRoot56 && boardRoot56.querySelector('#b56cv');
     if (!cv || !boardDoc56) return;
@@ -12764,19 +12854,103 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       img.src = URL.createObjectURL(b);
     } catch (e) { /* ignore */ }
   }
+  // v57.16: pdf.js and the OCR engine live in ./lib/ with fixed names, so a release only
+  // re-downloads index.html and the heavy files stay cached on the device
+  const LIB56 = './lib/';
+  function loadScript56(src) {
+    return new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = src;
+      sc.onload = () => res(true);
+      sc.onerror = () => rej(new Error('load ' + src));
+      document.head.appendChild(sc);
+    });
+  }
   function loadPdfJs56() {
     if (boardPdfLib56) return boardPdfLib56;
-    boardPdfLib56 = new Promise((resolve) => {
-      if (window.pdfjsLib) return resolve(true);
-      const sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
-      sc.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; } catch (e) {} resolve(true); };
-      sc.onerror = () => resolve(false);
-      document.head.appendChild(sc);
-      setTimeout(() => resolve(!!window.pdfjsLib), 12000);
-    });
+    boardPdfLib56 = (async () => {
+      if (!window.pdfjsLib) {
+        try { await loadScript56(LIB56 + 'pdf.min.js'); } catch (e) { return false; }
+      }
+      if (!window.pdfjsLib) return false;
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = LIB56 + 'pdf.worker.min.js'; } catch (e) { /* ignore */ }
+      return true;
+    })();
     return boardPdfLib56;
   }
+
+  // v57.16: OCR for placed pages that carry no text of their own. tesseract.js, its worker, the
+  // wasm core and the English language data all come from ./lib/, fetched once and cached.
+  let ocrBoot56 = null, ocrBusy56 = false, ocrLangUrl56 = null;
+  function ocrLangBlob56() {
+    if (ocrLangUrl56) return ocrLangUrl56;
+    const b64 = String(window.__LANG56 || '').replace(/\s+/g, '');
+    const bin = atob(b64), n = bin.length, out = new Uint8Array(n);
+    for (let i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+    ocrLangUrl56 = URL.createObjectURL(new Blob([out], { type: 'application/gzip' }));
+    return ocrLangUrl56;
+  }
+  function ocrLoad56() {
+    if (ocrBoot56) return ocrBoot56;
+    ocrBoot56 = (async () => {
+      if (!window.Tesseract) {
+        try { await loadScript56(LIB56 + 'tesseract.min.js'); } catch (e) { return null; }
+      }
+      if (!window.Tesseract) return null;
+      if (!window.__LANG56) {
+        try { await loadScript56(LIB56 + 'eng.traineddata.js'); } catch (e) { return null; }
+      }
+      if (!window.__LANG56) return null;
+      // the language data travels as base64 inside a text file, so every file in
+      // lib/ is something Ahmed can rename in the GitHub web editor
+      return { workerPath: LIB56 + 'tesseract.worker.min.js', corePath: LIB56 + 'tesseract-core-simd.wasm.js', langPath: ocrLangBlob56() };
+    })();
+    return ocrBoot56;
+  }
+  async function ocrCanvas56(cv) {
+    const u = await ocrLoad56();
+    if (!u) return null;
+    const out = await window.Tesseract.recognize(cv, 'eng', { workerPath: u.workerPath, corePath: u.corePath, langPath: u.langPath, gzip: true });
+    const W = cv.width, H = cv.height, words = [];
+    ((out.data && out.data.words) || []).forEach((w) => {
+      const t = (w.text || '').trim(); if (!t) return;
+      const b = w.bbox || {};
+      if (!b.x0 && !b.x1) return;
+      words.push({ s: t, x: b.x0 / W, y: b.y0 / H, w: Math.max(0.004, (b.x1 - b.x0) / W), h: Math.max(0.004, (b.y1 - b.y0) / H) });
+    });
+    return words.length ? words : null;
+  }
+  async function ocrPage56(p) {
+    const img = boardImg56[p.blobId];
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    const W = Math.min(2000, Math.max(700, img.naturalWidth));
+    const k = W / img.naturalWidth;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const c = cv.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    c.drawImage(img, 0, 0, cv.width, cv.height);
+    return ocrCanvas56(cv);
+  }
+  async function b56OcrRun56() {
+    if (ocrBusy56 || !boardDoc56) return;
+    const need = (boardDoc56.placed || []).filter((p) => p && !(p.txt && p.txt.length) && !p.ocrTried);
+    if (!need.length) return;
+    ocrBusy56 = true;
+    try {
+      const h = boardRoot56 && boardRoot56.querySelector('#b56txt .hint');
+      if (h) h.textContent = L().b56OcrRun;
+      for (const p of need) {
+        p.ocrTried = true;
+        try { const w = await ocrPage56(p); if (w && w.length) p.ocr = w; } catch (e) { /* leave the page as it was */ }
+      }
+      try { boardSaveSoon56(); } catch (e) { /* ignore */ }
+    } finally {
+      ocrBusy56 = false;
+      try { b56TextLayer56(); draw56(); } catch (e) { /* ignore */ }
+    }
+  }
+  window.__ocr56 = { load: ocrLoad56, canvas: ocrCanvas56, run: b56OcrRun56 };
   let boardPdf56 = null;
   async function boardPdfView56(m) {
     boardPdf56 = m ? { meta: m, pages: [], status: 'loading' } : null;
@@ -12830,6 +13004,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const vp = page.getViewport({ scale: 1.4 });
       const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
       await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      const txt = await b56PageText56(page);
       const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
       const blobId = 'bp' + Date.now().toString(36) + num;
       await boardBlobPut56(blobId, blob);
@@ -12838,7 +13013,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         boardImg56[blobId] = img;
         const w = 320, h = w * (img.naturalHeight / img.naturalWidth);
         const c = s2w56(80, 120);
-        boardDoc56.placed.push({ id: blobId, blobId, x: c.x, y: c.y, w, h, lock: false });
+        boardDoc56.placed.push({ id: blobId, blobId, x: c.x, y: c.y, w, h, lock: false, txt: txt || null });
         boardSel56 = blobId;
         boardSaveSoon56(); draw56(); boardGearRender56();
       };
@@ -12866,13 +13041,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const cv = document.createElement('canvas');
         cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
         await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        const txt = await b56PageText56(page);
         const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.82));
         const blobId = 'bp' + Date.now().toString(36) + '_' + i;
         await boardBlobPut56(blobId, blob);
         const h = W * (vp.height / (vp.width || 1));
         if (!rowH) rowH = h;
         const col = (i - 1) % cols, row = Math.floor((i - 1) / cols);
-        boardDoc56.placed.push({ id: blobId, blobId, x: base.x + col * (W + GAP), y: base.y + row * (rowH + GAP), w: W, h, lock: false });
+        boardDoc56.placed.push({ id: blobId, blobId, x: base.x + col * (W + GAP), y: base.y + row * (rowH + GAP), w: W, h, lock: false, txt: txt || null });
         const img = new Image();
         img.onload = () => { boardImg56[blobId] = img; draw56(); };
         img.src = URL.createObjectURL(blob);
