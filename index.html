@@ -1597,7 +1597,7 @@ html[data-th="winter"] .btn{box-shadow:0 12px 28px -14px rgba(56,189,248,.8), in
 html[data-th="winter"] .btn.ghost{border-color:rgba(186,230,253,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 html[data-th="winter"] #fab{box-shadow:0 16px 32px -12px rgba(56,189,248,.8), inset 0 2px 0 rgba(255,255,255,.55), 0 0 0 1px rgba(255,255,255,.2) inset}
 html[data-th="winter"] nav{overflow:visible;border-top:1.5px solid rgba(240,249,255,.45)}
-html[data-th="winter"] nav::before{content:"";position:absolute;top:-8px;left:24px;right:24px;height:12px;background:radial-gradient(19px 12px at 11% 6px, rgba(248,252,255,.92) 14%, rgba(240,249,255,.45) 48%, transparent 74%),radial-gradient(25px 13px at 37% 4px, rgba(248,252,255,.85) 14%, rgba(240,249,255,.4) 48%, transparent 74%),radial-gradient(16px 11px at 63% 6px, rgba(248,252,255,.92) 14%, rgba(240,249,255,.45) 48%, transparent 74%),radial-gradient(20px 12px at 88% 5px, rgba(248,252,255,.85) 14%, rgba(240,249,255,.4) 48%, transparent 74%);background-repeat:no-repeat;pointer-events:none}
+/* staged: winter snow caps on the bottom bar removed (they read as stray white dots) */
 html[data-th="winter"] #profileBtn,html[data-th="winter"] #themeBtn,html[data-th="winter"] #langBtn{box-shadow:0 0 0 1.5px rgba(186,230,253,.45), inset 0 1px 0 rgba(255,255,255,.3)}
 html[data-th="winter"] #todayLbl{box-shadow:0 0 0 1px rgba(186,230,253,.35), inset 0 1px 0 rgba(255,255,255,.14)}
 html[data-th="winter"] input,html[data-th="winter"] select,html[data-th="winter"] textarea{border-color:rgba(186,230,253,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
@@ -4761,7 +4761,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       anonAccSub: 'الحساب ده اتعمل لوحده عشان نقطك تظهر على لوحة الشطار، وهو مربوط بالمتصفح ده بس. عشان تفتح نفس بياناتك من جهاز تاني، اربطه بإيميل.',
       linkBtn: 'اربطه بإيميل عشان تتزامن',
       onlineNow: 'أونلاين دلوقتي',
-      onlineNowSub: 'عدد تقريبي للطلبة اللي فاتحين التطبيق في آخر 25 دقيقة. الرقم ده بس اللي بيتسجل، مفيش إيميلات ولا أسماء، والعداد بيتحدث كل شوية مش لحظي عشان يوفر في باقة Firebase المجانية.',
+      onlineNowSub: 'عدد تقريبي للطلبة اللي فاتحين التطبيق في آخر 15 لـ 30 دقيقة تقريباً. الرقم ده بس اللي بيتسجل، مفيش إيميلات ولا أسماء، والعداد بيتحدث كل شوية مش لحظي عشان يوفر في باقة Firebase المجانية.',
       exploreBanner: '🧪 وضع الاستكشاف: مفيش حاجة بتتسيف',
       exploreYear: 'السنة',
       exploreUni: 'الكلية',
@@ -5368,7 +5368,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       anonAccSub: 'This account was created automatically so your points show on the leaderboard, and it lives in this browser only. Link it to an email to open the same data on another device.',
       linkBtn: 'Link it to an email to sync',
       onlineNow: 'online now',
-      onlineNowSub: 'An approximate count of students who opened the app in the last 25 minutes. Only this count is stored - no emails, no names - and it refreshes every few minutes, not live, to stay inside the free Firebase quota.',
+      onlineNowSub: 'An approximate count of students who opened the app in roughly the last 15 to 30 minutes. Only this count is stored - no emails, no names - and it refreshes every few minutes, not live, to stay inside the free Firebase quota.',
       exploreBanner: '🧪 Explore mode: nothing is saved',
       exploreYear: 'Year',
       exploreUni: 'College',
@@ -7259,7 +7259,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const PLAN_TXT = {
     ar: {
       addTitle: 'ضيف مذاكرة', editTitle: 'عدّل البلوك',
-      pickSubject: 'اختار المادة', pickTask: 'اختار تاسك لسه مخلصتوش',
+      pickSubject: 'اختار المادة', pickTask: 'اختار تاسك لسه مخلصتوش', backList: 'رجوع للقايمة', pickedTask: 'التاسك المختار',
       noTasks: 'مفيش تاسكات لسه مخلصها في المادة دي.',
       freeSlot: 'وقت فاضي - دوس تحط مذاكرة',
       duration: 'المدة', earlier: 'قدّمها', later: 'أخّرها', remove: 'امسح البلوك',
@@ -7280,7 +7280,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     },
     en: {
       addTitle: 'Add study', editTitle: 'Edit block',
-      pickSubject: 'Pick a subject', pickTask: 'Pick a task you have not finished',
+      pickSubject: 'Pick a subject', pickTask: 'Pick a task you have not finished', backList: 'Back to the list', pickedTask: 'Chosen task',
       noTasks: 'No unfinished tasks in this subject.',
       freeSlot: 'Free time - tap to plan study',
       duration: 'Length', earlier: 'Earlier', later: 'Later', remove: 'Delete block',
@@ -7674,6 +7674,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 📌 اختيار التاسك في بلوك المذاكرة: أول ما تختار التاسك القايمة بتتقفل ويفضل التاسك اللي اخترته بس، وفوقه زرار «‹ رجوع للقايمة» لو عايز تغيّره. وبعدها تظبط المدة (٣٠ لـ ١٢٠ دقيقة) وتقدّمه أو تأخّره زي ما انت عايز. والتاسكات اللي حطيتها في اليوم مابتظهرش تاني.',
+        'اتظبط: الشريط اللي تحت بقى من غير النقط البيضا بتاعة ثيم الشتا، وعداد «أونلاين» بقى أخف وأخصّ: بيحسب أرقام بس ومفيش حد يقدر يشوف نشاط حد.',
         'جديد: البوردات بقت ظاهرة 🖊 في «يومي» فيه كارت «البوردات» بآخر ٥ بوردات فتحتهم (دوسة وتفتح) وزرار «كل البوردات». ولما تدوس «بورد حر» وتختار مادة بتلاقي تحت كل بوردات المحاضرات اللي فيها حاجة، واسم المحاضرة على كل واحد. و«ايه الجديد» بقى إشعار بيظهر مرة واحدة مع كل تحديث جديد وتقفله بـ ✕ (وتلاقيه دايماً في الشرح).',
         'جديد في البورد 🔤 مترجم ومصطلحات طبية: زرار «مترجم» فوق جنب T. الصق فقرة أو اكتب كلمة، وزرار ⇄ بيبدّل إنجليزي ← عربي أو عربي ← إنجليزي. من غير ترجمة آلية: الإنجليزي من MeSH والعربي من ويكيداتا وويكيبيديا العربي، والإنجليزي دايماً جنب العربي. «المصادر متفقة» مش معناها إن دكتور راجعها. لازم ملف senny-glossary.json يتحط جنب index.html.',
         'جديد في البورد ↶ تراجع لأي حاجة: Ctrl+Z (أو زرار ↶ تحت) بيرجّع آخر حاجة عملتها أياً كانت: كتابة، نص، صفحة أو صورة اتحطت أو اتحركت أو اتمسحت، أو خريطة ذهنية. و Ctrl+Y (أو ↷) بيعيدها. وBackspace أو زرار 🗑 بيمسح العنصر المحدد، من غير سؤال لأن التراجع بيرجّعه. التراجع بيبدأ من جديد لما تقفل التطبيق، لكن اللي اتحفظ بيفضل.',
@@ -7706,7 +7708,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "ترتب المحاضرة في دماغك وتشوف الصورة الكبيرة قبل الامتحان.",
           fix: "الخريطة بتتحفظ على موبايلك مع البورد (مش على الكلاود): لو غيرت الموبايل أو مسحت بيانات المتصفح بتضيع، فاحفظها كصورة لو مهمة. 'احفظ كصورة' بتحفظ الخريطة اللي دوست عليها بس، مقصوصة." },
         { i: "🟢", t: "عداد الأونلاين",
-          steps: ["على صفحة يومي تحت كارت سِنّي ريكاب هتلاقي شريحة خضرا فيها عدد تقريبي للطلبة اللي فاتحين التطبيق في آخر 25 دقيقة. بتتحدث لوحدها كل شوية (مش لحظي، عشان توفر في باقة Firebase المجانية)، ودوس عليها لو عايز تحدثها فورًا."],
+          steps: ["على صفحة يومي تحت كارت سِنّي ريكاب هتلاقي شريحة خضرا فيها عدد تقريبي للطلبة اللي فاتحين التطبيق في آخر 15 لـ 30 دقيقة تقريباً. بتتحدث لوحدها كل شوية (مش لحظي، عشان توفر في باقة Firebase المجانية)، ودوس عليها لو عايز تحدثها فورًا."],
           why: "تعرف إنك مش لوحدك بتذاكر دلوقتي.",
           fix: "الرقم بس اللي بيتسجل: مفيش إيميلات ولا أسماء، ومحدش يقدر يعرف مين بالظبط أونلاين. الحسابات اللي من غير تسجيل دخول مش بتتعد ولا بتشوف العداد." },
         { i: "🔵", t: "الدخول بحساب Google",
@@ -7872,6 +7874,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 📌 picking a task for a study block: as soon as you pick a task the list closes and only your chosen task stays, with a "‹ Back to the list" button on top if you want to change it. Then set the length (30 to 120 minutes) and move it earlier or later as you like. Tasks you already placed on the day are not offered again.',
+        'Fixed: the bottom bar no longer has the white snow dots from the Winter theme, and the "online now" counter is lighter and more private: it only adds up numbers and nobody can see anyone else\'s activity.',
         'New: boards are easier to find 🖊 Today has a "Boards" card with the last 5 boards you opened (one tap to open) and an "All boards" button. Tapping "Free board" and picking a subject now also lists every lecture board that has something on it, with the lecture name on each. And "What\'s new" is now a popup that shows once per update and closes with ✕ (it is always in the Guide).',
         'New on the board 🔤 translator and medical terms: the 🔤 Glossary button at the top, next to T. Paste a paragraph or type a word, and the ⇄ button switches English → Arabic or Arabic → English. No machine translation: English comes from MeSH, Arabic from Wikidata and Arabic Wikipedia, and the English always sits beside the Arabic. "Sources agree" does not mean a doctor checked it. The file senny-glossary.json must sit next to index.html.',
         'New on the board ↶ undo for everything: Ctrl+Z (or the ↶ button at the bottom) takes back the last thing you did, whatever it was: ink, text, a page or image placed, moved or deleted, or a mind map. Ctrl+Y (or ↷) puts it back. Backspace or the 🗑 button deletes the selected item with no question, because undo brings it back. Undo starts fresh when you close the app, but what was saved stays.',
@@ -7904,7 +7908,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "It organises the lecture in your head and shows the big picture before the exam.",
           fix: "The map is saved on your phone with the board (not in the cloud): if you change phones or clear browser data it is lost, so save it as an image if it matters. 'Save as image' saves only the map you tapped, cropped." },
         { i: "🟢", t: "The online counter",
-          steps: ["On My Day, under the Senny Recap card, a green chip shows an approximate count of students who opened the app in the last 25 minutes. It refreshes every few minutes (not live, to stay inside the free Firebase quota), and you can tap it to refresh now."],
+          steps: ["On My Day, under the Senny Recap card, a green chip shows an approximate count of students who opened the app in roughly the last 15 to 30 minutes. It refreshes every few minutes (not live, to stay inside the free Firebase quota), and you can tap it to refresh now."],
           why: "So you know you are not studying alone right now.",
           fix: "Only the count is stored: no emails, no names, and nobody can tell who exactly is online. Guest accounts (no sign-in) are not counted and do not see the chip." },
         { i: "🔵", t: "Sign in with Google",
@@ -8128,15 +8132,23 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       });
     } else {
       const sj = subj(st.subId) || {};
-      h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="planBack">\u2039</button><b class="grow">${esc(sj.name || '')}</b></div>
+      const pickedT = (editing && cur.taskId && cur.subjectId === st.subId && !st.chg) ? taskOf(st.subId, cur.taskId) : null;
+      if (pickedT) {
+        // v57.3: after a pick the list collapses to the chosen task; Back reopens the full list to change it
+        h += `<div class="row" style="margin-bottom:4px;gap:8px"><b class="grow">${esc(sj.name || '')}</b><button class="btn ghost sm" data-act="planList">\u2039 ${esc(PT().backList)}</button></div>
+          <div class="muted sml" style="margin-bottom:4px">${esc(PT().pickedTask)}</div>
+          <div class="pickrow on" data-pickedtask="${pickedT.id}"><span class="grow">${esc(pickedT.title)}</span><span class="muted sml">${esc(fmtDur(Scheduler.taskRemainingMin(pickedT)))}</span></div>`;
+      } else {
+        h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="planBack">\u2039</button><b class="grow">${esc(sj.name || '')}</b></div>
         <div class="muted sml" style="margin-bottom:4px">${esc(PT().pickTask)}</div>`;
-      const tasks = (sj.tasks || []).filter((t) => !t.done && !placedIds.has(t.id));
-      if (!tasks.length) h += `<div class="muted">${esc(PT().noTasks)}</div>`;
-      tasks.forEach((t) => {
-        const on = editing && cur.taskId === t.id;
-        h += `<button class="pickrow${on ? ' on' : ''}" data-act="planTask" data-task="${t.id}"><span class="grow">${esc(t.title)}</span>
+        const tasks = (sj.tasks || []).filter((t) => !t.done && !placedIds.has(t.id));
+        if (!tasks.length) h += `<div class="muted">${esc(PT().noTasks)}</div>`;
+        tasks.forEach((t) => {
+          const on = editing && cur.taskId === t.id;
+          h += `<button class="pickrow${on ? ' on' : ''}" data-act="planTask" data-task="${t.id}"><span class="grow">${esc(t.title)}</span>
           <span class="muted sml">${esc(fmtDur(Scheduler.taskRemainingMin(t)))}</span></button>`;
-      });
+        });
+      }
     }
     if (editing) h += `<div style="margin-top:12px"><button class="btn ghost danger" data-act="planDel" style="width:100%">\uD83D\uDDD1 ${esc(PT().remove)}</button></div>`;
     return h + '</div></div>';
@@ -8185,7 +8197,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     b.end = pHM(a + min);
     sortPlan(st.date);
     save(); toast(PT().changed);
-    planSheet = { date: st.date, mode: 'edit', i: list.indexOf(b), subId: st.subId, s: 0, e: 0 };
+    planSheet = { date: st.date, mode: 'edit', i: list.indexOf(b), subId: st.subId, s: 0, e: 0, chg: st.chg };
     return render();
   }
 
@@ -8212,7 +8224,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
     sortPlan(d);
     save(); toast(PT().changed);
-    planSheet = { date: d, mode: 'edit', i: list.indexOf(a), subId: st.subId, s: 0, e: 0 };
+    planSheet = { date: d, mode: 'edit', i: list.indexOf(a), subId: st.subId, s: 0, e: 0, chg: st.chg };
     return render();
   }
 
@@ -10658,8 +10670,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       return render();
     }
     if (a === 'planClose') { planSheet = null; return render(); }
-    if (a === 'planBack') { if (planSheet) planSheet.subId = ''; return render(); }
-    if (a === 'planSub') { if (planSheet) planSheet.subId = t.dataset.sub; return render(); }
+    if (a === 'planBack') { if (planSheet) { planSheet.subId = ''; planSheet.chg = false; } return render(); }
+    if (a === 'planList') { if (planSheet) planSheet.chg = true; return render(); }
+    if (a === 'planSub') { if (planSheet) { planSheet.subId = t.dataset.sub; planSheet.chg = true; } return render(); }
     if (a === 'freeBoard') { boardsSheet57 = false; boardScan57(); freeSheet56 = { subId: '' }; freeMigrate56().then(() => { if (freeSheet56) render(); }); return render(); }
     if (a === 'boards57') { boardsSheet57 = true; boardScan57(); return render(); }
     if (a === 'boards57x') { boardsSheet57 = false; return render(); }
@@ -10698,7 +10711,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'tourPrev') { tourStep = Math.max(0, tourStep - 1); return render(); }
     if (a === 'tourEnd') { tourClose(); return render(); }
     if (a === 'guideOpen') { guideOpen = true; guideTopic = null; return render(); }
-    if (a === 'onlineRefresh') { presencePing56(); onlineFetch56(); return; }
+    if (a === 'onlineRefresh') { presencePing56().then(onlineFetch56, onlineFetch56); return; }
     if (a === 'guideClose') { guideOpen = false; return render(); }
     if (a === 'wrappedOpen') { wrappedOpen53 = true; wrappedIdx53 = 0; return render(); }
     if (a === 'wrappedClose') { wrappedOpen53 = false; return render(); }
@@ -11079,13 +11092,25 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   const RECOMPUTE_CAP56 = 60;          // max recounts per day (60 x up to 301 reads = ~18k, under the 50k/day free read limit)
   let onlineNow56 = null, onlineT56 = 0;
   const onlineDay56 = () => new Date().toISOString().slice(0, 10);
-  function presencePing56() {
+  // STAGED (presence hardening): nobody can list or read other users' presence docs any more.
+  // Each account counts itself ONCE per 15-minute bucket into online_buckets/{bucket} = { n } (an
+  // anonymous counter, no uid inside). Everyone reads only the last two bucket numbers.
+  const BUCKET_MS56 = 15 * 60000;
+  const bucketId56 = (ms) => String(Math.floor(ms / BUCKET_MS56));
+  async function presencePing56() {
     if (explore56) return; // v56.4
     if (!session || !fbDb || !session.email) return;  // signed-in accounts only, no guests
     try {
-      fbDb.collection('presence').doc(session.uid).set({
-        t: window.firebase.firestore.FieldValue.serverTimestamp(), v: 'v57.0'
-      }).catch(() => {});  // no merge: a full overwrite wipes the old v55 email field
+      const FV = window.firebase.firestore.FieldValue;
+      const ref = fbDb.collection('presence').doc(session.uid);
+      const b = bucketId56(Date.now());
+      let ownB = null, ownOk = true;
+      try { const d = await ref.get(); ownB = d.exists ? ((d.data() || {}).b || null) : null; } catch (e) { ownOk = false; }
+      const batch = fbDb.batch();
+      batch.set(ref, ownOk && ownB !== b ? { t: FV.serverTimestamp(), v: 'v57.3', b: b } : { t: FV.serverTimestamp(), v: 'v57.3', b: ownB || b });
+      // count this account in the current bucket only the first time it appears in it
+      if (ownOk && ownB !== b) batch.set(fbDb.collection('online_buckets').doc(b), { n: FV.increment(1) }, { merge: true });
+      await batch.commit();
     } catch (e) { /* ignore */ }
   }
   function presenceDocMs56(d) {
@@ -11095,31 +11120,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (t && typeof t.seconds === 'number') return t.seconds * 1000;
     return 0;
   }
-  async function onlineRecount56(st) {
-    if (explore56) return; // v56.4
-    // one signed-in user does the expensive count, then shares it with everyone
-    const q = await fbDb.collection('presence').orderBy('t', 'desc').limit(301).get();
-    const now = Date.now();
-    const fresh = q.docs.filter((d) => now - presenceDocMs56(d.data()) <= ONLINE_WIN56).length;
-    const n = q.docs.length > 150 ? Math.min(fresh, 150) : fresh; // capped list: never overstate
-    try {
-      await fbDb.collection('stats').doc('online').set({
-        n: n, at: window.firebase.firestore.FieldValue.serverTimestamp(),
-        day: onlineDay56(), rc: (st && st.day === onlineDay56() ? (st.rc || 0) : 0) + 1
-      });
-    } catch (e) { /* ignore */ }
-    return n;
-  }
+  async function onlineRecount56() { return onlineNow56; } // kept as a no-op: no client recounts any more
   async function onlineFetch56() {
     if (!session || !fbDb || !session.email) { onlineNow56 = null; return; }
     try {
-      const d = await fbDb.collection('stats').doc('online').get();   // 1 read for everyone
-      const st = d.exists ? (d.data() || {}) : null;
-      const at = st ? presenceDocMs56({ t: st.at }) : 0;
-      const stale = !at || (Date.now() - at > ONLINE_STALE56);
-      const capped = st && st.day === onlineDay56() && (st.rc || 0) >= RECOMPUTE_CAP56;
-      if (stale && !capped) onlineNow56 = await onlineRecount56(st);
-      else onlineNow56 = st ? (st.n || 0) : null;
+      const cur = Date.now();
+      const [c, p] = await Promise.all([bucketId56(cur), bucketId56(cur - BUCKET_MS56)].map((id) => fbDb.collection('online_buckets').doc(id).get()));
+      const nc = c.exists ? ((c.data() || {}).n || 0) : 0, np = p.exists ? ((p.data() || {}).n || 0) : 0;
+      onlineNow56 = Math.max(nc, np);   // 2 reads for everyone, a number and nothing else
     } catch (e) { /* keep the last count */ }
     render();
   }
@@ -11127,16 +11135,16 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (onlineT56) return;
     onlineT56 = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      presencePing56(); onlineFetch56();
+      presencePing56().then(onlineFetch56, onlineFetch56);
     }, PING_EVERY56);
   }
-  function presenceStart56() { presencePing56(); onlineFetch56(); onlineTick56(); }
+  function presenceStart56() { presencePing56().then(onlineFetch56, onlineFetch56); onlineTick56(); }
   function onlineChip56() {
     if (onlineNow56 == null) return '';
     return `<span class="onlinechip56" data-act="onlineRefresh" title="${esc(L().onlineNowSub)}">🟢 ${onlineNow56} ${esc(L().onlineNow)}</span>`;
   }
   window.__v55 = null; // v56.3: the v55 per-email admin page is gone
-  window.__v563 = { presencePing56, onlineFetch56, onlineTick56, presenceStart56, onlineChip56, onlineRecount56, presenceDocMs56, ONLINE_WIN56, ONLINE_STALE56, PING_EVERY56, RECOMPUTE_CAP56, pushChScore, fetchCh, onlineNow: () => onlineNow56 };
+  window.__v563 = { presencePing56, onlineFetch56, onlineTick56, presenceStart56, onlineChip56, onlineRecount56, presenceDocMs56, ONLINE_WIN56, ONLINE_STALE56, PING_EVERY56, RECOMPUTE_CAP56, bucketId56, pushChScore, fetchCh, onlineNow: () => onlineNow56 };
 
   // ===== v56.4: Explore mode (one tester account, read-only, nothing saved) =====
   // The account is recognised by a console-made doc testers/{uid} (the doc id is the account's uid; no email,
