@@ -5542,6 +5542,22 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       aiTtSkipped: (n) => 'سطور مترحلتش (' + n + ')',
       aiTtWhy: { shape: 'شكل السطر مش مظبوط', day: 'اليوم مش معروف', time: 'الوقت مش مقروء', subject: 'اسم المادة ناقص', zero: 'الوقت فاضي', date: 'التاريخ مش مقروء' },
       aiTtNeedFile: 'اختار صورة الأول',
+      exTitle: '📄 اقرا جدول الامتحانات من الملف',
+      exSub: 'اختار سكشنك، وارفع ملف الجدول (PDF أو صورة). الأبليكيشن بيقراه بنفسه، من غير نت ومن غير AI.',
+      exSecLbl: 'سكشنك',
+      exSecPh: 'مثال: 6',
+      exPick: 'اختار ملف الجدول',
+      exReading: 'بقرا الملف… استنى ثانية',
+      exReadErr: 'مقدرتش أقرا الملف ده. جرّب PDF تاني، أو صورة أوضح.',
+      exNoRows: 'مفيش امتحانات واضحة في الملف ده. لو الملف صورة، جرّب تصوير أوضح.',
+      exFound: (n) => 'لقيت ' + n + ' امتحان. راجعهم وعدّل أي خانة غلط قبل الحفظ:',
+      exDone: (n) => 'اتضاف ' + n + ' امتحان للجدول ✅',
+      exApply: 'احفظ الامتحانات',
+      exCancel: 'إلغاء',
+      exNewSubj: (n) => '＋ مادة جديدة: ' + n,
+      exNoteAll: 'الملف ده مفيهوش سكاشن، فالتواريخ دي لكل السكاشن.',
+      exNoteSec: (s) => 'مفيش سطور واضحة لسكشن ' + s + '، دي كل السطور اللي في الملف.',
+      exDbg: 'أول اللي اتقرا من الملف:',
       aiExTitle: '📸 ضيف جدول امتحاناتك',
       aiExSub: 'نفس الطريقة: صورة جدول الامتحانات، برومبت جاهز، وتلزق رد الـ AI فينزل كل امتحان على تاريخه.',
       aiExPick: 'اختار صورة جدول الامتحانات',
@@ -6188,6 +6204,22 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       aiTtSkipped: (n) => 'Lines not used (' + n + ')',
       aiTtWhy: { shape: 'the line shape is wrong', day: 'the day is not clear', time: 'the time is not readable', subject: 'the subject name is missing', zero: 'the time is empty', date: 'the date is not readable' },
       aiTtNeedFile: 'Pick a photo first',
+      exTitle: '📄 Read your exam schedule from the file',
+      exSub: 'Pick your section, then upload the schedule (PDF or photo). The app reads it on the device, no network and no AI.',
+      exSecLbl: 'Your section',
+      exSecPh: 'e.g. 6',
+      exPick: 'Pick the schedule file',
+      exReading: 'Reading the file… one second',
+      exReadErr: 'Could not read that file. Try another PDF, or a sharper photo.',
+      exNoRows: 'No clear exams in that file. If it is a photo, try a sharper shot.',
+      exFound: (n) => 'Found ' + n + ' exam(s). Check them and fix any wrong cell before saving:',
+      exDone: (n) => n + ' exam(s) added to your schedule ✅',
+      exApply: 'Save the exams',
+      exCancel: 'Cancel',
+      exNewSubj: (n) => '＋ New subject: ' + n,
+      exNoteAll: 'This file has no sections, so these dates apply to every section.',
+      exNoteSec: (s) => 'No clear rows for section ' + s + ', so these are all the rows in the file.',
+      exDbg: 'First of what was read from the file:',
       aiExTitle: '📸 Add your exam schedule',
       aiExSub: 'Same flow: a photo of the exam schedule, a ready prompt, then paste the AI reply and every exam lands on its date.',
       aiExPick: 'Pick the exam schedule photo',
@@ -9414,6 +9446,340 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return h;
   }
 
+  /* ===================== v57.23: exam schedule reader (offline, no AI) =====================
+     The student types their section, picks the faculty file (PDF or photo), and the app reads
+     it on the device with the pdf.js and tesseract copies already in ./lib/. The result lands
+     in an editable review table, and nothing is written to state until he confirms.
+     Additive only: no new storage key, no new sync field, no existing parser or view changed. */
+  const EXS_LIB = './lib/';
+  function exScanBox() {
+    return { stage: 'idle', name: '', sec: '', rows: [], note: '', warn: [], err: '', busy: '', text: '', langUrl: null };
+  }
+  let exScan = exScanBox();
+
+  function exScript(src) {
+    return new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = src;
+      sc.onload = () => res(true);
+      sc.onerror = () => rej(new Error('load ' + src));
+      document.head.appendChild(sc);
+    });
+  }
+
+  // ---- file -> text: pdf.js when the file has a text layer, tesseract for photos ----
+  async function exPdfText(buf) {
+    if (!window.pdfjsLib) { try { await exScript(EXS_LIB + 'pdf.min.js'); } catch (e) { return ''; } }
+    if (!window.pdfjsLib) return '';
+    try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = EXS_LIB + 'pdf.worker.min.js'; } catch (e) { /* ignore */ }
+    const doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    const pages = Math.min(doc.numPages || 1, 6);
+    let out = '';
+    for (let p = 1; p <= pages; p++) {
+      const page = await doc.getPage(p);
+      const tc = await page.getTextContent();
+      const lines = [];
+      (tc.items || []).forEach((it) => {
+        const str = String(it.str == null ? '' : it.str);
+        if (!str.trim()) return;
+        const tr = it.transform || [1, 0, 0, 1, 0, 0];
+        const y = tr[5], x = tr[4];
+        let ln = null;
+        for (let i = 0; i < lines.length; i++) if (Math.abs(lines[i].y - y) <= 4) { ln = lines[i]; break; }
+        if (!ln) { ln = { y: y, parts: [] }; lines.push(ln); }
+        ln.parts.push({ x: x, s: str });
+      });
+      lines.sort((a, b) => b.y - a.y);
+      lines.forEach((ln) => {
+        out += ln.parts.sort((a, b) => a.x - b.x).map((o) => o.s).join(' ').replace(/\s+/g, ' ').trim() + '\n';
+      });
+    }
+    return out;
+  }
+
+  async function exOcrBoot() {
+    if (!window.Tesseract) { try { await exScript(EXS_LIB + 'tesseract.min.js'); } catch (e) { return null; } }
+    if (!window.Tesseract) return null;
+    if (!window.__LANG56) { try { await exScript(EXS_LIB + 'eng.traineddata.js'); } catch (e) { return null; } }
+    if (!window.__LANG56) return null;
+    if (!exScan.langUrl) {
+      const b64 = String(window.__LANG56 || '').replace(/\s+/g, '');
+      const bin = atob(b64), n = bin.length, out = new Uint8Array(n);
+      for (let i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+      exScan.langUrl = URL.createObjectURL(new Blob([out], { type: 'application/gzip' }));
+    }
+    return { workerPath: EXS_LIB + 'tesseract.worker.min.js', corePath: EXS_LIB + 'tesseract-core-simd.wasm.js', langPath: exScan.langUrl };
+  }
+
+  async function exOcrFile(file) {
+    const u = await exOcrBoot();
+    if (!u) return '';
+    const url = URL.createObjectURL(file);
+    let img = null;
+    try { img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; }); } catch (e) { img = null; }
+    if (!img) { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } return ''; }
+    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+    const scale = Math.min(2.5, Math.max(1, 1700 / Math.max(1, w0)));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(w0 * scale);
+    cv.height = Math.round(h0 * scale);
+    const cx = cv.getContext('2d');
+    cx.fillStyle = '#fff';
+    cx.fillRect(0, 0, cv.width, cv.height);
+    cx.drawImage(img, 0, 0, cv.width, cv.height);
+    try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+    const out = await window.Tesseract.recognize(cv, 'eng', { workerPath: u.workerPath, corePath: u.corePath, langPath: u.langPath, gzip: true });
+    return (out && out.data && out.data.text) || '';
+  }
+
+  // ---- text -> rows ----
+  const EXS_WD = { sat: 6, sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5 };
+  const EXS_NOISE = [
+    'exam hall', 'conference building', 'conference', 'floor of the faculty', 'building',
+    'faculty of medicine', 'faculty of dentistry', 'vice dean', 'prof', 'dr.', 'mailing',
+    'web site', 'website', 'telephone', 'fax', 'e-mail', 'email', 'address', 'university',
+    'mid-term', 'midterm', 'program', 'location', 'of medicine', 'second year', 'first year', 'third year',
+    'fourth year', 'fifth year', 'page', 'جامعة', 'كلية', 'عنوان', 'تليفون', 'فاكس'
+  ];
+  function exPad(n) { return String(n).length < 2 ? '0' + n : String(n); }
+  function exDigits(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+  }
+  // a photo brings junk through OCR: drop tokens that cannot be part of a subject name
+  function exWords(t) {
+    return String(t || '').split(' ').filter((w) => {
+      const latin = /[A-Za-z]/.test(w);
+      const c = w.replace(/[^A-Za-z\u0600-\u06FF]/g, '');
+      if (c.length < 3) return false;
+      if (latin && !/[aeiouyAEIOUY]/.test(c)) return false;
+      if (/(.)\1\1/.test(c)) return false;
+      return true;
+    }).join(' ').replace(/\s+/g, ' ').trim();
+  }
+  function exSecLabel(raw) {
+    const t = exDigits(raw).replace(/\s+/g, ' ').trim();
+    return t ? t.replace(/^(?:سكشن|section|sec|sect)[\s.:#-]*/i, '').trim() : '';
+  }
+  // v57.23: cut the noise out of a line instead of dropping the whole line, because in the
+  // real faculty PDF a row's subject and its hall address share one line
+  function exCutNoise(line) {
+    let s = String(line || '');
+    for (let i = 0; i < EXS_NOISE.length; i++) {
+      const k = s.toLowerCase().indexOf(EXS_NOISE[i]);
+      if (k >= 0) s = s.slice(0, k);
+    }
+    if (/^(date|time|subject|day|sec|section|group)\b/i.test(s.trim())) return '';
+    return s;
+  }
+  function exMakeDate(d, m, y, wd) {
+    let day = +d, mon = +m, yr = +y;
+    if (yr < 100) yr += 2000;
+    if (yr < 2000 || yr > 2100) yr = 2000 + (yr % 100);   // a photo can read 2027 as 2827
+    if (mon > 12 && day <= 12) { const t = day; day = mon; mon = t; }
+    if (!(mon >= 1 && mon <= 12) || !(day >= 1 && day <= 31)) return '';
+    const dt = new Date(yr, mon - 1, day);
+    if (dt.getMonth() !== mon - 1 || dt.getDate() !== day) return '';
+    if (wd != null && dt.getDay() !== wd && day <= 12 && mon <= 12) {
+      const alt = new Date(yr, day - 1, mon);
+      if (alt.getMonth() === day - 1 && alt.getDate() === mon && alt.getDay() === wd) return yr + '-' + exPad(day) + '-' + exPad(mon);
+    }
+    return yr + '-' + exPad(mon) + '-' + exPad(day);
+  }
+  function exMakeTime(h, mi) {
+    let hh = +h;
+    const mm = +(mi || 0);
+    if (!(hh >= 0 && hh <= 23) || !(mm >= 0 && mm <= 59)) return '';
+    if (hh <= 6) hh += 12;                        // "1--1.30" in a faculty table means the afternoon
+    return exPad(hh) + ':' + exPad(mm);
+  }
+  function exParse(raw, section) {
+    const txt = exDigits(String(raw || ''))
+      .replace(/[\u200e\u200f\u202a-\u202e]/g, ' ')
+      .replace(/\u00a0/g, ' ');
+    const lines = txt.split(/\r?\n/).map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+    const flat = lines.join('\n');
+    const lineStarts = [];
+    let acc = 0;
+    lines.forEach((l) => { lineStarts.push(acc); acc += l.length + 1; });
+    const lineOf = (pos) => {
+      let k = 0;
+      for (let i = 0; i < lineStarts.length; i++) { if (lineStarts[i] <= pos) k = i; else break; }
+      return k;
+    };
+    const tRe = /(\d{1,2})\s*(?:[:.](\d{2}))?\s*(?:-{1,3}|\u2013|\u2014|to)\s*(\d{1,2})\s*(?:[:.](\d{2}))?/i;
+    const numOnly = /^[\d\s.:\-\u2013\u2014]+$/;
+    const wdRe = /\b(sat|sun|mon|tue|wed|thu|fri)[a-z]*\.?\s*$/i;
+    const marks = [];
+    let m;
+    const reB = /(\d{1,2})\s*[\/\-.\u066b\u066c]\s*(\d{1,2})\s*[\/\-.\u066b\u066c]\s*(\d{2,4})/g;
+    while ((m = reB.exec(flat))) {
+      const before = flat.slice(Math.max(0, m.index - 60), m.index);
+      const wm = before.match(/(sat|sun|mon|tue|wed|thu|fri)[a-z]*\.?[^a-z0-9]*$/i);
+      marks.push({ at: m.index, end: reB.lastIndex, wd: wm ? EXS_WD[wm[1].toLowerCase().slice(0, 3)] : null, d: m[1], mo: m[2], y: m[3] });
+    }
+    const dateLines = marks.map((mk) => lineOf(mk.at));
+    // a line that holds nothing but a time belongs to the closest date line, above or below
+    const timeLines = [];
+    lines.forEach((l, i) => {
+      if (!numOnly.test(l)) return;
+      const t = l.match(tRe);
+      if (t) timeLines.push({ i: i, time: exMakeTime(t[1], t[2]) });
+    });
+    const timeFor = (li) => {
+      let best = null, bestD = 99;
+      timeLines.forEach((tl) => {
+        const d = Math.abs(tl.i - li);
+        if (d < bestD) { bestD = d; best = tl; }
+      });
+      return best && bestD <= 3 ? best.time : '';
+    };
+    const sec = exSecLabel(section);
+    const secVals = [];
+    const reS = /(?:section|sec\.?|group|\u0633\u0643\u0634\u0646|\u0634\u0639\u0628\u0629)\s*[:#\-]?\s*([0-9a-z\u0600-\u06FF]+)/gi;
+    let sm;
+    while ((sm = reS.exec(flat))) secVals.push(String(sm[1]).toLowerCase());
+    const all = [];
+    marks.forEach((mk, i) => {
+      const date = exMakeDate(mk.d, mk.mo, mk.y, mk.wd);
+      if (!date) return;
+      const li = dateLines[i];
+      const prevLi = i > 0 ? dateLines[i - 1] : -1;
+      const nextLi = i + 1 < marks.length ? dateLines[i + 1] : lines.length;
+      const ls = lineStarts[li];
+      const ownLeft = lines[li].slice(0, Math.max(0, mk.at - ls)).replace(wdRe, ' ');
+      const ownRight = lines[li].slice(Math.max(0, mk.end - ls));
+      const parts = [];
+      if (li > 0 && li - 1 > prevLi) parts.push(lines[li - 1]);
+      parts.push(ownLeft + ' ' + ownRight);
+      for (let j = li + 1; j < nextLi; j++) {
+        if (numOnly.test(lines[j]) && tRe.test(lines[j])) break;   // the next row's time starts a new row
+        parts.push(lines[j]);
+      }
+      const seenPart = {};
+      const kept = [];
+      parts.forEach((raw2) => {
+        const t = exCutNoise(raw2).replace(wdRe, ' ').replace(/\s+/g, ' ')
+          .replace(/^[\s,;:|\u00b7\-]+|[\s,;:|\u00b7\-]+$/g, '')
+          .replace(/\s+(the|of|and|in|on|at|for|to|with|a|an)$/i, '');
+        if (!t) return;
+        if (numOnly.test(t)) return;
+        if (t.length < 3) return;
+        if (/^(the|of|in|and|on|at|for|to|dept|total)$/i.test(t)) return;
+        if (seenPart[t.toLowerCase()]) return;
+        seenPart[t.toLowerCase()] = 1;
+        kept.push(t);
+      });
+      let subject = exWords(kept.join(' ')
+        .replace(/(\d{1,2})\s*[.:]?\s*[-\u2013\u2014]{1,3}\s*\d{1,2}\s*[.:]?\s*\d{0,2}/g, ' ')
+        .replace(/[|_~^*=<>\\\/]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/^[\s,;:|\u00b7\-]+|[\s,;:|\u00b7\-]+$/g, '')
+        .replace(/\s+(the|of|and|in|on|at|for|to|with|a|an)$/i, ''));
+      if (!subject) return;
+      const ownLine = lines[li];
+      const ownTime = ownLine.slice(Math.max(0, mk.end - ls)).match(tRe);
+      let time = ownTime ? exMakeTime(ownTime[1], ownTime[2]) : timeFor(li);
+      if (!time) {
+        // a photo merges the time into the subject line: "9.-9.30"
+        const lm = parts.join(' ').match(/(\d{1,2})\s*[.:]?\s*(?:-{1,3}|\u2013|\u2014)\s*(\d{1,2})\s*[.:]\s*(\d{2})/);
+        if (lm && +lm[1] <= 12 && +lm[2] <= 12) time = exMakeTime(lm[1], '');
+      }
+      const low = subject.toLowerCase();
+      const nature = /(\u0634\u0641\u0648\u064a|\boral exam\b)/.test(low) ? 'oral'
+        : /(\u0639\u0645\u0644\u064a|practical|\bclinic)/.test(low) ? 'practical' : 'theory';
+      all.push({ subject: subject, date: date, time: time, nature: nature, covered: 0, block: flat.slice(mk.at, i + 1 < marks.length ? marks[i + 1].at : flat.length).toLowerCase() });
+    });
+    // section: only narrow the list when the file really does carry section columns
+    let rows = all, note = '';
+    if (sec && secVals.length) {
+      const mine = secVals.indexOf(sec.toLowerCase()) >= 0;
+      if (mine) {
+        const only = all.filter((r) => r.block.indexOf(sec.toLowerCase()) >= 0);
+        if (only.length) rows = only;
+        else note = L().exNoteSec(sec);
+      } else {
+        note = L().exNoteSec(sec);
+      }
+    } else if (sec) {
+      note = L().exNoteAll;
+    }
+    const seen = {};
+    const out = [];
+    rows.forEach((r) => {
+      const k = r.date + '|' + r.subject.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push({ subject: r.subject, date: r.date, time: r.time, nature: r.nature, covered: 0, match: '', key: 'k' + out.length });
+    });
+    return { rows: out, note: note, warn: all.length && !out.length ? [L().exNoRows] : [] };
+  }
+
+  // ---- the review table ----
+  function exScanRowHtml(r, i) {
+    const hit = BatchSync.matchSubject(state.subjects, r.subject);
+    const nat = [['theory', L().natureWord.theory], ['practical', L().natureWord.practical], ['oral', L().natureWord.oral]]
+      .map((p) => `<option value="${p[0]}"${(r.nature || 'theory') === p[0] ? ' selected' : ''}>${esc(p[1])}</option>`).join('');
+    return `<div class="airow" style="display:block">
+      <div class="row" style="gap:8px;align-items:center">
+        <input type="checkbox" id="exr${i}on" ${r.on === false ? '' : 'checked'} style="width:auto;margin:0">
+        <input id="exr${i}subject" value="${esc(r.subject)}" dir="auto" style="flex:1;min-width:0">
+      </div>
+      <div class="row" style="gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap">
+        <input id="exr${i}date" type="date" value="${esc(r.date)}" style="max-width:152px">
+        <input id="exr${i}time" type="time" value="${esc(r.time)}" style="max-width:106px">
+        <select id="exr${i}nature" style="max-width:104px">${nat}</select>
+      </div>
+      <select id="exr${i}match" style="width:100%;margin-top:6px">
+        <option value="">${esc(L().exNewSubj(r.subject))}</option>
+        ${state.subjects.map((x) => `<option value="${esc(x.id)}"${hit && hit.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}
+      </select>
+    </div>`;
+  }
+  function exReviewHtml(st) {
+    let h = `<div class="muted" style="margin:12px 0 4px">${esc(L().exFound(st.rows.length))}</div>`;
+    if (st.note) h += `<div class="muted sml" style="margin-bottom:6px">${esc(st.note)}</div>`;
+    if ((st.warn || []).length) h += `<div class="aiwarn">${esc(st.warn[0])}</div>`;
+    st.rows.forEach((r, i) => { h += exScanRowHtml(r, i); });
+    h += `<div class="row" style="margin-top:10px"><button class="btn grow" data-act="exScanApply">${esc(L().exApply)}</button>
+      <button class="btn ghost" data-act="exScanReset">${esc(L().exCancel)}</button></div>`;
+    return h;
+  }
+  function exScanBoxHtml() {
+    const st = exScan;
+    let h = `<div class="card aibox"><div class="row"><b class="grow">${esc(L().exTitle)}</b></div>
+      <div class="muted sml" style="margin-top:4px">${esc(L().exSub)}</div>
+      <div class="row" style="margin-top:10px;gap:8px;align-items:center"><span class="muted grow">${esc(L().exSecLbl)}</span>
+        <input id="exScanSec" value="${esc(state.ttSection || st.sec || '')}" placeholder="${esc(L().exSecPh)}" style="max-width:92px" dir="auto"></div>`;
+    if (st.stage === 'idle' || st.stage === 'error') {
+      h += `<label class="btn" style="margin-top:10px">${esc(L().exPick)}<input type="file" accept="application/pdf,image/*" hidden data-act="exScanFile"></label>`;
+      if (st.stage === 'error') h += `<div class="aiwarn">${esc(st.err)}</div>`;
+      if (st.stage === 'error' && st.text) h += `<div class="muted sml" style="margin-top:6px">${esc(L().exDbg)}</div><pre class="muted sml" dir="auto" style="white-space:pre-wrap;margin:4px 0 0;max-height:120px;overflow:auto">${esc(String(st.text).slice(0, 300))}</pre>`;
+    }
+    if (st.stage === 'busy') h += `<div class="row" style="margin-top:10px;align-items:center"><span class="grow muted sml">${esc(st.busy)}</span></div>`;
+    if (st.stage === 'review') h += exReviewHtml(st);
+    return h + '</div>';
+  }
+  // pull whatever the student typed in the review table back into state before any redraw
+  function exScanRead() {
+    (exScan.rows || []).forEach((r, i) => {
+      const el = (suf) => $('exr' + i + suf);
+      const on = el('on');
+      if (on) r.on = !!on.checked;
+      const sj = el('subject');
+      if (sj) r.subject = String(sj.value || '').trim();
+      const dt = el('date');
+      if (dt && dt.value) r.date = dt.value;
+      const tm = el('time');
+      if (tm) r.time = tm.value || '';
+      const na = el('nature');
+      if (na) r.nature = na.value || 'theory';
+      const mt = el('match');
+      if (mt) r.match = mt.value || '';
+    });
+  }
+
   let examAddOpen = false, examAddSubj = ''; // v41.4: add an exam from the Exams tab
   let examEdit = ''; // v57.18: the exam id being edited in a subject panel
   function viewExams() {
@@ -9425,6 +9791,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       .sort((a, b) => a.ex.date.localeCompare(b.ex.date) || String(a.ex.time || '99').localeCompare(String(b.ex.time || '99')));
     const nx = Scheduler.nextExam(state, today);
     let h = '';
+    h += exScanBoxHtml(); // v57.23: read the schedule file itself, offline
     h += aiExBoxHtml(); // v57.18: the exam-schedule photo import
     // v41.4: one place to add an exam/quiz, even with no exams yet
     h += `<div style="margin:12px 0 10px"><button class="btn ghost" data-act="examAddToggle">＋ ${esc(L().examAddBtn)}</button></div>`;
@@ -11945,6 +12312,67 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       save(); render();
       if (n) toast(L().aiExDone(n));
       if (miss) alert(L().aiExUnmatched(miss));
+      return;
+    }
+    // v57.23: read the exam schedule file itself, on the device
+    if (a === 'exScanFile') {
+      const f = (t.files || [])[0];
+      t.value = '';
+      if (!f) return;
+      const secEl = $('exScanSec');
+      const sec = exSecLabel(secEl ? secEl.value : (state.ttSection || ''));
+      exScan = exScanBox();
+      exScan.name = f.name || '';
+      exScan.sec = sec;
+      exScan.stage = 'busy';
+      exScan.busy = L().exReading;
+      render();
+      (async () => {
+        let text = '';
+        try {
+          const isPdf = /pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
+          text = isPdf ? await exPdfText(await f.arrayBuffer()) : await exOcrFile(f);
+        } catch (e) { text = ''; }
+        if (!text || !String(text).trim()) {
+          exScan.stage = 'error';
+          exScan.err = L().exReadErr;
+          return render();
+        }
+        const r = exParse(text, exScan.sec);
+        exScan.text = String(text);
+        if (!r.rows.length) {
+          exScan.stage = 'error';
+          exScan.err = L().exNoRows;
+          return render();
+        }
+        exScan.rows = r.rows;
+        exScan.note = r.note || '';
+        exScan.warn = r.warn || [];
+        exScan.stage = 'review';
+        render();
+      })();
+      return;
+    }
+    if (a === 'exScanReset') { exScan = exScanBox(); return render(); }
+    if (a === 'exScanApply') {
+      exScanRead();
+      let n = 0;
+      (exScan.rows || []).forEach((r) => {
+        if (r.on === false || !r.subject || !r.date) return;
+        let sj = r.match ? subj(r.match) : BatchSync.matchSubject(state.subjects, r.subject);
+        if (!sj) {
+          sj = { id: uid(), name: r.subject, code: '', icon: '', exam: null, tasks: [] };
+          state.subjects.push(sj);
+        }
+        addSubjectExam(sj, { kind: 'exam', date: r.date, time: r.time || '', nature: r.nature || 'theory', covered: +r.covered || 0, src: 'pdf' });
+        n++;
+      });
+      const keepSec = exScan.sec;
+      exScan = exScanBox();
+      if (keepSec && keepSec !== state.ttSection) state.ttSection = keepSec;
+      save();
+      render();
+      if (n) toast(L().exDone(n));
       return;
     }
     if (a === 'delSubject') { if (!confirm(L().delConfirm)) return; attDeleteMany((m) => m.subjectId === s); (subj(s) ? subj(s).tasks : []).forEach((x) => boardDel56(x.id)); boardDel56(freeKey56(s)); boardDel56(freeNextKey56(s)); if (state.freeBoards) delete state.freeBoards[s]; state.subjects = state.subjects.filter((x) => x.id !== s); save(); return render(); }
