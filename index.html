@@ -4461,6 +4461,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     f['lb'] = (state && state.leaderboard) || {};
     const rem = (state && state.remind) || {};
     f['rem'] = { on: !!rem.on, time: rem.time || '' };
+    f['tt'] = String((state && state.ttSection) || '').trim(); // v57.21: timetable section, typed once and synced
     return f;
   }
 
@@ -4634,6 +4635,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       else if (k === 'pace') pace = val;
       else if (k === 'lb') lb = val;
       else if (k === 'rem') rem = val;
+      else if (k === 'tt') out.ttSection = val; // v57.21
     });
 
     out.sleep = sleep;
@@ -4978,9 +4980,35 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   /* ---------------- prompts ---------------- */
   var TT_SHAPE = 'اليوم | من | لـ | النوع | المادة';
   var EX_SHAPE = 'YYYY-MM-DD | المادة | الوقت';
-  function ttPrompt(subjects) {
+  // v57.21: his section, as a short label. "6", "سكشن 6" and "Section 6" all give "6".
+  function sectionLabel(raw) {
+    var s = normDigits(String(raw == null ? '' : raw)).replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    return s.replace(/^(?:سكشن|section|sec|sect)[\s.:#-]*/i, '').trim();
+  }
+  // v57.21: the AI was adding words around the rows. The strictness lives in the
+  // prompt only; the parsers above still take whatever comes back.
+  var STRICT_AR = [
+    '- ردّك يكون السطور بس: مفيش أي كلمة قبلها ولا بعدها. ممنوع ترحيب، وممنوع مقدمة زي "دي المعلومات"، وممنوع خاتمة ولا تعليق، وممنوع شرح ولا نقاط ولا جداول مارك داون.',
+    '- لو عندك أي حاجة تانية تقولها، ابعتها في رسالة لوحدها بعد السطور، ومتحطهاش جوه الرد.'
+  ];
+  var STRICT_EN = [
+    '- Reply with the rows only: nothing before them and nothing after them. No greeting, no preamble such as "here is the information", no closing line, no comment, no explanation, no bullet points, no markdown tables.',
+    '- If you have anything else to say, send it as a separate message after the rows, never inside the reply.'
+  ];
+  // The timetable photo holds several sections. Empty section = no line at all, so the
+  // prompt stays exactly as it was before.
+  function sectionRule(sec) {
+    if (!sec) return [];
+    return [
+      '- الجدول فيه أكتر من سكشن، وأنا في سكشن ' + sec + '. خد سطور سكشن ' + sec + ' بس، وأي سطر لباقي السكاشن سيبه ومتحوّلوش.',
+      '- The timetable has more than one section and mine is section ' + sec + '. Take only the rows for section ' + sec + '; leave every other section out.'
+    ];
+  }
+  function ttPrompt(subjects, section) {
     var names = (subjects || []).map(function (s) { return (s && (s.name || s)) || ''; }).filter(Boolean).slice(0, 30);
     var hint = names.length ? '\nموادي في الترم (استخدم نفس الاسم بالظبط لو ظهر في الصورة): ' + names.join('، ') + '\n' : '\n';
+    var sec = sectionLabel(section);
     return [
       'هبعتلك صورة جدول المحاضرات والسكاشن بتاعي.',
       'استنى الصورة الأول، ومتردش غير لما تشوفها.',
@@ -4988,16 +5016,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       'اقرا الجدول كله وحوّله لسطور بالشكل ده بالظبط، سطر واحد لكل محاضرة أو سكشن:',
       TT_SHAPE,
       '',
-      'قواعد لازم تلتزم بيها:',
+      'قواعد لازم تلتزم بيها:'
+    ].concat(sectionRule(sec), [
       '- اليوم: السبت أو الأحد أو الاثنين أو الثلاثاء أو الأربعاء أو الخميس أو الجمعة.',
       '- من / لـ: الوقت بنظام 24 ساعة بالشكل HH:MM (مثال: 08:00 و 14:30). لو الجدول مكتوب فيه ص/م حوّله.',
       '- النوع: "محاضرة" أو "سكشن" بس.',
       '- المادة: اسم المادة زي ما هو مكتوب في الصورة.',
       '- سيب بين كل خانة وخانة علامة | وبس، من غير أي كلام تاني.',
-      '- مفيش مقدمات ولا شرح ولا نقاط ولا جداول مارك داون. السطور بس.',
       '- لو حاجة في الصورة مش واضحة قول في آخر سطر: ملحوظة | وصف اللي مش واضح.',
       '- لو مفيش عندك صورة لسه، قولي "مستني الصورة".' + hint
-    ].join('\n');
+    ], ['', 'وأهم حاجة:'], STRICT_AR, STRICT_EN).join('\n');
   }
   function exPrompt(subjects) {
     var names = (subjects || []).map(function (s) { return (s && (s.name || s)) || ''; }).filter(Boolean).slice(0, 30);
@@ -5015,10 +5043,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       '- الوقت: بنظام 24 ساعة HH:MM. لو الجدول مش مكتوب فيه وقت سيب الخانة فاضية.',
       '- لو الامتحان عملي اكتب في آخر سطر: عملي. ولو شفوي اكتب: شفوي.',
       '- سيب بين كل خانة وخانة علامة | وبس، من غير أي كلام تاني.',
-      '- مفيش مقدمات ولا شرح ولا جداول مارك داون. السطور بس.',
       '- لو حاجة مش واضحة قول في آخر سطر: ملحوظة | وصف اللي مش واضح.',
-      '- لو مفيش عندك صورة لسه، قولي "مستني الصورة".' + hint
-    ].join('\n');
+      '- لو مفيش عندك صورة لسه، قولي "مستني الصورة".' + hint,
+      '',
+      'وأهم حاجة:'
+    ].concat(STRICT_AR, STRICT_EN).join('\n');
   }
 
   /* ---------------- merge into the app's block list ---------------- */
@@ -5034,6 +5063,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   return {
     normDigits: normDigits, dayIndex: dayIndex, parseTime: parseTime, parseDate: parseDate,
     parseTT: parseTT, parseEX: parseEX, ttPrompt: ttPrompt, exPrompt: exPrompt,
+    sectionLabel: sectionLabel,
     mergeDayBlocks: mergeDayBlocks, TT_SHAPE: TT_SHAPE, EX_SHAPE: EX_SHAPE
   };
 });
@@ -5489,6 +5519,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       aiTtTitle: '📸 ضيف جدولك من صورة',
       aiTtSub: 'صوّر جدول الكلية أو اختار صورة منه. التطبيق يجهّزلك برومبت جاهز، ترفع الصورة في أي AI (ChatGPT أو Gemini) مع البرومبت، وتلزق رده هنا فينزل الجدول في أيامك لوحده.',
       aiTtPick: 'اختار صورة الجدول',
+      aiTtSecLbl: 'سكشنك في الجدول',
+      aiTtSecPh: 'مثال: 6',
+      aiTtSecHint: 'لو الجدول فيه أكتر من سكشن اكتب رقم سكشنك، والبرومبت هيطلب سطوره بس. اختياري.',
       aiTtChange: 'غيّر',
       aiTtPromptLbl: 'البرومبت جاهز — انسخه وابعته للـ AI مع الصورة',
       aiTtCopy: 'انسخ البرومبت',
@@ -6132,6 +6165,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       aiTtTitle: '📸 Add your timetable from a photo',
       aiTtSub: 'Photograph your college timetable or pick a picture of it. The app writes the prompt for you: upload the photo in any AI (ChatGPT or Gemini) with that prompt, then paste its reply here and the timetable lands in your days.',
       aiTtPick: 'Pick the timetable photo',
+      aiTtSecLbl: 'Your section in the timetable',
+      aiTtSecPh: 'e.g. 6',
+      aiTtSecHint: 'If the timetable covers more than one section, type your section number and the prompt will ask for its rows only. Optional.',
       aiTtChange: 'Change',
       aiTtPromptLbl: 'Your prompt is ready - copy it and send it to the AI with the photo',
       aiTtCopy: 'Copy the prompt',
@@ -6383,6 +6419,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     remind: { on: false, time: '20:00', last: '' }, // v19: in-app study reminder
     streak: { best: 0, fills: [], month: '', used: 0 }, // v19: flame streak with 3 monthly restores
     batchSync: { lastSync: 0, total: 0, added: 0, updated: 0, removed: 0, unmatched: 0, error: '' }, // lectures-N.csv read status
+    ttSection: '',   // v57.21: the student's section in the college timetable; the AI prompt asks for its rows only
   });
 
   function migrate(old) {
@@ -6449,6 +6486,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const skinName = (id) => SKINS41[id][state.lang === 'en' ? 'en' : 'ar'];
 
   function normalizeState() {
+    if (typeof state.ttSection !== 'string') state.ttSection = ''; // v57.21: timetable section (typed once)
     if (!state.profile) state.profile = { name: '', year: null, onboarded: false };
     if (state.profile.onboarded && !state.profile.uni) state.profile.uni = 'cu'; // v41: existing students are Cairo University
     if (!state.busy || typeof state.busy !== 'object') state.busy = {};
@@ -9570,6 +9608,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const st = aiTT;
     let h = `<div class="card aibox"><div class="row"><b class="grow">${esc(L().aiTtTitle)}</b>${st.stage !== 'idle' ? `<button class="btn ghost sm" data-act="aiTtReset">${esc(L().aiTtChange)}</button>` : ''}</div>
       <div class="muted sml" style="margin-top:4px">${esc(L().aiTtSub)}</div>`;
+    // v57.21: his section. Typed once, kept in state, and the prompt asks for its rows only.
+    h += `<div class="row" style="margin-top:10px;gap:8px;align-items:center"><span class="muted grow">${esc(L().aiTtSecLbl)}</span>
+      <input id="aiTtSec" data-act="aiTtSec" value="${esc(state.ttSection || '')}" placeholder="${esc(L().aiTtSecPh)}" style="max-width:92px" dir="auto"></div>
+      <div class="muted sml" style="margin-top:4px">${esc(L().aiTtSecHint)}</div>`;
     if (st.stage === 'idle') {
       h += `<label class="btn" style="margin-top:10px">${esc(L().aiTtPick)}<input type="file" accept="image/*" hidden data-act="aiTtFile"></label>`;
       return h + '</div>';
@@ -11239,6 +11281,13 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   document.addEventListener('input', (e) => {
     const t = e.target;
     if (t.dataset && t.dataset.est) { const el = $('est-' + t.dataset.est); if (el) el.textContent = estChipText(t.dataset.est); }
+    // v57.21: the section is saved as he types and the ready prompt follows it (no re-render, so the caret stays)
+    if (t.dataset && t.dataset.act === 'aiTtSec') {
+      state.ttSection = t.value || '';
+      save();
+      const pv = $('aiTtPrompt');
+      if (pv && aiTT.stage !== 'idle') pv.value = AIImport.ttPrompt(state.subjects, state.ttSection);
+    }
   });
 
   document.addEventListener('change', (e) => {
@@ -11259,7 +11308,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       st.img = URL.createObjectURL(f);
       st.file = f.name || '';
       st.stage = 'ready';
-      st.prompt = isTt ? AIImport.ttPrompt(state.subjects) : AIImport.exPrompt(state.subjects);
+      st.prompt = isTt ? AIImport.ttPrompt(state.subjects, state.ttSection) : AIImport.exPrompt(state.subjects);
       if (isTt) aiTT = st; else aiEX = st;
       return render();
     }
