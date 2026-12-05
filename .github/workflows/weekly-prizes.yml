@@ -1,0 +1,51 @@
+name: Weekly prizes
+
+on:
+  schedule:
+    - cron: '20 22 * * 5'
+  workflow_dispatch:
+    inputs:
+      week:
+        description: 'Week key, the Saturday that starts the week (e.g. 2026-11-28)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Dry run: print only, write nothing'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-prizes
+  cancel-in-progress: false
+
+jobs:
+  prizes:
+    if: github.repository == 'adsadek9-star/app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install firebase-admin
+        run: |
+          set -euo pipefail
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund --no-save firebase-admin@12
+      - name: Write this week's prizes
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          WEEK: ${{ inputs.week }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          cp weekly-prizes-script.txt weekly-prizes.cjs
+          args=()
+          if [ -n "${WEEK}" ]; then args+=(--week "${WEEK}"); fi
+          if [ "${DRY_RUN}" = "true" ]; then args+=(--dry-run); fi
+          node weekly-prizes.cjs "${args[@]}"
