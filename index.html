@@ -1,3 +1,6 @@
+<!-- v57.22: speed pass - a day chip on My Day redraws only the day panel (not the header, the tab bar
+     or the overlays), #overlays and the day's data work only run when something really changed, and
+     rapid taps collapse into one repaint per frame. No data, storage, sync, parser, prompt or style change. -->
 <!-- v57.18: AI timetable + exam-schedule import from a photo (prompt handoff, no API key), several exams per subject, exam sync merge. Built on v57.17b. -->
 <!-- v40: Games tab (Sudoku + play-time budget), Stars wallet, Stars Store (15 characters), additive stars/{uid} sync (rules v38.3), play-time sync via additive play/{uid} (rules v40), star chip on My Day + Friends. Built on v38.8; v38.8 stays the rollback. -->
 <!-- (c) 2026 Ahmed Sadek - Senny. All rights reserved. No copying, republishing or resale, in whole or in part, under any name. -->
@@ -9203,7 +9206,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return `<div class="sess examrow"><div class="grow">📝 <b>${esc(s.name)}</b> - ${esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature))}</div></div>`;
   }
 
-  function viewDay() {
+  // v57.22: My Day is built in two parts. The head (greeting, prize, wrapped, boards) does not
+  // depend on the picked day; the day panel does, and it is the only part a chip tap redraws.
+  function viewDayHead() {
     const today = todayStr();
     const now = new Date();
     const name = (state.profile.name || '').trim().split(/\s+/)[0];
@@ -9229,6 +9234,17 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (curMissing().length) h += `<div class="card"><button class="btn" data-act="loadCur" style="width:100%">${esc(L().loadCurBtn)}</button></div>`;
       return h;
     }
+    h += viewDayStrip(); // v57.22: the week chips; a tap only flips their "on" class
+    h += viewDayStatic(); // v57.22: warnings and yesterday's leftovers
+    return h;
+  }
+
+  // v57.22: My Day in four pieces. Only the week chips and the day panel depend on the picked
+  // day, so a chip tap flips the chips' "on" class and rebuilds the panel; the head, the
+  // warnings and the lists at the bottom are left exactly as they are.
+  function viewDayStrip() {
+    const today = todayStr();
+    let h = '';
     // v19: week strip (Saturday-start week), tap a day to see its plan
     const viewDate = (dayViewDate && dayViewDate !== today && dayViewDate >= Scheduler.addDays(today, -1)) ? dayViewDate : null;
     const schedDate = viewDate || today;
@@ -9242,12 +9258,27 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       return `<button class="wkcell${d === today ? ' now' : ''}${sel ? ' sel' : ''}" data-act="pickDay" data-d="${d}"><span class="wkname">${esc(L().daysShort[Scheduler.weekday(d)])}</span><b class="wknum">${+d.slice(8)}</b>${perDayD[d] ? '<i class="wkdot"></i>' : '<i class="wkdot off"></i>'}</button>`;
     }).join('') + '</div>';
 
+    return h;
+  }
+
+  // warnings and yesterday's leftovers: the same on every day
+  function viewDayStatic() {
+    const today = todayStr();
+    let h = '';
     h += warnCards(today);
     h += overdueHtml();
+    return h;
+  }
+
+  function viewDayPanel() {
+    const today = todayStr();
+    const viewDate = (dayViewDate && dayViewDate !== today && dayViewDate >= Scheduler.addDays(today, -1)) ? dayViewDate : null;
+    const schedDate = viewDate || today;
+    let h = '';
     // v20: the day's suggested plan (today only, not while previewing another day)
     if (!viewDate) h += reviewCard(today); // v20: lectures finished a while ago
 
-    const r = Scheduler.generate(state, today, { nowMin: now.getHours() * 60 + now.getMinutes() });
+    // v57.22: the auto-plan result was computed here on every render and never read
     const stats = Scheduler.focusStats(state.focusLog, today);
     const plannedMin = planBlocks(today).reduce((a, b) => a + pDur(b), 0); // v24: the student's own plan counts
     const doneTasksMin = Math.round(state.subjects.reduce((a, s) => a + s.tasks.reduce((a2, t) =>
@@ -9275,6 +9306,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     h += `<div class="card">${timelineHtml(schedDate, { readonly: schedDate < today, emptyText: viewDate ? L().emptyDay : L().emptyToday })}</div>`;
     if (!viewDate) h += `<div class="row" style="margin:-4px 0 12px"><button class="btn ghost sm grow" data-act="shareSchedImg">📤 ${esc(L().shareSchedImg)}</button><button class="btn ghost sm grow" data-act="shareSchedLink">🔗 ${esc(L().shareSchedLink)}</button></div>`;
 
+    return h;
+  }
+
+  // the lists under the timeline: the same on every day
+  function viewDayTail() {
+    const today = todayStr();
+    const stats = Scheduler.focusStats(state.focusLog, today);
+    let h = '';
     // v14: tasks finished today stay visible with a check and can be un-done
     const doneToday = [];
     state.subjects.forEach((s) => s.tasks.forEach((t) => { if (t.done && t.doneAt === today) doneToday.push({ s, t }); }));
@@ -9329,9 +9368,28 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return h;
   }
 
-  function viewSchedule() {
+  // the chips' "on" class, without rebuilding the strip
+  function syncDayChips() {
     const today = todayStr();
+    const viewDate = (dayViewDate && dayViewDate !== today && dayViewDate >= Scheduler.addDays(today, -1)) ? dayViewDate : null;
+    const schedDate = viewDate || today;
+    const cells = document.querySelectorAll('#view .wkcell[data-act="pickDay"]');
+    for (let k = 0; k < cells.length; k++) cells[k].classList.toggle('sel', cells[k].dataset.d === schedDate);
+  }
+
+  function viewDay() {
+    const head = viewDayHead();
+    if (!state.subjects.length) return head;
+    return head + '<div id="dayPanel">' + viewDayPanel() + '</div>' + '<div id="dayTail">' + viewDayTail() + '</div>';
+  }
+
+  function viewSchedule() {
     if (!state.subjects.length) return `<div class="card empty"><div class="big">🦷</div><p>${esc(L().noPlan)}</p></div>`;
+    return '<div id="schedPanel">' + schedPanelHtml() + '</div>'; // v57.22
+  }
+  // v57.22: the Schedule body on its own, so picking a day or a week redraws only this
+  function schedPanelHtml() {
+    const today = todayStr();
     // v24: the whole week at a glance, one day open underneath, then an overview
     let sel = schedDate || today;
     // v25: the window starts at yesterday (one past day) and rolls forward with each week
@@ -11157,7 +11215,13 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     o.innerHTML = `<div class="pvhit" data-act="pvClose"></div><div class="pvbar"><b>👁 ${esc(skinName(id))}</b><span class="grow">${esc(T.pvNote)}</span><button class="btn sm" data-act="pvClose">${esc(T.close)}</button></div>`;
   }
   function pvHide() { pvSkin = null; const o = document.getElementById('pv41'); if (o) o.remove(); applyChrome(); }
+  // v57.22: everything applyChrome writes is derived from these five values. When none of them
+  // changed there is nothing to write, and fitBrand's forced layout is not paid again.
+  let chromeKey = '';
   function applyChrome() {
+    const ck = [state.lang === 'en' ? 'en' : 'ar', state.theme, state.skin || '', pvSkin || '', fxMode()].join('|');
+    if (ck === chromeKey) return;
+    chromeKey = ck;
     const l = L();
     document.documentElement.lang = state.lang === 'en' ? 'en' : 'ar';
     document.documentElement.dir = l.dir;
@@ -11215,12 +11279,100 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (isOldTask(t)) return `<span class="donepair"><button class="btn${c}" data-act="done" data-c="1" data-s="${sid}" data-l="${lid}">${esc(L().doneWeek)}</button><button class="btn ghost${c}" data-act="done" data-c="0" data-s="${sid}" data-l="${lid}">${esc(L().doneBefore)}</button></span>`;
     return `<button class="btn${c}" data-act="done" data-c="1" data-s="${sid}" data-l="${lid}">${esc(L().doneNew)}</button>`;
   }
-  function render() {
+  /* ---------------- v57.22: painting ---------------- */
+  // One wrapper is repainted instead of the whole screen. Both wrappers are filled by the
+  // same view functions a full render uses, so the markup is identical; only the header,
+  // the tab bar and the overlays are left untouched.
+  let dayPaintQueued = false, schedPaintQueued = false;
+
+  function paintDayPanel() {
+    const el = $('dayPanel');
+    if (!el) return render();
+    viewHtmlCache = null;
+    el.innerHTML = viewDayPanel();
+  }
+  // a chip tap redraws the day panel; taps that land in the same frame cost one repaint
+  function repaintDay() {
+    if (tourStep != null) return render(); // the tour positions itself against a full render
+    if (dayPaintQueued) return;
+    dayPaintQueued = true;
+    requestAnimationFrame(() => {
+      dayPaintQueued = false;
+      if (tab !== 'day') return render();
+      syncDayChips();
+      paintDayPanel();
+      if (focusRun) updateFocusText();
+    });
+  }
+  function paintSchedPanel() {
+    const el = $('schedPanel');
+    if (!el) return render();
+    viewHtmlCache = null;
+    el.innerHTML = schedPanelHtml();
+  }
+  function repaintSched() {
+    if (tourStep != null) return render();
+    if (schedPaintQueued) return;
+    schedPaintQueued = true;
+    requestAnimationFrame(() => {
+      schedPaintQueued = false;
+      if (tab !== 'schedule') return render();
+      paintSchedPanel();
+    });
+  }
+
+  // #view and #overlays are rebuilt only when their markup really changed, so an open sheet,
+  // an input being typed in and the scroll position all survive an action that repaints
+  // nothing new. The view cache is dropped whenever a single wrapper is painted on its own,
+  // because from then on the DOM is no longer the markup the last full render produced.
+  let viewHtmlCache = null;
+  function paintView(html) {
+    const el = $('view');
+    if (!el) return;
+    if (html === viewHtmlCache && tourStep == null) return;
+    el.innerHTML = html;
+    viewHtmlCache = html;
+  }
+
+  // #overlays is rebuilt only when its markup really changed, so an open sheet keeps its
+  // DOM, its scroll and its focus across a repaint.
+  let overlayHtmlCache = null;
+  function paintOverlays(html) {
+    const el = $('overlays');
+    if (!el || html === overlayHtmlCache) return;
+    el.innerHTML = html;
+    overlayHtmlCache = html;
+  }
+
+  // stampTasks() and rolloverPlans() walk the data and can write to it. They only need to run
+  // when the day flipped or the data they look at changed; this signature says which.
+  let stateWorkSig = '';
+  function stateWorkSignature() {
+    const subs = state.subjects || [];
+    let tasks = 0, done = 0;
+    for (let i = 0; i < subs.length; i++) {
+      const ts = subs[i].tasks || [];
+      tasks += ts.length;
+      for (let k = 0; k < ts.length; k++) if (ts[k] && ts[k].done) done++;
+    }
+    const keys = Object.keys(state.plans || {});
+    let blocks = 0, ks = '';
+    for (let i = 0; i < keys.length; i++) { const n = (state.plans[keys[i]] || []).length; blocks += n; ks += keys[i] + ':' + n + ','; }
+    return todayStr() + '|' + subs.length + '|' + tasks + '|' + done + '|' + blocks + '|' + ks;
+  }
+  function runStateWork() {
+    const sig = stateWorkSignature();
+    if (sig === stateWorkSig) return;
+    stateWorkSig = sig;
     stampTasks();
+    if (!sharedData && state.subjects.length) rolloverPlans(); // v26
+  }
+
+  function render() {
+    runStateWork(); // v57.22: stampTasks + rolloverPlans, only when the data they look at changed
     if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped)) tourStep = 0; // v21 first-run tour
     if (tourStep != null) { tab = TOUR_TABS[tourStep] === 'profile' ? tab : TOUR_TABS[tourStep]; if (TOUR_TABS[tourStep] === 'profile' && tab !== 'profile') { prevTab = tab; tab = 'profile'; } }
     if (focusRun && !taskOf(focusRun.subjectId, focusRun.taskId)) { focusRun = null; persistFocus(); }
-    if (!sharedData && state.subjects.length) rolloverPlans(); // v26
     applyChrome();
     const nowD = new Date();
     const hd = state.lang === 'en'
@@ -11236,8 +11388,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const prevScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
     const prevScrKey = prevScr ? (prevScr.classList.contains('wlpage') ? 'wlpage' : ((prevScr.querySelector('b') || {}).textContent || '')) : null;
     const prevScrTop = prevScr ? prevScr.scrollTop : 0;
-    $('view').innerHTML = sharedData ? sharedView() : { day: viewDay, schedule: viewSchedule, exams: viewExams, subjects: viewSubjects, profile: viewProfile, friends: viewFriends, games: viewGames }[tab]() + footerHtml();
-    $('overlays').innerHTML = sharedData ? '' : overlays();
+    paintView(sharedData ? sharedView() : { day: viewDay, schedule: viewSchedule, exams: viewExams, subjects: viewSubjects, profile: viewProfile, friends: viewFriends, games: viewGames }[tab]() + footerHtml()); // v57.22
+    paintOverlays(sharedData ? '' : overlays()); // v57.22: only when the overlay really changed
     if (tourStep != null) { tourPosTries = 0; requestAnimationFrame(positionTour); }
     const newScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
     if (newScr && prevScrKey !== null) {
@@ -11823,14 +11975,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'favSet') { const sjF = subj(s); if (!sjF) return; const vF = Math.min(5, Math.max(1, Math.round(+t.dataset.v || 0))); if (sjF.fav === vF) delete sjF.fav; else sjF.fav = vF; save(); return render(); }
     if (a === 'pickKind') { taskKind[s] = t.dataset.k; return render(); }
-    if (a === 'pickDay') { dayViewDate = (t.dataset.d === todayStr()) ? null : t.dataset.d; return render(); }
+    if (a === 'pickDay') { dayViewDate = (t.dataset.d === todayStr()) ? null : t.dataset.d; return repaintDay(); } // v57.22: the panel only
     /* v24: the student's own plan */
-    if (a === 'schedDay') { schedDate = t.dataset.d; return render(); }
+    if (a === 'schedDay') { schedDate = t.dataset.d; return repaintSched(); } // v57.22
     if (a === 'weekPrev' || a === 'weekNext') {
       schedOff = Math.max(0, schedOff + (a === 'weekPrev' ? -1 : 1));
       const ws = Scheduler.addDays(todayStr(), -1 + 7 * schedOff);
       schedDate = schedOff === 0 ? todayStr() : ws;
-      return render();
+      return repaintSched(); // v57.22
     }
     if (a === 'planSlot') { planSheet = { date: t.dataset.d, mode: 'add', s: +t.dataset.s, e: +t.dataset.e, subId: '', i: -1 }; return render(); }
     if (a === 'planEdit') {
