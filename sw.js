@@ -20,7 +20,7 @@
    - Everything else on our origin: network-first, cache fallback.
 
    To release: change VERSION below. Nothing else needs touching. */
-const VERSION = 'dsp-v57-23';
+const VERSION = 'dsp-v57-25';
 const LIB_CACHE = 'senny-lib-v1';
 
 // index.html is not precached here on purpose: every navigation already stores it,
