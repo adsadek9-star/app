@@ -44,8 +44,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          cp weekly-prizes-script.txt weekly-prizes.cjs
           args=()
           if [ -n "${WEEK}" ]; then args+=(--week "${WEEK}"); fi
           if [ "${DRY_RUN}" = "true" ]; then args+=(--dry-run); fi
-          node weekly-prizes.cjs "${args[@]}"
+          node scripts/weekly-prizes.cjs "${args[@]}"
