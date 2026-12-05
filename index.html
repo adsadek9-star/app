@@ -1304,6 +1304,9 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 .pz57h{display:flex;gap:10px;align-items:center;margin-bottom:10px}.pz57e{font-size:30px;animation:pz57p 1.4s ease-in-out infinite}
 .pz57b{width:100%;font-weight:800;font-size:16px;padding:12px}.pz57done{border-color:var(--primary);background:var(--teal-bg)}
 @keyframes pz57p{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(-8deg)}}
+/* v57.28: the weekly prize now lands by itself, so a paid week shows a short note that fades on its own */
+.pz57note{overflow:hidden;max-height:220px;animation:fadeUp .3s ease both,pz57noteOut .6s ease 8s forwards}
+@keyframes pz57noteOut{to{opacity:0;max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0}}
 /* v57.18: photo -> prompt -> paste back, for the timetable and the exam schedule */
 .aibox{border:1.5px solid #34d39955;background:linear-gradient(135deg,#34d39914,rgba(255,255,255,.02))}
 .aibox textarea{background:rgba(0,0,0,.25);color:inherit;border:1px solid #ffffff22;border-radius:10px;padding:8px;font-family:inherit;font-size:12px;line-height:1.5;resize:vertical;width:100%}
@@ -15054,7 +15057,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         roll(); await flush();
         const snap = await fbDb.collection('stars').doc(session.uid).get();
         return !!snap.exists;
-      } catch (e) { pzDbgSet('wallet-read', e); return false; }
+      } catch (e) { return false; }
     }
     // The credit is the guard: bonus and claims["w"+key] go to the cloud in ONE write, built from the CLOUD doc,
     // and the prize_claims record goes in the SAME batch (all or nothing). The day fields roll to the server
@@ -15081,7 +15084,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         await batch.commit();
         S.bonus = Math.max(S.bonus, +c.bonus || 0) + amt; S.claims[ck] = true; persist();
         return true;
-      } catch (e) { pzDbgSet('batch', e); return false; }
+      } catch (e) { return false; }
     }
     // has this week been paid? true if the CLOUD stars doc carries the key OR a claim record exists. null = could not read.
     async function cloudClaimed(key) {
@@ -15106,52 +15109,20 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
      credit (bonus + that key) and the prize_claims/{uid}_{week} record in ONE atomic batch. A refused batch
      changes nothing and the card returns on the next open. Any read failure = no card and no error.
      In 'board' mode scores come from the device, so it stops a double claim, not a faked score or rank. */
-  /* ---- v57.26: debug=1 diagnostics. Nothing here shows or runs without ?debug=1 in the URL. ---- */
-  const PZDBG = { on: /[?&]debug=1(?:&|$)/.test(location.search), last: null };
-  function pzDbgSet(where, e) { if (!PZDBG.on) return; PZDBG.last = { where: where, code: (e && (e.code || e.name)) || '', message: String((e && e.message) || e || '') }; }
-  function pzDbgTypes(o) {
-    try { return Object.keys(o || {}).map(function (k) { var v = o[k]; return k + ':' + (v === null ? 'null' : typeof v === 'number' ? (Number.isInteger(v) ? 'num' : 'num.frac') : typeof v); }).join(' '); } catch (e) { return ''; }
-  }
-  function pzDbgToast(m) {
-    if (!PZDBG.on) return;
-    try { toast(m); clearTimeout(toastTimer); toastTimer = setTimeout(function () { var el = $('toast'); if (el) el.className = ''; }, 25000); } catch (e) { /* ignore */ }
-  }
-  function pzDbgPrize(week, pd) { // the stored prize doc, as the batch is about to run
-    if (!PZDBG.on) return;
-    var head = 'DBG prize ' + week + '_' + (session ? session.uid : '') + ' ' + JSON.stringify(pd) + ' | ' + pzDbgTypes(pd);
-    pzDbgToast(head);
-    pzDbgTyped(week).then(function (t) { pzDbgToast(head + ' | ' + t); });
-  }
-  function pzDbgFail(e) { // true = debug mode handled it, so the generic toast stays away
-    if (!PZDBG.on) return false;
-    var d = PZDBG.last;
-    pzDbgToast('DBG fail: ' + ((e && e.message) || e) + (d ? ' | ' + d.where + ' ' + d.code + ': ' + d.message : ' | no inner error'));
-    return true;
-  }
-  // the JS SDK hands back 250 and 250.0 as the same JS number, so ask the REST API which type is stored
-  async function pzDbgTyped(week) {
-    try {
-      var u = window.firebase && window.firebase.auth && window.firebase.auth().currentUser;
-      if (!u) return 'typed: no-auth';
-      var tok = await u.getIdToken();
-      var r = await fetch('https://firestore.googleapis.com/v1/projects/' + FIREBASE_CONFIG.projectId + '/databases/(default)/documents/prizes/' + encodeURIComponent(week + '_' + session.uid), { headers: { Authorization: 'Bearer ' + tok } });
-      var j = await r.json();
-      if (!r.ok) return 'typed: HTTP ' + r.status + ' ' + ((j && j.error && j.error.status) || '');
-      var f = (j && j.fields) || {};
-      var tv = function (k) { var o = f[k]; if (!o) return k + '=missing'; var t = Object.keys(o)[0]; return k + '=' + t + ':' + JSON.stringify(o[t]); };
-      return 'typed: ' + tv('amount') + ' ' + tv('rank');
-    } catch (e) { return 'typed: failed ' + ((e && e.message) || e); }
-  }
   const PZ57 = (function () {
     const MODE = 'frozen'; // 'frozen' | 'board' | 'off'   <- the only line to edit to switch the prize mode
     const KEY = 'sn.prize.v2';
     const T = {
       ar: { t1: (r) => r === 1 ? '🥇 مبروك! كنت الأول الأسبوع اللي فات' : r === 2 ? '🥈 مبروك! كنت التاني الأسبوع اللي فات' : r === 3 ? '🥉 مبروك! كنت التالت الأسبوع اللي فات' : r >= 4 ? '🏆 مبروك! كنت رقم ' + r + ' الأسبوع اللي فات' : '🏆 مبروك! كسبت جايزة الأسبوع اللي فات',
             sub: (a) => 'جايزتك ' + a + ' ⭐ وبتنزل في رصيدك أول ما تضغط', btn: (a) => 'استلم ' + a + ' ⭐', busy: 'ثانية...',
-            done: (a) => '✅ اتضافت ' + a + ' ⭐ لرصيدك', doneS: 'الجايزة اتسلمت ومش هتظهر تاني', retry: 'مقدرناش نسلّم الجايزة دلوقتي، جرّب تاني بعد شوية' },
+            done: (a) => '✅ اتضافت ' + a + ' ⭐ لرصيدك', doneS: 'الجايزة اتسلمت ومش هتظهر تاني', retry: 'مقدرناش نسلّم الجايزة دلوقتي، جرّب تاني بعد شوية',
+            note: (a) => '🎉 جالك ' + a + ' ⭐',
+            noteS: (r) => r === 1 ? 'كنت الأول في دفعتك الأسبوع اللي فات، واتضافت لرصيدك على طول' : r === 2 ? 'كنت التاني في دفعتك الأسبوع اللي فات، واتضافت لرصيدك على طول' : r === 3 ? 'كنت التالت في دفعتك الأسبوع اللي فات، واتضافت لرصيدك على طول' : r >= 4 ? 'كنت رقم ' + r + ' في دفعتك الأسبوع اللي فات، واتضافت لرصيدك على طول' : 'جايزة الأسبوع اللي فات، واتضافت لرصيدك على طول' },
       en: { t1: (r) => r === 1 ? '🥇 Congrats! You were 1st last week' : r === 2 ? '🥈 Congrats! You were 2nd last week' : r === 3 ? '🥉 Congrats! You were 3rd last week' : r >= 4 ? '🏆 Congrats! You were #' + r + ' last week' : '🏆 Congrats! You won last week\'s prize',
             sub: (a) => 'Your prize is ' + a + ' ⭐, added to your balance when you tap', btn: (a) => 'Claim ' + a + ' ⭐', busy: 'One moment...',
-            done: (a) => '✅ ' + a + ' ⭐ added to your balance', doneS: 'Prize collected, it will not show again', retry: 'Could not deliver the prize right now, try again in a bit' }
+            done: (a) => '✅ ' + a + ' ⭐ added to your balance', doneS: 'Prize collected, it will not show again', retry: 'Could not deliver the prize right now, try again in a bit',
+            note: (a) => '🎉 You got ' + a + ' ⭐',
+            noteS: (r) => (r === 1 ? 'You were 1st' : r === 2 ? 'You were 2nd' : r === 3 ? 'You were 3rd' : r >= 4 ? 'You were #' + r : 'You won the prize') + ' in your batch last week, and it is already in your balance' }
     };
     const tx = () => T[state.lang === 'en' ? 'en' : 'ar'];
     const amountFor = (rank) => rank === 1 ? 500 : rank === 2 ? 250 : rank === 3 ? 125 : (rank >= 4 && rank <= 10) ? 50 : 0;
@@ -15164,6 +15135,26 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } };
     const claimId = (week) => session.uid + '_' + week;
     const prizeRef = (week) => fbDb.collection('prizes').doc(week + '_' + session.uid);
+    /* v57.28: the weekly GitHub Action credits the wallet itself with admin rights, so the app no longer
+       has to write anything. A week the server already paid shows a short note instead of a claim card.
+       seenKey remembers which weeks were announced on this device, so a note never repeats. */
+    const seenKey = 'sn.pz57.seen.v1';
+    const loadSeen = () => { try { const o = JSON.parse(localStorage.getItem(seenKey) || 'null'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } };
+    const markSeen = (w) => { try { const o = loadSeen(); o[w] = 1; localStorage.setItem(seenKey, JSON.stringify(o)); } catch (e) { /* ignore */ } };
+    let notes = []; // weeks the server credited and this device has not announced yet
+    async function noteFor(week) {
+      try {
+        if (notes.length) return; // one note at a time, the newest week wins
+        if (loadSeen()[week]) return;
+        const ps = await prizeRef(week).get();
+        if (!ps.exists) { markSeen(week); return; }
+        const pd = ps.data() || {};
+        const c = { week: week, rank: okRank(pd.rank) ? pd.rank : 0, amt: pd.amount };
+        if (!cardOk(c)) { markSeen(week); return; }
+        markSeen(week);
+        notes.push(c);
+      } catch (e) { /* no note, no error */ }
+    }
     // the two most recent CLOSED weeks, newest first, never before FIRST_WEEK
     const weeksToCheck = () => { const wk = Scheduler.boardWeekKey(); return [Scheduler.addDays(wk, -7), Scheduler.addDays(wk, -14)].filter((w) => w >= FIRST_WEEK); };
     async function check() {
@@ -15177,10 +15168,10 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         checking = true;
         const cards = [];
         for (const week of weeksToCheck()) {
-          if (ST40.hasClaim(week)) continue;
+          if (ST40.hasClaim(week)) { await noteFor(week); continue; }
           const got = await ST40.cloudClaimed(week); // the stars doc is the guard
           if (got === null) { save({ uid: session.uid, failAt: Date.now() }); return; }
-          if (got) continue;
+          if (got) { await noteFor(week); continue; }
           if (MODE === 'frozen') {
             let ps; try { ps = await prizeRef(week).get(); } catch (e) { save({ uid: session.uid, failAt: Date.now() }); return; }
             if (!ps.exists) continue;
@@ -15198,7 +15189,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           }
         }
         save({ uid: session.uid, checked: cards.length ? wk : '', mode: MODE, cards: cards }); // v57.24: only remember the week when a card was actually found
-        if (cards.length) { const ae = document.activeElement; if (!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) render(); }
+        if (cards.length || notes.length) { const ae = document.activeElement; if (!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) render(); if (notes.length) setTimeout(() => { notes = []; }, 9000); }
       } catch (e) { /* no card, no error */ }
       finally { checking = false; }
     }
@@ -15207,6 +15198,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         if (MODE === 'off') return '';
         const t = tx(); let h = '';
         done.forEach((d) => { h += '<div class="card pz57 pz57done"><div class="grow"><b>' + esc(t.done(d.amt)) + '</b><div class="muted sml">' + esc(t.doneS) + '</div></div></div>'; });
+        notes.forEach((n) => { h += '<div class="card pz57 pz57note"><div class="pz57h"><span class="pz57e">🎉</span><div class="grow"><b>' + esc(t.note(n.amt)) + '</b><div class="muted sml">' + esc(t.noteS(n.rank)) + '</div></div></div></div>'; });
         if (!session || !session.uid || sharedData) return h;
         const st = load();
         if (st.uid !== session.uid || st.mode !== MODE || !Array.isArray(st.cards) || st.checked !== Scheduler.boardWeekKey()) return h;
@@ -15232,7 +15224,6 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         if (MODE === 'frozen') { // pay what the prize doc says right now, not what was cached
           const ps = await prizeRef(c.week).get();
           const pd = ps.exists ? (ps.data() || {}) : null;
-          pzDbgPrize(c.week, pd);
           if (!pd) { dropCard(); busy = ''; return render(); } // the prize doc is gone: nothing to pay
           if (!okAmt(pd.amount)) throw new Error('amount');
           amt = pd.amount; rank = okRank(pd.rank) ? pd.rank : 0;
@@ -15242,7 +15233,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         if (!(await ST40.creditPrize(c.week, amt, { rank: rank, uni: uniId(), year: yearNum() }))) throw new Error('credit');
         dropCard();
         done.push({ amt: amt });
-      } catch (e) { if (!pzDbgFail(e)) { try { toast(tx().retry); } catch (e2) { /* ignore */ } } }
+      } catch (e) { try { toast((e&&(e.code||e.message))||tx().retry); } catch (e2) { /* ignore */ } }
       busy = ''; render();
     }
     return { check, card, claim };
