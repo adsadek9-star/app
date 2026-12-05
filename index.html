@@ -4529,6 +4529,22 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // v57.18: exams are a list now, so a subject merge unions them by id instead of
   // letting the last device win: two phones each adding an exam keep both.
+  // v57.20: the same exam can sit under two ids (the sheet re-mints one on every sync).
+  // Rows sharing kind+date+time+nature are one exam. Keep a hand-set / AI one over a
+  // sheet row, else the oldest, else the lowest id, so every device picks the same copy.
+  function examKey(e) { return [e.kind === 'quiz' ? 'quiz' : 'exam', e.date, e.time || '', e.nature || 'theory'].join('|'); }
+  function dedupeExams(list) {
+    const best = {}, order = [];
+    (list || []).forEach((e) => {
+      if (!e || !e.date) return;
+      const k = examKey(e), cur = best[k];
+      if (!cur) { best[k] = e; order.push(k); return; }
+      const rank = (x) => [x.src === 'batch' ? 1 : 0, Number(x.at) || 0, String(x.id || '')];
+      const a = rank(e), b = rank(cur);
+      if (a[0] < b[0] || (a[0] === b[0] && (a[1] < b[1] || (a[1] === b[1] && a[2] < b[2])))) best[k] = e;
+    });
+    return order.map((k) => best[k]);
+  }
   function unionExams(a, b, gone) {
     const m = {}, g = gone || {};
     (a || []).concat(b || []).forEach((e) => {
@@ -4536,7 +4552,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       const cur = m[e.id];
       if (!cur || (Number(e.at) || 0) >= (Number(cur.at) || 0)) m[e.id] = e;
     });
-    return Object.keys(m).map((k) => m[k])
+    return dedupeExams(Object.keys(m).map((k) => m[k]))
       .filter((e) => !((Number(g[e.id]) || 0) > (Number(e.at) || 0)))
       .sort((p, q) => String(p.date).localeCompare(String(q.date)) || String(p.time || '99').localeCompare(String(q.time || '99')));
   }
@@ -4703,7 +4719,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return out;
   }
 
-  return { snapshot, stamp, merge, stable, taskSig, subjSig, mergeSubjects, fieldMap, mergeFields };
+  return { snapshot, stamp, merge, stable, taskSig, subjSig, mergeSubjects, fieldMap, mergeFields, unionExams, dedupeExams };
 });
 
 /* Senny AI timetable / exam import - pure parsing + prompt building.
@@ -4836,7 +4852,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   function splitCells(line) {
     var sep = line.indexOf('|') !== -1 ? /\s*\|\s*/ : (line.indexOf('\t') !== -1 ? /\t+/ : null);
     if (!sep) return [line.trim()];
-    return line.split(sep).map(function (c) { return c.replace(/^[\s:]+|[\s:]+$/g, '').trim(); });
+    var out = line.split(sep).map(function (c) { return c.replace(/^[\s:]+|[\s:]+$/g, '').trim(); });
+    if (sep.source.indexOf('|') !== -1) { // markdown outer pipes
+      while (out.length && out[0] === '') out.shift();
+      while (out.length && out[out.length - 1] === '') out.pop();
+    }
+    return out.length ? out : [''];
   }
   // A cell counts as the type / nature only when the whole cell is that word
   // ("Oral Histology" must never be read as the word "oral").
@@ -4869,6 +4890,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       var line = stripLine(raw);
       if (!line) return;
       var cells = splitCells(line);
+      while (cells.length > 1 && cells[0] === '') cells.shift();
       if (cells.length < 3) { if (/\S/.test(line) && cells.length > 1) skipped.push({ line: line, why: 'shape' }); else if (cells.length === 1 && dayIndex(line) == null) skipped.push({ line: line, why: 'shape' }); return; }
       var wd = dayIndex(cells[0]);
       if (wd == null) {
@@ -6637,15 +6659,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       }
       delete s.exam;
     }
-    s.exams = subjectExams({ exams: list });
+    s.exams = subjectExams({ exams: dedupeExamList(list) }); // v57.20: collapse same-exam copies; stored, idempotent
     return s;
   }
+  function dedupeExamList(list) { return (typeof SyncMerge !== 'undefined' && SyncMerge.dedupeExams) ? SyncMerge.dedupeExams(list) : list; }
   function addSubjectExam(s, ex) {
     if (!s || !ex || !ex.date) return null;
     const list = subjectExams(s);
     const dup = list.find((e) => e.date === ex.date && (e.time || '') === (ex.time || '') && (e.nature || 'theory') === (ex.nature || 'theory'));
     if (dup) return dup;
-    const item = { id: uid(), kind: ex.kind === 'quiz' ? 'quiz' : 'exam', date: ex.date, time: ex.time || '', nature: ex.nature || 'theory', covered: +ex.covered || 0, src: ex.src || '', at: Date.now() };
+    const item = { id: ex.src === 'batch' ? ['bx', ex.date, ex.time || '', ex.nature || 'theory'].join('-') : uid(), kind: ex.kind === 'quiz' ? 'quiz' : 'exam', date: ex.date, time: ex.time || '', nature: ex.nature || 'theory', covered: +ex.covered || 0, src: ex.src || '', at: Date.now() };
     list.push(item);
     s.exams = subjectExams({ exams: list });
     if (s.examsGone && s.examsGone[item.id]) delete s.examsGone[item.id];
