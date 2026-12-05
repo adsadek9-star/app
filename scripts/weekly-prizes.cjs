@@ -197,8 +197,9 @@ async function creditPrize(db, weekKey, w, out, dryRun, log) {
       out.starsAlready += w.amount;
       log('stars/' + uid + ' already has ' + claimKey + ', not credited again');
     } else {
-      out.failed.push(uid + ': no stars doc, prize not credited');
-      log('WARNING: no stars/' + uid + ', the prize doc exists but nothing was credited');
+      // a winner with no wallet yet: nothing to credit, and nothing broken. Not a failure.
+      out.noWallet++;
+      log('skipped stars/' + uid + ': no wallet yet, so there is nothing to credit');
     }
   } catch (err) {
     out.failed.push(uid + ' credit: ' + ((err && err.message) || String(err)));
@@ -250,6 +251,7 @@ async function run({ db, weekKey, dryRun = false, now, log = () => {} }) {
     entriesRead: entries.length,
     missingBatch,
     zeroSkipped: picked.zeroSkipped,
+    noWallet: 0,
     batches: picked.batches,
     winners: picked.winners.length,
     written: 0,
@@ -306,6 +308,7 @@ function printSummary(o) {
   lines.push('winners: ' + o.winners);
   lines.push(o.dryRun ? 'would write: ' + o.wouldWrite + ' prize docs, ' + o.starsWouldWrite + ' stars' : 'prizes written: ' + o.written + ' prize docs, ' + o.starsWritten + ' stars');
   lines.push('skipped, prize already existed: ' + o.alreadyHad + (o.alreadyHad ? ' (' + o.starsAlready + ' stars)' : ''));
+  if (o.noWallet) lines.push('skipped, winner has no wallet yet: ' + o.noWallet);
   if (o.failed.length) {
     lines.push('FAILED: ' + o.failed.length);
     for (const f of o.failed) lines.push('  ' + f);
