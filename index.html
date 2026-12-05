@@ -1,3 +1,18 @@
+<!-- v57.32: app numbers for the owner. One aggregate counter per Cairo day (counts/d-YYYY-MM-DD = {n})
+     goes up by one the first time an account opens the app that day, and one per Cairo week
+     (counts/w-YYYY-MM-DD = {n}) goes up for an account created inside that week. No uid, no email, no
+     name, no per-person document: the "already counted" marker stays on the device. Nobody can list
+     the collection and only the owner account can read a day (an owners/{uid} document made in the
+     console), which unlocks a two-number page in Profile. Built on v57.31. -->
+<!-- v57.31: a New Year fireworks show. Once the device clock is in January 2027, the first time someone
+     opens the app in those first two days a short canvas show plays over the screen with a greeting. It
+     never blocks a tap, stops itself after ~6.5s or on the first tap, honours prefers-reduced-motion, and
+     is remembered per device per year so it plays once. Built on v57.30. -->
+<!-- v57.30: the Christmas theme in the Store (1000 stars): the winter base with warm fairy lights, red and
+     gold, snow, and a countdown on My Day that ticks in seconds in the last ten days. Three characters:
+     Santa, the reindeer with the glowing nose, and the Christmas tree. Built on v57.29. -->
+<!-- v57.29: the Arabic calligraphy theme in the Store (1000 stars, Arabic only: it switches the app to Arabic
+     and hides the EN button until another theme is picked) and the calligrapher character. Built on v57.28. -->
 <!-- v57.22: speed pass - a day chip on My Day redraws only the day panel (not the header, the tab bar
      or the overlays), #overlays and the day's data work only run when something really changed, and
      rapid taps collapse into one repaint per frame. No data, storage, sync, parser, prompt or style change. -->
@@ -19,7 +34,7 @@
 <meta name="apple-mobile-web-app-title" content="Senny">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>:root {
   /* dark is the default theme */
   --bg: #0b1416;
@@ -2093,7 +2108,122 @@ html[data-th="rosegold"] #fab,html[data-th="rosegold"] nav button.on{background-
 html[data-th="rosegold"] #appTitle{background-image:linear-gradient(100deg,#fff1ea,#f4c7b8 25%,#e0a094 50%,#f4c7b8 75%,#fff1ea);background-repeat:repeat-x;background-size:250% 100%}
 html[data-th="rosegold"] .starchip{background:var(--teal-bg);color:var(--ink);border:1px solid var(--line);font-weight:800;opacity:1}
 </style>
+<style id="senny-themes-7">
+/* v57.29: the Arabic calligraphy theme (Store, 1000 stars, Arabic only). Deep ink ground, gold,
+   an inline SVG letterform pattern behind the app, and Amiri for headings only.
+   Every rule is scoped to html[data-th="callig"], so no other theme is touched. */
+html[data-th="callig"]{--bg:#0a0d12;--card:#12161e;--ink:#f4ecd8;--muted:#a99a78;--line:rgba(201,162,74,.22);--line-soft:rgba(201,162,74,.12);--soft:rgba(201,162,74,.05);--input-bg:rgba(10,13,18,.9);--ghost-bg:rgba(201,162,74,.09);--ghost-hover:rgba(201,162,74,.16);--nav-bg:rgba(9,12,17,.97);--bar-bg:rgba(201,162,74,.16);--teal-bg:rgba(201,162,74,.14);--teal-ink:#e3c176;--primary:#c9a24a;--primary-d:#8a6a22;--primary-2:#f0d79a;--shadow:0 1px 2px rgba(0,0,0,.55);}
+html[data-th="callig"]{background:#0a0d12}
+html[data-th="callig"] body{background:radial-gradient(900px 520px at 80% -8%, rgba(201,162,74,.15), transparent 62%), radial-gradient(720px 480px at 0% 18%, rgba(201,162,74,.07), transparent 60%), linear-gradient(180deg,#0d1118 0%,#0a0d12 55%,#07090d 100%)}
+html[data-th="callig"] header{background:linear-gradient(180deg, rgba(13,17,24,.98), rgba(10,13,18,.95));border-image:linear-gradient(90deg,transparent,rgba(201,162,74,.7),rgba(240,215,154,.5),transparent) 1}
+html[data-th="callig"] header #appTitle{font-family:"Amiri","Cairo",serif;font-weight:700;font-size:31px;background:linear-gradient(100deg,#fff8e6,#e3c176 45%,#b8903a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="callig"] header .tagline{color:#c9a24a;opacity:.85}
+html[data-th="callig"] #langBtn,html[data-th="callig"] #themeBtn,html[data-th="callig"] #profileBtn{background:rgba(201,162,74,.10);border:1px solid rgba(201,162,74,.28);color:#f4ecd8}
+html[data-th="callig"] #todayLbl{background:rgba(201,162,74,.10);border:1px solid rgba(201,162,74,.28);color:#f4ecd8}
+html[data-th="callig"] .sync{color:#e3c176}
+html[data-th="callig"] .card,html[data-th="callig"] .statcard,html[data-th="callig"] .subjcard{border:1px solid transparent;background:linear-gradient(180deg,#141922,#0e1219) padding-box,linear-gradient(140deg,rgba(201,162,74,.55),rgba(201,162,74,.12) 55%,rgba(240,215,154,.35)) border-box;box-shadow:0 10px 26px -18px rgba(0,0,0,.9),0 0 0 1px rgba(201,162,74,.05)}
+html[data-th="callig"] .card>b,html[data-th="callig"] h1,html[data-th="callig"] h2,html[data-th="callig"] h3,html[data-th="callig"] .brandhero .bhn{font-family:"Amiri","Cairo",serif;font-weight:700;letter-spacing:0}
+html[data-th="callig"] .statcard .sc-num{color:var(--ink)}
+html[data-th="callig"] .wkcell,html[data-th="callig"] .cell{background:var(--soft);border-color:var(--line)}
+html[data-th="callig"] .btn{background:linear-gradient(115deg,#8a6a22,#c9a24a 55%,#f0d79a 150%);color:#1a1206;box-shadow:0 10px 24px -14px rgba(201,162,74,.8),0 0 0 1px rgba(240,215,154,.35) inset}
+html[data-th="callig"] .btn.ghost{background:var(--ghost-bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+html[data-th="callig"] #fab{background:linear-gradient(135deg,#c9a24a,#8a6a22 60%,#f0d79a);color:#1a1206;box-shadow:0 16px 32px -12px rgba(201,162,74,.75),0 0 0 1px rgba(255,255,255,.18) inset}
+html[data-th="callig"] nav{border-color:var(--line)}
+html[data-th="callig"] nav button.on{background:linear-gradient(135deg,rgba(201,162,74,.92),rgba(138,106,34,.9) 60%,rgba(240,215,154,.85));color:#140d03;box-shadow:0 10px 24px -12px rgba(201,162,74,.7)}
+html[data-th="callig"] .bar{background:var(--bar-bg)}
+html[data-th="callig"] .bar i{background:linear-gradient(90deg,#e3c176,#c9a24a 55%,#f0d79a)}
+html[data-th="callig"] .focuscard{background:linear-gradient(135deg,#12161e,#171d27 60%,#0d1118) padding-box,linear-gradient(140deg,rgba(201,162,74,.55),rgba(240,215,154,.28)) border-box;color:var(--ink)}
+html[data-th="callig"] .focuscard .fc-sub{color:var(--muted)}
+html[data-th="callig"] .brandhero{background:linear-gradient(135deg,rgba(201,162,74,.14),rgba(201,162,74,.06));border-color:rgba(201,162,74,.3)}
+html[data-th="callig"] .w53promo{background:linear-gradient(180deg,#141922,#0e1219) padding-box,linear-gradient(140deg,rgba(201,162,74,.55),rgba(201,162,74,.12) 55%,rgba(240,215,154,.35)) border-box;border:1px solid transparent;color:var(--ink)}
+html[data-th="callig"] .w53promo b{background:linear-gradient(90deg,var(--teal-ink),var(--primary-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="callig"] .w53go{background:linear-gradient(115deg,#8a6a22,#c9a24a 55%,#f0d79a 150%);color:#1a1206}
+html[data-th="callig"] .starchip{background:var(--teal-bg);color:var(--ink);border:1px solid var(--line);font-weight:800;opacity:1}
+html[data-th="callig"] input,html[data-th="callig"] select,html[data-th="callig"] textarea{border-color:var(--line);background:var(--input-bg);color:var(--ink)}
+/* the letterform ground: an inline SVG pattern, only while this theme is on */
+#khatfx{display:none}
+html[data-th="callig"] #khatfx{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.10}
+#khatfx svg{display:block;width:100%;height:100%}
+</style>
+<style id="senny-themes-8">
+/* v57.30: Senny Christmas (dark locked). The winter base with warm fairy lights, red and gold, snow,
+   and a countdown on My Day. Every rule is scoped to html[data-th="xmas"], so no other theme is touched. */
+html[data-th="xmas"]{background:#07131f}
+html[data-th="xmas"] body{background:radial-gradient(900px 520px at 76% -8%, rgba(224,69,63,.20), transparent 62%), radial-gradient(760px 500px at 4% 6%, rgba(243,193,74,.12), transparent 60%), linear-gradient(180deg,#0a1b28 0%,#07131f 55%,#040c14 100%)}
+html[data-th="xmas"]{--bg:#07131f;--card:#0f2233;--ink:#f6fbfd;--muted:#93aec2;--line:rgba(243,193,74,.18);--line-soft:rgba(243,193,74,.10);--soft:rgba(243,193,74,.05);--input-bg:rgba(7,19,31,.88);--ghost-bg:rgba(243,193,74,.08);--ghost-hover:rgba(243,193,74,.15);--nav-bg:rgba(8,22,34,.97);--bar-bg:rgba(243,193,74,.14);--teal-bg:rgba(224,69,63,.16);--teal-ink:#ffd479;--primary:#e0453f;--primary-d:#9c1f1f;--primary-2:#f3c14a;--shadow:0 1px 2px rgba(0,0,0,.5);}
+html[data-th="xmas"] header{background:linear-gradient(180deg, rgba(10,27,40,.98), rgba(7,19,31,.95));border-image:linear-gradient(90deg, transparent, rgba(224,69,63,.65), rgba(243,193,74,.6), transparent) 1}
+html[data-th="xmas"] header #appTitle{background:linear-gradient(100deg,#ffffff,#ffd9d4 42%,#f3c14a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="xmas"] header .tagline{color:#d9a95a;opacity:1}
+html[data-th="xmas"] #langBtn,html[data-th="xmas"] #themeBtn,html[data-th="xmas"] #profileBtn{background:rgba(243,193,74,.10);border:1px solid rgba(243,193,74,.28);color:#f6fbfd}
+html[data-th="xmas"] #todayLbl{background:rgba(243,193,74,.10);border:1px solid rgba(243,193,74,.28);color:#f6fbfd}
+html[data-th="xmas"] .sync{color:#ffd479}
+html[data-th="xmas"] .card,html[data-th="xmas"] .statcard,html[data-th="xmas"] .subjcard{border:1px solid transparent;background:linear-gradient(180deg,#112537,#0b1b2a) padding-box,linear-gradient(140deg,rgba(224,69,63,.55),rgba(243,193,74,.35) 55%,rgba(243,193,74,.12)) border-box;box-shadow:0 10px 26px -18px rgba(0,0,0,.85)}
+html[data-th="xmas"] .statcard .sc-num{color:var(--ink)}
+html[data-th="xmas"] .wkcell,html[data-th="xmas"] .cell{background:var(--soft);border-color:var(--line)}
+html[data-th="xmas"] .btn{background:linear-gradient(115deg,#9c1f1f,#e0453f 46%,#f3c14a 140%);color:#fff;box-shadow:0 12px 28px -14px rgba(224,69,63,.8),0 0 0 1px rgba(243,193,74,.22) inset}
+html[data-th="xmas"] .btn.ghost{background:var(--ghost-bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+html[data-th="xmas"] #fab{background:linear-gradient(135deg,#e0453f,#9c1f1f 55%,#f3c14a);color:#fff;box-shadow:0 16px 32px -12px rgba(224,69,63,.8),0 0 0 1px rgba(255,255,255,.16) inset}
+html[data-th="xmas"] nav{border-color:var(--line)}
+html[data-th="xmas"] nav button.on{background:linear-gradient(135deg,rgba(224,69,63,.92),rgba(156,31,31,.9) 55%,rgba(243,193,74,.85));color:#fff;box-shadow:0 10px 24px -10px rgba(224,69,63,.8)}
+html[data-th="xmas"] .bar{background:var(--bar-bg)}
+html[data-th="xmas"] .bar i{background:linear-gradient(90deg,#f3c14a,#e0453f 60%,#ffd479)}
+html[data-th="xmas"] .focuscard{background:linear-gradient(135deg,#0d2133,#123049 60%,#081825) padding-box,linear-gradient(140deg,rgba(224,69,63,.55),rgba(243,193,74,.4)) border-box;color:var(--ink)}
+html[data-th="xmas"] .focuscard .fc-sub{color:var(--muted)}
+html[data-th="xmas"] .brandhero{background:linear-gradient(135deg,rgba(224,69,63,.16),rgba(243,193,74,.10));border-color:rgba(243,193,74,.3)}
+html[data-th="xmas"] .w53promo{background:linear-gradient(180deg,#112537,#0b1b2a) padding-box,linear-gradient(140deg,rgba(224,69,63,.55),rgba(243,193,74,.35) 55%,rgba(243,193,74,.12)) border-box;border:1px solid transparent;color:var(--ink)}
+html[data-th="xmas"] .w53promo b{background:linear-gradient(90deg,#ffd479,#e0453f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-th="xmas"] .w53go{background:linear-gradient(115deg,#9c1f1f,#e0453f 46%,#f3c14a 140%);color:#fff}
+html[data-th="xmas"] .starchip{background:var(--teal-bg);color:var(--ink);border:1px solid var(--line);font-weight:800;opacity:1}
+html[data-th="xmas"] input,html[data-th="xmas"] select,html[data-th="xmas"] textarea{border-color:var(--line);background:var(--input-bg);color:var(--ink)}
+/* the warm fairy-light garland along the bottom edge of the header */
+html[data-th="xmas"] header::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:20px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='30' viewBox='0 0 240 30'%3E%3Cpath d='M0 3Q30 26 60 3T120 3T180 3T240 3' fill='none' stroke='%23c98f2a' stroke-width='1.8' opacity='.85'/%3E%3Cg%3E%3Ccircle cx='30' cy='17' r='8' fill='%23ffb347' opacity='.22'/%3E%3Ccircle cx='30' cy='17' r='3.6' fill='%23ffe6b0'/%3E%3Ccircle cx='90' cy='17' r='8' fill='%23ffb347' opacity='.22'/%3E%3Ccircle cx='90' cy='17' r='3.6' fill='%23ffe6b0'/%3E%3Ccircle cx='150' cy='17' r='8' fill='%23ffb347' opacity='.22'/%3E%3Ccircle cx='150' cy='17' r='3.6' fill='%23ffe6b0'/%3E%3Ccircle cx='210' cy='17' r='8' fill='%23ffb347' opacity='.22'/%3E%3Ccircle cx='210' cy='17' r='3.6' fill='%23ffe6b0'/%3E%3C/g%3E%3C/svg%3E") repeat-x center bottom/240px 30px;opacity:.9;animation:xmGlow 3.8s ease-in-out infinite}
+@keyframes xmGlow{0%,100%{opacity:.78}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){html[data-th="xmas"] header::after{animation:none}}
+/* the snow, same two layers as the winter theme */
+html[data-th="xmas"] #skinfx{display:block}
+html[data-th="xmas"] #skinfx i{position:absolute;top:-4vh;width:7px;height:7px;border-radius:50%;background:#f6fbfd;box-shadow:0 0 8px 2px rgba(255,236,190,.45);opacity:.9;animation:skFall 10s linear infinite}
+html[data-th="xmas"] #skinfx i:nth-child(1){left:5%;animation-delay:0s;animation-duration:9s;width:8px;height:8px}
+html[data-th="xmas"] #skinfx i:nth-child(2){left:17%;animation-delay:1.2s;animation-duration:11s;width:5px;height:5px}
+html[data-th="xmas"] #skinfx i:nth-child(3){left:31%;animation-delay:2.6s;animation-duration:10s;width:7px;height:7px}
+html[data-th="xmas"] #skinfx i:nth-child(4){left:49%;animation-delay:4.1s;animation-duration:12s;width:6px;height:6px}
+html[data-th="xmas"] #skinfx i:nth-child(5){left:63%;animation-delay:5.4s;animation-duration:9s;width:9px;height:9px}
+html[data-th="xmas"] #skinfx i:nth-child(6){left:76%;animation-delay:6.8s;animation-duration:11s;width:5px;height:5px}
+html[data-th="xmas"] #skinfx i:nth-child(7){left:88%;animation-delay:8.2s;animation-duration:10s;width:7px;height:7px}
+html[data-th="xmas"] #skinfx i:nth-child(8){left:41%;animation-delay:9.5s;animation-duration:12s;width:6px;height:6px}
+html[data-th="xmas"] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(2.2px 2.2px at 24px 40px, rgba(246,251,253,.75) 50%, transparent 51%),radial-gradient(1.6px 1.6px at 90px 12px, rgba(246,251,253,.5) 50%, transparent 51%),radial-gradient(2.6px 2.6px at 150px 80px, rgba(246,251,253,.65) 50%, transparent 51%),radial-gradient(1.8px 1.8px at 60px 140px, rgba(246,251,253,.55) 50%, transparent 51%),radial-gradient(2px 2px at 190px 170px, rgba(246,251,253,.7) 50%, transparent 51%),radial-gradient(1.5px 1.5px at 120px 220px, rgba(246,251,253,.45) 50%, transparent 51%);background-size:220px 260px;animation:wtSnow 12s linear infinite}
+@media (prefers-reduced-motion: reduce){html[data-th="xmas"] body::after{display:none}}
+/* v57.30: the countdown card on My Day, only rendered while this theme is equipped */
+.xc57{display:flex;align-items:center;gap:10px;margin:2px 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(224,69,63,.16),rgba(243,193,74,.12));border:1px solid rgba(243,193,74,.3)}
+.xc57 .xci{font-size:22px;line-height:1}
+.xc57 .xcl{font-size:13px;font-weight:700;color:#ffd479}
+.xc57 .xcn{font-variant-numeric:tabular-nums;font-weight:900;font-size:17px;color:#fff;letter-spacing:.5px}
+.xc57.hot .xcn{color:#ffd479}
+.xmBob{transform-box:fill-box;transform-origin:50% 0%;animation:xmBob 2.8s ease-in-out infinite}
+@keyframes xmBob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion: reduce){.xmBob{animation:none}}
+</style>
+<style id="senny-ny57">
+/* v57.31: the New Year effect. A canvas overlay that never blocks a tap (pointer-events:none) and is
+   removed from the page when it ends, so nothing is left behind. */
+#nyfx57{position:fixed;inset:0;z-index:120;pointer-events:none;opacity:1;transition:opacity .4s ease}
+#nyfx57.out{opacity:0}
+#nyfx57 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#nyfx57 .nytxt{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);max-width:calc(100vw - 30px);padding:16px 26px 13px;border-radius:22px;text-align:center;white-space:nowrap;font-family:"Cairo",system-ui,sans-serif;background:rgba(4,14,18,.55);border:1px solid rgba(243,193,74,.42);box-shadow:0 20px 54px -14px rgba(0,0,0,.7),0 0 42px -10px rgba(243,193,74,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:nyIn57 .8s cubic-bezier(.2,.8,.25,1)}
+#nyfx57 .nytxt b{display:block;font-size:26px;font-weight:900;line-height:1.4;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.45)}
+#nyfx57 .nytxt span{display:inline-block;margin-top:6px;font-family:"Manrope","Cairo",sans-serif;font-weight:800;font-size:15px;letter-spacing:7px;color:#ffd479;text-shadow:0 3px 12px rgba(0,0,0,.4)}
+@keyframes nyIn57{from{opacity:0;transform:translate(-50%,-50%) translateY(14px) scale(.94)}to{opacity:1;transform:translate(-50%,-50%)}}
+html[data-theme="light"] #nyfx57 .nytxt{background:rgba(255,255,255,.8);border-color:rgba(176,138,44,.45);box-shadow:0 20px 50px -16px rgba(0,0,0,.3),0 0 34px -12px rgba(212,175,55,.35)}
+html[data-theme="light"] #nyfx57 .nytxt b{color:#0b3b3a;text-shadow:none}
+html[data-theme="light"] #nyfx57 .nytxt span{color:#8a6a22;text-shadow:none}
+@media (prefers-reduced-motion: reduce){#nyfx57 .nytxt{animation:none}}
+</style>
 <style id="senny-avatars-4">
+/* v57.32: the owner-only numbers page */
+.st57n{font-family:"Manrope","Inter",system-ui,sans-serif;font-weight:800;font-size:38px;line-height:1.1;color:var(--teal-ink,#4fd8c6)}
+.st57bars{display:flex;align-items:flex-end;gap:6px;margin-top:12px}
+.st57bar{flex:1 1 0;text-align:center;min-width:0}
+.st57b{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#2dd4bf,#0f766e);min-height:4px}
+.st57v{font-size:11px;font-weight:800;opacity:.85;margin-top:2px}
 /* v57.5: four new premium animated characters. Only new class names; transform/opacity only. */
 .pzBounce{transform-box:fill-box;transform-origin:50% 100%;animation:pzBnc 1.1s cubic-bezier(.3,.1,.7,.9) infinite}
 @keyframes pzBnc{0%,100%{transform:translateY(0) scale(1.12,.88)}12%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-130px) scale(1,1)}88%{transform:translateY(0) scale(1,1)}}
@@ -2236,6 +2366,7 @@ html[data-th]:not([data-th="senny"]) .b56gl.fl{border-color:var(--primary)}
 <div id="overlays"></div>
 <div id="toast"></div>
 <div id="skinfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="khatfx" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="khatPat" width="300" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><text x="18" y="106" font-family="Amiri,serif" font-size="106" fill="#c9a24a" opacity=".55">ض</text><text x="158" y="88" font-family="Amiri,serif" font-size="78" fill="#c9a24a" opacity=".34">ع</text><text x="44" y="242" font-family="Amiri,serif" font-size="84" fill="#c9a24a" opacity=".30">م</text><text x="178" y="254" font-family="Amiri,serif" font-size="66" fill="#c9a24a" opacity=".44">ه</text><text x="250" y="170" font-family="Amiri,serif" font-size="58" fill="#c9a24a" opacity=".24">ن</text></pattern></defs><rect width="100%" height="100%" fill="url(#khatPat)"/></svg></div>
 <script>
 // v17: install the service worker so the app opens offline after the first
 // visit. All paths are relative so the site works from any subpath (/app/).
@@ -5319,6 +5450,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dashLess: 'أقل',
       dashMore: 'أكتر',
       dashPgBtn: 'تتبع الأداء', dashPgSub: 'التحليل الذكي وتقدمك في مكان واحد', dashPgTitle: 'تتبع الأداء',
+      st57Btn: 'أرقام التطبيق', st57Sub: 'كام واحد فتح النهاردة وكام واحد جديد', st57Title: 'أرقام التطبيق',
+      st57Today: 'فتحوا التطبيق النهاردة', st57New: 'حسابات جديدة الأسبوع ده', st57Week: 'آخر ٧ أيام', st57Yest: 'امبارح',
+      st57Note: 'أرقام مجمّعة بس: مفيش أسماء ولا إيميلات ولا معرفات، ومحدش يقدر يعرف مين فتح. الحساب بيتحسب مرة واحدة في اليوم على كل جهاز، فالرقم تقريبي.',
+      st57Loading: 'بيجيب الأرقام…', st57Err: 'مش قادر أقرأ الأرقام. اتأكد إن القواعد اتنشرت وإن فيه مستند owners بحسابك.',
       saTitle: 'التحليل الذكي',
       saSub: 'كل رقم تحت محسوب من بياناتك الحقيقية على موبايلك، مفيش حاجة متخترعة.',
       saNoData: 'ذاكر كام يوم بالتطبيق والتحليل الذكي هيملى لوحده.',
@@ -5668,7 +5803,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       vfOutWarn: 'هتسجل خروج من الحساب ده؟ هيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول تاني.',
       vfGuestWarn: 'هتكمّل كضيف؟ هتخرج من حسابك وهيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). الضيف شغال على الموبايل بس: من غير مزامنة ومن غير أصدقاء. بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول.',
       privacyTitle: 'الخصوصية', privacyLink: 'الخصوصية', closeBtn: 'تمام',
-      privacy: [["المعلومات اللي بنجمعها", "• الإيميل (لو عملت حساب). الباسورد بيتحفظ عند Firebase مشفّر، ومحدش بيشوفه، ولا حتى صاحب التطبيق.\n• بيانات المذاكرة: موادك، مهامك، جدولك، مواعيد نومك وشغلك، تقدمك، اسمك الأول والأفتار لو كتبتهم.\n• اللوحة والأصدقاء (لو استخدمتهم): النقط، اسم ظاهر (أو \"مجهول\")، اسم مستخدم وكود الصداقة، ودقايق المذاكرة اللي اخترت تشاركها.\n• عداد الأونلاين 🟢: وقت آخر مرة فتحت فيها التطبيق بس، من غير إيميل ولا اسم، عشان يظهر للكل عدد مين فاتح دلوقتي.\n• الملفات اللي بترفعها في المواد بتفضل على موبايلك بس."], ["ليه", "عشان التطبيق يشتغل: نحفظ تقدمك ونفتحه على أكتر من جهاز، ونعمل اللوحة والأصدقاء والتحديات."], ["مين يقدر يشوف", "• عداد الأونلاين: الكل يشوف الرقم بس، محدش يقدر يعرف مين بالظبط.\n• بيانات مذاكرتك الشخصية: انت بس (على حسابك).\n• اللوحة: الكل يشوف الأفتار والنقط، والاسم بس لو فعّلت إظهاره.\n• الأصدقاء: اللي قبلتهم يشوفوا اللي اخترت تشاركه.\n• صاحب التطبيق عنده صلاحية دخول كونسول Firebase، فتقنيًا يقدر يشوف المخزّن. الخدمة بتشتغل على Google Firebase."], ["تحذف بياناتك إزاي", "من الملف الشخصي اضغط \"امسح حسابي\": بنمسح حسابك وبياناتك الشخصية والصداقات واسمك من اللوحة وسجل ظهورك في عداد الأونلاين، وبنمسح اللي على موبايلك. لو في حاجة عايز تسأل عنها استخدم زرار الاقتراحات والمشاكل في التطبيق."]],
+      privacy: [["المعلومات اللي بنجمعها", "• الإيميل (لو عملت حساب). الباسورد بيتحفظ عند Firebase مشفّر، ومحدش بيشوفه، ولا حتى صاحب التطبيق.\n• بيانات المذاكرة: موادك، مهامك، جدولك، مواعيد نومك وشغلك، تقدمك، اسمك الأول والأفتار لو كتبتهم.\n• اللوحة والأصدقاء (لو استخدمتهم): النقط، اسم ظاهر (أو \"مجهول\")، اسم مستخدم وكود الصداقة، ودقايق المذاكرة اللي اخترت تشاركها.\n• عداد الأونلاين 🟢: وقت آخر مرة فتحت فيها التطبيق بس، من غير إيميل ولا اسم، عشان يظهر للكل عدد مين فاتح دلوقتي.\n• الملفات اللي بترفعها في المواد بتفضل على موبايلك بس.\n• أرقام مجمّعة: عدد اللي فتحوا التطبيق النهاردة وعدد الحسابات الجديدة الأسبوع ده. أرقام بس، من غير أي اسم أو إيميل أو معرف، ومحدش يقدر يعرف مين فتح."], ["ليه", "عشان التطبيق يشتغل: نحفظ تقدمك ونفتحه على أكتر من جهاز، ونعمل اللوحة والأصدقاء والتحديات."], ["مين يقدر يشوف", "• عداد الأونلاين: الكل يشوف الرقم بس، محدش يقدر يعرف مين بالظبط.\n• بيانات مذاكرتك الشخصية: انت بس (على حسابك).\n• اللوحة: الكل يشوف الأفتار والنقط، والاسم بس لو فعّلت إظهاره.\n• الأصدقاء: اللي قبلتهم يشوفوا اللي اخترت تشاركه.\n• صاحب التطبيق عنده صلاحية دخول كونسول Firebase، فتقنيًا يقدر يشوف المخزّن. الخدمة بتشتغل على Google Firebase."], ["تحذف بياناتك إزاي", "من الملف الشخصي اضغط \"امسح حسابي\": بنمسح حسابك وبياناتك الشخصية والصداقات واسمك من اللوحة وسجل ظهورك في عداد الأونلاين، وبنمسح اللي على موبايلك. لو في حاجة عايز تسأل عنها استخدم زرار الاقتراحات والمشاكل في التطبيق."]],
       passRule: 'الباسورد الجديد لازم 8 حروف أو أرقام على الأقل.', authTabUp: 'أول مرة', authTabIn: 'عندي حساب', pass2Ph: 'تأكيد الباسورد', passMismatch: 'الباسوردين مش متطابقين.',
       wlTitle: 'المذاكرة مش لازم تبقى فوضى', wlSub: 'سِنّي بيرتبلك موادك وجدولك وامتحاناتك في مكان واحد.',
       wlDays: ['السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'],
@@ -5965,6 +6100,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dashLess: 'Less',
       dashMore: 'More',
       dashPgBtn: 'Performance', dashPgSub: 'Smart analysis and progress in one place', dashPgTitle: 'Performance tracking',
+      st57Btn: 'App numbers', st57Sub: 'How many opened today, how many are new', st57Title: 'App numbers',
+      st57Today: 'Opened the app today', st57New: 'New accounts this week', st57Week: 'Last 7 days', st57Yest: 'Yesterday',
+      st57Note: 'Aggregate numbers only: no names, no emails, no IDs, and nobody can tell who opened the app. An account counts once a day per device, so the numbers are close but not exact.',
+      st57Loading: 'Reading the numbers...', st57Err: 'Cannot read the numbers. Check that the rules are published and that an owners document exists for your account.',
       saTitle: 'Smart analysis',
       saSub: 'Every number below is computed from your real data on your phone. Nothing is made up.',
       saNoData: 'Study for a few days with the app and the smart analysis fills in by itself.',
@@ -6314,7 +6453,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       vfOutWarn: 'Sign out of this account? This wipes what is on this phone only (anything not yet saved to your account is lost). Your account data on the server is NOT deleted, and comes back when you verify your email and sign in again.',
       vfGuestWarn: 'Continue as a guest? You leave your account and what is on this phone is wiped (anything not yet saved to your account is lost). A guest works on this phone only: no sync and no friends. Your account data on the server is NOT deleted, and comes back when you verify your email and sign in.',
       privacyTitle: 'Privacy', privacyLink: 'Privacy', closeBtn: 'OK',
-      privacy: [["What we collect", "• Your email (if you make an account). The password is stored by Firebase in protected form; nobody can read it, not even the app owner.\n• Study data: your subjects, tasks, schedule, sleep and busy times, progress, and your first name and avatar if you set them.\n• Leaderboard and Friends (if you use them): points, a display name (or \"Anonymous\"), username and friend code, and the study minutes you choose to share.\n• The online counter 🟢: only the time you last opened the app, with no email and no name, so everyone can see how many are online.\n• Files you attach to subjects stay on your phone only."], ["Why", "To make the app work: save your progress, open it on more than one device, and run the leaderboard, friends and challenges."], ["Who can see it", "• Online counter: everyone sees only the number; nobody can tell who exactly.\n• Your personal study data: only you (on your account).\n• Leaderboard: everyone sees the avatar and points, and the name only if you turned it on.\n• Friends: people you accepted see what you chose to share.\n• The app owner has access to the Firebase console, so technically can see what is stored. The service runs on Google Firebase."], ["How to delete your data", "In your profile tap \"Delete my account\": we delete your account, your personal data, your friendships, your leaderboard name and your online-presence record, and we wipe this phone. For questions use the suggestions and problems button in the app."]],
+      privacy: [["What we collect", "• Your email (if you make an account). The password is stored by Firebase in protected form; nobody can read it, not even the app owner.\n• Study data: your subjects, tasks, schedule, sleep and busy times, progress, and your first name and avatar if you set them.\n• Leaderboard and Friends (if you use them): points, a display name (or \"Anonymous\"), username and friend code, and the study minutes you choose to share.\n• The online counter 🟢: only the time you last opened the app, with no email and no name, so everyone can see how many are online.\n• Files you attach to subjects stay on your phone only.\n• Aggregate numbers: how many opened the app today and how many accounts are new this week. Numbers only, with no name, email or ID, and nobody can tell who opened it."], ["Why", "To make the app work: save your progress, open it on more than one device, and run the leaderboard, friends and challenges."], ["Who can see it", "• Online counter: everyone sees only the number; nobody can tell who exactly.\n• Your personal study data: only you (on your account).\n• Leaderboard: everyone sees the avatar and points, and the name only if you turned it on.\n• Friends: people you accepted see what you chose to share.\n• The app owner has access to the Firebase console, so technically can see what is stored. The service runs on Google Firebase."], ["How to delete your data", "In your profile tap \"Delete my account\": we delete your account, your personal data, your friendships, your leaderboard name and your online-presence record, and we wipe this phone. For questions use the suggestions and problems button in the app."]],
       passRule: 'A new password needs at least 8 characters.', authTabUp: 'First time', authTabIn: 'I have an account', pass2Ph: 'Confirm password', passMismatch: 'The two passwords do not match.',
       wlTitle: 'Studying does not have to be chaos', wlSub: 'Senny keeps your subjects, schedule and exams in one place.',
       wlDays: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
@@ -6474,9 +6613,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     paper:    { em: '📝', ar: 'ورقة وقلم (لايت)', en: 'Paper (Light)', mode: 'light' },
     glitch:   { em: '👾', ar: 'جليتش (دارك)', en: 'Glitch (Dark)', mode: 'dark' },
     rosegold: { em: '🌹', ar: 'روز جولد (دارك)', en: 'Rose Gold (Dark)', mode: 'dark' },
+    callig:   { em: '🖋️', ar: 'الخط العربي (دارك)', en: 'Arabic Calligraphy (Dark)', mode: 'dark', lang: 'ar' },
+    xmas:     { em: '🎄', ar: 'كريسماس سِنّي (دارك)', en: 'Senny Christmas (Dark)', mode: 'dark' },
   };
   const SKIN41_PRICE = 1000;
   const skinLockMode = (id) => (SKINS41[id] && SKINS41[id].mode) || null;
+  const skinLockLang = (id) => (SKINS41[id] && SKINS41[id].lang) || null; // v57.29: a theme can lock the language
   function applySkinMode() { // v41.6: premium skin forces its mode; back on senny the saved default mode returns
     const lock = skinLockMode(state.skin);
     if (lock) {
@@ -6487,6 +6629,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     } else if (state.skinPrevTheme === 'dark' || state.skinPrevTheme === 'light') {
       state.theme = state.skinPrevTheme;
       delete state.skinPrevTheme;
+    }
+    // v57.29: the calligraphy theme is Arabic only. It switches the app to Arabic and hides EN;
+    // picking another theme gives back the language the student had before.
+    const ll = skinLockLang(state.skin);
+    if (ll) {
+      if (state.lang !== ll) {
+        if (state.skinPrevLang !== 'ar' && state.skinPrevLang !== 'en') state.skinPrevLang = state.lang === 'en' ? 'en' : 'ar';
+        state.lang = ll;
+      }
+    } else if (state.skinPrevLang === 'ar' || state.skinPrevLang === 'en') {
+      state.lang = state.skinPrevLang;
+      delete state.skinPrevLang;
     }
   }
   const skinName = (id) => SKINS41[id][state.lang === 'en' ? 'en' : 'ar'];
@@ -6859,6 +7013,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const MIN_PASS = 8; // v38.2: for NEW passwords only; signing in never checks length, so old accounts are not locked out
   let profSettings = false; // v38.6: profile screen vs its settings page
   let profDash = false; // v50: profile screen vs the performance tracking page
+  let profStats57 = false; // v57.32: the owner-only numbers page
   let editBlk = null; // v38.6: {w:'w'|'o', i, d, id} while a schedule block is being edited
   let privacyOpen = false, delOpen = false, delBusy = false, deleting = false, delMsg = '', resetBusy = false;
   let outGuest = false, verifyLater = false, verifySentAt = 0, verifyBusy = false, verifyNote = '';
@@ -7728,7 +7883,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           if (session.email) { try { await exploreCheck56(); } catch (e) { /* not a tester */ } } // v56.4
           await loadCloud();
           attachCloud();
-          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
+          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); openCountStart57(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
           // v32: always
           // v36: a stored challenge is checked at start; a stale one is dropped
           try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
@@ -7838,7 +7993,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try { if (pushTimer) clearTimeout(pushTimer); } catch (e) { /* ignore */ }
     await wipeLocal();
     authSkipped = false; setSync(''); frReset(); roomAsk = null; tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
-    unPrompt = false; unPromptDismissed = false; profDash = false; // v50
+    unPrompt = false; unPromptDismissed = false; profDash = false; profStats57 = false; isOwner57 = null; stats57 = null; // v50 / v57.32
     attMeta = {}; attOpen = null; attPlay = null; attUsage = null;
     deleting = false;
     window.__delFailed = failed.map((f) => f.name);
@@ -7915,7 +8070,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try { GB40.reset(); } catch (e) { /* ignore */ }
     try { localStorage.removeItem('sn.unis.v1'); } catch (e) { /* ignore */ }
     session = null; authSkipped = false; setSync(''); frReset(); roomAsk = null;
-    unPrompt = false; unPromptDismissed = false; profDash = false; // v50
+    unPrompt = false; unPromptDismissed = false; profDash = false; profStats57 = false; isOwner57 = null; stats57 = null; // v50 / v57.32
     tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
     try { localStorage.removeItem(FKEY); } catch (e) { /* ignore */ }
     attMeta = {}; attOpen = null; attPlay = null; attUsage = null;
@@ -8609,6 +8764,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🎆 أول ما تفتح التطبيق بعد رأس السنة هتلاقي فايروركس و«كل سنة وانت طيب» فوق الشاشة، بيقعد ثواني ويمشي لوحده أو بلمسة منك، وبعدها مش هيتكرر تاني السنة دي.',
+        'جديد 🎄 ثيم «كريسماس سِنّي» في المتجر بـ ١٠٠٠ نجمة: نفس أرضية الشتا الغامقة، وتلج، وشرايط نور دافية على الهيدر، وأحمر ودهب. وعلى «يومي» فيه عداد بيعد الأيام لحد الكريسماس، ولما يفضل ١٠ أيام بيعد بالثانية، وبعد الكريسماس بيعد لحد رأس السنة.',
+        'جديد 🎭 ٣ شخصيات كريسماس في المتجر بـ ١٠٠٠ نجمة للواحدة: بابا نويل (الشرابة بتتحرك)، والرنة (مناخيرها بتنوّر أحمر)، وشجرة الكريسماس (نجمة دهب فوق وكرات بتنوّر). وزي أي ثيم أو شخصية في المتجر، بتفضل محفوظة عندك للأبد حتى بعد ما الموسم يخلص.',
+        'جديد 🖋️ ثيم «الخط العربي» في المتجر بـ ١٠٠٠ نجمة: خلفية حبر غامق، دهب، وحروف عربية مرسومة ورا التطبيق، والعناوين بخط عربي قديم. الثيم ده عربي بس: أول ما تفعّله التطبيق بيتحول لعربي وزرار EN بيختفي، وأول ما ترجع لثيم تاني بيرجع زي ما كان.',
+        'جديد 🎭 شخصية سنّ الخطاط في المتجر بـ ١٠٠٠ نجمة: عمامة بتتهز وحروف عربية دهبية بتطفو حواليه، وجبة كحلي وشال وحزام أحمر ونجمة دهب. الشخصيات اللي عندك زي ما هي.',
         'جديد 📄 تنبيه المصادر بقى مخفي ورا زرار «؟» في فتحة القاموس، واللي تحت بقى سطر واحد قصير. دوس «؟» تشوف المصادر والتراخيص كاملة زي ما هي، ودوس ✕ تقفلها. الكروت رجعتلها مساحتها.',
         'جديد في التراخيص 📄 التطبيق بقى ماشي بتراخيص كل مصادره: ملف senny-glossary.json بقى مرخّص CC BY-SA 4.0 وقايمة الحقوق مكتوبة في التنبيه، وكل جملة أمثلة من تاتويبا بقى مكتوب جنبها اسم كاتبها على تاتويبا (٩١ جملة)، ومصطلحات مسرد MeSpEn مكتوب إنها اتظبطت واتقسمت، وسطر بيقول إن NLM مش موافقين على التطبيق وإن MeSH نسخة ٢٠٢٦. المحتوى نفسه زي ما هو.',
         'جديد في المترجم 🔤 القاموس بقى أذكى: الكلمة اللي ليها أكتر من معنى بقت كارت واحد فيه معانيها كلها، وتحت كل معنى اسمه بالإنجليزي (١١٨ كلمة عندها أكتر من معنى)، وتحتها جملة أمثلة إنجليزي وعربي من تاتويبا للمعنى اللي هي بتمثله بالظبط (٧٠ معنى). وفي وضع الفقرة التطبيق بيختار المعنى من الكلام اللي حواليها. والكلمات الأساسية زي is و are مش بتتعلّم في الفقرة خلاص، بس لسه بتتلاقى في وضع الكلمة. زاد ٨٦٠٨ مصطلح جديد: ٧٩١٢ من مسرد MeSpEn الطبي (CC BY 4.0) و٥٩٤ من ويكاموس و٦٧ من ويكيداتا و٣٥ طبي من MeSH، والمصطلحات القديمة زي ما هي بالحرف. مصدر كل واحد مكتوب تحت الكارت، فراجعها مع دكاترتك.',
@@ -8815,6 +8975,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🎆 The first time you open the app after the new year, a short fireworks show and a "happy new year" greeting play over the screen. It lasts a few seconds, goes away on a tap or by itself, and will not play again for you that year.',
+        'New 🎄 "Senny Christmas" theme in the Store, 1000 stars: the same deep winter ground, snow, a warm fairy-light garland along the header, and red and gold. My Day gets a countdown to Christmas in days that switches to seconds in the last ten days, and after Christmas it counts to the new year.',
+        'New 🎭 3 Christmas characters in the Store, 1000 stars each: Santa (his pompom bobs), the reindeer (his nose glows red) and the Christmas tree (a gold star on top and baubles that twinkle). Like every theme and character in the Store, they stay yours for good, even after the season ends.',
+        'New 🖋️ "Arabic Calligraphy" theme in the Store, 1000 stars: a deep ink ground, gold, Arabic letterforms drawn behind the app, and an old Arabic face for headings. The theme is Arabic only: equipping it switches the app to Arabic and hides the EN button, and picking another theme gives your language back.',
+        'New 🎭 the Calligrapher Tooth in the Store, 1000 stars: a turban that sways and gold Arabic letters drifting around him, with a navy jubba, a shawl, a red sash and a gold star. The characters you own are unchanged.',
         'New 📄 the sources notice now sits behind a "?" button in the glossary header, and the bottom line is one short line. Tap "?" to read the full sources and licence text, and ✕ to close it. The cards get their space back.',
         'New in licensing 📄 the app now meets every source licence in full: the file senny-glossary.json is licensed CC BY-SA 4.0 and the credit list is in the notice, every Tatoeba example sentence now names its Tatoeba author (91 sentences), the MeSpEn terms are marked as cleaned and split, and a line says NLM does not endorse the app and that the MeSH data is the 2026 release. The content itself is unchanged.',
         'New in the glossary 🔤 the dictionary got smarter: a word with more than one meaning is now one card listing all its senses, each with its English label (118 words have more than one sense), and example sentences in English and Arabic from Tatoeba sit under the sense they actually illustrate (70 senses). In paragraph mode the app picks the sense from the words around it. Basic words like is and are are no longer marked in a paragraph, though they still come up in Word mode. 8,608 new terms: 7,912 from the MeSpEn medical glossary (CC BY 4.0), 594 from Wiktionary, 67 from Wikidata and 35 medical from MeSH; your old terms are unchanged. Each card names its source, so check them with your doctors.',
@@ -9228,6 +9393,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     let h = `<div class="hero"><div class="grow"><b class="hero-title">${esc(greet)}</b>` +
       (motiv ? `<div><span class="motiv">${esc(motiv)}</span></div>` : '') +
       `<div class="muted" style="margin-top:6px">${esc(L().myDaySub)}</div></div>${(window.starChip40 ? window.starChip40() : '')}</div>`;
+    h += xmasCountdownHtml(); // v57.30: only while the Christmas theme is on
     h += prizeCard57(); // v57.17
     h += wrappedCard53(); // v53
     { const oc = onlineChip56(); if (oc) h += `<div style="margin:2px 0 8px">${oc}</div>`; } // v56.3
@@ -9810,6 +9976,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   function viewProfile() {
     const p = state.profile;
+    if (profStats57) return viewStats57(); // v57.32: the owner-only numbers page
     if (profDash) return viewDash(); // v50: performance tracking page
     if (profSettings) {
       let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="closeSettings" title="${esc(L().backBtn)}">&#8592;</button><b style="font-size:17px">\u2699\uFE0F ${esc(L().settingsTitle)}</b></div>`;
@@ -9833,6 +10000,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
     let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">&#8592;</button><b class="grow" style="font-size:17px">${esc(L().profileTitle)}</b><button class="btn ghost sm" data-act="openSettings" aria-label="${esc(L().settingsTitle)}">\u2699\uFE0F ${esc(L().settingsTitle)}</button></div>`;
     h += `<div class="card dashentry" data-act="openDash"><span class="de-ico">📈</span><span class="grow"><b>${esc(L().dashPgBtn)}</b><br><span class="muted sml">${esc(L().dashPgSub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`;
+    if (isOwner57) h += `<div class="card dashentry" data-act="openStats57"><span class="de-ico">📊</span><span class="grow"><b>${esc(L().st57Btn)}</b><br><span class="muted sml">${esc(L().st57Sub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`; // v57.32: only the owner account sees this
     h += `<div class="secthead">${esc(L().secPersonal)}</div>`;
     h += `<div class="card"><b>${esc(L().profileTitle)}</b>
       <div class="row" style="margin-top:10px"><label class="muted">${esc(L().nameLbl)}</label><input id="pName" class="grow" value="${esc(p.name || '')}"></div>
@@ -11231,12 +11399,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     document.documentElement.dataset.theme = pvSkin ? (skinLockMode(pvSkin) || 'dark') : (state.theme === 'light' ? 'light' : ''); // v41.6: preview overrides the look only
     document.documentElement.dataset.fx = fxMode(); // v37.1
     document.documentElement.dataset.th = pvSkin || ((state.skin && SKINS41[state.skin]) ? state.skin : 'senny'); // v41.5/v41.6
+    try { xcSync(); } catch (e) { /* v57.30: the countdown is cosmetic */ }
     $('appTitle').textContent = l.appTitle;
     $('appTag').textContent = l.appTag;
     fitBrand();
     $('langBtn').textContent = l.langBtn;
     $('themeBtn').textContent = state.theme === 'light' ? '☾' : '☀';
     $('themeBtn').style.display = skinLockMode(state.skin) ? 'none' : ''; // v41.6
+    $('langBtn').style.display = skinLockLang(state.skin) ? 'none' : ''; // v57.29: an Arabic-only theme hides EN
     const TAB_ICON = {
       day: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/></svg>',
       schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -11246,6 +11416,161 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       friends: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.2 19.5c.4-3.3 2.8-5.3 5.8-5.3s5.4 2 5.8 5.3"/><circle cx="17.2" cy="9.5" r="2.5"/><path d="M16.5 14.4c2.6-.2 4.5 1.4 4.9 4.3"/></svg>',
     };
     document.querySelectorAll('#tabs button').forEach((b) => { b.innerHTML = (TAB_ICON[b.dataset.tab] || '') + '<span>' + esc(l.tabs[b.dataset.tab]) + '</span>'; });
+  }
+
+  // ---- v57.31: New Year fireworks --------------------------------------------------------------
+  // Ahmed's call: once the new year starts, anyone who opens the app gets a short fireworks show.
+  // Rules it follows: it never blocks a tap (the layer ignores pointers), it dismisses on the first
+  // tap or after ~6.5s, it costs one canvas and one rAF loop that stops itself, it respects
+  // prefers-reduced-motion, and it only runs when the device clock is already in January 2027 or
+  // later - so nobody still sitting in December sees it. Once per device per year.
+  const NYFX_YEAR = 2027;
+  const NYFX_KEY = 'senny_nyfx_seen';
+  let nyfxRaf = 0, nyfxBusy = false, nyfxTries = 0;
+
+  function nyfxSeenYear() {
+    try { return +(localStorage.getItem(NYFX_KEY) || 0) || 0; } catch (e) { return 0; }
+  }
+  function nyfxMarkSeen(y) {
+    try { localStorage.setItem(NYFX_KEY, String(y)); } catch (e) { /* private mode: it may show again */ }
+  }
+  // True only on the first two days of January, only before this device has shown that year's show.
+  function nyfxDue(now) {
+    const d = now || new Date();
+    const y = d.getFullYear();
+    if (y < NYFX_YEAR) return 0;
+    if (d.getMonth() !== 0 || d.getDate() > 2) return 0;
+    if (nyfxSeenYear() >= y) return 0;
+    return y;
+  }
+  function nyfxMaybe() {
+    if (nyfxBusy) return;
+    const y = nyfxDue();
+    if (!y) return;
+    // never over the landing/share page
+    if (document.querySelector('#overlays .wlpage')) return;
+    // let the opening splash finish first, so the show plays on the app itself
+    if (document.querySelector('.splash:not(.out)')) {
+      if (nyfxTries++ < 14) setTimeout(nyfxMaybe, 700);
+      return;
+    }
+    nyfxTries = 0;
+    nyfxMarkSeen(y);
+    nyfxBusy = true;
+    setTimeout(function () { nyfxBusy = false; }, 5000);
+    nyfxPlay(y);
+  }
+  function nyfxPlay(year) {
+    if (document.getElementById('nyfx57')) return;
+    const ar = state.lang !== 'en';
+    const wrap = document.createElement('div');
+    wrap.id = 'nyfx57';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = '<div class="nytxt"><b>' + esc(ar ? 'كل سنة وانت طيب' : 'Happy new year') + '</b><span>' + year + '</span></div>';
+    document.body.appendChild(wrap);
+    let dead = false;
+    function kill() {
+      if (dead) return;
+      dead = true;
+      document.removeEventListener('pointerdown', kill, true);
+      document.removeEventListener('visibilitychange', onHide);
+      if (nyfxRaf) { cancelAnimationFrame(nyfxRaf); nyfxRaf = 0; }
+      wrap.classList.add('out');
+      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 420);
+    }
+    function onHide() { if (document.hidden) kill(); }
+    document.addEventListener('pointerdown', kill, true);
+    document.addEventListener('visibilitychange', onHide);
+    setTimeout(kill, 6500);
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduce) { setTimeout(kill, 2800); return; }
+    const cv = document.createElement('canvas');
+    wrap.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    if (!ctx) { setTimeout(kill, 2600); return; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(1, wrap.clientWidth || window.innerWidth);
+    const H = Math.max(1, wrap.clientHeight || window.innerHeight);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const COL = ['#ffd479', '#e0453f', '#2dd4c0', '#ffffff', '#f3c14a', '#a5f3fc'];
+    const P = [], bursts = [];
+    const t0 = performance.now();
+    for (let i = 0; i < 6; i++) {
+      bursts.push({ at: 120 + i * 640, x: W * (0.14 + 0.72 * Math.random()), y: H * (0.12 + 0.36 * Math.random()), col: COL[i % COL.length], n: 46 + Math.floor(Math.random() * 18) });
+    }
+    let bi = 0;
+    function frame(now) {
+      if (dead) { nyfxRaf = 0; return; }
+      const el = now - t0;
+      ctx.clearRect(0, 0, W, H);
+      while (bi < bursts.length && el >= bursts[bi].at) {
+        const b = bursts[bi];
+        for (let i = 0; i < b.n; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 2.1 + Math.random() * 5.2;
+          P.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 58 + Math.random() * 34, age: 0, col: b.col, r: 1.1 + Math.random() * 1.2, px: b.x, py: b.y });
+        }
+        bi++;
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i];
+        p.age++; p.vy += 0.028; p.vx *= 0.99; p.vy *= 0.99;
+        p.px = p.x; p.py = p.y; p.x += p.vx; p.y += p.vy;
+        const k = 1 - p.age / p.life;
+        if (k <= 0) { P.splice(i, 1); continue; }
+        ctx.globalAlpha = k > 1 ? 1 : k;
+        ctx.strokeStyle = p.col; ctx.lineWidth = p.r * (0.6 + k * 0.7); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      nyfxRaf = (el < 7000) ? requestAnimationFrame(frame) : 0;
+    }
+    nyfxRaf = requestAnimationFrame(frame);
+  }
+
+  /* v57.30: the Christmas theme's countdown. Days until 25 December, and once ten days are left it
+     ticks down to the second. After Christmas Day it counts to 1 January instead. */
+  function xcTarget() {
+    const now = Date.now(), d = new Date(), y = d.getFullYear();
+    let t = new Date(y, 11, 25, 0, 0, 0).getTime(), k = 'xmas';
+    if (now >= t) { t = new Date(y + 1, 0, 1, 0, 0, 0).getTime(); k = 'ny'; }
+    return { t: t, k: k };
+  }
+  function xcParts() {
+    const g = xcTarget(), left = Math.max(0, g.t - Date.now());
+    return { k: g.k, days: Math.floor(left / 86400000), left: left,
+      hh: Math.floor(left % 86400000 / 3600000), mm: Math.floor(left % 3600000 / 60000), ss: Math.floor(left % 60000 / 1000) };
+  }
+  const xcPad = (n) => (n < 10 ? '0' : '') + n;
+  function xcText(p) {
+    const ar = state.lang !== 'en';
+    if (p.days > 10) return Math.ceil(p.left / 86400000) + (ar ? ' يوم' : ' days');
+    return p.days + (ar ? 'ي' : 'd') + ' \u00b7 ' + xcPad(p.hh) + ':' + xcPad(p.mm) + ':' + xcPad(p.ss);
+  }
+  function xmasCountdownHtml() {
+    if (state.skin !== 'xmas') return '';
+    if (!xcTimer) xcTimer = setInterval(xcTick, 1000); // keep ticking after coming back to My Day
+    const p = xcParts(), ar = state.lang !== 'en';
+    const title = p.k === 'ny' ? (ar ? 'فاضل على السنة الجديدة' : 'Countdown to the new year')
+      : (ar ? 'فاضل على الكريسماس' : 'Christmas countdown');
+    return `<div class="xc57${p.days > 10 ? '' : ' hot'}" id="xc57"><span class="xci">${p.k === 'ny' ? '\uD83C\uDF86' : '\uD83C\uDF84'}</span><span class="grow xcl">${esc(title)}</span><b class="xcn" id="xcNum">${esc(xcText(p))}</b></div>`;
+  }
+  var xcTimer = null;
+  function xcTick() {
+    const el = document.getElementById('xcNum');
+    if (!el) { if (xcTimer) { clearInterval(xcTimer); xcTimer = null; } return; }
+    const p = xcParts();
+    el.textContent = xcText(p);
+    const card = document.getElementById('xc57');
+    if (card) card.classList.toggle('hot', p.days <= 10);
+  }
+  function xcSync() {
+    const on = document.documentElement.dataset.th === 'xmas';
+    if (!on) { if (xcTimer) { clearInterval(xcTimer); xcTimer = null; } return; }
+    if (!xcTimer) xcTimer = setInterval(xcTick, 1000);
+    xcTick();
   }
 
   // v38.4: the tagline sits under the word only: English is letter-spaced to the word width, Arabic is 84% of it
@@ -11401,6 +11726,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (window.scrollY !== prevY) window.scrollTo(0, prevY);
     if (focusRun) updateFocusText();
+    try { nyfxMaybe(); } catch (e) { /* v57.31: the New Year effect never blocks a render */ }
     // v17/v20: refresh the board and the challenge whenever the profile shows and they are stale
     if (tab === 'friends' && fbDb) {
       if (session && !fr.loaded && !fr.loading) frLoad();
@@ -11496,7 +11822,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (t.dataset.tab) { if (t.dataset.tab === 'subjects') openSubject = null; tab = t.dataset.tab; window.scrollTo(0, 0); return render(); }
     const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
 
-    if (a === 'lang') { state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); }
+    if (a === 'lang') { if (skinLockLang(state.skin)) return render(); state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); } // v57.29
       if (a === 'theme') { if (skinLockMode(state.skin)) return render(); state.theme = state.theme === 'light' ? 'dark' : 'light'; save({ local: true }); return render(); } // v41.6: premium skins lock the mode
       if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
       if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
@@ -11527,6 +11853,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'closeSettings') { profSettings = false; return render(); }
     if (a === 'openDash') { profDash = true; profSettings = false; return render(); }
     if (a === 'closeDash') { profDash = false; return render(); }
+    if (a === 'openStats57') { profStats57 = true; profSettings = false; profDash = false; stats57 = null; statsLoad57(); return render(); } // v57.32
+    if (a === 'closeStats57') { profStats57 = false; return render(); }
+    if (a === 'stats57Refresh') { stats57 = null; statsLoad57(); return render(); }
     if (a === 'focusOpen') { focusOpen = true; return render(); }
     if (a === 'focusTask') { focusSel = { s, l }; focusOpen = true; return render(); }
     if (a === 'focusAddPlan') { focusOpen = false; tab = 'schedule'; schedOff = 0; schedDate = todayStr(); window.scrollTo(0, 0); return render(); }
@@ -12536,6 +12865,109 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
   window.__v564 = { enableExplore56, exploreCheck56, isExplore: () => explore56 };
   // ===== end v56.4 explore =====
+  // ===== v57.32: app-open counter + the owner-only numbers page =====
+  // Two numbers and nothing else: how many accounts opened the app today, and how many accounts were
+  // created this week. Each lives in ONE document that holds ONE number (counts/d-2026-12-05 = {n: 37},
+  // counts/w-2026-12-05 = {n: 6}). No uid, no email, no name and no per-person document is written
+  // anywhere: the "already counted today" marker stays on the device itself, so the database never
+  // learns who opened it. Nobody can list the collection, and only the owner account can read a single
+  // day's number, through an owners/{uid} document made by hand in the console (same pattern as the
+  // Explore tester's testers/{uid}). That is what unlocks the two-number page in Profile.
+  const CNT_C57 = 'counts';
+  const OWN_C57 = 'owners';
+  const CNT_DAY_LS57 = 'senny.cnt.day57';
+  const CNT_NEW_LS57 = 'senny.cnt.new57';
+  let isOwner57 = null;   // null: not checked yet, false: an ordinary account, true: the owner
+  let stats57 = null;     // { today, yest, week, days: [{d, n}], at } or { err: true }
+  const lsGet57 = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const lsSet57 = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
+
+  // Dates here are Cairo dates, the same clock the leaderboard turns over on, and are worked out
+  // inside this section so nothing depends on the leaderboard module's own helpers.
+  const fmt57 = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const parse57 = (d) => { const p = String(d).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
+  function cairoDay57(ms) {
+    try {
+      const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const p = f.formatToParts(new Date(ms));
+      const g = (t) => { const x = p.find((y) => y.type === t); return x ? x.value : ''; };
+      const y = g('year'), m = g('month'), d = g('day');
+      if (y && m && d) return y + '-' + m + '-' + d;
+    } catch (e) { /* no timezone data on this device */ }
+    return fmt57(ms + 2 * 3600e3); // Cairo is UTC+2 when there is no DST data
+  }
+  const cairoToday57 = () => cairoDay57(Date.now());
+  // the Saturday that starts the week holding a Cairo date (Saturday = 0, like the leaderboard)
+  function weekStart57(day) { return fmt57(parse57(day) - ((Scheduler.weekday(day) + 1) % 7) * 864e5); }
+  // +1 for today's opens. At most one write per account per day: the device remembers the last day it
+  // counted, so a reload or a second visit the same day writes nothing at all.
+  async function openCount57() {
+    if (explore56 || !session || !fbDb || !session.email) return;
+    const day = cairoToday57(), stamp = day + '|' + (session.uid || '');
+    if (lsGet57(CNT_DAY_LS57) === stamp) return;
+    try {
+      const FV = window.firebase.firestore.FieldValue;
+      await fbDb.collection(CNT_C57).doc('d-' + day).set({ n: FV.increment(1) }, { merge: true });
+      lsSet57(CNT_DAY_LS57, stamp);
+    } catch (e) { /* offline, or the rules are not published yet: it tries again on the next open */ }
+  }
+  // +1 for an account created inside this Cairo week. The creation time comes from the sign-in token,
+  // so this costs no read at all. An account made before this week is never counted.
+  async function newUserCount57() {
+    if (explore56 || !session || !fbDb || !session.email) return;
+    const wk = weekStart57(cairoToday57()), stamp = wk + '|' + (session.uid || '');
+    if (lsGet57(CNT_NEW_LS57) === stamp) return;
+    let made = 0;
+    try { made = Date.parse((session.metadata && session.metadata.creationTime) || '') || 0; } catch (e) { made = 0; }
+    if (!made) return;
+    if (weekStart57(cairoDay57(made)) !== wk) { lsSet57(CNT_NEW_LS57, stamp); return; }
+    try {
+      const FV = window.firebase.firestore.FieldValue;
+      await fbDb.collection(CNT_C57).doc('w-' + wk).set({ n: FV.increment(1) }, { merge: true });
+      lsSet57(CNT_NEW_LS57, stamp);
+    } catch (e) { /* retried on the next open */ }
+  }
+  // Is this the owner's account? One read of owners/{own uid}. Everybody else gets a permission error
+  // and the page never appears.
+  async function ownerCheck57() {
+    if (!session || !fbDb || !session.email) { isOwner57 = false; return; }
+    try {
+      const d = await fbDb.collection(OWN_C57).doc(session.uid).get();
+      isOwner57 = !!(d && d.exists);
+    } catch (e) { isOwner57 = false; }
+    if (isOwner57 && tab === 'profile') render();
+  }
+  function openCountStart57() { openCount57(); newUserCount57(); ownerCheck57(); }
+  // the numbers page: eight small documents, read only when the owner opens it
+  async function statsLoad57() {
+    if (!fbDb || !session || !session.email || !isOwner57) { stats57 = { err: true }; return; }
+    const day = cairoToday57(), wk = weekStart57(day);
+    const ids = [0, 1, 2, 3, 4, 5, 6].map((i) => Scheduler.addDays(day, -i));
+    const num57 = (sn) => (sn && sn.exists ? (Number((sn.data() || {}).n) || 0) : 0);
+    try {
+      const snaps = await Promise.all(ids.map((d) => fbDb.collection(CNT_C57).doc('d-' + d).get()));
+      const wkSnap = await fbDb.collection(CNT_C57).doc('w-' + wk).get();
+      stats57 = { today: num57(snaps[0]), yest: num57(snaps[1]), week: num57(wkSnap),
+        days: ids.map((d, i) => ({ d, n: num57(snaps[i]) })), at: Date.now() };
+    } catch (e) { stats57 = { err: true }; }
+    if (profStats57 && tab === 'profile') render();
+  }
+  function viewStats57() {
+    let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="closeStats57" title="${esc(L().backBtn)}">&#8592;</button><b class="grow" style="font-size:17px">📊 ${esc(L().st57Title)}</b><button class="btn ghost sm" data-act="stats57Refresh" title="${esc(L().st57Week)}">↻</button></div>`;
+    const s = stats57;
+    if (!s) return h + `<div class="card"><div class="muted">${esc(L().st57Loading)}</div></div>`;
+    if (s.err) return h + `<div class="card"><div class="muted">${esc(L().st57Err)}</div></div>`;
+    h += `<div class="dashrow"><div class="card dashcard"><div class="st57n">${s.today}</div><div class="muted sml">${esc(L().st57Today)}</div></div>
+      <div class="card dashcard"><div class="st57n">${s.week}</div><div class="muted sml">${esc(L().st57New)}</div></div></div>`;
+    const maxN = Math.max(1, ...s.days.map((x) => x.n));
+    h += `<div class="card"><div class="muted">${esc(L().st57Week)}</div><div class="st57bars">` +
+      s.days.slice().reverse().map((x) => `<div class="st57bar"><div class="st57b" style="height:${Math.max(4, Math.round((x.n / maxN) * 64))}px"></div><div class="muted sml">${esc(L().daysShort[Scheduler.weekday(x.d)])}</div><div class="st57v">${x.n}</div></div>`).join('') +
+      `</div></div>`;
+    h += `<div class="card"><div class="muted sml">${esc(L().st57Note)}</div></div>`;
+    return h;
+  }
+  window.__v5732 = { openCount57, newUserCount57, ownerCheck57, openCountStart57, statsLoad57, viewStats57, cairoDay57, isOwner: () => isOwner57 };
+  // ===== end v57.32 =====
   // ===== end v56.3 presence =====
   // ===== v56: lecture board (pen canvas + files, on-device) =====
   /* ---- v56.2: Free Board (per subject, mode chosen at creation) ---- */
@@ -14659,6 +15091,93 @@ snowman:function(){
  var body=arms+tb()+face+scarf+hat+breath+shade('snS');
  return '<g>'+snow+'<g class="pzShiver">'+body+'</g>'+pile+flake(150,540,12,'#bae6fd','.9')+flake(370,536,11,'#bae6fd','.9')+'</g>';
 }
+,
+khattat:function(){
+ /* v57.29: the Arabic calligraphy character. The outfit is still and only the turban moves; the gold
+    letters drift behind him and never cross the face. Calm face, no blush, transparent ground. */
+ var L=function(x,y,size,op,dly,ch){return '<text class="pzFloat" style="animation-delay:'+dly+'" text-anchor="middle" x="'+x+'" y="'+y+'" font-family="Amiri,serif" font-size="'+size+'" fill="url(#gGoldH)" opacity="'+op+'">'+ch+'</text>';};
+ var letters=L(58,186,116,.50,'0s','\u0636')+L(452,172,96,.42,'1.1s','\u0639')
+ +L(44,436,88,.36,'.6s','\u0645')+L(468,424,84,.44,'1.7s','\u0647')
+ +L(92,614,70,.30,'2.2s','\u0646')+L(424,606,66,.34,'.9s','\u0631');
+ var sleeves='<path d="M152 356Q112 450 120 566L166 572Q152 460 186 384Z" fill="#111c31" stroke="#0a1122" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M360 356Q400 450 392 566L346 572Q360 460 326 384Z" fill="#111c31" stroke="#0a1122" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M119 562L167 568" stroke="#c9a24a" stroke-width="8" stroke-linecap="round"/>'
+ +'<path d="M393 562L345 568" stroke="#c9a24a" stroke-width="8" stroke-linecap="round"/>';
+ var robe='<path d="M150 352Q256 330 362 352L402 620Q256 654 110 620Z" fill="#17253f" stroke="#0a1122" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M256 378V628" stroke="#0a1122" stroke-width="4" opacity=".45"/>'
+ +'<path d="M110 620Q256 654 402 620" stroke="#c9a24a" stroke-width="6" fill="none" opacity=".5"/>'
+ +'<circle cx="256" cy="452" r="6" fill="#c9a24a" opacity=".8"/>';
+ var shawl='<path d="M146 354Q256 332 366 354L374 406Q256 386 138 406Z" fill="#efe4c9" stroke="#c9b98f" stroke-width="5" stroke-linejoin="round"/>'
+ +'<path d="M158 372Q256 350 354 372" stroke="#d8cba6" stroke-width="4" fill="none" opacity=".75"/>';
+ var sash='<path d="M116 494Q256 464 396 494L396 542Q256 512 116 542Z" fill="#9f1d24" stroke="#5c0d12" stroke-width="5" stroke-linejoin="round"/>'
+ +'<polygon points="'+star(256,518,24,10,5)+'" fill="url(#gGold)" stroke="#8a6a22" stroke-width="3" stroke-linejoin="round"/>';
+ var turban='<g class="pzSway"><path d="M112 198Q104 62 256 52Q408 62 400 198Q330 148 256 154Q182 148 112 198Z" fill="#f2e7cf" stroke="#c9b98f" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M116 192Q256 140 396 192" stroke="#c9a24a" stroke-width="9" fill="none" stroke-linecap="round"/>'
+ +'<path d="M138 130Q196 86 262 84Q330 86 384 130" stroke="#c9b98f" stroke-width="5" fill="none" opacity=".7"/>'
+ +'<path d="M152 168Q208 124 262 122Q318 124 370 168" stroke="#c9b98f" stroke-width="4" fill="none" opacity=".5"/>'
+ +'<polygon points="'+star(256,192,19,8,5)+'" fill="url(#gGold)" stroke="#8a6a22" stroke-width="3" stroke-linejoin="round"/></g>';
+ return '<g>'+letters+sleeves+pl('',robe+shawl+sash+turban,eyesN(),mS())+'</g>';
+}
+,
+santa:function(){
+ /* v57.30: Santa. Red coat with a fur collar and hem, a black belt with a gold buckle, a beard under
+    the smile, and a hat whose pompom bobs. The fur is off-white so it reads against the tooth. */
+ var FUR='#e9eff6', FURD='#b9c6d4';
+ var coat='<path d="M150 352Q256 330 362 352L402 620Q256 654 110 620Z" fill="#c81e2b" stroke="#7c1017" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M110 620Q256 654 402 620L400 592Q256 624 112 592Z" fill="'+FUR+'" stroke="'+FURD+'" stroke-width="5" stroke-linejoin="round"/>'
+ +'<path d="M256 380V620" stroke="#7c1017" stroke-width="4" opacity=".35"/>';
+ var belt='<path d="M114 494Q256 464 398 494L398 544Q256 514 114 544Z" fill="#15181e" stroke="#000" stroke-width="4" stroke-linejoin="round"/>'
+ +'<rect x="222" y="488" width="68" height="62" rx="8" fill="url(#gGold)" stroke="#8a6a22" stroke-width="5"/>'
+ +'<rect x="240" y="506" width="32" height="26" rx="4" fill="#0f1319"/>';
+ var beard='<path d="M160 300Q178 282 196 300Q214 318 232 300Q250 282 268 300Q286 318 304 300Q322 282 340 300Q354 362 338 404Q300 450 256 462Q212 450 174 404Q158 362 160 300Z" fill="'+FUR+'" stroke="'+FURD+'" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M196 344Q256 372 316 344M206 392Q256 416 306 392" stroke="'+FURD+'" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>'
+ +'<ellipse cx="162" cy="272" rx="24" ry="16" fill="#fb7185" opacity=".45"/><ellipse cx="350" cy="272" rx="24" ry="16" fill="#fb7185" opacity=".45"/>';
+ var collar='<path d="M146 354Q256 332 366 354L374 404Q256 384 138 404Z" fill="'+FUR+'" stroke="'+FURD+'" stroke-width="5" stroke-linejoin="round"/>'
+ +'<path d="M162 366Q256 344 350 366" stroke="'+FURD+'" stroke-width="4" fill="none" opacity=".7"/>';
+ var hat='<path d="M112 198Q104 62 256 52Q408 62 400 198Q330 148 256 154Q182 148 112 198Z" fill="#c81e2b" stroke="#7c1017" stroke-width="6" stroke-linejoin="round"/>'
+ +'<path d="M256 56Q306 12 364 30" stroke="#c81e2b" stroke-width="34" fill="none" stroke-linecap="round"/>'
+ +'<path d="M112 198Q256 146 400 198Q400 226 256 176Q112 226 112 198Z" fill="'+FUR+'" stroke="'+FURD+'" stroke-width="5" stroke-linejoin="round"/>'
+ +'<path d="M170 172l6 22M226 156l3 24M286 156l-3 24M342 172l-6 22" stroke="'+FURD+'" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
+ var pom='<g class="xmBob"><circle cx="374" cy="30" r="26" fill="'+FUR+'" stroke="'+FURD+'" stroke-width="5"/></g>';
+ return '<g>'+pl('',coat+beard+collar+belt+hat+pom,eyesN(),mS())+'</g>';
+},
+reindeer:function(){
+ /* v57.30: the reindeer. Gold-tipped antlers, soft ears, a nose that glows instead of a mouth, and a
+    green collar with a gold bell. */
+ var antler='<path d="M202 106Q186 50 146 14M202 106Q158 104 116 76M202 106Q214 56 198 6" stroke="#8a5a2b" stroke-width="14" fill="none" stroke-linecap="round"/>'
+ +'<circle class="pzGlint" cx="146" cy="14" r="10" fill="url(#gGoldH)" stroke="#8a6a22" stroke-width="2"/>'
+ +'<circle class="pzGlint" style="animation-delay:.6s" cx="116" cy="76" r="8" fill="url(#gGoldH)" stroke="#8a6a22" stroke-width="2"/>';
+ var ears='<ellipse cx="116" cy="152" rx="34" ry="24" fill="#b07a48" stroke="#7a4a22" stroke-width="5" transform="rotate(-22 116 152)"/>'
+ +'<ellipse cx="396" cy="152" rx="34" ry="24" fill="#b07a48" stroke="#7a4a22" stroke-width="5" transform="rotate(22 396 152)"/>'
+ +'<ellipse cx="116" cy="152" rx="18" ry="12" fill="#e7b98f" transform="rotate(-22 116 152)"/>'
+ +'<ellipse cx="396" cy="152" rx="18" ry="12" fill="#e7b98f" transform="rotate(22 396 152)"/>';
+ var nose='<circle class="pzGlow" cx="256" cy="272" r="46" fill="#ff3b30" opacity=".3"/>'
+ +'<circle cx="256" cy="272" r="26" fill="#e11d48" stroke="#8c0d28" stroke-width="5"/>'
+ +'<circle cx="247" cy="263" r="8" fill="#ffb3c1" opacity=".9"/>';
+ var collar='<path d="M146 354Q256 332 366 354L374 404Q256 384 138 404Z" fill="#12603c" stroke="#0a3b25" stroke-width="5" stroke-linejoin="round"/>'
+ +'<circle cx="256" cy="406" r="25" fill="url(#gGold)" stroke="#8a6a22" stroke-width="5"/>'
+ +'<circle cx="256" cy="406" r="9" fill="#8a6a22"/>'
+ +'<path d="M244 418h24" stroke="#8a6a22" stroke-width="4" stroke-linecap="round"/>';
+ return '<g>'+antler+pl(ears+mir(antler),collar,eyesN(),'')+nose+'</g>';
+},
+tree:function(){
+ /* v57.30: the Christmas tree. Wide tiers behind the tooth so the green reads around it, a gold star on
+    top, a gold garland and twinkling baubles in front, and a trunk below. */
+ var tiers='<path d="M256 -12L346 122Q256 146 166 122Z" fill="#0f5c3a" stroke="#08341f" stroke-width="5" stroke-linejoin="round"/>'
+ +'<path d="M256 86L434 318Q256 350 78 318Z" fill="#126b43" stroke="#08341f" stroke-width="5" stroke-linejoin="round"/>'
+ +'<path d="M256 212L488 474Q256 512 24 474Z" fill="#15794b" stroke="#08341f" stroke-width="5" stroke-linejoin="round"/>'
+ +'<path d="M228 476h56v86h-56z" fill="#6b3f1d" stroke="#3f2410" stroke-width="5"/>';
+ var topStar='<polygon class="pzGlint" points="'+star(256,-14,30,12,5)+'" fill="url(#gGold)" stroke="#8a6a22" stroke-width="4" stroke-linejoin="round"/>';
+ var garland='<path d="M120 320Q256 364 392 320" stroke="url(#gGoldH)" stroke-width="8" fill="none" stroke-linecap="round" opacity=".95"/>'
+ +'<path d="M136 424Q256 456 376 424" stroke="url(#gGoldH)" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>';
+ var baubles='<circle class="pzTwinkle" cx="120" cy="270" r="12" fill="#e0453f" stroke="#8c0d28" stroke-width="3"/>'
+ +'<circle class="pzTwinkle" style="animation-delay:.5s" cx="396" cy="276" r="11" fill="#f3c14a" stroke="#8a6a22" stroke-width="3"/>'
+ +'<circle class="pzTwinkle" style="animation-delay:1s" cx="92" cy="400" r="12" fill="#f3c14a" stroke="#8a6a22" stroke-width="3"/>'
+ +'<circle class="pzTwinkle" style="animation-delay:1.5s" cx="420" cy="404" r="11" fill="#e0453f" stroke="#8c0d28" stroke-width="3"/>'
+ +'<circle class="pzTwinkle" style="animation-delay:.8s" cx="76" cy="462" r="11" fill="#e0453f" stroke="#8c0d28" stroke-width="3"/>'
+ +'<circle class="pzTwinkle" style="animation-delay:1.8s" cx="438" cy="466" r="10" fill="#f3c14a" stroke="#8a6a22" stroke-width="3"/>';
+ return '<g>'+tiers+pl('',garland+baubles,eyesN(),mS())+topStar+'</g>';
+}
 };
 var NEW={
 frost:function(){
@@ -14780,6 +15299,10 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     { id: 'dragon', ar: 'التنين', en: 'Dragon', dar: 'جناحات بتخفق وعيون شرسة ونار بتطلع من بقه وشرار بيطير. أقوى سنان المتجر.', den: 'Flapping wings, fierce eyes, real fire breath and flying embers. The strongest tooth in the store.' },
     { id: 'anubis', ar: 'أنوبيس', en: 'Anubis', dar: 'إله مصري قديم: ودان ابن آوى وياقة دهب وعين حورس بتنبض وجزيئات دهب بتطلع.', den: 'An ancient Egyptian god: jackal ears, a gold collar, a pulsing Eye of Horus and rising gold particles.' },
     { id: 'astro', ar: 'رائد الفضاء', en: 'Astronaut', dar: 'خوذة فضاء وبدلة كاملة بشاشة وأزرار وشنطة أكسجين. بيطفو والنجوم بتلف حواليه.', den: 'A space helmet, a full suit with a screen and buttons, and an oxygen pack. Floating with stars orbiting him.' },
+    { id: 'khattat', ar: 'سنّ الخطاط', en: 'Calligrapher Tooth', dar: 'عمامة كريمية وشال وحزام أحمر ونجمة دهب على جبة كحلي، وحروف عربية دهبية بتطفو حواليه بهدوء. واقف ثابت ووشه هادي وابتسامة خفيفة.', den: 'A cream turban, a shawl, a red sash and a gold star on a navy jubba, with gold Arabic letters drifting around him. Still and calm, with a quiet smile.' },
+    { id: 'santa', ar: 'بابا نويل', en: 'Santa', dar: 'جبة حمرا بفرا أبيض وحزام أسود بإبزيم دهب، ولحية بيضا، وطاقية حمرا بشرابة بتتحرك. جاي بهدية.', den: 'A red coat with white fur and a black belt with a gold buckle, a white beard, and a red hat whose pompom bobs. He comes bearing a gift.' },
+    { id: 'reindeer', ar: 'سنّ الرنة', en: 'Reindeer', dar: 'قرون دهب وودان طبية ومناخير بتنوّر أحمر، وطوق أخضر بجرس دهب. بيلاقي الطريق في أي ليلة تلج.', den: 'Gold antlers, soft ears, a nose that glows red, and a green collar with a gold bell. He finds the way on any snowy night.' },
+    { id: 'tree', ar: 'شجرة الكريسماس', en: 'Christmas Tree', dar: 'شجرة بثلاث طوابق ونجمة دهب فوق، وشرايط دهب وكرات بتنوّر، ووش السنان باين من نص الشجرة.', den: 'Three green tiers, a gold star on top, a gold garland and twinkling baubles, with the tooth face in the middle.' },
     { id: 'ice', ar: 'ملكة التلج', en: 'Ice Queen', dar: 'تاج تلج وشعر طويل متجمد وعباية شفافة. التلج بينزل حواليها ونَفَسها بارد.', den: 'An ice crown, long frozen hair and a sheer cape. Snow falls around her and her breath is cold.' },
     { id: 'butterfly', ar: 'ملكة الفراشات', en: 'Butterfly Queen', dar: 'جناحات فراشة كبيرة بترفرف وتاج دهب وخصلات على خدودها ولمعة.', den: 'Big fluttering butterfly wings, a gold crown, cheek curls and sparkle.' },
     { id: 'hijabi', ar: 'دكتورة الأسنان المحجبة', en: 'Hijabi Dentist', dar: 'ايشارب لافندر ومعطف أبيض وسماعة حوالين الرقبة بتتهز، ومراية الأسنان في إيدها بتلمع. دكتورة المستقبل.', den: 'A lavender hijab, a white coat, a stethoscope around the neck that sways, and a dental mirror in hand that glints. The doctor of the future.' },
