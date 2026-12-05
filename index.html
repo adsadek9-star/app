@@ -15054,7 +15054,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         roll(); await flush();
         const snap = await fbDb.collection('stars').doc(session.uid).get();
         return !!snap.exists;
-      } catch (e) { return false; }
+      } catch (e) { pzDbgSet('wallet-read', e); return false; }
     }
     // The credit is the guard: bonus and claims["w"+key] go to the cloud in ONE write, built from the CLOUD doc,
     // and the prize_claims record goes in the SAME batch (all or nothing). The day fields roll to the server
@@ -15081,7 +15081,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         await batch.commit();
         S.bonus = Math.max(S.bonus, +c.bonus || 0) + amt; S.claims[ck] = true; persist();
         return true;
-      } catch (e) { return false; }
+      } catch (e) { pzDbgSet('batch', e); return false; }
     }
     // has this week been paid? true if the CLOUD stars doc carries the key OR a claim record exists. null = could not read.
     async function cloudClaimed(key) {
@@ -15106,6 +15106,42 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
      credit (bonus + that key) and the prize_claims/{uid}_{week} record in ONE atomic batch. A refused batch
      changes nothing and the card returns on the next open. Any read failure = no card and no error.
      In 'board' mode scores come from the device, so it stops a double claim, not a faked score or rank. */
+  /* ---- v57.26: debug=1 diagnostics. Nothing here shows or runs without ?debug=1 in the URL. ---- */
+  const PZDBG = { on: /[?&]debug=1(?:&|$)/.test(location.search), last: null };
+  function pzDbgSet(where, e) { if (!PZDBG.on) return; PZDBG.last = { where: where, code: (e && (e.code || e.name)) || '', message: String((e && e.message) || e || '') }; }
+  function pzDbgTypes(o) {
+    try { return Object.keys(o || {}).map(function (k) { var v = o[k]; return k + ':' + (v === null ? 'null' : typeof v === 'number' ? (Number.isInteger(v) ? 'num' : 'num.frac') : typeof v); }).join(' '); } catch (e) { return ''; }
+  }
+  function pzDbgToast(m) {
+    if (!PZDBG.on) return;
+    try { toast(m); clearTimeout(toastTimer); toastTimer = setTimeout(function () { var el = $('toast'); if (el) el.className = ''; }, 25000); } catch (e) { /* ignore */ }
+  }
+  function pzDbgPrize(week, pd) { // the stored prize doc, as the batch is about to run
+    if (!PZDBG.on) return;
+    var head = 'DBG prize ' + week + '_' + (session ? session.uid : '') + ' ' + JSON.stringify(pd) + ' | ' + pzDbgTypes(pd);
+    pzDbgToast(head);
+    pzDbgTyped(week).then(function (t) { pzDbgToast(head + ' | ' + t); });
+  }
+  function pzDbgFail(e) { // true = debug mode handled it, so the generic toast stays away
+    if (!PZDBG.on) return false;
+    var d = PZDBG.last;
+    pzDbgToast('DBG fail: ' + ((e && e.message) || e) + (d ? ' | ' + d.where + ' ' + d.code + ': ' + d.message : ' | no inner error'));
+    return true;
+  }
+  // the JS SDK hands back 250 and 250.0 as the same JS number, so ask the REST API which type is stored
+  async function pzDbgTyped(week) {
+    try {
+      var u = window.firebase && window.firebase.auth && window.firebase.auth().currentUser;
+      if (!u) return 'typed: no-auth';
+      var tok = await u.getIdToken();
+      var r = await fetch('https://firestore.googleapis.com/v1/projects/' + FIREBASE_CONFIG.projectId + '/databases/(default)/documents/prizes/' + encodeURIComponent(week + '_' + session.uid), { headers: { Authorization: 'Bearer ' + tok } });
+      var j = await r.json();
+      if (!r.ok) return 'typed: HTTP ' + r.status + ' ' + ((j && j.error && j.error.status) || '');
+      var f = (j && j.fields) || {};
+      var tv = function (k) { var o = f[k]; if (!o) return k + '=missing'; var t = Object.keys(o)[0]; return k + '=' + t + ':' + JSON.stringify(o[t]); };
+      return 'typed: ' + tv('amount') + ' ' + tv('rank');
+    } catch (e) { return 'typed: failed ' + ((e && e.message) || e); }
+  }
   const PZ57 = (function () {
     const MODE = 'frozen'; // 'frozen' | 'board' | 'off'   <- the only line to edit to switch the prize mode
     const KEY = 'sn.prize.v2';
@@ -15196,6 +15232,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         if (MODE === 'frozen') { // pay what the prize doc says right now, not what was cached
           const ps = await prizeRef(c.week).get();
           const pd = ps.exists ? (ps.data() || {}) : null;
+          pzDbgPrize(c.week, pd);
           if (!pd) { dropCard(); busy = ''; return render(); } // the prize doc is gone: nothing to pay
           if (!okAmt(pd.amount)) throw new Error('amount');
           amt = pd.amount; rank = okRank(pd.rank) ? pd.rank : 0;
@@ -15205,7 +15242,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         if (!(await ST40.creditPrize(c.week, amt, { rank: rank, uni: uniId(), year: yearNum() }))) throw new Error('credit');
         dropCard();
         done.push({ amt: amt });
-      } catch (e) { try { toast(tx().retry); } catch (e2) { /* ignore */ } }
+      } catch (e) { if (!pzDbgFail(e)) { try { toast(tx().retry); } catch (e2) { /* ignore */ } } }
       busy = ''; render();
     }
     return { check, card, claim };
