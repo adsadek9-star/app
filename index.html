@@ -1,3 +1,4 @@
+<!-- v57.18: AI timetable + exam-schedule import from a photo (prompt handoff, no API key), several exams per subject, exam sync merge. Built on v57.17b. -->
 <!-- v40: Games tab (Sudoku + play-time budget), Stars wallet, Stars Store (15 characters), additive stars/{uid} sync (rules v38.3), play-time sync via additive play/{uid} (rules v40), star chip on My Day + Friends. Built on v38.8; v38.8 stays the rollback. -->
 <!-- (c) 2026 Ahmed Sadek - Senny. All rights reserved. No copying, republishing or resale, in whole or in part, under any name. -->
 <!DOCTYPE html>
@@ -1296,6 +1297,18 @@ html[lang="en"] .brandhero .bht { font-family: "Manrope", system-ui, sans-serif;
 </style>
 <style>
 /* v40: games, stars, store, sudoku */
+.pz57{border:1.5px solid var(--amber-ink);background:linear-gradient(135deg,var(--amber-bg),var(--card));animation:fadeUp .3s ease both}
+.pz57h{display:flex;gap:10px;align-items:center;margin-bottom:10px}.pz57e{font-size:30px;animation:pz57p 1.4s ease-in-out infinite}
+.pz57b{width:100%;font-weight:800;font-size:16px;padding:12px}.pz57done{border-color:var(--primary);background:var(--teal-bg)}
+@keyframes pz57p{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(-8deg)}}
+/* v57.18: photo -> prompt -> paste back, for the timetable and the exam schedule */
+.aibox{border:1.5px solid #34d39955;background:linear-gradient(135deg,#34d39914,rgba(255,255,255,.02))}
+.aibox textarea{background:rgba(0,0,0,.25);color:inherit;border:1px solid #ffffff22;border-radius:10px;padding:8px;font-family:inherit;font-size:12px;line-height:1.5;resize:vertical;width:100%}
+.aibox label.btn{display:block;text-align:center}
+.airow{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff10;font-size:13px}
+.airow:last-child{border-bottom:0}
+.aithumb{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid #ffffff22;flex:0 0 auto}
+.aiwarn{margin-top:10px;padding:10px;border-radius:10px;background:#f59e0b22;color:#fbbf24;font-size:12.5px;line-height:1.5}
 .starchip{background:var(--amber-bg);color:var(--amber-ink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;cursor:pointer;border:0}
 .gbar{height:10px;background:var(--input-bg);border-radius:99px;overflow:hidden;margin:10px 0 6px;border:1px solid var(--line)}
 .gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--primary-d),var(--teal-ink));transition:width .3s}
@@ -3590,7 +3603,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return {
       id: (b && b.id) || '', label: String((b && b.label) || ''),
       kind: ['class', 'gym', 'sleep', 'other'].includes(b && b.kind) ? b.kind : 'other',
-      start, end,
+      start, end, src: (b && b.src) || '',
     };
   }
 
@@ -3763,9 +3776,23 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* ---------------- shape normalization (v1/v2 -> v3) ---------------- */
 
+  // v57.18: a subject can carry several exams (theory, practical, oral). Everything in
+  // this module works with the one that matters now: nearest upcoming, else the latest past.
+  const isoToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function nearestExam(s, today) {
+    const list = ((s && Array.isArray(s.exams)) ? s.exams : ((s && s.exam) ? [s.exam] : [])).filter((e) => e && e.date);
+    if (!list.length) return null;
+    const t = today || isoToday();
+    const cmp = (a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time || '99').localeCompare(String(b.time || '99'));
+    const up = list.filter((e) => e.date >= t).sort(cmp);
+    const all = list.slice().sort(cmp);
+    return up.length ? up[0] : all[all.length - 1];
+  }
+
   function normSubject(s) {
-    const examDate = s.examDate || (s.exam && s.exam.date) || null;
-    let covered = s.exam && s.exam.covered ? Number(s.exam.covered) : 0;
+    const ex0 = nearestExam(s);
+    const examDate = s.examDate || (ex0 && ex0.date) || null;
+    let covered = ex0 && ex0.covered ? Number(ex0.covered) : 0;
     const tasks = s.tasks
       ? s.tasks.map((t) => ({
           id: t.id, title: t.title, kind: t.kind === 'clinic' ? 'clinic' : 'lecture',
@@ -4178,11 +4205,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   function nextExam(state, today) {
     let best = null;
     (state.subjects || []).forEach((raw) => {
-      const ex = raw && raw.exam && raw.exam.date ? raw.exam : null;
-      if (!ex || ex.date < today) return;
-      if (!best || ex.date < best.date || (ex.date === best.date && String(ex.time || '99') < String(best.time || '99'))) {
-        best = { subjectId: raw.id, name: raw.name, kind: ex.kind, date: ex.date, time: ex.time || '', nature: ex.nature || 'theory' };
-      }
+      const list = raw && Array.isArray(raw.exams) ? raw.exams : (raw && raw.exam ? [raw.exam] : []);
+      list.forEach((ex) => {
+        if (!ex || !ex.date || ex.date < today) return;
+        if (!best || ex.date < best.date || (ex.date === best.date && String(ex.time || '99') < String(best.time || '99'))) {
+          best = { subjectId: raw.id, name: raw.name, examId: ex.id || '', kind: ex.kind, date: ex.date, time: ex.time || '', nature: ex.nature || 'theory' };
+        }
+      });
     });
     return best;
   }
@@ -4283,7 +4312,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const w = subjectMinutes(state, addDays(today, -6));
     const all = subjectMinutes(state, null);
     const rows = (state.subjects || []).map((s) => {
-      const ex = (s.exam && s.exam.date) || null;
+      const ex = (nearestExam(s, today) || {}).date || null;
       return {
         id: s.id, name: s.name, week: w[s.id] || 0, total: all[s.id] || 0,
         open: (s.tasks || []).filter((t) => !t.done).length,
@@ -4314,7 +4343,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const perSubj = subjectMinutes(state, addDays(today, -6));
     const cands = [];
     (state.subjects || []).forEach((s) => {
-      const ex = (s.exam && s.exam.date) || null;
+      const ex = (nearestExam(s, today) || {}).date || null;
       const exDays = ex && ex >= today ? diffDays(today, ex) : null;
       (s.tasks || []).forEach((t) => {
         if (!t || t.done) return;
@@ -4498,6 +4527,20 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return out;
   }
 
+  // v57.18: exams are a list now, so a subject merge unions them by id instead of
+  // letting the last device win: two phones each adding an exam keep both.
+  function unionExams(a, b, gone) {
+    const m = {}, g = gone || {};
+    (a || []).concat(b || []).forEach((e) => {
+      if (!e || !e.id || !e.date) return;
+      const cur = m[e.id];
+      if (!cur || (Number(e.at) || 0) >= (Number(cur.at) || 0)) m[e.id] = e;
+    });
+    return Object.keys(m).map((k) => m[k])
+      .filter((e) => !((Number(g[e.id]) || 0) > (Number(e.at) || 0)))
+      .sort((p, q) => String(p.date).localeCompare(String(q.date)) || String(p.time || '99').localeCompare(String(q.time || '99')));
+  }
+
   function mergeSubjects(cloudList, localList) {
     const c = byId(cloudList), l = byId(localList);
     const ids = Object.keys(c);
@@ -4517,6 +4560,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         if (!b) return clone(a);
         return clone((Number(b.m) || 0) >= (Number(a.m) || 0) ? b : a);
       });
+      out.exams = unionExams(sc.exams || [], sl.exams || [], goneUnion(sc.examsGone, sl.examsGone));
+      out.examsGone = goneUnion(sc.examsGone, sl.examsGone);
       return out;
     });
   }
@@ -4659,6 +4704,316 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   return { snapshot, stamp, merge, stable, taskSig, subjSig, mergeSubjects, fieldMap, mergeFields };
+});
+
+/* Senny AI timetable / exam import - pure parsing + prompt building.
+   No DOM, no dependencies, no app globals. Exposes window.AIImport (or module.exports). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AIImport = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var AR_D = '٠١٢٣٤٥٦٧٨٩', FA_D = '۰۱۲۳۴۵۶۷۸۹';
+  function normDigits(s) {
+    return String(s == null ? '' : s)
+      .replace(/[٠-٩]/g, function (c) { return String(AR_D.indexOf(c)); })
+      .replace(/[۰-۹]/g, function (c) { return String(FA_D.indexOf(c)); });
+  }
+  function fold(s) {
+    return normDigits(s)
+      .replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ')
+      .trim().toLowerCase();
+  }
+  function pad(n) { return String(n).length < 2 ? '0' + n : String(n); }
+
+  /* ---------------- weekday ---------------- */
+  var DAYS = {
+    'سبت': 6, 'السبت': 6, 'sat': 6, 'saturday': 6,
+    'احد': 0, 'الاحد': 0, 'sun': 0, 'sunday': 0,
+    'اثنين': 1, 'الاتنين': 1, 'اتنين': 1, 'mon': 1, 'monday': 1,
+    'ثلاثاء': 2, 'الثلاثاء': 2, 'tue': 2, 'tues': 2, 'tuesday': 2,
+    'اربعاء': 3, 'الاربعاء': 3, 'wed': 3, 'wednesday': 3,
+    'خميس': 4, 'الخميس': 4, 'thu': 4, 'thur': 4, 'thurs': 4, 'thursday': 4,
+    'جمعه': 5, 'الجمعه': 5, 'fri': 5, 'friday': 5
+  };
+  function dayIndex(raw) {
+    var s = fold(raw).replace(/^يوم /, '').replace(/^day /, '').replace(/[.:،,]+$/, '').trim();
+    if (DAYS[s] != null) return DAYS[s];
+    var noAl = s.replace(/^ال/, '');
+    if (DAYS[noAl] != null) return DAYS[noAl];
+    if (/^[a-z]{3,}$/.test(s)) {
+      var k = Object.keys(DAYS).find(function (d) { return /^[a-z]/.test(d) && (d.indexOf(s) === 0 || s.indexOf(d) === 0); });
+      if (k) return DAYS[k];
+    }
+    return null;
+  }
+
+  /* ---------------- time ---------------- */
+  function parseTime(raw) {
+    var s = normDigits(String(raw == null ? '' : raw)).trim().toLowerCase();
+    if (!s) return null;
+    s = s.replace(/[٫]/g, ':').replace(/\./g, ':').replace(/\s+/g, ' ');
+    var ap = null;
+    var mAp = /(am|pm|صباحا|صباحاً|صباح|مساء|مساءً|مساءا|ص|م)\s*$/.exec(s);
+    if (mAp) {
+      ap = /^(am|ص|صباح)/.test(mAp[1]) ? 'am' : 'pm';
+      s = s.slice(0, mAp.index).trim();
+    }
+    var m = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(s);
+    if (!m) return null;
+    var h = +m[1], mi = m[2] ? +m[2] : 0;
+    if (h > 24 || mi > 59) return null;
+    if (ap === 'pm' && h < 12) h += 12;
+    if (ap === 'am' && h === 12) h = 0;
+    if (h > 23) return null;
+    return pad(h) + ':' + pad(mi);
+  }
+  function toMin(hm) { var p = String(hm || '').split(':'); return p.length === 2 ? (+p[0]) * 60 + (+p[1]) : null; }
+
+  /* ---------------- dates ---------------- */
+  var MONTHS = {
+    'يناير': 1, 'فبراير': 2, 'مارس': 3, 'ابريل': 4, 'مايو': 5, 'يونيو': 6,
+    'يوليو': 7, 'اغسطس': 8, 'سبتمبر': 9, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12,
+    'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
+    'jul': 7, 'aug': 8, 'sep': 9, 'sept': 9, 'oct': 10, 'nov': 11, 'dec': 12
+  };
+  function validYmd(y, m, d) {
+    if (!(y >= 2000 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return null;
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+    return y + '-' + pad(m) + '-' + pad(d);
+  }
+  function parseDate(raw, today) {
+    var s = fold(raw).replace(/[،,]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+    if (m) return validYmd(+m[1], +m[2], +m[3]);
+    m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s);
+    if (m) return validYmd(+m[3], +m[2], +m[1]);
+    m = /^(\d{4})[\/](\d{1,2})[\/](\d{1,2})$/.exec(s);
+    if (m) return validYmd(+m[1], +m[2], +m[3]);
+    var day = null, mon = null, yr = null;
+    var md = /^(\d{1,2})\s*(?:من\s*)?([a-z\u0600-\u06FF]+)?\s*(\d{4})?$/.exec(s);
+    if (md) {
+      day = +md[1];
+      if (md[2] && MONTHS[md[2]]) mon = MONTHS[md[2]];
+      if (md[3]) yr = +md[3];
+    } else {
+      var dm = /^([a-z]+)\s*(\d{1,2})\s*(\d{4})?$/.exec(s);
+      if (dm && MONTHS[dm[1]]) { mon = MONTHS[dm[1]]; day = +dm[2]; if (dm[3]) yr = +dm[3]; }
+    }
+    if (!mon) {
+      m = /^(\d{1,2})[\/\-.](\d{1,2})$/.exec(s);
+      if (m) { day = +m[1]; mon = +m[2]; }
+    }
+    if (!day || !mon) return null;
+    if (!yr) {
+      var t = String(today || '').split('-');
+      var cy = t.length === 3 ? +t[0] : new Date().getFullYear();
+      var cand = validYmd(cy, mon, day);
+      if (!cand) return null;
+      if (today && cand < today) cand = validYmd(cy + 1, mon, day);
+      return cand;
+    }
+    return validYmd(yr, mon, day);
+  }
+
+  /* ---------------- line / cell cleaning ---------------- */
+  function stripLine(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    if (/^```/.test(s)) return '';
+    s = s.replace(/^\s*(?:[-*•·–—]|\d+[.)])\s+/, '');
+    s = s.replace(/\*\*|__|`/g, '');
+    s = s.replace(/[「」"“”']/g, '');
+    return s.trim();
+  }
+  function splitCells(line) {
+    var sep = line.indexOf('|') !== -1 ? /\s*\|\s*/ : (line.indexOf('\t') !== -1 ? /\t+/ : null);
+    if (!sep) return [line.trim()];
+    return line.split(sep).map(function (c) { return c.replace(/^[\s:]+|[\s:]+$/g, '').trim(); });
+  }
+  // A cell counts as the type / nature only when the whole cell is that word
+  // ("Oral Histology" must never be read as the word "oral").
+  function cellWord(c) {
+    return fold(c).replace(/[()\[\]{}:.,،]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function isTypeCell(c) {
+    return /^(محاضره|لكتشر|ليكتشر|lecture|lec|سكشن|سكاشن|section|sec|sect|نظري|عملي|كلينيك|clinic|tutorial|lab)$/.test(cellWord(c));
+  }
+  function typeOf(c) {
+    var w = cellWord(c);
+    return /^(سكشن|سكاشن|section|sec|sect|tutorial|lab)$/.test(w) ? 'سكشن' : 'محاضرة';
+  }
+  function natureOf(c) {
+    var w = cellWord(c);
+    if (/^(عملي|practical|prac|lab|امتحان عملي|exam practical)$/.test(w)) return 'practical';
+    if (/^(شفوي|oral|امتحان شفوي|exam oral)$/.test(w)) return 'oral';
+    return null;
+  }
+  function kindOf(c) {
+    var w = cellWord(c);
+    return /^(كويز|quiz|امتحان قصير|short exam)$/.test(w) ? 'quiz' : null;
+  }
+
+  /* ---------------- timetable ---------------- */
+  function parseTT(text) {
+    var rows = [], skipped = [], warnings = [], dup = {};
+    var lines = String(text == null ? '' : text).split(/\r?\n/);
+    lines.forEach(function (raw) {
+      var line = stripLine(raw);
+      if (!line) return;
+      var cells = splitCells(line);
+      if (cells.length < 3) { if (/\S/.test(line) && cells.length > 1) skipped.push({ line: line, why: 'shape' }); else if (cells.length === 1 && dayIndex(line) == null) skipped.push({ line: line, why: 'shape' }); return; }
+      var wd = dayIndex(cells[0]);
+      if (wd == null) {
+        if (/^(اليوم|day|date)$/i.test(fold(cells[0]))) return; // header row
+        skipped.push({ line: line, why: 'day' });
+        return;
+      }
+      var rest = cells.slice(1).map(function (c) { return c.trim(); }).filter(Boolean);
+      var tPos = [], times = [];
+      rest.forEach(function (c, i) {
+        if (tPos.length >= 2) return;
+        var t = parseTime(c);
+        if (t) { tPos.push(i); times.push(t); }
+      });
+      if (times.length < 2) { skipped.push({ line: line, why: 'time' }); return; }
+      var others = rest.filter(function (c, i) { return tPos.indexOf(i) === -1; });
+      var type = '', subject = [];
+      others.forEach(function (c) {
+        if (!type && isTypeCell(c)) { type = typeOf(c); return; }
+        subject.push(c);
+      });
+      var subj = subject.join(' - ').trim();
+      if (!subj) { // the type cell also carried the name: keep the whole text
+        subj = others.join(' - ').trim();
+        type = type || 'محاضرة';
+      }
+      if (!subj) { skipped.push({ line: line, why: 'subject' }); return; }
+      var start = times[0], end = times[1];
+      var sm = toMin(start), em = toMin(end);
+      if (sm != null && em != null && em === sm) { skipped.push({ line: line, why: 'zero' }); return; }
+      if (sm != null && em != null && em < sm) {
+        var tmp = start; start = end; end = tmp;
+        warnings.push({ kind: 'reversed', wd: wd, subject: subj, msg: 'الوقت كان معكوس: ' + subj });
+      }
+      var key = wd + '|' + start + '|' + end + '|' + fold(subj) + '|' + type;
+      if (dup[key]) return;
+      dup[key] = 1;
+      rows.push({ wd: wd, start: start, end: end, subject: subj, type: type || 'محاضرة', label: subj + ' · ' + (type || 'محاضرة') });
+    });
+    // overlaps per weekday
+    var byDay = {};
+    rows.forEach(function (r) { (byDay[r.wd] = byDay[r.wd] || []).push(r); });
+    Object.keys(byDay).forEach(function (k) {
+      var list = byDay[k].slice().sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+      for (var i = 1; i < list.length; i++) {
+        if (toMin(list[i].start) < toMin(list[i - 1].end)) {
+          warnings.push({ kind: 'overlap', wd: +k, subject: list[i].subject, msg: 'تعارض: ' + list[i - 1].subject + ' و' + list[i].subject });
+        }
+      }
+    });
+    return { rows: rows, skipped: skipped, warnings: warnings, ok: rows.length >= 2 };
+  }
+
+  /* ---------------- exams ---------------- */
+  function parseEX(text, today) {
+    var rows = [], skipped = [], warnings = [], dup = {};
+    var lines = String(text == null ? '' : text).split(/\r?\n/);
+    lines.forEach(function (raw) {
+      var line = stripLine(raw);
+      if (!line) return;
+      var cells = splitCells(line);
+      if (cells.length < 2) { if (/\S/.test(line)) skipped.push({ line: line, why: 'shape' }); return; }
+      var date = null, time = '', nature = 'theory', kind = 'exam', subj = [];
+      cells.forEach(function (c) {
+        if (!date) { var d = parseDate(c, today); if (d) { date = d; return; } }
+        if (!time) { var t = parseTime(c); if (t) { time = t; return; } }
+        var nat = natureOf(c);
+        if (nat) { nature = nat; return; }
+        var kd = kindOf(c);
+        if (kd) { kind = kd; return; }
+        subj.push(c);
+      });
+      if (!date) { if (/^(التاريخ|date)$/i.test(fold(cells[0]))) return; skipped.push({ line: line, why: 'date' }); return; }
+      var name = subj.join(' - ').trim();
+      if (!name) { skipped.push({ line: line, why: 'subject' }); return; }
+      var key = date + '|' + fold(name);
+      if (dup[key]) return;
+      dup[key] = 1;
+      if (today && date < today) warnings.push({ kind: 'past', date: date, subject: name, msg: 'تاريخ فات: ' + name });
+      rows.push({ subject: name, date: date, time: time, nature: nature, kind: kind });
+    });
+    return { rows: rows, skipped: skipped, warnings: warnings, ok: rows.length >= 2 };
+  }
+
+  /* ---------------- prompts ---------------- */
+  var TT_SHAPE = 'اليوم | من | لـ | النوع | المادة';
+  var EX_SHAPE = 'YYYY-MM-DD | المادة | الوقت';
+  function ttPrompt(subjects) {
+    var names = (subjects || []).map(function (s) { return (s && (s.name || s)) || ''; }).filter(Boolean).slice(0, 30);
+    var hint = names.length ? '\nموادي في الترم (استخدم نفس الاسم بالظبط لو ظهر في الصورة): ' + names.join('، ') + '\n' : '\n';
+    return [
+      'هبعتلك صورة جدول المحاضرات والسكاشن بتاعي.',
+      'استنى الصورة الأول، ومتردش غير لما تشوفها.',
+      '',
+      'اقرا الجدول كله وحوّله لسطور بالشكل ده بالظبط، سطر واحد لكل محاضرة أو سكشن:',
+      TT_SHAPE,
+      '',
+      'قواعد لازم تلتزم بيها:',
+      '- اليوم: السبت أو الأحد أو الاثنين أو الثلاثاء أو الأربعاء أو الخميس أو الجمعة.',
+      '- من / لـ: الوقت بنظام 24 ساعة بالشكل HH:MM (مثال: 08:00 و 14:30). لو الجدول مكتوب فيه ص/م حوّله.',
+      '- النوع: "محاضرة" أو "سكشن" بس.',
+      '- المادة: اسم المادة زي ما هو مكتوب في الصورة.',
+      '- سيب بين كل خانة وخانة علامة | وبس، من غير أي كلام تاني.',
+      '- مفيش مقدمات ولا شرح ولا نقاط ولا جداول مارك داون. السطور بس.',
+      '- لو حاجة في الصورة مش واضحة قول في آخر سطر: ملحوظة | وصف اللي مش واضح.',
+      '- لو مفيش عندك صورة لسه، قولي "مستني الصورة".' + hint
+    ].join('\n');
+  }
+  function exPrompt(subjects) {
+    var names = (subjects || []).map(function (s) { return (s && (s.name || s)) || ''; }).filter(Boolean).slice(0, 30);
+    var hint = names.length ? '\nموادي في الترم (استخدم نفس الاسم بالظبط لو ظهر في الصورة): ' + names.join('، ') + '\n' : '\n';
+    return [
+      'هبعتلك صورة جدول الامتحانات بتاعي.',
+      'استنى الصورة الأول، ومتردش غير لما تشوفها.',
+      '',
+      'اقرا الجدول كله وحوّله لسطور بالشكل ده بالظبط، سطر واحد لكل امتحان:',
+      EX_SHAPE,
+      '',
+      'قواعد لازم تلتزم بيها:',
+      '- التاريخ: سنة-شهر-يوم بالأرقام (مثال: 2027-01-09).',
+      '- المادة: اسم المادة زي ما هو مكتوب في الصورة.',
+      '- الوقت: بنظام 24 ساعة HH:MM. لو الجدول مش مكتوب فيه وقت سيب الخانة فاضية.',
+      '- لو الامتحان عملي اكتب في آخر سطر: عملي. ولو شفوي اكتب: شفوي.',
+      '- سيب بين كل خانة وخانة علامة | وبس، من غير أي كلام تاني.',
+      '- مفيش مقدمات ولا شرح ولا جداول مارك داون. السطور بس.',
+      '- لو حاجة مش واضحة قول في آخر سطر: ملحوظة | وصف اللي مش واضح.',
+      '- لو مفيش عندك صورة لسه، قولي "مستني الصورة".' + hint
+    ].join('\n');
+  }
+
+  /* ---------------- merge into the app's block list ---------------- */
+  // Replaces only blocks that came from an earlier AI import, keeps the student's own.
+  function mergeDayBlocks(existing, incoming, uid) {
+    var keep = (existing || []).filter(function (b) { return !(b && b.src === 'ai'); });
+    var added = (incoming || []).map(function (r) {
+      return { id: uid(), label: r.label, kind: 'class', start: r.start, end: r.end, src: 'ai' };
+    });
+    return keep.concat(added);
+  }
+
+  return {
+    normDigits: normDigits, dayIndex: dayIndex, parseTime: parseTime, parseDate: parseDate,
+    parseTT: parseTT, parseEX: parseEX, ttPrompt: ttPrompt, exPrompt: exPrompt,
+    mergeDayBlocks: mergeDayBlocks, TT_SHAPE: TT_SHAPE, EX_SHAPE: EX_SHAPE
+  };
 });
 
 (function () {
@@ -5109,6 +5464,40 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dayOffToday: 'النهارده أجازة 🏖️ مفيش مذاكرة عليك',
       backBtn: 'رجوع',
       daysSecTitle: 'أيامك في الأسبوع',
+      aiTtTitle: '📸 ضيف جدولك من صورة',
+      aiTtSub: 'صوّر جدول الكلية أو اختار صورة منه. التطبيق يجهّزلك برومبت جاهز، ترفع الصورة في أي AI (ChatGPT أو Gemini) مع البرومبت، وتلزق رده هنا فينزل الجدول في أيامك لوحده.',
+      aiTtPick: 'اختار صورة الجدول',
+      aiTtChange: 'غيّر',
+      aiTtPromptLbl: 'البرومبت جاهز — انسخه وابعته للـ AI مع الصورة',
+      aiTtCopy: 'انسخ البرومبت',
+      aiTtCopied: 'اتنسخ ✅',
+      aiTtHint: 'مهم: ارفع الصورة في شات الـ AI نفسه مع البرومبت. التطبيق مش بيقرا الصورة، بيقرا رد الـ AI بس.',
+      aiTtPasteLbl: 'الصق رد الـ AI هنا',
+      aiTtPastePh: 'السبت | 08:00 | 09:30 | محاضرة | Oral Histology',
+      aiTtGo: 'حوّل الرد لجدول',
+      aiTtPrevTitle: (n) => 'هيتضاف ' + n + ' بلوك على أيامك',
+      aiTtApply: 'طبّق على أيامي',
+      aiTtCancel: 'إلغاء',
+      aiTtDone: (n) => 'اتضاف ' + n + ' بلوك في أيامك ✅',
+      aiTtErr: 'الرد مش فيه جدول واضح. اتأكد إنك بعت الصورة مع البرومبت ولزقت الرد كله.',
+      aiTtWarn: (n) => 'خد بالك من ' + n + ' ملحوظة قبل ما تطبّق',
+      aiTtSkipped: (n) => 'سطور مترحلتش (' + n + ')',
+      aiTtWhy: { shape: 'شكل السطر مش مظبوط', day: 'اليوم مش معروف', time: 'الوقت مش مقروء', subject: 'اسم المادة ناقص', zero: 'الوقت فاضي', date: 'التاريخ مش مقروء' },
+      aiTtNeedFile: 'اختار صورة الأول',
+      aiExTitle: '📸 ضيف جدول امتحاناتك',
+      aiExSub: 'نفس الطريقة: صورة جدول الامتحانات، برومبت جاهز، وتلزق رد الـ AI فينزل كل امتحان على تاريخه.',
+      aiExPick: 'اختار صورة جدول الامتحانات',
+      aiExPasteLbl: 'الصق رد الـ AI هنا',
+      aiExPastePh: '2027-01-09 | Oral Histology | 09:00',
+      aiExGo: 'حوّل الرد لامتحانات',
+      aiExApply: 'ضيف الامتحانات',
+      aiExDone: (n) => 'اتضاف ' + n + ' امتحان ✅',
+      aiExNone: 'الرد مش فيه امتحانات واضحة. اتأكد إنك بعت صورة الجدول مع البرومبت.',
+      aiExMapShort: 'اختار المادة',
+      aiExSkip: 'سيبها',
+      aiExUnmatched: (n) => n + ' امتحان مادته مش موجودة عندك — اختار المادة أو سيبها',
+      examDelConfirm: 'تمسح الامتحان ده؟',
+      addExamAnother: '＋ ضيف امتحان تاني',
       onboardDaysTitle: 'ظبط أيامك',
       onboardDaysSub: 'آخر خطوة. حدد وقت نومك ومعادياتك الأسبوعية (سكاشن، محاضرات، أي مشوار) عشان التطبيق يحط المذاكرة في فراغاتك الصح، ومتقلقش: تقدر تغيرهم في أي وقت من حسابك.',
       onboardDaysBtn: 'تمام، يلا نبدأ',
@@ -5718,6 +6107,40 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dayOffToday: 'Today is a day off 🏖️ no study for you',
       backBtn: 'Back',
       daysSecTitle: 'Your week, day by day',
+      aiTtTitle: '📸 Add your timetable from a photo',
+      aiTtSub: 'Photograph your college timetable or pick a picture of it. The app writes the prompt for you: upload the photo in any AI (ChatGPT or Gemini) with that prompt, then paste its reply here and the timetable lands in your days.',
+      aiTtPick: 'Pick the timetable photo',
+      aiTtChange: 'Change',
+      aiTtPromptLbl: 'Your prompt is ready - copy it and send it to the AI with the photo',
+      aiTtCopy: 'Copy the prompt',
+      aiTtCopied: 'Copied ✅',
+      aiTtHint: 'Important: upload the photo in the AI chat itself, with the prompt. The app does not read the photo, only the reply.',
+      aiTtPasteLbl: 'Paste the AI reply here',
+      aiTtPastePh: 'Saturday | 08:00 | 09:30 | lecture | Oral Histology',
+      aiTtGo: 'Turn the reply into a timetable',
+      aiTtPrevTitle: (n) => n + ' block(s) will be added',
+      aiTtApply: 'Apply to my days',
+      aiTtCancel: 'Cancel',
+      aiTtDone: (n) => n + ' block(s) added to your days ✅',
+      aiTtErr: 'No clear timetable in that reply. Make sure you sent the photo with the prompt and pasted the whole reply.',
+      aiTtWarn: (n) => n + ' thing(s) to check before you apply',
+      aiTtSkipped: (n) => 'Lines not used (' + n + ')',
+      aiTtWhy: { shape: 'the line shape is wrong', day: 'the day is not clear', time: 'the time is not readable', subject: 'the subject name is missing', zero: 'the time is empty', date: 'the date is not readable' },
+      aiTtNeedFile: 'Pick a photo first',
+      aiExTitle: '📸 Add your exam schedule',
+      aiExSub: 'Same flow: a photo of the exam schedule, a ready prompt, then paste the AI reply and every exam lands on its date.',
+      aiExPick: 'Pick the exam schedule photo',
+      aiExPasteLbl: 'Paste the AI reply here',
+      aiExPastePh: '2027-01-09 | Oral Histology | 09:00',
+      aiExGo: 'Turn the reply into exams',
+      aiExApply: 'Add the exams',
+      aiExDone: (n) => n + ' exam(s) added ✅',
+      aiExNone: 'No clear exams in that reply. Make sure you sent the schedule photo with the prompt.',
+      aiExMapShort: 'Pick the subject',
+      aiExSkip: 'Skip it',
+      aiExUnmatched: (n) => n + ' exam(s) with a subject you do not have - pick the subject or skip it',
+      examDelConfirm: 'Delete this exam?',
+      addExamAnother: '＋ Add another exam',
       onboardDaysTitle: 'Set up your days',
       onboardDaysSub: 'Last step. Set your sleep time and weekly commitments (sections, lectures, anything) so the app places studying in the right gaps - you can change them anytime from your profile.',
       onboardDaysBtn: "Done, let's go",
@@ -6084,7 +6507,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!Array.isArray(state.streak.fills)) state.streak.fills = [];
     (state.subjects || []).forEach((s) => {
       delete s.quizzes; // v16: quizzes (student-added and sheet-sourced) were removed from the app
-      if (s.exam && typeof s.exam.src === 'undefined') s.exam.src = ''; // '' = set by the student, 'batch' = from the sheet
+      migrateSubjectExams(s); // v57.18: the old single exam becomes the first item of s.exams
       // v16: Oral Biology was renamed Oral Histology; refresh the stored display name
       if (s.code === 'OBID-2' && typeof Curriculum !== 'undefined') {
         const c = Curriculum.find(s.name, s.code);
@@ -6186,7 +6609,54 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     } catch (e) { /* ignore */ }
   }
   const clinicAllowed = () => yearNum() >= 4;
-  const examOf = (s) => (s.exam && s.exam.date ? s.exam : null);
+  /* ---- v57.18: a subject can hold several exams (theory, practical, oral) ---- */
+  // The list, oldest first. Reads the legacy single exam too, so a state written by
+  // an older build still answers correctly before normalizeState migrates it.
+  function subjectExams(s) {
+    const list = (s && Array.isArray(s.exams)) ? s.exams : ((s && s.exam && s.exam.date) ? [s.exam] : []);
+    return list.filter((e) => e && e.date).slice().sort((a, b) =>
+      String(a.date).localeCompare(String(b.date)) || String(a.time || '99').localeCompare(String(b.time || '99')));
+  }
+  // What every screen that used to show "the exam" shows now: nearest upcoming,
+  // else the most recent one that has passed.
+  function primaryExamOf(s) {
+    const list = subjectExams(s);
+    if (!list.length) return null;
+    const today = todayStr();
+    const up = list.filter((e) => e.date >= today);
+    return up.length ? up[0] : list[list.length - 1];
+  }
+  // One-time: fold s.exam into s.exams. Idempotent, never duplicates.
+  function migrateSubjectExams(s) {
+    if (!s || typeof s !== 'object') return s;
+    const list = Array.isArray(s.exams) ? s.exams.slice() : [];
+    if (s.exam) {
+      if (s.exam.date) {
+        const same = list.some((e) => e && e.date === s.exam.date && (e.time || '') === (s.exam.time || '') && (e.nature || 'theory') === (s.exam.nature || 'theory'));
+        if (!same) list.push({ id: uid(), kind: s.exam.kind === 'quiz' ? 'quiz' : 'exam', date: s.exam.date, time: s.exam.time || '', nature: s.exam.nature || 'theory', covered: +s.exam.covered || 0, src: s.exam.src || '', at: 0 });
+      }
+      delete s.exam;
+    }
+    s.exams = subjectExams({ exams: list });
+    return s;
+  }
+  function addSubjectExam(s, ex) {
+    if (!s || !ex || !ex.date) return null;
+    const list = subjectExams(s);
+    const dup = list.find((e) => e.date === ex.date && (e.time || '') === (ex.time || '') && (e.nature || 'theory') === (ex.nature || 'theory'));
+    if (dup) return dup;
+    const item = { id: uid(), kind: ex.kind === 'quiz' ? 'quiz' : 'exam', date: ex.date, time: ex.time || '', nature: ex.nature || 'theory', covered: +ex.covered || 0, src: ex.src || '', at: Date.now() };
+    list.push(item);
+    s.exams = subjectExams({ exams: list });
+    if (s.examsGone && s.examsGone[item.id]) delete s.examsGone[item.id];
+    return item;
+  }
+  function delSubjectExam(s, examId) {
+    if (!s || !examId) return;
+    s.exams = subjectExams(s).filter((e) => e.id !== examId);
+    (s.examsGone = s.examsGone || {})[examId] = Date.now();
+  }
+  const examOf = (s) => primaryExamOf(s);
   const fmtHTxt = (h) => { const r = Math.round(h * 2) / 2; return r > 0 && r < 1 ? L().fmtM(Math.round(h * 60)) : L().fmtH(r); }; // v16: under an hour reads in minutes (30 د not 0.5 س)
   const fmtDur = (min) => { const m = Math.round(min); return m < 60 ? L().fmtM(m) : L().fmtH(Math.round(m / 60 * 2) / 2); };
   const fmtMin = Scheduler.fmtMin;
@@ -7191,7 +7661,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           if (session.email) { try { await exploreCheck56(); } catch (e) { /* not a tester */ } } // v56.4
           await loadCloud();
           attachCloud();
-          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull(); GB40.pull(); presenceStart56(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
+          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
           // v32: always
           // v36: a stored challenge is checked at start; a stale one is dropped
           try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
@@ -7469,22 +7939,26 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // v14: sheet-sourced exam dates. A hand-set exam (src '') always wins;
   // a sheet row removed from the tab removes only a sheet-sourced exam.
   function applyExamRows(rows) {
-    const today = todayStr();
     const byId = {};
     (rows || []).forEach((r) => {
       const hit = BatchSync.matchSubject(state.subjects, r.subject);
       if (hit) (byId[hit.id] = byId[hit.id] || []).push(r);
     });
+    // v57.18: the sheet owns only its own rows. An exam the student set by hand (or
+    // imported from a photo) stays, and a sheet row for the same date+nature never
+    // doubles it up.
+    state.subjects.forEach((sj) => {
+      const list = subjectExams(sj);
+      if (!list.some((e) => e.src === 'batch')) return;
+      sj.exams = list.filter((e) => e.src !== 'batch');
+    });
     Object.keys(byId).forEach((id) => {
       const sj = subj(id);
-      if (!sj || (sj.exam && sj.exam.src !== 'batch')) return;
-      const list = byId[id];
-      const upcoming = list.filter((r) => r.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-      const pick = upcoming || list.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
-      sj.exam = { kind: 'exam', date: pick.date, time: pick.time || '', nature: pick.nature, covered: pick.covered || (sj.exam && sj.exam.covered) || 0, src: 'batch' };
-    });
-    state.subjects.forEach((sj) => {
-      if (sj.exam && sj.exam.src === 'batch' && !byId[sj.id]) sj.exam = null;
+      if (!sj) return;
+      byId[id].forEach((r) => {
+        if (!r.date) return;
+        addSubjectExam(sj, { kind: 'exam', date: r.date, time: r.time || '', nature: r.nature || 'theory', covered: r.covered || 0, src: 'batch' });
+      });
     });
   }
 
@@ -7811,7 +8285,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   function timelineHtml(d, opts) {
     const today = todayStr();
     const items = [];
-    state.subjects.forEach((s) => { const ex = examOf(s); if (ex && ex.date === d) items.push({ m: Scheduler.hmToMin(ex.time) || 0, html: examRowFor(s, ex, today) }); });
+    state.subjects.forEach((s) => { subjectExams(s).forEach((ex) => { if (ex.date === d) items.push({ m: Scheduler.hmToMin(ex.time) || 0, html: examRowFor(s, ex, today) }); }); });
     blocksForDate(d).forEach((b) => items.push({ m: b.s, html: busyRow(b) }));
     const pb = planBlocks(d);
     // v38.5: a finished task leaves the timeline (it shows under "Done today" instead). Past days keep it as the record.
@@ -8035,7 +8509,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const rows = days.map((d) => {
       const min = planBlocks(d).reduce((a, b) => a + pDur(b), 0);
       const due = state.subjects.reduce((a, s) => a + s.tasks.filter((t) => !t.done && t.due === d).length, 0);
-      const ex = state.subjects.filter((s) => { const e2 = examOf(s); return e2 && e2.date === d; });
+      const ex = state.subjects.filter((s) => subjectExams(s).some((e2) => e2.date === d));
       return { d, min, due, ex };
     });
     const max = Math.max(1, ...rows.map((r) => r.min));
@@ -8685,6 +9159,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     let h = `<div class="hero"><div class="grow"><b class="hero-title">${esc(greet)}</b>` +
       (motiv ? `<div><span class="motiv">${esc(motiv)}</span></div>` : '') +
       `<div class="muted" style="margin-top:6px">${esc(L().myDaySub)}</div></div>${(window.starChip40 ? window.starChip40() : '')}</div>`;
+    h += prizeCard57(); // v57.17
     h += wrappedCard53(); // v53
     { const oc = onlineChip56(); if (oc) h += `<div style="margin:2px 0 8px">${oc}</div>`; } // v56.3
     h += boardsCardHtml57(); // v57.1: boards strip; What's New is now a one-time popup
@@ -8773,8 +9248,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     h += `<div class="day">${esc(L().deadlinesTitle)}</div><div class="card">`;
     const dl = [];
     state.subjects.forEach((s) => {
-      const ex = examOf(s);
-      if (ex && ex.date >= today) dl.push({ d: ex.date, html: `<div class="sess"><span class="sicon" style="background:${colorOfS(s)}22">${iconOf(s)}</span><div class="grow"><b>${esc(s.name)}</b> - ${esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature))}</div><span class="tag">${esc(L().daysLeft(Scheduler.diffDays(today, ex.date)))}</span></div>` });
+      subjectExams(s).filter((e) => e.date >= today).forEach((ex) => {
+      dl.push({ d: ex.date, html: `<div class="sess"><span class="sicon" style="background:${colorOfS(s)}22">${iconOf(s)}</span><div class="grow"><b>${esc(s.name)}</b> - ${esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature))}</div><span class="tag">${esc(L().daysLeft(Scheduler.diffDays(today, ex.date)))}</span></div>` });
+      });
     });
     state.subjects.forEach((s) => s.tasks.forEach((t) => {
       if (!t.done && t.due && t.due >= today) dl.push({ d: t.due, html: `<div class="sess"><span class="sicon" style="background:${colorOfS(s)}22">${iconOf(s)}</span><div class="grow">${esc(t.title)} <span class="muted">${esc(s.name)}</span></div><span class="tag clinic">${esc(L().dueOn(t.due.slice(5).replace('-', '/')))}</span></div>` });
@@ -8806,7 +9282,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <button class="btn ghost sm" data-act="weekNext">\u203A</button></div>`;
     h += '<div class="wkstrip">' + days.map((d) => {
       const min = planBlocks(d).reduce((a, b) => a + pDur(b), 0);
-      const hasExam = state.subjects.some((s) => { const e2 = examOf(s); return e2 && e2.date === d; });
+      const hasExam = state.subjects.some((s) => subjectExams(s).some((e2) => e2.date === d));
       return `<button class="wkcell${d === today ? ' now' : ''}${d === sel ? ' sel' : ''}" data-act="schedDay" data-d="${d}">
         <span class="wkname">${esc(L().daysShort[Scheduler.weekday(d)])}</span><b class="wknum">${+d.slice(8)}</b>
         ${hasExam ? '<i class="wkdot exam"></i>' : min ? '<i class="wkdot"></i>' : '<i class="wkdot off"></i>'}</button>`;
@@ -8820,13 +9296,19 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   let examAddOpen = false, examAddSubj = ''; // v41.4: add an exam from the Exams tab
+  let examEdit = ''; // v57.18: the exam id being edited in a subject panel
   function viewExams() {
     const today = todayStr();
-    const ups = state.subjects.filter((s) => examOf(s) && s.exam.date >= today).sort((a, b) => a.exam.date.localeCompare(b.exam.date));
+    // v57.18: every exam of every subject in one list (theory, practical, oral)
+    const all = [];
+    state.subjects.forEach((s) => subjectExams(s).forEach((ex) => all.push({ s, ex })));
+    const ups = all.filter((x) => x.ex.date >= today)
+      .sort((a, b) => a.ex.date.localeCompare(b.ex.date) || String(a.ex.time || '99').localeCompare(String(b.ex.time || '99')));
     const nx = Scheduler.nextExam(state, today);
     let h = '';
+    h += aiExBoxHtml(); // v57.18: the exam-schedule photo import
     // v41.4: one place to add an exam/quiz, even with no exams yet
-    h += `<div style="margin-bottom:10px"><button class="btn ghost" data-act="examAddToggle">＋ ${esc(L().examAddBtn)}</button></div>`;
+    h += `<div style="margin:12px 0 10px"><button class="btn ghost" data-act="examAddToggle">＋ ${esc(L().examAddBtn)}</button></div>`;
     if (examAddOpen) {
       if (!state.subjects.length) {
         h += `<div class="card"><p class="muted">${esc(L().examNoSubj)}</p></div>`;
@@ -8835,7 +9317,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           + state.subjects.map((s) => `<option value="${s.id}" ${examAddSubj === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')
           + `</select>`;
         const ps = subj(examAddSubj);
-        if (ps) h += `<div style="margin-top:10px">${examForm(ps, 'e-' + ps.id + '-')}</div>`;
+        if (ps) h += `<div style="margin-top:10px">${examForm(ps, 'e-' + ps.id + '-', null)}</div>`;
         h += '</div>';
       }
     }
@@ -8851,29 +9333,31 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
     if (ups.length) {
       h += `<div class="day">${esc(L().examTableTitle)}</div>`;
-      ups.forEach((s) => {
-      const ex = s.exam, dleft = Scheduler.diffDays(today, ex.date);
-      h += `<div class="card pcard" style="border-inline-start-color:${colorOfS(s)}"><div class="row"><span class="sicon" style="background:${colorOfS(s)}22">${iconOf(s)}</span>
-        <div class="grow"><b>${esc(s.name)}</b><div class="muted">${esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature))}${ex.covered ? ' · ' + esc(L().coveredShort(ex.covered)) : ''}</div></div>
-        <span class="tag">${esc(L().daysLeft(dleft))}</span></div></div>`;
+      ups.forEach(({ s, ex }) => {
+        const dleft = Scheduler.diffDays(today, ex.date);
+        h += `<div class="card pcard" style="border-inline-start-color:${colorOfS(s)}"><div class="row"><span class="sicon" style="background:${colorOfS(s)}22">${iconOf(s)}</span>
+          <div class="grow"><b>${esc(s.name)}</b><div class="muted">${esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature))}${ex.covered ? ' · ' + esc(L().coveredShort(ex.covered)) : ''}${ex.src === 'batch' ? ' · ' + esc(L().batchFromTag) : ''}</div></div>
+          <span class="tag">${esc(L().daysLeft(dleft))}</span>
+          <button class="btn ghost" data-act="delExam" data-s="${s.id}" data-x="${esc(ex.id || '')}" aria-label="${esc(L().clearExam)}">x</button></div></div>`;
       });
     }
     return h;
   }
 
-  function examForm(s, prefix) {
-    const ex = examOf(s) || { kind: 'exam', date: '', time: '', nature: 'theory', covered: (s.tasks || []).filter((t) => t.kind === 'lecture').length };
+  // v57.18: one form per exam. Pass the exam to edit, or null to add a new one.
+  function examForm(s, prefix, ex) {
+    const cur = ex || { kind: 'exam', date: '', time: '', nature: 'theory', covered: (s.tasks || []).filter((t) => t.kind === 'lecture').length };
     return `<div class="examform">
       <div class="row"><select id="${prefix}Kind">
-        <option value="exam" ${ex.kind === 'exam' ? 'selected' : ''}>${esc(L().kindExam)}</option>
-        <option value="quiz" ${ex.kind === 'quiz' ? 'selected' : ''}>${esc(L().kindQuiz)}</option></select>
+        <option value="exam" ${cur.kind === 'exam' ? 'selected' : ''}>${esc(L().kindExam)}</option>
+        <option value="quiz" ${cur.kind === 'quiz' ? 'selected' : ''}>${esc(L().kindQuiz)}</option></select>
       <select id="${prefix}Nature">
-        <option value="theory" ${ex.nature === 'theory' ? 'selected' : ''}>${esc(L().natureTheory)}</option>
-        <option value="practical" ${ex.nature === 'practical' ? 'selected' : ''}>${esc(L().naturePractical)}</option>
-        <option value="oral" ${ex.nature === 'oral' ? 'selected' : ''}>${esc(L().natureOral)}</option></select>
-      <input id="${prefix}Cov" type="number" min="1" max="60" placeholder="${esc(L().coveredPh)}" value="${ex.covered || ''}" style="width:110px"></div>
-      <div class="row" style="margin-top:8px"><input id="${prefix}Date" type="date" value="${esc(ex.date || '')}" class="grow">${tpHTML(prefix + 'Time', ex.time, true)}
-      <button class="btn" data-act="saveExam" data-s="${s.id}">${esc(L().saveBtn)}</button></div></div>`;
+        <option value="theory" ${cur.nature === 'theory' ? 'selected' : ''}>${esc(L().natureTheory)}</option>
+        <option value="practical" ${cur.nature === 'practical' ? 'selected' : ''}>${esc(L().naturePractical)}</option>
+        <option value="oral" ${cur.nature === 'oral' ? 'selected' : ''}>${esc(L().natureOral)}</option></select>
+      <input id="${prefix}Cov" type="number" min="1" max="60" placeholder="${esc(L().coveredPh)}" value="${cur.covered || ''}" style="width:110px"></div>
+      <div class="row" style="margin-top:8px"><input id="${prefix}Date" type="date" value="${esc(cur.date || '')}" class="grow">${tpHTML(prefix + 'Time', cur.time, true)}
+      <button class="btn" data-act="saveExam" data-s="${s.id}" data-x="${esc(cur.id || '')}">${esc(L().saveBtn)}</button></div></div>`;
   }
 
   function viewSubjects() {
@@ -8926,16 +9410,25 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (sd) {
       const s = sd;
       h += `<div class="row" style="margin-bottom:8px"><button class="btn ghost sm" data-act="toggle" data-s="${s.id}">\u2039 ${esc(L().subjBack)}</button></div>`;
-      const exOpen = openExam === s.id, ex = examOf(s);
+      const exList = subjectExams(s);
+      const exOpen = openExam === s.id;
+      const exMain = primaryExamOf(s);
+      const editing = exOpen ? (exList.find((e) => e.id === examEdit) || null) : null;
       h += `<div class="card pcard bigsub" style="border-inline-start-color:${colorOfS(s)}">
         <div class="row subj-head">
           <span class="sicon big" style="background:${colorOfS(s)}22">${iconOf(s)}</span>
           <div class="grow"><b class="subjname">${esc(s.name)}</b>
-            <div class="muted">${ex ? esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature)) + (ex.covered ? ' \u00b7 ' + esc(L().coveredShort(ex.covered)) : '') : esc(L().noExamYet)}${ex && ex.src === 'batch' ? ' \u00b7 ' + esc(L().batchFromTag) : ''}</div></div>
+            <div class="muted">${exMain ? esc(L().examLine(exMain.kind, exMain.date, fmtClock(exMain.time), L().natureWord[exMain.nature] || exMain.nature)) + (exMain.covered ? ' \u00b7 ' + esc(L().coveredShort(exMain.covered)) : '') : esc(L().noExamYet)}</div></div>
           <button class="btn ghost sm" data-act="toggle" data-s="${s.id}" title="${esc(L().subjBack)}" aria-label="${esc(L().subjBack)}">\u2715</button>
-        </div>
-        <div class="row subj-actions">
-          <button class="btn ghost grow${exOpen ? ' on' : ''}" data-act="toggleExam" data-s="${s.id}">\uD83D\uDCC5 ${exOpen ? esc(L().closeBtn) : ex ? esc(L().editExam) : esc(L().addExamBtn)}</button>
+        </div>`;
+      if (exList.length) {
+        h += '<div style="margin-top:8px">' + exList.map((e) => `<div class="lec"><span class="sicon" style="background:#64748b22">\uD83D\uDCC5</span>
+          <span class="t grow">${esc(L().examLine(e.kind, e.date, fmtClock(e.time), L().natureWord[e.nature] || e.nature))}${e.src === 'batch' ? ' <span class="tag">' + esc(L().batchFromTag) + '</span>' : ''}</span>
+          <button class="btn ghost sm" data-act="editExam" data-s="${s.id}" data-x="${esc(e.id || '')}" title="${esc(L().editExam)}" aria-label="${esc(L().editExam)}">\u270E</button>
+          <button class="btn ghost" data-act="delExam" data-s="${s.id}" data-x="${esc(e.id || '')}" aria-label="${esc(L().clearExam)}">x</button></div>`).join('') + '</div>';
+      }
+      h += `<div class="row subj-actions">
+          <button class="btn ghost grow${exOpen ? ' on' : ''}" data-act="addExamNew" data-s="${s.id}">${esc(L().addExamAnother)}</button>
         </div>
         <div class="row favrow">
           <span class="muted sml grow">${esc(L().favTitle)}</span>
@@ -8943,8 +9436,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         </div>
         <div class="muted sml favhint">${esc(L().favHint)}</div>`;
       if (exOpen) {
-        h += examForm(s, 'e-' + s.id + '-');
-        if (ex) h += `<button class="btn ghost" data-act="clearExam" data-s="${s.id}" style="margin-top:6px">${esc(L().clearExam)}</button>`;
+        h += examForm(s, 'e-' + s.id + '-', editing);
+        h += `<div class="row" style="margin-top:6px"><button class="btn ghost grow" data-act="closeExamForm" data-s="${s.id}">${esc(L().closeBtn)}</button></div>`;
       }
       {
         const k = taskKind[s.id] || 'lecture';
@@ -9006,6 +9499,102 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="yeargrid">${[30, 45, 60, 90].map((v) => chip('paceStudy', v, paceStudyMin())).join('')}</div>
       <div class="muted" style="margin:10px 0 6px">${esc(L().paceSolveLbl)}</div>
       <div class="yeargrid">${[10, 20, 30, 45].map((v) => chip('paceSolve', v, paceSolveMin())).join('')}</div>`;
+  }
+
+  /* ---- v57.18: photo -> ready prompt -> paste the AI reply back ---- */
+  function aiBoxState() { return { stage: 'idle', file: '', img: '', prompt: '', text: '', rows: [], warn: [], skip: [], err: '' }; }
+  let aiTT = aiBoxState(), aiEX = aiBoxState();
+  function aiResetBox(st) {
+    if (st.img) { try { URL.revokeObjectURL(st.img); } catch (e) { /* ignore */ } }
+    return aiBoxState();
+  }
+  function aiChip(st) {
+    return `<div class="row" style="margin-top:10px;gap:10px;align-items:center">${st.img ? `<img class="aithumb" src="${st.img}" alt="">` : ''}
+      <span class="grow muted sml" dir="ltr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(st.file || '')}</span></div>`;
+  }
+  function aiPromptBlock(st, id) {
+    return `<div class="muted" style="margin:12px 0 4px">${esc(L().aiTtPromptLbl)}</div>
+      <textarea id="${id}" readonly rows="7" dir="auto">${esc(st.prompt || '')}</textarea>
+      <div class="row" style="margin-top:6px"><button class="btn sm grow" data-act="aiCopy" data-t="${id}">${esc(L().aiTtCopy)}</button></div>`;
+  }
+  function aiSkipHtml(st) {
+    if (!(st.skip || []).length) return '';
+    return `<div class="muted sml" style="margin-top:8px">${esc(L().aiTtSkipped(st.skip.length))}</div>` +
+      st.skip.slice(0, 5).map((x) => `<div class="muted sml" dir="auto">• ${esc(x.line)} — ${esc(L().aiTtWhy[x.why] || x.why)}</div>`).join('');
+  }
+  function aiWarnHtml(st) {
+    if (!(st.warn || []).length) return '';
+    return `<div class="aiwarn">⚠️ ${esc(L().aiTtWarn(st.warn.length))}` +
+      st.warn.map((w) => `<div>• ${esc(w.msg)}</div>`).join('') + '</div>';
+  }
+  function aiTtPreviewHtml(st) {
+    const by = {};
+    (st.rows || []).forEach((r) => { (by[r.wd] = by[r.wd] || []).push(r); });
+    let h = `<div class="muted" style="margin:12px 0 4px">${esc(L().aiTtPrevTitle(st.rows.length))}</div>`;
+    [6, 0, 1, 2, 3, 4, 5].forEach((wd) => {
+      const list = (by[wd] || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+      if (!list.length) return;
+      h += `<div style="margin-top:8px"><b class="sml">${esc(L().days[wd])}</b>`;
+      list.forEach((r) => { h += `<div class="airow"><span class="muted" dir="ltr">${esc(r.start)}–${esc(r.end)}</span><span class="grow">${esc(r.subject)}</span><span class="tag">${esc(r.type)}</span></div>`; });
+      h += '</div>';
+    });
+    h += aiWarnHtml(st) + aiSkipHtml(st);
+    h += `<div class="row" style="margin-top:10px"><button class="btn grow" data-act="aiTtApply">${esc(L().aiTtApply)}</button>
+      <button class="btn ghost" data-act="aiTtReset">${esc(L().aiTtCancel)}</button></div>`;
+    return h;
+  }
+  function aiTtBoxHtml() {
+    const st = aiTT;
+    let h = `<div class="card aibox"><div class="row"><b class="grow">${esc(L().aiTtTitle)}</b>${st.stage !== 'idle' ? `<button class="btn ghost sm" data-act="aiTtReset">${esc(L().aiTtChange)}</button>` : ''}</div>
+      <div class="muted sml" style="margin-top:4px">${esc(L().aiTtSub)}</div>`;
+    if (st.stage === 'idle') {
+      h += `<label class="btn" style="margin-top:10px">${esc(L().aiTtPick)}<input type="file" accept="image/*" hidden data-act="aiTtFile"></label>`;
+      return h + '</div>';
+    }
+    h += aiChip(st);
+    h += `<div class="muted sml" style="margin-top:8px">⚠️ ${esc(L().aiTtHint)}</div>` + aiPromptBlock(st, 'aiTtPrompt');
+    if (st.stage === 'ready' || st.stage === 'error') {
+      h += `<div class="muted" style="margin:12px 0 4px">${esc(L().aiTtPasteLbl)}</div>
+        <textarea id="aiTtText" rows="5" dir="auto" placeholder="${esc(L().aiTtPastePh)}">${esc(st.text || '')}</textarea>
+        <div class="row" style="margin-top:6px"><button class="btn grow" data-act="aiTtGo">${esc(L().aiTtGo)}</button></div>`;
+      if (st.stage === 'error') h += `<div class="aiwarn">${esc(st.err || L().aiTtErr)}</div>` + aiSkipHtml(st);
+    }
+    if (st.stage === 'preview') h += aiTtPreviewHtml(st);
+    return h + '</div>';
+  }
+  function aiExPreviewHtml(st) {
+    let h = `<div class="muted" style="margin:12px 0 4px">${esc(L().aiTtPrevTitle(st.rows.length))}</div>`;
+    (st.rows || []).forEach((r) => {
+      const sj = r.match ? subj(r.match) : null;
+      const nat = r.nature === 'practical' ? ' · ' + L().natureWord.practical : r.nature === 'oral' ? ' · ' + L().natureWord.oral : '';
+      h += `<div class="airow"><span class="muted" dir="ltr">${esc(r.date)}${r.time ? ' · ' + esc(r.time) : ''}</span>
+        <span class="grow">${esc(r.subject)}${esc(nat)}</span>
+        ${sj ? `<span class="tag">${esc(sj.name)}</span>` : `<span class="tag revise">${esc(L().aiExMapShort)}</span>`}</div>`;
+      if (!sj) h += `<select data-act="aiExMap" data-k="${esc(r.key)}" style="width:100%;margin:2px 0 8px"><option value="">${esc(L().aiExSkip)}</option>${state.subjects.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>`;
+    });
+    h += aiWarnHtml(st) + aiSkipHtml(st);
+    h += `<div class="row" style="margin-top:10px"><button class="btn grow" data-act="aiExApply">${esc(L().aiExApply)}</button>
+      <button class="btn ghost" data-act="aiExReset">${esc(L().aiExCancel || L().aiTtCancel)}</button></div>`;
+    return h;
+  }
+  function aiExBoxHtml() {
+    const st = aiEX;
+    let h = `<div class="card aibox"><div class="row"><b class="grow">${esc(L().aiExTitle)}</b>${st.stage !== 'idle' ? `<button class="btn ghost sm" data-act="aiExReset">${esc(L().aiTtChange)}</button>` : ''}</div>
+      <div class="muted sml" style="margin-top:4px">${esc(L().aiExSub)}</div>`;
+    if (st.stage === 'idle') {
+      h += `<label class="btn" style="margin-top:10px">${esc(L().aiExPick)}<input type="file" accept="image/*" hidden data-act="aiExFile"></label>`;
+      return h + '</div>';
+    }
+    h += aiChip(st);
+    h += `<div class="muted sml" style="margin-top:8px">⚠️ ${esc(L().aiTtHint)}</div>` + aiPromptBlock(st, 'aiExPrompt');
+    if (st.stage === 'ready' || st.stage === 'error') {
+      h += `<div class="muted" style="margin:12px 0 4px">${esc(L().aiExPasteLbl)}</div>
+        <textarea id="aiExText" rows="5" dir="auto" placeholder="${esc(L().aiExPastePh)}">${esc(st.text || '')}</textarea>
+        <div class="row" style="margin-top:6px"><button class="btn grow" data-act="aiExGo">${esc(L().aiExGo)}</button></div>`;
+      if (st.stage === 'error') h += `<div class="aiwarn">${esc(st.err || L().aiExNone)}</div>` + aiSkipHtml(st);
+    }
+    if (st.stage === 'preview') h += aiExPreviewHtml(st);
+    return h + '</div>';
   }
 
   function daysEditorHTML() {
@@ -9154,6 +9743,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     else h += `<p class="muted" style="margin:8px 0 6px">${esc(L().authSub)}</p><button class="btn" data-act="showAuth">${esc(L().authTitle)}</button>`;
     h += '</div>';
     h += `<div class="secthead">${esc(L().secDay)}</div>`;
+    h += aiTtBoxHtml(); // v57.18: the photo import sits above the day section
     h += `<div class="day">${esc(L().daysSecTitle)}</div>` + daysEditorHTML();
     // v20: workout days (renamed from gym everywhere in the app)
     const woDays = Scheduler.workoutDays(state);
@@ -9290,7 +9880,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     subs.forEach((s) => {
       const tasks = (s.tasks || []);
       if (!tasks.length) return;
-      const ex = (s.exam && s.exam.date) || null;
+      const ex = (primaryExamOf(s) || {}).date || null;
       const eff = tasks.reduce((a, t) => a + (t.done ? 1 : Math.min(99, Math.max(0, Number(t.progress) || 0)) / 100), 0);
       const comp = Math.round(eff / tasks.length * 100);
       const remMin = tasks.filter((t) => !t.done).reduce((a, t) => a + Math.max(0, Scheduler.taskRemainingMin(t)), 0);
@@ -10392,7 +10982,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!state.profile.onboarded) {
       if (onboardStep === 3) {
         return `<div class="overlay"><div class="sheet wide"><b style="font-size:17px">${esc(L().onboardDaysTitle)}</b>
-          <p class="muted">${esc(L().onboardDaysSub)}</p>` + daysEditorHTML() +
+          <p class="muted">${esc(L().onboardDaysSub)}</p>` + aiTtBoxHtml() + daysEditorHTML() +
           `<div style="margin-top:12px"><button class="btn" data-act="onboardDaysDone" style="width:100%">${esc(L().onboardDaysBtn)}</button></div>
           <div style="text-align:center;margin-top:8px"><button class="linklike" data-act="onboardDaysDone">${esc(L().onboardDaysSkip)}</button></div></div></div>`;
       }
@@ -10633,6 +11223,28 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const mSl = /^sl(\d)(H|M)$/.exec(t.id || '');
     if (mSl) { commitSleep(+mSl[1]); return; }
     if (a === 'attFile') { const fl = Array.from(t.files || []); t.value = ''; if (fl.length) attAdd(t.dataset.l, t.dataset.s, fl).catch(() => toast(L().attFull)); return; }
+    // v57.18: the timetable / exam-schedule photo. Nothing is uploaded anywhere: the
+    // picture stays on the phone and only its name and a local preview are kept.
+    if (a === 'aiTtFile' || a === 'aiExFile') {
+      const f = (t.files || [])[0];
+      t.value = '';
+      if (!f) return;
+      const isTt = a === 'aiTtFile';
+      let st = isTt ? aiTT : aiEX;
+      if (st.img) { try { URL.revokeObjectURL(st.img); } catch (e) { /* ignore */ } }
+      st = aiBoxState();
+      st.img = URL.createObjectURL(f);
+      st.file = f.name || '';
+      st.stage = 'ready';
+      st.prompt = isTt ? AIImport.ttPrompt(state.subjects) : AIImport.exPrompt(state.subjects);
+      if (isTt) aiTT = st; else aiEX = st;
+      return render();
+    }
+    if (a === 'aiExMap') {
+      const row = (aiEX.rows || []).find((r) => r.key === t.dataset.k);
+      if (row) row.match = t.value || '';
+      return;
+    }
     if (!a) return;
     if (a === 'check') { const x = taskOf(t.dataset.s, t.dataset.l); x.done = t.checked; if (t.checked) { x.doneAt = todayStr(); if (!x.ptsAt && !x.noPts) x.ptsAt = todayStr(); mascotDoneAt = Date.now(); } else { x.confidence = 0; delete x.doneAt; } }
     else if (a === 'conf') taskOf(t.dataset.s, t.dataset.l).confidence = +t.value;
@@ -11044,17 +11656,99 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'toggle') { openSubject = openSubject === s ? null : s; render(); if (openSubject) window.scrollTo(0, 0); return; } // v44.1: closing keeps your place
     if (a === 'toggleExam') { openExam = openExam === s ? null : s; return render(); }
     if (a === 'examAddToggle') { examAddOpen = !examAddOpen; return render(); }
+    // v57.18: the exam list on a subject
+    if (a === 'addExamNew') { openExam = s; examEdit = ''; return render(); }
+    if (a === 'editExam') { openExam = s; examEdit = t.dataset.x || ''; return render(); }
+    if (a === 'closeExamForm') { openExam = null; examEdit = ''; return render(); }
+    // v57.18: the photo -> prompt -> paste flow
+    if (a === 'aiCopy') {
+      const el = $(t.dataset.t);
+      if (!el) return;
+      el.focus(); el.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).then(() => toast(L().aiTtCopied)).catch(() => { try { document.execCommand('copy'); toast(L().aiTtCopied); } catch (e2) { /* ignore */ } });
+        else { document.execCommand('copy'); toast(L().aiTtCopied); }
+      } catch (e) { /* the text stays selected, he can copy it by hand */ }
+      return;
+    }
+    if (a === 'aiTtReset') { aiTT = aiResetBox(aiTT); return render(); }
+    if (a === 'aiExReset') { aiEX = aiResetBox(aiEX); return render(); }
+    if (a === 'aiTtGo') {
+      const el = $('aiTtText');
+      const txt = el ? el.value : '';
+      if (!txt.trim()) { toast(L().aiTtErr); return; }
+      aiTT.text = txt;
+      const r = AIImport.parseTT(txt);
+      aiTT.rows = r.rows; aiTT.warn = r.warnings; aiTT.skip = r.skipped;
+      if (!r.ok) { aiTT.stage = 'error'; aiTT.err = L().aiTtErr; }
+      else { aiTT.stage = 'preview'; }
+      return render();
+    }
+    if (a === 'aiTtApply') {
+      const by = {};
+      (aiTT.rows || []).forEach((r) => { (by[r.wd] = by[r.wd] || []).push({ label: r.label, start: r.start, end: r.end }); });
+      let n = 0;
+      Object.keys(by).forEach((wd) => {
+        state.busy[+wd] = AIImport.mergeDayBlocks(state.busy[+wd] || [], by[wd], uid);
+        n += by[wd].length;
+      });
+      aiTT = aiResetBox(aiTT);
+      save(); render();
+      toast(L().aiTtDone(n));
+      return;
+    }
+    if (a === 'aiExGo') {
+      const el = $('aiExText');
+      const txt = el ? el.value : '';
+      if (!txt.trim()) { toast(L().aiExNone); return; }
+      aiEX.text = txt;
+      const r = AIImport.parseEX(txt, todayStr());
+      aiEX.rows = r.rows.map((row, i) => Object.assign({}, row, { key: 'k' + i, match: (BatchSync.matchSubject(state.subjects, row.subject) || { id: '' }).id || '' }));
+      aiEX.warn = r.warnings; aiEX.skip = r.skipped;
+      if (!r.ok) { aiEX.stage = 'error'; aiEX.err = L().aiExNone; }
+      else { aiEX.stage = 'preview'; }
+      return render();
+    }
+    if (a === 'aiExApply') {
+      let n = 0, miss = 0;
+      (aiEX.rows || []).forEach((r) => {
+        const sj = r.match ? subj(r.match) : null;
+        if (!sj) { miss++; return; }
+        addSubjectExam(sj, { kind: r.kind || 'exam', date: r.date, time: r.time || '', nature: r.nature || 'theory', covered: 0, src: 'ai' });
+        n++;
+      });
+      aiEX = aiResetBox(aiEX);
+      save(); render();
+      if (n) toast(L().aiExDone(n));
+      if (miss) alert(L().aiExUnmatched(miss));
+      return;
+    }
     if (a === 'delSubject') { if (!confirm(L().delConfirm)) return; attDeleteMany((m) => m.subjectId === s); (subj(s) ? subj(s).tasks : []).forEach((x) => boardDel56(x.id)); boardDel56(freeKey56(s)); boardDel56(freeNextKey56(s)); if (state.freeBoards) delete state.freeBoards[s]; state.subjects = state.subjects.filter((x) => x.id !== s); save(); return render(); }
     if (a === 'saveExam') {
       const p = 'e-' + s + '-';
+      const sj = subj(s);
+      if (!sj) return render();
       const date = $(p + 'Date').value;
       if (!date) return alert(L().needExam);
       const time = tpRead(p + 'Time', true) || '';
       if (examInPast(date, time)) return alert(L().examPastErr);
-      subj(s).exam = { kind: $(p + 'Kind').value, date, time, nature: $(p + 'Nature').value, covered: +$(p + 'Cov').value || 0, src: '' };
+      const item = { kind: $(p + 'Kind').value, date, time, nature: $(p + 'Nature').value, covered: +$(p + 'Cov').value || 0, src: '' };
+      const cur = subjectExams(sj).find((e) => e.id === (t.dataset.x || ''));
+      if (cur) { Object.assign(cur, item, { at: Date.now() }); sj.exams = subjectExams(sj); }
+      else addSubjectExam(sj, item);
+      openExam = null; examEdit = '';
+      save(); toast(L().savedOk); return render();
+    }
+    if (a === 'clearExam' || a === 'delExam') {
+      const sj = subj(s);
+      if (!sj) return render();
+      const xid = t.dataset.x || '';
+      if (!xid) { sj.exams = []; save(); return render(); }
+      if (a === 'delExam' && !confirm(L().examDelConfirm)) return render();
+      delSubjectExam(sj, xid);
+      if (examEdit === xid) examEdit = '';
       save(); return render();
     }
-    if (a === 'clearExam') { subj(s).exam = null; save(); return render(); }
     if (a === 'favSet') { const sjF = subj(s); if (!sjF) return; const vF = Math.min(5, Math.max(1, Math.round(+t.dataset.v || 0))); if (sjF.fav === vF) delete sjF.fav; else sjF.fav = vF; save(); return render(); }
     if (a === 'pickKind') { taskKind[s] = t.dataset.k; return render(); }
     if (a === 'pickDay') { dayViewDate = (t.dataset.d === todayStr()) ? null : t.dataset.d; return render(); }
@@ -11119,6 +11813,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'guideOpen') { guideOpen = true; guideTopic = null; return render(); }
     if (a === 'onlineRefresh') { presencePing56().then(onlineFetch56, onlineFetch56); return; }
     if (a === 'guideClose') { guideOpen = false; return render(); }
+    if (a === 'prizeClaim57') { PZ57.claim(t.dataset.w); return; }
     if (a === 'wrappedOpen') { wrappedOpen53 = true; wrappedIdx53 = 0; return render(); }
     if (a === 'wrappedClose') { wrappedOpen53 = false; return render(); }
     if (a === 'wrappedNext') { wrappedIdx53++; return render(); }
@@ -14125,9 +14820,175 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     // with the previous account's wallet.
     async function flush() { if (!canCloud()) return; clearTimeout(pushT); pushT = null; await push(); }
     function reset() { S = fresh(); pullDone = false; clearTimeout(pushT); pushT = null; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
-    return { bal, earn, spend, claimSudoku, ownsChar, buyChar, ownsTheme, buyTheme, useHint, hintsFreeLeft, nextHintCost,
+    /* v57.17: weekly leaderboard prize. The wallet must already exist in the cloud before a prize
+       lands: the v41.2 rules cap a FIRST write, and a 500 or 250 prize inside it would be refused
+       and then forfeited by the first-write logic above. So: seed the wallet first, confirm the
+       doc exists, and only then add the prize (as an ordinary update, like a Sudoku prize). */
+    async function ensureWallet() {
+      if (!canCloud()) return false;
+      try {
+        roll(); await flush();
+        const snap = await fbDb.collection('stars').doc(session.uid).get();
+        return !!snap.exists;
+      } catch (e) { return false; }
+    }
+    // The credit is the guard: bonus and claims["w"+key] go to the cloud in ONE write, built from the CLOUD doc,
+    // and the prize_claims record goes in the SAME batch (all or nothing). The day fields roll to the server
+    // day exactly like a normal wallet write (the rules check them). Only when the batch is accepted does the
+    // local wallet change. A refused batch changes nothing anywhere.
+    async function creditPrize(key, amt, rec) {
+      if (!canCloud()) return false;
+      roll(); const ck = 'w' + key;
+      amt = Math.max(0, Math.floor(amt)); if (!amt) return false;
+      try {
+        const ref = fbDb.collection('stars').doc(session.uid);
+        const snap = await ref.get();
+        if (!snap.exists) return false;
+        const c = snap.data() || {};
+        if ((c.claims || {})[ck] || S.claims[ck]) return false; // never twice
+        const today = cday(), same = (+c.day === today);
+        const d = Object.assign({}, c);
+        d.bonus = (+c.bonus || 0) + amt; d.claims = Object.assign({}, c.claims || {}); d.claims[ck] = true;
+        d.day = today; d.dayEarned = same ? (+c.dayEarned || 0) : 0; d.hintsUsed = same ? (+c.hintsUsed || 0) : 0;
+        d.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+        const batch = fbDb.batch();
+        batch.set(ref, d);
+        batch.set(fbDb.collection('prize_claims').doc(session.uid + '_' + key), Object.assign({}, rec, { uid: session.uid, week: key, amount: amt, createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
+        await batch.commit();
+        S.bonus = Math.max(S.bonus, +c.bonus || 0) + amt; S.claims[ck] = true; persist();
+        return true;
+      } catch (e) { return false; }
+    }
+    // has this week been paid? true if the CLOUD stars doc carries the key OR a claim record exists. null = could not read.
+    async function cloudClaimed(key) {
+      if (!canCloud()) return null;
+      try {
+        const snap = await fbDb.collection('stars').doc(session.uid).get();
+        if (snap.exists && ((snap.data() || {}).claims || {})['w' + key]) return true;
+        const cr = await fbDb.collection('prize_claims').doc(session.uid + '_' + key).get();
+        return !!cr.exists;
+      } catch (e) { return null; }
+    }
+    const hasClaim = (key) => { roll(); return !!S.claims['w' + key]; };
+    return { bal, earn, spend, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, useHint, hintsFreeLeft, nextHintCost,
       peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S };
   })();
+  /* ---- v57.17: automatic weekly prize (no server) ----
+     MODE (one edit): 'frozen' = Ahmed creates prizes/<week>_<uid> {amount, rank} in the console and the app pays
+     only those; 'board' = the app reads last week's leaderboard top 10 itself (a student with a dev console can
+     claim a rank they did not earn); 'off' = no card and no reads.
+     In 'frozen' and 'board': on open, for the two most recent closed weeks (never before 2026-11-28), a week is
+     skipped when the stars doc already has claims["w"+week]. Otherwise a card shows. One tap writes the stars
+     credit (bonus + that key) and the prize_claims/{uid}_{week} record in ONE atomic batch. A refused batch
+     changes nothing and the card returns on the next open. Any read failure = no card and no error.
+     In 'board' mode scores come from the device, so it stops a double claim, not a faked score or rank. */
+  const PZ57 = (function () {
+    const MODE = 'frozen'; // 'frozen' | 'board' | 'off'   <- the only line to edit to switch the prize mode
+    const KEY = 'sn.prize.v1';
+    const T = {
+      ar: { t1: (r) => r === 1 ? '🥇 مبروك! كنت الأول الأسبوع اللي فات' : r === 2 ? '🥈 مبروك! كنت التاني الأسبوع اللي فات' : r === 3 ? '🥉 مبروك! كنت التالت الأسبوع اللي فات' : r >= 4 ? '🏆 مبروك! كنت رقم ' + r + ' الأسبوع اللي فات' : '🏆 مبروك! كسبت جايزة الأسبوع اللي فات',
+            sub: (a) => 'جايزتك ' + a + ' ⭐ وبتنزل في رصيدك أول ما تضغط', btn: (a) => 'استلم ' + a + ' ⭐', busy: 'ثانية...',
+            done: (a) => '✅ اتضافت ' + a + ' ⭐ لرصيدك', doneS: 'الجايزة اتسلمت ومش هتظهر تاني', retry: 'مقدرناش نسلّم الجايزة دلوقتي، جرّب تاني بعد شوية' },
+      en: { t1: (r) => r === 1 ? '🥇 Congrats! You were 1st last week' : r === 2 ? '🥈 Congrats! You were 2nd last week' : r === 3 ? '🥉 Congrats! You were 3rd last week' : r >= 4 ? '🏆 Congrats! You were #' + r + ' last week' : '🏆 Congrats! You won last week\'s prize',
+            sub: (a) => 'Your prize is ' + a + ' ⭐, added to your balance when you tap', btn: (a) => 'Claim ' + a + ' ⭐', busy: 'One moment...',
+            done: (a) => '✅ ' + a + ' ⭐ added to your balance', doneS: 'Prize collected, it will not show again', retry: 'Could not deliver the prize right now, try again in a bit' }
+    };
+    const tx = () => T[state.lang === 'en' ? 'en' : 'ar'];
+    const amountFor = (rank) => rank === 1 ? 500 : rank === 2 ? 250 : rank === 3 ? 125 : (rank >= 4 && rank <= 10) ? 50 : 0;
+    const okAmt = (n) => typeof n === 'number' && isFinite(n) && Math.floor(n) === n && n >= 1 && n <= 500;
+    const okRank = (r) => typeof r === 'number' && Math.floor(r) === r && r >= 0 && r <= 10;
+    const cardOk = (c) => !!c && typeof c.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.week) && c.week >= FIRST_WEEK && okAmt(c.amt) && okRank(c.rank) && (MODE === 'frozen' || c.amt === amountFor(c.rank));
+    let busy = '', checking = false, done = []; // busy = week being claimed; done = prizes collected in this session
+    const FIRST_WEEK = '2026-11-28'; // never pay a week older than this
+    const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } };
+    const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } };
+    const claimId = (week) => session.uid + '_' + week;
+    const prizeRef = (week) => fbDb.collection('prizes').doc(week + '_' + session.uid);
+    // the two most recent CLOSED weeks, newest first, never before FIRST_WEEK
+    const weeksToCheck = () => { const wk = Scheduler.boardWeekKey(); return [Scheduler.addDays(wk, -7), Scheduler.addDays(wk, -14)].filter((w) => w >= FIRST_WEEK); };
+    async function check() {
+      if (MODE === 'off' || checking) return;
+      try {
+        if (!session || !session.email || !fbDb || !(yearNum() >= 1) || sharedData || document.getElementById('explore56')) return;
+        const wk = Scheduler.boardWeekKey();
+        const st = load();
+        if (st.uid === session.uid && st.checked === wk && st.mode === MODE) return; // already looked this week
+        if (st.uid === session.uid && st.failAt && Date.now() - st.failAt < 1800000) return; // a failed read waits 30 minutes
+        checking = true;
+        const cards = [];
+        for (const week of weeksToCheck()) {
+          if (ST40.hasClaim(week)) continue;
+          const got = await ST40.cloudClaimed(week); // the stars doc is the guard
+          if (got === null) { save({ uid: session.uid, failAt: Date.now() }); return; }
+          if (got) continue;
+          if (MODE === 'frozen') {
+            let ps; try { ps = await prizeRef(week).get(); } catch (e) { save({ uid: session.uid, failAt: Date.now() }); return; }
+            if (!ps.exists) continue;
+            const pd = ps.data() || {};
+            const c = { week: week, rank: okRank(pd.rank) ? pd.rank : 0, amt: pd.amount };
+            if (cardOk(c)) cards.push(c);
+          } else {
+            let snap;
+            try { snap = await fbDb.collection('leaderboard_weeks').doc(week).collection('entries').where('uni', '==', uniId()).where('year', '==', yearNum()).orderBy('score', 'desc').limit(10).get(); }
+            catch (e) { save({ uid: session.uid, failAt: Date.now() }); return; }
+            const rows = snap.docs.map((d) => ({ id: d.id, score: Number((d.data() || {}).score) || 0 }));
+            const i = rows.findIndex((r) => r.id === session.uid);
+            const rank = i + 1, amt = amountFor(rank);
+            if (i >= 0 && amt && rows[i].score > 0) cards.push({ week: week, rank: rank, amt: amt });
+          }
+        }
+        save({ uid: session.uid, checked: wk, mode: MODE, cards: cards });
+        if (cards.length) { const ae = document.activeElement; if (!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) render(); }
+      } catch (e) { /* no card, no error */ }
+      finally { checking = false; }
+    }
+    function card() {
+      try {
+        if (MODE === 'off') return '';
+        const t = tx(); let h = '';
+        done.forEach((d) => { h += '<div class="card pz57 pz57done"><div class="grow"><b>' + esc(t.done(d.amt)) + '</b><div class="muted sml">' + esc(t.doneS) + '</div></div></div>'; });
+        if (!session || !session.uid || sharedData) return h;
+        const st = load();
+        if (st.uid !== session.uid || st.mode !== MODE || !Array.isArray(st.cards) || st.checked !== Scheduler.boardWeekKey()) return h;
+        st.cards.forEach((c) => {
+          if (!cardOk(c) || ST40.hasClaim(c.week)) return;
+          const b = busy === c.week;
+          h += '<div class="card pz57"><div class="pz57h"><span class="pz57e">🎉</span><div class="grow"><b>' + esc(t.t1(c.rank)) + '</b><div class="muted sml">' + esc(t.sub(c.amt)) + '</div></div></div>' +
+            '<button class="btn pz57b" data-act="prizeClaim57" data-w="' + esc(c.week) + '"' + (busy ? ' disabled' : '') + '>' + esc(b ? t.busy : t.btn(c.amt)) + '</button></div>';
+        });
+        return h;
+      } catch (e) { return ''; }
+    }
+    async function claim(week) {
+      if (MODE === 'off' || busy) return;
+      const st = load(); const c = (st.cards || []).find((x) => x && x.week === week);
+      if (!cardOk(c) || !session || st.uid !== session.uid || st.mode !== MODE) return;
+      busy = week; render();
+      const dropCard = () => save({ uid: session.uid, checked: st.checked, mode: MODE, cards: (st.cards || []).filter((x) => x.week !== week) });
+      try {
+        if (!(await ST40.ensureWallet())) throw new Error('wallet');
+        if (await ST40.cloudClaimed(c.week)) { dropCard(); busy = ''; return render(); } // paid already (other device)
+        let amt = c.amt, rank = c.rank;
+        if (MODE === 'frozen') { // pay what the prize doc says right now, not what was cached
+          const ps = await prizeRef(c.week).get();
+          const pd = ps.exists ? (ps.data() || {}) : null;
+          if (!pd) { dropCard(); busy = ''; return render(); } // the prize doc is gone: nothing to pay
+          if (!okAmt(pd.amount)) throw new Error('amount');
+          amt = pd.amount; rank = okRank(pd.rank) ? pd.rank : 0;
+        }
+        // the credit and the claim record go in ONE atomic batch (stars bonus + key, and prize_claims/{uid}_{week}).
+        // Refused = nothing changed anywhere, card stays, retry next time.
+        if (!(await ST40.creditPrize(c.week, amt, { rank: rank, uni: uniId(), year: yearNum() }))) throw new Error('credit');
+        dropCard();
+        done.push({ amt: amt });
+      } catch (e) { try { toast(tx().retry); } catch (e2) { /* ignore */ } }
+      busy = ''; render();
+    }
+    return { check, card, claim };
+  })();
+  function prize57Check() { try { return PZ57.check(); } catch (e) { /* ignore */ } }
+  function prizeCard57() { try { return PZ57.card(); } catch (e) { return ''; } } // try: render can run before PZ57 is initialized
+
   /* v40: play-time budget. 5 fresh minutes every hour (do not pile up) plus 5 minutes per real
      study hour today (expire at midnight). Counts only while a game is open and the app is visible. */
   const GB40 = (function () {
