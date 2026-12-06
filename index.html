@@ -1,3 +1,7 @@
+<!-- v57.38: the question bank pays 100 stars for 100 correct answers in a day. The bank writes
+     bonus/{uid}; on open we read it, pay once as an uncapped bonus (claims key b<day>, exactly
+     like a Sudoku prize) and flag the marker credited. A failed read or write changes nothing.
+     Built on v57.37 (messagingSenderId for push). -->
 <!-- v57.34: one daily notification from the student's own data. Settings get a card where each
      student turns it on and picks their hour (default 19:00, nothing between midnight and 07:00).
      The app stores a small digest (upcoming exams and how far they got, today's plan, streak, stars
@@ -5109,7 +5113,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const INSTAGRAM_URL = 'https://www.instagram.com/senny.app';
 
   /* ---- Backend config (public web client values, safe to ship in the page) ---- */
-  const FIREBASE_CONFIG = { apiKey: 'AIzaSyCoAn_ZO-wNV0qWzkQDHJ2ZmxXzkD0tSss', authDomain: 'dental-student-planner.firebaseapp.com', projectId: 'dental-student-planner', messagingSenderId: '152191158765', appId: '1:152191158765:web:9fb371c66fb6d403a23fe4' };
+  const FIREBASE_CONFIG = { apiKey: 'AIzaSyCoAn_ZO-wNV0qWzkQDHJ2ZmxXzkD0tSss', authDomain: 'dental-student-planner.firebaseapp.com', projectId: 'dental-student-planner', appId: '1:152191158765:web:9fb371c66fb6d403a23fe4', messagingSenderId: '152191158765' };
 
   const UNI = { ar: 'طب أسنان القصر العيني - جامعة القاهرة', en: 'Qasr Al-Ainy Dentistry, Cairo University' };
   // v41: universities. 'cu' = Cairo University, 'other' = every other student (they share one
@@ -7769,7 +7773,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           if (session.email) { try { await exploreCheck56(); } catch (e) { /* not a tester */ } } // v56.4
           await loadCloud();
           attachCloud();
-          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); openCountStart57(); pushStart57(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
+          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } try { ST40.bankBonus(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); openCountStart57(); pushStart57(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
           // v32: always
           // v36: a stored challenge is checked at start; a stale one is dropped
           try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
@@ -12667,7 +12671,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const c = pushCfg57();
     if (!fbDb || !session || !session.email) return;
     const dig = pushDigest57();
-    const body = Object.assign({ on: !!c.on, at: c.at, lang: state.lang === 'en' ? 'en' : 'ar', dig: dig, v: 'v57.37' }, {});
+    const body = Object.assign({ on: !!c.on, at: c.at, lang: state.lang === 'en' ? 'en' : 'ar', dig: dig, v: 'v57.38' }, {});
     let last = '';
     try { last = localStorage.getItem(PUSH_DIG_LS57) || ''; } catch (e) { last = ''; }
     const key = JSON.stringify([c.on, c.at, dig]);
@@ -12703,7 +12707,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       await pushSync57();
       toast(L().pnOnDone + ' ' + c.at);
     } catch (e) {
-      try { console.warn('push57', (e && e.code) || '', (e && e.message) || e); } catch (_) { /* ignore */ }
+      try { console.warn('push57', (e && e.code) || '', (e && e.message) || e); } catch (_) { }
       toast(L().pnNoKey);
     } finally { pushBusy57 = false; render(); }
   }
@@ -15390,8 +15394,52 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       } catch (e) { return null; }
     }
     const hasClaim = (key) => { roll(); return !!S.claims['w' + key]; };
+
+    /* v57.38: the question bank's daily bonus. The bank writes bonus/{uid} = {day, correct, ...}
+       when the student reaches 100 CORRECT answers in one day. On open we read it and pay 100
+       stars once: an ordinary uncapped bonus, written exactly like a Sudoku prize (bonus + a
+       claims key in ONE wallet write), then the marker is flagged credited so it can never pay
+       twice. A failed read or write changes nothing: the marker stays uncredited and the next
+       open tries again. */
+    let bankBusy = false;
+    async function bankBonus() {
+      if (!canCloud() || bankBusy) return 0;
+      bankBusy = true;
+      let paid = 0;
+      try {
+        const ref = fbDb.collection('bonus').doc(session.uid);
+        const snap = await ref.get();
+        if (!snap.exists) { bankBusy = false; return 0; }
+        const m = snap.data() || {};
+        const day = +m.day || 0, today = cday();
+        if (m.credited || !day || day > today || (+m.correct || 0) < 100) { bankBusy = false; return 0; }
+        await flush(); // seed the wallet first: the rules cap a FIRST write, a bonus cannot ride in it
+        const wref = fbDb.collection('stars').doc(session.uid);
+        const ws = await wref.get();
+        if (!ws.exists) { bankBusy = false; return 0; }
+        const c = ws.data() || {};
+        const same = (+c.day === today);
+        const d = Object.assign({}, c);
+        d.bonus = (+c.bonus || 0) + 100; // uncapped bonus, the same field a Sudoku prize uses
+        d.day = today; d.dayEarned = same ? (+c.dayEarned || 0) : 0; d.hintsUsed = same ? (+c.hintsUsed || 0) : 0;
+        d.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+        // One batch: the 100 and the credited flag land together, or neither lands. The rules
+        // pay exactly this 100 (bankDelta) and refuse a second one, because credited is read
+        // before the write and must flip false -> true in it.
+        const batch = fbDb.batch();
+        batch.set(wref, d);
+        batch.set(ref, { credited: true, creditedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        await batch.commit();
+        S.bonus = Math.max(S.bonus, +c.bonus || 0) + 100; persist();
+        paid = 100;
+        try { toast(state.lang === 'en' ? '+100 stars from the question bank' : '+100 نجمة من بنك الأسئلة'); } catch (e) { /* ignore */ }
+      } catch (e) { /* offline or rules: nothing changes, retried on the next open */ }
+      bankBusy = false;
+      return paid;
+    }
+
     return { bal, earn, spend, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, useHint, hintsFreeLeft, nextHintCost,
-      peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S };
+      peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S, bankBonus };
   })();
   /* ---- v57.17: automatic weekly prize (no server) ----
      MODE (one edit): 'frozen' = Ahmed creates prizes/<week>_<uid> {amount, rank} in the console and the app pays
