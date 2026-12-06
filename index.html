@@ -1,3 +1,8 @@
+<!-- v57.50: built on v57.49 (the colorOf/colorOfS/iconOf crash fix). Adds the commute time strip
+     in the Profile tab (last item in the week-days section, under the open day's card and before the
+     college schedule card): the student picks 15/30/45/60/90 minutes, or off. College days only, one
+     block before the first class and one after the last - never between lectures, and nothing can be
+     planned on it. Also carries the first-run tour fix: a tap on a nav tab now wins over the tour. -->
 <!-- v57.49: fix - colorOf / colorOfS / iconOf no longer throw when a plan block points at a subject that is missing from the list (deleted, or added by hand without an id). That crash killed the whole render of tab "day" and tab "schedule", so the screen stayed on the previous tab. Built on v57.41; the commute strip is NOT in this build. -->
 <!-- v57.41: two changes to the student's own plan. (1) A task he places on a day is used up for the rest
      of that week (Saturday to Friday - the same week the leaderboard and the study hours use): the picker
@@ -891,6 +896,27 @@ a.btn { display: inline-block; text-decoration: none; }
 [data-theme="light"] .sess.brkline .brkico { background: rgba(139, 92, 246, 0.16); }
 .pickrow.brkrow { border-style: dashed; border-color: rgba(167, 139, 250, 0.55); background: rgba(167, 139, 250, 0.07); margin-bottom: 2px; }
 .pickrow.brkrow .brkico { background: rgba(167, 139, 250, 0.18); }
+/* v57.41 preview: the commute reads as the way to college - dashed edge, a car, no buttons */
+.sess.cmtline { border-inline-start: 3px dashed #38bdf8; border-radius: 8px; background: rgba(56, 189, 248, 0.08); padding-inline-start: 8px; flex-wrap: nowrap; opacity: 1; }
+.sess.cmtline .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sess.cmtline b { color: #7dd3fc; }
+.sess.cmtline .cmtico { width: 26px; height: 26px; font-size: 14px; background: rgba(56, 189, 248, 0.16); }
+.sess.cmtline .sml { white-space: nowrap; }
+[data-theme="light"] .sess.cmtline { background: rgba(2, 132, 199, 0.08); }
+[data-theme="light"] .sess.cmtline b { color: #0369a1; }
+[data-theme="light"] .sess.cmtline .cmtico { background: rgba(2, 132, 199, 0.13); }
+/* v57.47: the commute strip, closing the week-days section in Profile */
+.cmtbar { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 6px 9px 7px; margin: 0 0 8px; }
+.cmt-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cmt-ico { width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; background: rgba(56, 189, 248, 0.16); flex: none; }
+.cmt-head b { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.cmt-hint { font-size: 10px; color: var(--muted); margin-inline-start: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cmt-chips { display: flex; gap: 5px; overflow-x: auto; padding-top: 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.cmt-chips::-webkit-scrollbar { display: none; }
+.cmt-chip { flex: none; border: 1px solid var(--line); background: var(--ghost-bg); color: var(--text); font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.cmt-chip.on { background: linear-gradient(115deg, #0d9488, #14b8a6 46%, #f472b6 130%); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -12px rgba(20, 184, 166, 0.9); }
+[data-theme="light"] .cmt-chip { background: rgba(15, 23, 42, 0.045); border-color: rgba(15, 23, 42, 0.12); color: var(--ink); }
+[data-theme="light"] .cmt-chip.on { background: linear-gradient(115deg, #0d9488, #14b8a6 46%, #f472b6 130%); color: #fff; border-color: transparent; }
 
 /* v25 */
 .dayctl { gap: 8px; margin: 2px 0 10px; }
@@ -3687,6 +3713,40 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return list;
   }
 
+  /* ---------------- commute time (v57.41 preview) ----------------
+     The student picks how long the way to college takes. It is not a stored block:
+     it is worked out from that day's classes, so it follows a lecture that moves,
+     disappears on a day with no classes, and can never be doubled up.
+     One window before the FIRST class of the day and one after the LAST class of the
+     day - not one per lecture: between two lectures he is already at college. */
+  function commuteMin(state) {
+    // v57.47: the field was shipped once as {min:n}; read a plain number or that shape
+    const c = (state || {}).commute;
+    const raw = (c && typeof c === 'object') ? c.min : c;
+    const m = Math.round(Number(raw) || 0);
+    return m > 0 ? Math.min(240, m) : 0;
+  }
+
+  function commuteOn(state, d) {
+    const min = commuteMin(state);
+    if (!min) return [];
+    let first = null, last = null;
+    const take = (raw) => {
+      const b = normBlock(raw);
+      if (b.kind !== 'class' || b.start == null || b.end == null) return;
+      if (b.start === b.end || b.end < b.start) return; // a block past midnight is not a lecture
+      if (first == null || b.start < first) first = b.start;
+      if (last == null || b.end > last) last = b.end;
+    };
+    (((state || {}).busy || {})[weekday(d)] || []).forEach(take);
+    (((state || {}).busyOnce || {})[d] || []).forEach(take);
+    if (first == null) return [];
+    const out = [];
+    if (first - min >= 0) out.push({ s: first - min, e: first, dir: 'to' });
+    if (last + min <= 1440) out.push({ s: last, e: last + min, dir: 'from' });
+    return out.filter((w) => w.e - w.s >= 15);
+  }
+
   // Busy blocks of one planning day, as [start,end) minutes with sleep-style
   // midnight crossings unrolled (end may exceed 1440).
   function busyOn(state, d) {
@@ -3716,6 +3776,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (b.end > b.start) { if (b.end > DAY_MIN) out.push([b.start, b.end]); }
       else out.push([Math.max(b.start, DAY_MIN), 1440 + b.end]);
     });
+    // v57.41 preview: the way to college and back is busy time too
+    commuteOn(state, d).forEach((w) => out.push([w.s, w.e]));
     out.sort((a, b2) => a[0] - b2[0]);
     const merged = [];
     out.forEach((r) => {
@@ -4441,6 +4503,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     estimate, estimateDifficulty, reviewHours, normSubject, SLOT,
     STUDY_H, SOLVE_H, CLINIC_H,
     hmToMin, fmtMin, normBlock, busyOn, freeWindowsOn, gapsOn, overlapOn, blockClashes,
+    commuteOn, commuteMin,
     sleepBlock, blocksForWd, SLEEP_MIN, SLEEP_DEFAULT,
     BREAK_M, DAY_MIN,
     FOCUS_PRESETS, taskRemainingMin, deductFromTask, applyTaskProgress, focusStats, nextExam,
@@ -4520,6 +4583,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const rem = (state && state.remind) || {};
     f['rem'] = { on: !!rem.on, time: rem.time || '' };
     f['tt'] = String((state && state.ttSection) || '').trim(); // v57.21: timetable section, typed once and synced
+    f['cm'] = Scheduler.commuteMin(state); // v57.47: commute minutes as a plain number, synced like every other field
     return f;
   }
 
@@ -4694,6 +4758,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       else if (k === 'lb') lb = val;
       else if (k === 'rem') rem = val;
       else if (k === 'tt') out.ttSection = val; // v57.21
+      else if (k === 'cm') out.commute = { min: Scheduler.commuteMin({ commute: val }) }; // v57.47: number or {min:n} both land here; without this branch the merge dropped the field
+      else if (k === 'cm') out.commute = { min: Math.max(0, Math.round(Number(val && val.min) || 0)) }; // v57.41 preview
     });
 
     out.sleep = sleep;
@@ -5573,7 +5639,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       busyTitle: 'يومك في الأسبوع',
       busySub: 'النوم 6 ساعات ثابتة كل يوم ومش بتتشال. ضيف باقي معادياتك (لكتشر، سكشن، ورك أوت، أي حاجة) والمذاكرة بتتحط في الفراغات لوحدها. الفاضل بيتحسب بعد ما تدوس "حفظ اليوم".',
       dayFree: (h) => 'فاضل للمذاكرة حوالي ' + h,
-      kindWord: { class: 'لكتشر/سكشن', gym: 'ورك أوت', sleep: 'نوم', other: 'حاجة تانية' },
+      kindWord: { class: 'لكتشر/سكشن', gym: 'ورك أوت', sleep: 'نوم', other: 'حاجة تانية', commute: 'المواصلات' },
+      cmtTo: 'رايح الكلية', cmtBack: 'راجع من الكلية',
+      cmtBlocked: 'الوقت ده وقت مواصلات، مش مذاكرة', cmtShorter: (x) => 'البلوك بقى ' + x + ' عشان وقت المواصلات',
       sleepTag: '6 س ثابتة',
       saveDay: 'حفظ اليوم', settingsTitle: 'الإعدادات', secPersonal: '👤 الشخصية', secDay: '📅 يومك', secProgress: '📈 تطورك', editBlk: 'تعديل', editSave: 'حفظ التعديل',
       capLbl: 'ساعات المذاكرة في اليوم ده', capNone: 'من غير حد', capH: (h) => h + ' ساعة', capHint: 'الاقتراح مش هيزوّد عن كده.',
@@ -6229,7 +6297,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       busyTitle: 'Your week, day by day',
       busySub: 'Sleep is a fixed 6 hours every day and cannot be removed. Add the rest of your commitments (lectures, sections, workouts, anything) and study goes into the free gaps by itself. The free time updates after you tap "Save day".',
       dayFree: (h) => 'About ' + h + ' free for study',
-      kindWord: { class: 'Lecture/section', gym: 'Workout', sleep: 'Sleep', other: 'Other' },
+      kindWord: { class: 'Lecture/section', gym: 'Workout', sleep: 'Sleep', other: 'Other', commute: 'Commute' },
+      cmtTo: 'Heading to college', cmtBack: 'Back from college',
+      cmtBlocked: 'That time is the commute, not study', cmtShorter: (x) => 'Block shortened to ' + x + ' because of the commute',
       sleepTag: 'fixed 6 h',
       saveDay: 'Save day', settingsTitle: 'Settings', secPersonal: '👤 Personal', secDay: '📅 Your day', secProgress: '📈 Your progress', editBlk: 'Edit', editSave: 'Save changes',
       capLbl: 'Study hours on this day', capNone: 'No limit', capH: (h) => h + ' h', capHint: 'The suggestion will not go over this.',
@@ -6506,6 +6576,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     streak: { best: 0, fills: [], month: '', used: 0 }, // v19: flame streak with 3 monthly restores
     batchSync: { lastSync: 0, total: 0, added: 0, updated: 0, removed: 0, unmatched: 0, error: '' }, // lectures-N.csv read status
     ttSection: '',   // v57.21: the student's section in the college timetable; the AI prompt asks for its rows only
+    commute: { min: 0 }, // v57.41 preview: minutes to college (0 = off, the default so an existing day never changes by itself)
   });
 
   function migrate(old) {
@@ -6584,6 +6655,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!state.sleep || typeof state.sleep !== 'object') state.sleep = {};
     if (!state.studyCap || typeof state.studyCap !== 'object' || Array.isArray(state.studyCap)) state.studyCap = {};
     if (!state.plans || typeof state.plans !== 'object' || Array.isArray(state.plans)) state.plans = {};
+    if (!state.commute || typeof state.commute !== 'object') state.commute = { min: Math.max(0, Math.round(Number(state.commute) || 0)) }; // v57.47: a bare number from an older sync becomes {min:n} instead of being reset
     // v34: tasks finished before this build earned task points on the day they were done.
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
       if (t && t.done && t.doneAt && !t.ptsAt && !t.noPts) t.ptsAt = t.doneAt;
@@ -6830,7 +6902,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return fmtClock(ma) + ' - ' + fmtClock(mb);
   };
 
-  const KIND_ICON = { class: '🏫', gym: '💪', sleep: '😴', other: '📌' };
+  const KIND_ICON = { class: '🏫', gym: '💪', sleep: '😴', other: '📌', commute: '🚗' };
 
   /* ---- 12-hour time picker (hour / minutes / AM-PM) ---- */
   const H12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -6934,6 +7006,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (n.start != null && n.end != null && n.end < n.start) pushB(b, true);
     });
     ((state.busyOnce || {})[d] || []).forEach((b) => pushB(b, false));
+    // v57.41 preview: the way to college and back, worked out from that day's classes
+    Scheduler.commuteOn(state, d).forEach((w) => out.push({ label: '', kind: 'commute', s: w.s, e: w.e, dir: w.dir }));
     return out.sort((a, b) => a.s - b.s);
   }
 
@@ -8291,6 +8365,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   function busyRow(b) {
+    // v57.41 preview: the way to college and back. It is worked out from the classes,
+    // so it is read-only: no edit and no delete, and nothing can be planned on it.
+    if (b.kind === 'commute') {
+      const where = b.dir === 'from' ? L().cmtBack : L().cmtTo;
+      return `<div class="sess busyrow cmtline"><span class="sicon cmtico">\uD83D\uDE97</span><div class="grow"><b>${esc(L().kindWord.commute)}</b><span class="muted sml"> · ${esc(where)}</span></div><span class="muted hrs" dir="ltr">${fmtClockRange(b.s, b.e)}</span></div>`;
+    }
     return `<div class="sess busyrow"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind] || KIND_ICON.other}</span><div class="grow muted">${esc(b.label || L().kindWord[b.kind] || '')}</div><span class="muted hrs" dir="ltr">${fmtClockRange(b.s, b.e)}</span></div>`;
   }
 
@@ -8404,6 +8484,21 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
   // v57.41: study time in a day's plan. A break is time off, so it is never counted here.
   const planStudyMin = (d) => planBlocks(d).reduce((x, b) => x + (b && b.type === 'break' ? 0 : pDur(b)), 0);
+
+  // v57.41 preview: the commute setting, and the line that says what it does today.
+  const commuteMinApp = () => { const c = state.commute; const raw = (c && typeof c === 'object') ? c.min : c; const m = Math.round(Number(raw) || 0); return m > 0 ? m : 0; };
+  const cmtChipTxt = (m) => {
+    const en = state.lang === 'en';
+    if (!m) return en ? 'Off' : 'مقفول';
+    if (!en) return m === 15 ? 'ربع' : m === 30 ? 'نص' : m === 60 ? 'ساعة' : m === 90 ? 'ساعة ونص' : m + ' د';
+    return m === 60 ? '1 hour' : m === 90 ? '1.5 h' : m + ' min';
+  };
+  function commuteBarHtml() {
+    const en = state.lang === 'en';
+    const m = commuteMinApp();
+    return `<div class="cmtbar"><div class="cmt-head"><span class="cmt-ico">\uD83D\uDE97</span><b>${en ? 'Commute time' : 'وقت المواصلات'}</b><span class="cmt-hint">${en ? 'Before the first class, after the last one' : 'قبل أول محاضرة وبعد آخر واحدة'}</span></div>
+      <div class="cmt-chips">${[0, 15, 30, 45, 60, 90].map((x) => `<button class="cmt-chip${m === x ? ' on' : ''}" data-act="commuteSet" data-m="${x}">${esc(cmtChipTxt(x))}</button>`).join('')}</div></div>`;
+  }
 
   function planBlocks(d) {
     // v25: a day is empty until the student fills it or taps the suggest button
@@ -9309,6 +9404,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     dur = Math.max(15, Math.ceil(dur / 15) * 15);
     const room = findRoom(d, st.s, st.e, dur);
     if (!room) { toast(PT().noRoom); return render(); }
+    // v57.41 preview: the way to college and back is not study time
+    if (Scheduler.commuteOn(state, d).some((w) => room.s < w.e && w.s < room.s + room.dur)) { toast(L().cmtBlocked); return render(); }
     const block = { taskId: tid, subjectId: st.subId, type: 'study', start: pHM(room.s), end: pHM(room.s + room.dur) };
     list.push(block);
     sortPlan(d);
@@ -9353,9 +9450,17 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!b) return render();
     const a = pMin(b.start);
     if (a == null) return render();
-    b.end = pHM(a + min);
+    let end = a + min, note = '';
+    // v57.41 preview: a block never grows over the way to college and back
+    const hit = Scheduler.commuteOn(state, st.date).find((w) => a < w.e && w.s < end);
+    if (hit) {
+      if (hit.s - a < 15) { toast(L().cmtBlocked); return render(); }
+      end = hit.s;
+      note = L().cmtShorter(cmtLenTxt(end - a));
+    }
+    b.end = pHM(end);
     sortPlan(st.date);
-    save(); toast(PT().changed);
+    save(); toast(note || PT().changed);
     planSheet = { date: st.date, mode: 'edit', i: list.indexOf(b), subId: st.subId, s: 0, e: 0, chg: st.chg };
     return render();
   }
@@ -9988,6 +10093,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         <button class="btn grow" data-act="saveDay" data-i="${i}">${esc(L().saveDay)}</button></div></div>`;
       h += '</div>';
     }
+    // v57.47: the commute strip closes "your week, day by day", right under the open day's card
+    h += commuteBarHtml();
     h += `<div class="card"><b>${esc(L().collTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().collSub)}</div>
       <div class="row" style="margin-top:8px;flex-wrap:wrap">${L().days.map((nm, k) => `<label class="tag"><input type="checkbox" id="cd${k}"> ${esc(nm)}</label>`).join('')}</div>
       <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">${esc(L().fromPh)}</span>${tpHTML('cs', '09:00')}<span class="muted">${esc(L().toPh)}</span>${tpHTML('ce', '15:00')}</div>
@@ -11715,7 +11822,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       return;
     }
     const t = e.target.closest('[data-tab],[data-act]'); if (!t) return;
-    if (t.dataset.tab) { if (t.dataset.tab === 'subjects') openSubject = null; tab = t.dataset.tab; window.scrollTo(0, 0); return render(); }
+    if (t.dataset.tab) { if (t.dataset.tab === 'subjects') openSubject = null; if (tourStep != null) tourClose(); tab = t.dataset.tab; window.scrollTo(0, 0); return render(); } // v57.47: a nav tap always wins over the first-run tour
     const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
 
     if (a === 'lang') { state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); }
@@ -12298,6 +12405,27 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'attDel') { if (confirm(L().attDelConfirm)) attDelete(t.dataset.f, l); return; }
     if (a === 'noteT') { noteOpen = (noteOpen === l) ? null : l; return render(); }
     if (a === 'fxSet') { try { localStorage.setItem(FX_KEY, t.dataset.m === 'full' ? 'full' : 'light'); } catch (e) { /* ignore */ } return render(); }
+    if (a === 'commuteSet') { // v57.41 preview: the way to college, picked once and synced
+      const m = Math.max(0, Math.round(Number(t.dataset.m) || 0));
+      const en = state.lang === 'en';
+      state.commute = { min: m > 0 ? m : 0 };
+      save();
+      let over = 0;
+      for (let i = 0; i < 14; i++) {
+        const dd = Scheduler.addDays(todayStr(), i);
+        const wins = Scheduler.commuteOn(state, dd);
+        if (!wins.length) continue;
+        planBlocks(dd).forEach((b) => {
+          const x = pMin(b.start), z = pMin(b.end);
+          if (x == null || z == null) return;
+          if (wins.some((w) => x < w.e && w.s < z)) over++;
+        });
+      }
+      toast(!m ? (en ? 'Commute off' : 'المواصلات اتقفلت')
+        : over ? (en ? 'Saved. ' + over + ' study block(s) now sit on the commute, move them when you like.' : 'اتحفظ. فيه ' + over + ' بلوك مذاكرة بقى على وقت المواصلات، ظبطه لما تحب.')
+        : (en ? 'Commute time saved' : 'وقت المواصلات اتحفظ'));
+      return render();
+    }
     if (a === 'remToggle') {
       const rm = state.remind;
       if (!rm.on && 'Notification' in window && Notification.permission === 'default') {

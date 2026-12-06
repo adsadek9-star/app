@@ -25,7 +25,7 @@
    fights over the scope.
 
    To release: change VERSION below. Nothing else needs touching. */
-const VERSION = 'dsp-v57-50';
+const VERSION = 'dsp-v57-51';
 const LIB_CACHE = 'senny-lib-v1';
 
 // index.html is not precached here on purpose: every navigation already stores it,
