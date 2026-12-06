@@ -1,3 +1,11 @@
+<!-- v57.40: light/dark mode is shared with the question bank through state.uiMode = {v, at} in the
+     student's own planner_states doc (no rules change: state is a free map). Newest 'at' wins, a
+     value equal to what is shown writes nothing, a premium skin that locks the mode ignores it.
+     Built on v57.39. -->
+<!-- v57.39: a button in the footer opens the question bank. A student who signed up in the bank
+     (name, university and year written to planner_states/{uid}.state.profile) finds those three
+     filled in at onboarding and locked, so the pick-once rules never see a different year.
+     Built on v57.38. -->
 <!-- v57.38: the question bank pays 100 stars for 100 correct answers in a day. The bank writes
      bonus/{uid}; on open we read it, pay once as an uncapped bonus (claims key b<day>, exactly
      like a Sudoku prize) and flag the marker credited. A failed read or write changes nothing.
@@ -4737,6 +4745,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
     // v23: sleep, busy days, workout days, profile and the rest, field by field
     mergeFields(local, cloud, out, lNewer);
+    // v57.40: the shared light/dark mode, newest stamp wins
+    const lm = local.uiMode, cm = cloud.uiMode;
+    const lma = lm && lm.at ? +lm.at : 0, cma = cm && cm.at ? +cm.at : 0;
+    if (lma || cma) out.uiMode = lma >= cma ? lm : cm;
 
     // the challenge code should survive even if the other copy has none yet
     const ch = (lNewer ? local : cloud).challenge || { code: '' };
@@ -6705,6 +6717,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
   const uniId = () => state.profile.uni || 'cu';
   const unisAll = () => UNIS_BASE.concat(unisExtra);
+  const QBANK_URL = 'https://adsadek9-star.github.io/senny.qbank/';
+  let bankPre = null; // v57.39: the profile an account created in the question bank already holds
   const uniName = (id) => { const u = unisAll().find((x) => x.id === id); return u ? (state.lang === 'en' ? u.en : u.ar) : UNIS_BASE[0][state.lang === 'en' ? 'en' : 'ar']; };
   // The named-university list is a public read; re-render so the pickers show new names.
   async function loadUnis() {
@@ -7710,11 +7724,20 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // v23: one path for "a cloud copy arrived" - the first read and every live
   // update go through here, so the merge rules cannot drift apart.
+  // v57.40: a mode written by the question bank (or another device) becomes this device's mode.
+  function applySharedMode() {
+    const um = state.uiMode;
+    if (!um || (um.v !== 'light' && um.v !== 'dark')) return;
+    if (skinLockMode(state.skin)) return; // a premium skin decides the mode itself
+    if (state.theme !== um.v) state.theme = um.v;
+  }
+
   function applyCloud(cloud) {
     if (!cloud || !cloud.version) return false;
     const merged = (typeof SyncMerge !== 'undefined') ? SyncMerge.merge(state, cloud) : cloud;
     state = Object.assign(empty(), merged);
     normalizeState();
+    applySharedMode(); // v57.40
     stateSnap = (typeof SyncMerge !== 'undefined') ? SyncMerge.snapshot(state) : null;
     saveLocal(); setSync('synced');
     // only talk back when this device really had something the cloud did not
@@ -7728,7 +7751,25 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try {
       const doc = await fbDb.collection('planner_states').doc(session.uid).get();
       const data = doc.exists ? doc.data() : null;
-      if (!(data && data.state && data.state.version)) { pushCloud(); return; }
+      if (!(data && data.state && data.state.version)) {
+        // v57.39: an account made in the question bank holds only its profile. Take it over once.
+        try {
+          const bm = data && data.state && data.state.uiMode; // v57.40: and its light/dark mode
+          if (bm && (bm.v === 'light' || bm.v === 'dark') && !state.uiMode) { state.uiMode = { v: bm.v, at: +bm.at || 0 }; applySharedMode(); saveLocal(); render(); }
+        } catch (eM) { /* ignore */ }
+        try {
+          const bp = data && data.state && data.state.profile;
+          const by = bp ? +bp.year : 0;
+          if (bp && by >= 1 && by <= 6 && OPEN_YEARS.indexOf(by) !== -1 && !state.profile.onboarded) {
+            bankPre = { year: by, uni: String(bp.uni || '') };
+            state.profile.year = by;
+            if (bankPre.uni) state.profile.uni = bankPre.uni;
+            if (!state.profile.name && bp.name) state.profile.name = String(bp.name).trim().slice(0, 40);
+            saveLocal(); render();
+          }
+        } catch (eB) { /* ignore */ }
+        pushCloud(); return;
+      }
       applyCloud(data.state);
     } catch (e) { setSync('error'); }
   }
@@ -11469,7 +11510,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const ig = ` <a class="btn ghost sm" href="${esc(INSTAGRAM_URL)}" target="_blank" rel="noopener">${esc(L().igFollow)}</a>`;
     const mail = ` <a class="btn ghost sm" href="mailto:sennyapp.eg@gmail.com">${esc(L().footMail)}</a>`; // v41.4: email contact
     const legal = `<div class="muted" style="margin-top:8px;font-size:11px">${esc(L().footCopy)} · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footTerms)}</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footPrivacy)}</a></div>`; // v41.3: copyright + terms/privacy
-    return `<div class="foot"><div class="muted">${esc(L().footNote)}</div>${link}${ig}${mail}${legal}</div>`;
+    const qb = ` <a class="btn sm" href="${esc(QBANK_URL)}" target="_blank" rel="noopener">${state.lang === 'en' ? 'Question bank' : 'بنك الأسئلة'}</a>`; // v57.39
+    return `<div class="foot"><div class="muted">${esc(L().footNote)}</div>${qb}${link}${ig}${mail}${legal}</div>`;
   }
 
   function estChipText(sid) {
@@ -11549,7 +11591,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
 
     if (a === 'lang') { state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); }
-      if (a === 'theme') { if (skinLockMode(state.skin)) return render(); state.theme = state.theme === 'light' ? 'dark' : 'light'; save({ local: true }); return render(); } // v41.6: premium skins lock the mode
+      if (a === 'theme') { if (skinLockMode(state.skin)) return render(); state.theme = state.theme === 'light' ? 'dark' : 'light'; state.uiMode = { v: state.theme, at: Date.now() }; save(); return render(); } // v41.6: premium skins lock the mode
       if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
       if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
@@ -11737,6 +11779,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       save(); return render();
     }
     if (a === 'pickUni') {
+      if (bankPre && !state.profile.onboarded) return render(); // v57.39: set by the question bank
       const u = String(t.dataset.u || '');
       if (!unisAll().some((x) => x.id === u)) return render();
       // v41: picked once at onboarding; afterwards only the one-time move out of "other"
@@ -11747,6 +11790,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       state.profile.uni = u; save(); return render();
     }
     if (a === 'pickYear') {
+      if (bankPre && !state.profile.onboarded) return render(); // v57.39: set by the question bank
       if (state.profile.onboarded && state.profile.year >= 1) return render(); // v41: picked once; changes go through support
       if (OPEN_YEARS.indexOf(+t.dataset.y) === -1) return render(); // locked year
       const nEl = $('oName') || $('pName');
