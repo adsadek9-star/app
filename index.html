@@ -1,3 +1,4 @@
+<!-- v57.49: fix - colorOf / colorOfS / iconOf no longer throw when a plan block points at a subject that is missing from the list (deleted, or added by hand without an id). That crash killed the whole render of tab "day" and tab "schedule", so the screen stayed on the previous tab. Built on v57.41; the commute strip is NOT in this build. -->
 <!-- v57.41: two changes to the student's own plan. (1) A task he places on a day is used up for the rest
      of that week (Saturday to Friday - the same week the leaderboard and the study hours use): the picker
      stops offering it for the other days of that week, and a subject or a day whose tasks are all placed
@@ -6462,8 +6463,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   const PALETTE = ['#0d9488', '#7c3aed', '#ea580c', '#0284c7', '#db2777', '#65a30d', '#d97706', '#dc2626'];
   const colorOf = (id) => {
+    // v57.49: a plan block can point at a subject that is no longer in the list (deleted, or
+    // added by hand without an id) - that used to throw "reading 'length'" and killed the
+    // whole render of tab day / tab schedule. Fall back to the first palette colour.
+    const key = id == null ? '' : String(id);
     let h = 0;
-    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
     return PALETTE[h % PALETTE.length];
   };
 
@@ -6886,16 +6891,19 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     [/infection|عدوي/, '🧼'],
   ];
   function iconOf(s) {
-    if (s.icon) return s.icon;
-    const c = typeof Curriculum !== 'undefined' && Curriculum.find(s.name, s.code);
-    if (c && c.icon) return c.icon;
-    const n = Curriculum.norm(s.name);
-    for (const [re, ic] of ICON_KW) if (re.test(n)) return ic;
-    let h = 0;
-    for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
-    return ICON_POOL[h % ICON_POOL.length];
+    try { // v57.49: a missing subject (or a hand-added one with no name/code) must not break the row
+      s = s || {};
+      if (s.icon) return s.icon;
+      const c = (typeof Curriculum !== 'undefined' && Curriculum.find) ? Curriculum.find(s.name, s.code) : null;
+      if (c && c.icon) return c.icon;
+      const n = (typeof Curriculum !== 'undefined' && Curriculum.norm) ? Curriculum.norm(s.name) : String(s.name || '');
+      for (const [re, ic] of ICON_KW) if (re.test(n)) return ic;
+      let h = 0;
+      for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
+      return ICON_POOL[h % ICON_POOL.length];
+    } catch (e) { return '📘'; }
   }
-  const colorOfS = (s) => colorOf(s.code || s.id);
+  const colorOfS = (s) => colorOf(s ? (s.code || s.id) : null); // v57.49: tolerate a missing subject
 
   // Exam date/time must be now or in the future.
   function examInPast(date, time) {
