@@ -1,3 +1,17 @@
+<!-- v57.41 preview: commute time. College days only: the student picks how long the way takes
+     (15/30/45/60/90, or off) in Settings, and the app keeps that window before the first class of
+     the day and after the last one - not between lectures, because he is already there. It is worked
+     out from the class blocks, so nothing is stored as a block and nothing can be planned on it.
+     Everything else in this file is the live v57.41. -->
+<!-- v57.41: two changes to the student's own plan. (1) A task he places on a day is used up for the rest
+     of that week (Saturday to Friday - the same week the leaderboard and the study hours use): the picker
+     stops offering it for the other days of that week, and a subject or a day whose tasks are all placed
+     says so instead of looking empty. A missed day gives its unfinished tasks back. Nothing already stored
+     changes: every block keeps its day, its time and its task, and only what the picker offers changes.
+     (2) A "بريك" entry in the same sheet: pick 15, 30, 45, 60 minutes or 2 hours and it lands in the day
+     as a block with type 'break' (no subject, no task), so it never counts as study time, never shows as
+     a finished task and never rolls over to the next day. Breaks live in the same state.plans[date] list,
+     so no new storage key is used. Built on v57.40. -->
 <!-- v57.40: light/dark mode is shared with the question bank through state.uiMode = {v, at} in the
      student's own planner_states doc (no rules change: state is a free map). Newest 'at' wins, a
      value equal to what is shown writes nothing, a premium skin that locks the mode ignores it.
@@ -871,6 +885,27 @@ a.btn { display: inline-block; text-decoration: none; }
 .pickrow { display: flex; width: 100%; gap: 10px; align-items: center; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 6px 0; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .pickrow.on { border-color: var(--primary); background: var(--ghost-bg); }
 .planline { }
+/* v57.41: a break sits in the day like a block, but reads as a pause and not as study */
+.sess.brkline { border-inline-start: 3px solid #a78bfa; border-radius: 8px; background: rgba(167, 139, 250, 0.09); padding-inline-start: 8px; flex-wrap: nowrap; }
+.sess.brkline .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sess.brkline b { color: #c4b5fd; }
+.sess.brkline .brkico { background: rgba(167, 139, 250, 0.18); }
+[data-theme="light"] .sess.brkline { background: rgba(139, 92, 246, 0.10); }
+[data-theme="light"] .sess.brkline b { color: #6d28d9; }
+[data-theme="light"] .sess.brkline .brkico { background: rgba(139, 92, 246, 0.16); }
+.pickrow.brkrow { border-style: dashed; border-color: rgba(167, 139, 250, 0.55); background: rgba(167, 139, 250, 0.07); margin-bottom: 2px; }
+.pickrow.brkrow .brkico { background: rgba(167, 139, 250, 0.18); }
+/* v57.41 preview: the commute reads as the way to college - dashed edge, a car, no buttons */
+.sess.cmtline { border-inline-start: 3px dashed #38bdf8; border-radius: 8px; background: rgba(56, 189, 248, 0.08); padding-inline-start: 8px; flex-wrap: nowrap; opacity: 1; }
+.sess.cmtline .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sess.cmtline b { color: #7dd3fc; }
+.sess.cmtline .cmtico { width: 26px; height: 26px; font-size: 14px; background: rgba(56, 189, 248, 0.16); }
+.sess.cmtline .sml { white-space: nowrap; }
+[data-theme="light"] .sess.cmtline { background: rgba(2, 132, 199, 0.08); }
+[data-theme="light"] .sess.cmtline b { color: #0369a1; }
+[data-theme="light"] .sess.cmtline .cmtico { background: rgba(2, 132, 199, 0.13); }
+.cmtpick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+[data-theme="light"] .cmtpick .btn.ghost { background: rgba(15, 23, 42, 0.045); border: 1px solid rgba(15, 23, 42, 0.12); color: var(--ink); }
 
 /* v25 */
 .dayctl { gap: 8px; margin: 2px 0 10px; }
@@ -3667,6 +3702,37 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return list;
   }
 
+  /* ---------------- commute time (v57.41 preview) ----------------
+     The student picks how long the way to college takes. It is not a stored block:
+     it is worked out from that day's classes, so it follows a lecture that moves,
+     disappears on a day with no classes, and can never be doubled up.
+     One window before the FIRST class of the day and one after the LAST class of the
+     day - not one per lecture: between two lectures he is already at college. */
+  function commuteMin(state) {
+    const m = Math.round(Number(((state && state.commute) || {}).min) || 0);
+    return m > 0 ? Math.min(240, m) : 0;
+  }
+
+  function commuteOn(state, d) {
+    const min = commuteMin(state);
+    if (!min) return [];
+    let first = null, last = null;
+    const take = (raw) => {
+      const b = normBlock(raw);
+      if (b.kind !== 'class' || b.start == null || b.end == null) return;
+      if (b.start === b.end || b.end < b.start) return; // a block past midnight is not a lecture
+      if (first == null || b.start < first) first = b.start;
+      if (last == null || b.end > last) last = b.end;
+    };
+    (((state || {}).busy || {})[weekday(d)] || []).forEach(take);
+    (((state || {}).busyOnce || {})[d] || []).forEach(take);
+    if (first == null) return [];
+    const out = [];
+    if (first - min >= 0) out.push({ s: first - min, e: first, dir: 'to' });
+    if (last + min <= 1440) out.push({ s: last, e: last + min, dir: 'from' });
+    return out.filter((w) => w.e - w.s >= 15);
+  }
+
   // Busy blocks of one planning day, as [start,end) minutes with sleep-style
   // midnight crossings unrolled (end may exceed 1440).
   function busyOn(state, d) {
@@ -3696,6 +3762,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (b.end > b.start) { if (b.end > DAY_MIN) out.push([b.start, b.end]); }
       else out.push([Math.max(b.start, DAY_MIN), 1440 + b.end]);
     });
+    // v57.41 preview: the way to college and back is busy time too
+    commuteOn(state, d).forEach((w) => out.push([w.s, w.e]));
     out.sort((a, b2) => a[0] - b2[0]);
     const merged = [];
     out.forEach((r) => {
@@ -4421,6 +4489,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     estimate, estimateDifficulty, reviewHours, normSubject, SLOT,
     STUDY_H, SOLVE_H, CLINIC_H,
     hmToMin, fmtMin, normBlock, busyOn, freeWindowsOn, gapsOn, overlapOn, blockClashes,
+    commuteOn, commuteMin,
     sleepBlock, blocksForWd, SLEEP_MIN, SLEEP_DEFAULT,
     BREAK_M, DAY_MIN,
     FOCUS_PRESETS, taskRemainingMin, deductFromTask, applyTaskProgress, focusStats, nextExam,
@@ -4500,6 +4569,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const rem = (state && state.remind) || {};
     f['rem'] = { on: !!rem.on, time: rem.time || '' };
     f['tt'] = String((state && state.ttSection) || '').trim(); // v57.21: timetable section, typed once and synced
+    f['cm'] = { min: Math.max(0, Math.round(Number(((state && state.commute) || {}).min) || 0)) }; // v57.41 preview: commute minutes, synced
     return f;
   }
 
@@ -4674,6 +4744,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       else if (k === 'lb') lb = val;
       else if (k === 'rem') rem = val;
       else if (k === 'tt') out.ttSection = val; // v57.21
+      else if (k === 'cm') out.commute = { min: Math.max(0, Math.round(Number(val && val.min) || 0)) }; // v57.41 preview
     });
 
     out.sleep = sleep;
@@ -5553,7 +5624,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       busyTitle: 'يومك في الأسبوع',
       busySub: 'النوم 6 ساعات ثابتة كل يوم ومش بتتشال. ضيف باقي معادياتك (لكتشر، سكشن، ورك أوت، أي حاجة) والمذاكرة بتتحط في الفراغات لوحدها. الفاضل بيتحسب بعد ما تدوس "حفظ اليوم".',
       dayFree: (h) => 'فاضل للمذاكرة حوالي ' + h,
-      kindWord: { class: 'لكتشر/سكشن', gym: 'ورك أوت', sleep: 'نوم', other: 'حاجة تانية' },
+      kindWord: { class: 'لكتشر/سكشن', gym: 'ورك أوت', sleep: 'نوم', other: 'حاجة تانية', commute: 'المواصلات' },
+      cmtTo: 'رايح الكلية', cmtBack: 'راجع من الكلية',
+      cmtBlocked: 'الوقت ده وقت مواصلات، مش مذاكرة', cmtShorter: (x) => 'البلوك بقى ' + x + ' عشان وقت المواصلات',
       sleepTag: '6 س ثابتة',
       saveDay: 'حفظ اليوم', settingsTitle: 'الإعدادات', secPersonal: '👤 الشخصية', secDay: '📅 يومك', secProgress: '📈 تطورك', editBlk: 'تعديل', editSave: 'حفظ التعديل',
       capLbl: 'ساعات المذاكرة في اليوم ده', capNone: 'من غير حد', capH: (h) => h + ' ساعة', capHint: 'الاقتراح مش هيزوّد عن كده.',
@@ -6209,7 +6282,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       busyTitle: 'Your week, day by day',
       busySub: 'Sleep is a fixed 6 hours every day and cannot be removed. Add the rest of your commitments (lectures, sections, workouts, anything) and study goes into the free gaps by itself. The free time updates after you tap "Save day".',
       dayFree: (h) => 'About ' + h + ' free for study',
-      kindWord: { class: 'Lecture/section', gym: 'Workout', sleep: 'Sleep', other: 'Other' },
+      kindWord: { class: 'Lecture/section', gym: 'Workout', sleep: 'Sleep', other: 'Other', commute: 'Commute' },
+      cmtTo: 'Heading to college', cmtBack: 'Back from college',
+      cmtBlocked: 'That time is the commute, not study', cmtShorter: (x) => 'Block shortened to ' + x + ' because of the commute',
       sleepTag: 'fixed 6 h',
       saveDay: 'Save day', settingsTitle: 'Settings', secPersonal: '👤 Personal', secDay: '📅 Your day', secProgress: '📈 Your progress', editBlk: 'Edit', editSave: 'Save changes',
       capLbl: 'Study hours on this day', capNone: 'No limit', capH: (h) => h + ' h', capHint: 'The suggestion will not go over this.',
@@ -6482,6 +6557,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     streak: { best: 0, fills: [], month: '', used: 0 }, // v19: flame streak with 3 monthly restores
     batchSync: { lastSync: 0, total: 0, added: 0, updated: 0, removed: 0, unmatched: 0, error: '' }, // lectures-N.csv read status
     ttSection: '',   // v57.21: the student's section in the college timetable; the AI prompt asks for its rows only
+    commute: { min: 0 }, // v57.41 preview: minutes to college (0 = off, the default so an existing day never changes by itself)
   });
 
   function migrate(old) {
@@ -6560,6 +6636,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!state.sleep || typeof state.sleep !== 'object') state.sleep = {};
     if (!state.studyCap || typeof state.studyCap !== 'object' || Array.isArray(state.studyCap)) state.studyCap = {};
     if (!state.plans || typeof state.plans !== 'object' || Array.isArray(state.plans)) state.plans = {};
+    if (!state.commute || typeof state.commute !== 'object') state.commute = { min: 0 }; // v57.41 preview: commute minutes
     // v34: tasks finished before this build earned task points on the day they were done.
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
       if (t && t.done && t.doneAt && !t.ptsAt && !t.noPts) t.ptsAt = t.doneAt;
@@ -6806,7 +6883,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return fmtClock(ma) + ' - ' + fmtClock(mb);
   };
 
-  const KIND_ICON = { class: '🏫', gym: '💪', sleep: '😴', other: '📌' };
+  const KIND_ICON = { class: '🏫', gym: '💪', sleep: '😴', other: '📌', commute: '🚗' };
 
   /* ---- 12-hour time picker (hour / minutes / AM-PM) ---- */
   const H12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -6907,6 +6984,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (n.start != null && n.end != null && n.end < n.start) pushB(b, true);
     });
     ((state.busyOnce || {})[d] || []).forEach((b) => pushB(b, false));
+    // v57.41 preview: the way to college and back, worked out from that day's classes
+    Scheduler.commuteOn(state, d).forEach((w) => out.push({ label: '', kind: 'commute', s: w.s, e: w.e, dir: w.dir }));
     return out.sort((a, b) => a.s - b.s);
   }
 
@@ -8264,6 +8343,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   function busyRow(b) {
+    // v57.41 preview: the way to college and back. It is worked out from the classes,
+    // so it is read-only: no edit and no delete, and nothing can be planned on it.
+    if (b.kind === 'commute') {
+      const where = b.dir === 'from' ? L().cmtBack : L().cmtTo;
+      return `<div class="sess busyrow cmtline"><span class="sicon cmtico">\uD83D\uDE97</span><div class="grow"><b>${esc(L().kindWord.commute)}</b><span class="muted sml"> · ${esc(where)}</span></div><span class="muted hrs" dir="ltr">${fmtClockRange(b.s, b.e)}</span></div>`;
+    }
     return `<div class="sess busyrow"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind] || KIND_ICON.other}</span><div class="grow muted">${esc(b.label || L().kindWord[b.kind] || '')}</div><span class="muted hrs" dir="ltr">${fmtClockRange(b.s, b.e)}</span></div>`;
   }
 
@@ -8279,7 +8364,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   const PLAN_TXT = {
     ar: {
-      addTitle: 'ضيف مذاكرة', editTitle: 'عدّل البلوك',
+      addTitle: 'ضيف لليوم', editTitle: 'عدّل البلوك',
       pickSubject: 'اختار المادة', pickTask: 'اختار تاسك لسه مخلصتوش', backList: 'رجوع للقايمة', pickedTask: 'التاسك المختار',
       noTasks: 'مفيش تاسكات لسه مخلصها في المادة دي.',
       freeSlot: 'وقت فاضي - دوس تحط مذاكرة',
@@ -8298,9 +8383,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       clearDay: 'ابدأ جدول فاضي', resetDay: 'رجّع لجدول التطبيق', resetDone: 'رجعت لجدول التطبيق',
       myDayTag: 'جدولك', autoTag: 'جدول التطبيق', changed: 'اتحفظ',
       noRoom: 'مفيش وقت كفاية في البلوك ده', pickOne: 'اختار التاسك الأول',
+      // v57.41: breaks, and the week that a placed task is used up in
+      breakWord: 'بريك', breakSub: 'وقت راحة في يومك، مش مذاكرة',
+      breakPick: 'اختار مدة البريك', editBreak: 'عدّل البريك', breakAdded: 'اتحط البريك',
+      brkLen: (m) => (m === 60 ? 'ساعة' : m === 120 ? 'ساعتين' : m + ' د'),
+      breakShort: (x) => 'مفيش مساحة كفاية، البريك بقى ' + x,
+      weekHidden: (n) => 'فيه ' + n + ' تاسك من المادة دي متحط في يوم تاني من الأسبوع دا، فمش ظاهر هنا.',
+      allWeekPlaced: 'كل تاسكاتك الفاضلة متحطوطة في أيام الأسبوع دا. شيل تاسك من يومه الأول لو عايز تحطه في يوم تاني.',
     },
     en: {
-      addTitle: 'Add study', editTitle: 'Edit block',
+      addTitle: 'Add to your day', editTitle: 'Edit block',
       pickSubject: 'Pick a subject', pickTask: 'Pick a task you have not finished', backList: 'Back to the list', pickedTask: 'Chosen task',
       noTasks: 'No unfinished tasks in this subject.',
       freeSlot: 'Free time - tap to plan study',
@@ -8319,6 +8411,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       clearDay: 'Start with an empty day', resetDay: "Back to the app's plan", resetDone: "Back to the app's plan",
       myDayTag: 'Your plan', autoTag: "App's plan", changed: 'Saved',
       noRoom: 'Not enough time in this block', pickOne: 'Pick the task first',
+      // v57.41: breaks, and the week that a placed task is used up in
+      breakWord: 'Break', breakSub: 'Rest time in your day, not study',
+      breakPick: 'Pick the break length', editBreak: 'Edit break', breakAdded: 'Break added',
+      brkLen: (m) => (m === 60 ? '1 hour' : m === 120 ? '2 hours' : m + ' min'),
+      breakShort: (x) => 'Not enough room, so the break is ' + x,
+      weekHidden: (n) => n + ' task' + (n === 1 ? '' : 's') + ' from this subject ' + (n === 1 ? 'is' : 'are') + ' already on another day this week, so ' + (n === 1 ? 'it is' : 'they are') + ' not listed here.',
+      allWeekPlaced: 'All your open tasks are already on days this week. Remove one from its day first to move it to another day.',
     },
   };
   const PT = () => PLAN_TXT[state.lang === 'en' ? 'en' : 'ar'];
@@ -8361,6 +8460,23 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     });
     return { min, left, n };
   }
+  // v57.41: study time in a day's plan. A break is time off, so it is never counted here.
+  const planStudyMin = (d) => planBlocks(d).reduce((x, b) => x + (b && b.type === 'break' ? 0 : pDur(b)), 0);
+
+  // v57.41 preview: the commute setting, and the line that says what it does today.
+  const commuteMinApp = () => { const m = Math.round(Number((state.commute || {}).min) || 0); return m > 0 ? m : 0; };
+  const cmtLenTxt = (m) => m === 60 ? (state.lang === 'en' ? '1 hour' : 'ساعة') : m === 90 ? (state.lang === 'en' ? '1.5 h' : 'ساعة ونص') : fmtDur(m);
+  function cmtTodayLine() {
+    const en = state.lang === 'en';
+    const m = commuteMinApp();
+    if (!m) return en ? 'Off, so no time is kept for it.' : 'مقفول، فمفيش وقت محجوز للمواصلات.';
+    const n = Scheduler.commuteOn(state, todayStr()).length;
+    if (!n) return en ? 'No classes today, so nothing is kept.' : 'مفيش محاضرات النهارده، فمفيش وقت محجوز.';
+    const each = cmtLenTxt(m);
+    return en ? n + ' commute block' + (n === 1 ? '' : 's') + ' on today\'s plan (' + each + ' each).'
+      : n + ' ' + (n === 1 ? 'بلوك مواصلات' : 'بلوكين مواصلات') + ' على جدول النهارده (' + each + ' لكل واحد).';
+  }
+
   function planBlocks(d) {
     // v25: a day is empty until the student fills it or taps the suggest button
     return dayManual(d) ? (state.plans[d] || []).slice() : [];
@@ -8420,6 +8536,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   function planRowHtml(d, b, i) {
+    const a0 = pMin(b.start), z0 = pMin(b.end);
+    if (b.type === 'break') {
+      // v57.41: a break reads as a pause: its own colour, a coffee cup and its length
+      return `<div class="sess planline brkline">
+      <span class="sicon brkico">\u2615</span>
+      <div class="grow"><b>${esc(PT().breakWord)}</b><span class="muted sml"> · ${esc(fmtDur(pDur(b)))}</span></div>
+      <span class="muted hrs" dir="ltr">${a0 != null && z0 != null ? esc(fmtClockRange(a0, z0)) : ''}</span>
+      <button class="btn ghost sm" data-act="planEdit" data-d="${d}" data-i="${i}" title="${esc(PT().editBreak)}">\u270E</button>
+      <button class="btn ghost sm" data-act="planX" data-d="${d}" data-i="${i}" aria-label="x">\u2715</button></div>`;
+    }
     const sj = subj(b.subjectId) || {};
     const t = b.taskId ? taskOf(b.subjectId, b.taskId) : null;
     const title = t ? t.title : (b.title || (b.type === 'review' ? L().generalReview : ''));
@@ -8516,7 +8642,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     let got = 0, added = 0, skipped = 0, leftToday = 0, capHit = false, gapHit = false;
     const tried = {};
     const capMin = +((state.studyCap || {})[Scheduler.weekday(d)]) || 0;
-    const plannedMin = () => have.reduce((a, b) => { const x = pMin(b.start), z = pMin(b.end); return a + (x != null && z != null && z > x ? z - x : 0); }, 0);
+    const plannedMin = () => have.reduce((a, b) => { if (b.type === 'break') return a; const x = pMin(b.start), z = pMin(b.end); return a + (x != null && z != null && z > x ? z - x : 0); }, 0); // v57.41: a break does not eat the study hours
     for (const x of sess) {
       if (got >= target) break;
       if (!x.lectureId) continue;
@@ -8660,7 +8786,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   function weekOverviewHtml(days) {
     const rows = days.map((d) => {
-      const min = planBlocks(d).reduce((a, b) => a + pDur(b), 0);
+      const min = planStudyMin(d); // v57.41: breaks are not study
       const due = state.subjects.reduce((a, s) => a + s.tasks.filter((t) => !t.done && t.due === d).length, 0);
       const ex = state.subjects.filter((s) => subjectExams(s).some((e2) => e2.date === d));
       return { d, min, due, ex };
@@ -8695,6 +8821,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد ☕ زرار «بريك» في فتحة «ضيف لليوم»: اختار من 15 دقيقة لساعتين، والبريك ينزل في يومك بعلامة ☕، ومش بيتحسب مذاكرة.',
+        'جديد 📌 التاسك اللي بتحطه في يوم بيخلص من قايمة التاسكات لباقي أيام الأسبوع، فمش هتلاقيه تاني في يوم تاني. اليوم اللي فات ومسيبتش تاسكه بيرجعلك تاني.',
         'جديد 📄 تنبيه المصادر بقى مخفي ورا زرار «؟» في فتحة القاموس، واللي تحت بقى سطر واحد قصير. دوس «؟» تشوف المصادر والتراخيص كاملة زي ما هي، ودوس ✕ تقفلها. الكروت رجعتلها مساحتها.',
         'جديد في التراخيص 📄 التطبيق بقى ماشي بتراخيص كل مصادره: ملف senny-glossary.json بقى مرخّص CC BY-SA 4.0 وقايمة الحقوق مكتوبة في التنبيه، وكل جملة أمثلة من تاتويبا بقى مكتوب جنبها اسم كاتبها على تاتويبا (٩١ جملة)، ومصطلحات مسرد MeSpEn مكتوب إنها اتظبطت واتقسمت، وسطر بيقول إن NLM مش موافقين على التطبيق وإن MeSH نسخة ٢٠٢٦. المحتوى نفسه زي ما هو.',
         'جديد في المترجم 🔤 القاموس بقى أذكى: الكلمة اللي ليها أكتر من معنى بقت كارت واحد فيه معانيها كلها، وتحت كل معنى اسمه بالإنجليزي (١١٨ كلمة عندها أكتر من معنى)، وتحتها جملة أمثلة إنجليزي وعربي من تاتويبا للمعنى اللي هي بتمثله بالظبط (٧٠ معنى). وفي وضع الفقرة التطبيق بيختار المعنى من الكلام اللي حواليها. والكلمات الأساسية زي is و are مش بتتعلّم في الفقرة خلاص، بس لسه بتتلاقى في وضع الكلمة. زاد ٨٦٠٨ مصطلح جديد: ٧٩١٢ من مسرد MeSpEn الطبي (CC BY 4.0) و٥٩٤ من ويكاموس و٦٧ من ويكيداتا و٣٥ طبي من MeSH، والمصطلحات القديمة زي ما هي بالحرف. مصدر كل واحد مكتوب تحت الكارت، فراجعها مع دكاترتك.',
@@ -8901,6 +9029,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New ☕ a "Break" button in the "Add to your day" sheet: 15, 30, 45 min, 1 hour or 2 hours. It lands in your day with a ☕ and is not counted as study.',
+        'New 📌 a task you place on a day leaves the task list for the rest of that week, so it no longer shows up on another day. A day that passed without it done gives it back.',
         'New 📄 the sources notice now sits behind a "?" button in the glossary header, and the bottom line is one short line. Tap "?" to read the full sources and licence text, and ✕ to close it. The cards get their space back.',
         'New in licensing 📄 the app now meets every source licence in full: the file senny-glossary.json is licensed CC BY-SA 4.0 and the credit list is in the notice, every Tatoeba example sentence now names its Tatoeba author (91 sentences), the MeSpEn terms are marked as cleaned and split, and a line says NLM does not endorse the app and that the MeSH data is the 2026 release. The content itself is unchanged.',
         'New in the glossary 🔤 the dictionary got smarter: a word with more than one meaning is now one card listing all its senses, each with its English label (118 words have more than one sense), and example sentences in English and Arabic from Tatoeba sit under the sense they actually illustrate (70 senses). In paragraph mode the app picks the sense from the words around it. Basic words like is and are are no longer marked in a paragraph, though they still come up in Word mode. 8,608 new terms: 7,912 from the MeSpEn medical glossary (CC BY 4.0), 594 from Wiktionary, 67 from Wikidata and 35 medical from MeSH; your old terms are unchanged. Each card names its source, so check them with your doctors.',
@@ -9137,29 +9267,66 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* ---- the sheet: add or edit one block ---- */
 
+  // v57.41: a task placed on a day is used up for the rest of that week, so the picker
+  // never offers it again for another day of the same week. The week is Saturday to
+  // Friday, the one the leaderboard and the study hours already use. A day that has
+  // passed gives its unfinished tasks back: a block on a past day only keeps its task
+  // out of the list when the task is done or the block was already carried forward.
+  function weekPlacedKeys(d) {
+    const today = todayStr();
+    const w0 = Scheduler.addDays(d, -((Scheduler.weekday(d) + 1) % 7)); // Saturday
+    const out = {};
+    for (let i = 0; i < 7; i++) {
+      const k = Scheduler.addDays(w0, i);
+      ((state.plans && state.plans[k]) || []).forEach((b) => {
+        if (!b || !b.taskId || !b.subjectId) return;
+        if (k < today && !b.movedTo) {
+          const t = taskOf(b.subjectId, b.taskId);
+          if (t && !t.done) return; // missed and not carried forward: the task is free again
+        }
+        out[b.subjectId + '|' + b.taskId] = 1;
+      });
+    }
+    return out;
+  }
+
   function planSheetHtml() {
     const st = planSheet;
     const d = st.date;
     const list = dayManual(d) ? (state.plans[d] || []) : [];
     const cur = (st.mode === 'edit' && st.i >= 0) ? list[st.i] : null;
     const editing = !!cur;
-    const placedIds = new Set(list.map((b) => b.taskId).filter(Boolean)); // v56.1: a task already placed today stays out of the picker
-    if (editing && cur.taskId) placedIds.delete(cur.taskId); // the block being edited keeps its own task selectable
+    const isBrk = !!(cur && cur.type === 'break'); // v57.41
+    const usedKeys = weekPlacedKeys(d); // v57.41: a task already on a day this week stays out of the picker
+    if (editing && cur.taskId && cur.subjectId) delete usedKeys[cur.subjectId + '|' + cur.taskId]; // the block being edited keeps its own task selectable
     const a = editing ? pMin(cur.start) : st.s;
     const z = editing ? pMin(cur.end) : st.e;
-    let h = `<div class="overlay"><div class="sheet"><div class="row"><b class="grow" style="font-size:17px">${esc(editing ? PT().editTitle : PT().addTitle)}</b>
+    const sheetTitle = editing ? (isBrk ? PT().editBreak : PT().editTitle) : (st.breakAsk ? PT().breakPick : PT().addTitle);
+    let h = `<div class="overlay"><div class="sheet"><div class="row"><b class="grow" style="font-size:17px">${esc(sheetTitle)}</b>
       <button class="btn ghost sm" data-act="planClose">\u2715</button></div>
       <div class="muted sml" style="margin:6px 0 10px">${esc(dayLabel(d, todayStr()))}${a != null && z != null ? ' · <span dir="ltr">' + esc(fmtClockRange(a, z)) + '</span>' : ''}</div>`;
     if (editing) {
-      h += `<div class="muted sml">${esc(PT().duration)}</div><div class="pick" style="margin:6px 0 10px">${[30, 45, 60, 90, 120].map((m) => `<button class="${pDur(cur) === m ? 'on' : ''}" data-act="planDur" data-min="${m}">${esc(L().fmtM(m))}</button>`).join('')}</div>
+      const durs = isBrk ? [15, 30, 45, 60, 120] : [30, 45, 60, 90, 120];
+      h += `<div class="muted sml">${esc(PT().duration)}</div><div class="pick" style="margin:6px 0 10px">${durs.map((m) => `<button class="${pDur(cur) === m ? 'on' : ''}" data-act="planDur" data-min="${m}">${esc(isBrk ? PT().brkLen(m) : L().fmtM(m))}</button>`).join('')}</div>
         <div class="row" style="margin-bottom:8px"><button class="btn ghost grow" data-act="planUp">\u2191 ${esc(PT().earlier)}</button><button class="btn ghost grow" data-act="planDown">\u2193 ${esc(PT().later)}</button></div>`;
     }
-    if (!st.subId) {
-      h += `<div class="muted sml" style="margin-bottom:4px">${esc(PT().pickSubject)}</div>`;
-      const subs = state.subjects.filter((x) => (x.tasks || []).some((t) => !t.done && !placedIds.has(t.id)));
-      if (!subs.length) h += `<div class="muted">${esc(PT().noTasks)}</div>`;
+    if (isBrk) {
+      h += `<div class="muted sml">${esc(PT().breakSub)}</div>`; // a break has no subject and no task to pick
+    } else if (st.breakAsk) {
+      // v57.41: the break entry asks for a length, then it lands in the day like a task
+      h += `<div class="muted sml" style="margin-bottom:6px">${esc(PT().breakSub)}</div>
+        <div class="pick" style="margin:6px 0 10px">${[15, 30, 45, 60, 120].map((m) => `<button data-act="planBreakDur" data-min="${m}">${esc(PT().brkLen(m))}</button>`).join('')}</div>
+        <button class="btn ghost" data-act="planBreakBack" style="width:100%">\u2039 ${esc(PT().backList)}</button>`;
+    } else if (!st.subId) {
+      h += `<button class="pickrow brkrow" data-act="planBreak"><span class="sicon brkico">\u2615</span><span class="grow"><b>${esc(PT().breakWord)}</b><br><span class="muted sml">${esc(PT().breakSub)}</span></span></button>`;
+      h += `<div class="muted sml" style="margin:10px 0 4px">${esc(PT().pickSubject)}</div>`;
+      const subs = state.subjects.filter((x) => (x.tasks || []).some((t) => !t.done && !usedKeys[x.id + '|' + t.id]));
+      if (!subs.length) {
+        const anyUsed = state.subjects.some((x) => (x.tasks || []).some((t) => !t.done && usedKeys[x.id + '|' + t.id]));
+        h += `<div class="muted">${esc(anyUsed ? PT().allWeekPlaced : PT().noTasks)}</div>`;
+      }
       subs.forEach((x) => {
-        const n = x.tasks.filter((t) => !t.done && !placedIds.has(t.id)).length;
+        const n = x.tasks.filter((t) => !t.done && !usedKeys[x.id + '|' + t.id]).length;
         h += `<button class="pickrow" data-act="planSub" data-sub="${x.id}"><span class="sicon" style="background:${colorOfS(x)}22">${iconOf(x)}</span>
           <span class="grow">${esc(x.name)}</span><span class="muted sml">${n}</span></button>`;
       });
@@ -9174,8 +9341,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       } else {
         h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="planBack">\u2039</button><b class="grow">${esc(sj.name || '')}</b></div>
         <div class="muted sml" style="margin-bottom:4px">${esc(PT().pickTask)}</div>`;
-        const tasks = (sj.tasks || []).filter((t) => !t.done && !placedIds.has(t.id));
-        if (!tasks.length) h += `<div class="muted">${esc(PT().noTasks)}</div>`;
+        const openT = (sj.tasks || []).filter((t) => !t.done);
+        const tasks = openT.filter((t) => !usedKeys[sj.id + '|' + t.id]);
+        const hid = openT.length - tasks.length; // v57.41: tasks already placed on another day this week
+        if (!tasks.length) h += `<div class="muted">${esc(hid ? PT().weekHidden(hid) : PT().noTasks)}</div>`;
+        else if (hid) h += `<div class="muted sml" style="margin-bottom:6px">${esc(PT().weekHidden(hid))}</div>`;
         tasks.forEach((t) => {
           const on = editing && cur.taskId === t.id;
           h += `<button class="pickrow${on ? ' on' : ''}" data-act="planTask" data-task="${t.id}"><span class="grow">${esc(t.title)}</span>
@@ -9211,11 +9381,41 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     dur = Math.max(15, Math.ceil(dur / 15) * 15);
     const room = findRoom(d, st.s, st.e, dur);
     if (!room) { toast(PT().noRoom); return render(); }
+    // v57.41 preview: the way to college and back is not study time
+    if (Scheduler.commuteOn(state, d).some((w) => room.s < w.e && w.s < room.s + room.dur)) { toast(L().cmtBlocked); return render(); }
     const block = { taskId: tid, subjectId: st.subId, type: 'study', start: pHM(room.s), end: pHM(room.s + room.dur) };
     list.push(block);
     sortPlan(d);
     save(); toast(PT().changed);
     planSheet = { date: d, mode: 'edit', i: list.indexOf(block), subId: st.subId, s: 0, e: 0 };
+    return render();
+  }
+
+  // v57.41: a break is a block like any other, but it carries no subject and no task:
+  // it is only time set aside, so it never counts as study, never shows as a finished
+  // task and never rolls over to the next day. It is stored in the same day list.
+  function planApplyBreak(min) {
+    const st = planSheet;
+    if (!st || st.mode !== 'add') return render();
+    const d = st.date;
+    const want = [15, 30, 45, 60, 120].indexOf(+min) >= 0 ? +min : 30;
+    ensurePlanDay(d);
+    const list = state.plans[d];
+    const taken = planBlocks(d).map((b) => [pMin(b.start), pMin(b.end)]).filter(([x, y]) => x != null && y != null);
+    const clash = (x, y) => taken.some(([b1, b2]) => x < b2 && b1 < y);
+    let s0 = Math.max(0, st.s || 0), dur = want;
+    if (clash(s0, s0 + dur)) {
+      // the tapped stretch is partly taken: fit the break into the slot instead of over a block
+      const room = findRoom(d, s0, Math.max(st.e || 0, s0 + dur), dur);
+      if (!room) { toast(PT().noRoom); return render(); }
+      s0 = room.s; dur = room.dur;
+      if (dur < want) toast(PT().breakShort(fmtDur(dur)));
+    }
+    const block = { type: 'break', start: pHM(s0), end: pHM(s0 + dur) };
+    list.push(block);
+    sortPlan(d);
+    save(); toast(PT().breakAdded);
+    planSheet = { date: d, mode: 'edit', i: list.indexOf(block), subId: '', s: 0, e: 0 };
     return render();
   }
 
@@ -9227,9 +9427,17 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!b) return render();
     const a = pMin(b.start);
     if (a == null) return render();
-    b.end = pHM(a + min);
+    let end = a + min, note = '';
+    // v57.41 preview: a block never grows over the way to college and back
+    const hit = Scheduler.commuteOn(state, st.date).find((w) => a < w.e && w.s < end);
+    if (hit) {
+      if (hit.s - a < 15) { toast(L().cmtBlocked); return render(); }
+      end = hit.s;
+      note = L().cmtShorter(cmtLenTxt(end - a));
+    }
+    b.end = pHM(end);
     sortPlan(st.date);
-    save(); toast(PT().changed);
+    save(); toast(note || PT().changed);
     planSheet = { date: st.date, mode: 'edit', i: list.indexOf(b), subId: st.subId, s: 0, e: 0, chg: st.chg };
     return render();
   }
@@ -9369,7 +9577,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
     // v57.22: the auto-plan result was computed here on every render and never read
     const stats = Scheduler.focusStats(state.focusLog, today);
-    const plannedMin = planBlocks(today).reduce((a, b) => a + pDur(b), 0); // v24: the student's own plan counts
+    const plannedMin = planStudyMin(today); // v24: the student's own plan counts; v57.41: breaks are not study
     const doneTasksMin = Math.round(state.subjects.reduce((a, s) => a + s.tasks.reduce((a2, t) =>
       a2 + (t.done && t.doneAt === today ? (t.kind === 'clinic' ? (t.workH || 0) : (t.studyH || 0) + (t.solveH || 0)) : 0), 0), 0) * 60);
     const doneMin = stats.todayMin + doneTasksMin;
@@ -9489,7 +9697,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <b class="grow" style="text-align:center">${esc(PT().weekTitle)} ${esc(weekStart.slice(5).replace('-', '/'))} - ${esc(days[6].slice(5).replace('-', '/'))}</b>
       <button class="btn ghost sm" data-act="weekNext">\u203A</button></div>`;
     h += '<div class="wkstrip">' + days.map((d) => {
-      const min = planBlocks(d).reduce((a, b) => a + pDur(b), 0);
+      const min = planStudyMin(d); // v57.41: breaks are not study
       const hasExam = state.subjects.some((s) => subjectExams(s).some((e2) => e2.date === d));
       return `<button class="wkcell${d === today ? ' now' : ''}${d === sel ? ' sel' : ''}" data-act="schedDay" data-d="${d}">
         <span class="wkname">${esc(L().daysShort[Scheduler.weekday(d)])}</span><b class="wknum">${+d.slice(8)}</b>
@@ -9919,6 +10127,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="row" style="margin-top:8px"><button class="btn ghost sm grow" data-act="mascotTry">${esc(L().mascotTry)}</button></div></div>`;
     h += `<div class="card"><b>\u2728 ${state.lang === 'en' ? 'Visual effects' : 'المؤثرات'}</b><div class="muted" style="margin-top:4px">${state.lang === 'en' ? 'Light is faster and saves battery. Full adds a slowly moving background.' : 'الخفيف أسرع وبيوفر بطارية. الكامل بيضيف خلفية بتتحرك ببطء.'}</div>
       <div class="row" style="margin-top:8px;gap:6px"><button class="btn ${fxMode() === 'light' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="light">${state.lang === 'en' ? 'Light' : 'خفيف'}</button><button class="btn ${fxMode() === 'full' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="full">${state.lang === 'en' ? 'Full' : 'كامل'}</button></div></div>`;
+    // v57.41 preview: commute time, picked once, kept before the first class and after the last one
+    const cmt = commuteMinApp();
+    h += `<div class="card"><b>\uD83D\uDE97 ${state.lang === 'en' ? 'Commute time' : 'وقت المواصلات'}</b>
+      <div class="muted" style="margin-top:4px">${state.lang === 'en' ? 'College days only. The app keeps the way there before the first lecture and the way back after the last one, so study is never planned on top of it.' : 'في أيام الكلية بس. التطبيق بيحجز الرايحة قبل أول محاضرة والرجوع بعد آخر محاضرة، فالمذاكرة مش بتتحط على وقت المواصلات.'}</div>
+      <div class="cmtpick">${[0, 15, 30, 45, 60, 90].map((m) => `<button class="btn ${cmt === m ? '' : 'ghost'} sm" data-act="commuteSet" data-m="${m}">${esc(m ? cmtLenTxt(m) : (state.lang === 'en' ? 'Off' : 'مقفول'))}</button>`).join('')}</div>
+      <div class="muted sml" style="margin-top:6px">${esc(cmtTodayLine())}</div></div>`;
     h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="guideOpen" style="width:100%">❓ ${esc(L().tourBtn)}</button></div>`;
       return h;
     }
@@ -10830,6 +11044,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const out = [];
     blocksForDate(date).forEach((b) => out.push({ m: b.s, time: fmtClockRange(b.s, b.e), subject: b.label || L().kindWord[b.kind] || '', title: '' }));
     planBlocks(date).forEach((b) => {
+      const ax = pMin(b.start), zx = pMin(b.end);
+      if (b.type === 'break') { out.push({ m: ax == null ? 1e9 : ax, time: ax != null && zx != null ? fmtClockRange(ax, zx) : '', subject: '\u2615 ' + PT().breakWord, title: '' }); return; } // v57.41
       const sj = subj(b.subjectId);
       if (!sj) return;
       const t = b.taskId ? taskOf(b.subjectId, b.taskId) : null;
@@ -12111,6 +12327,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'freeSub') { freeSheet56 = { subId: t.dataset.sub }; return render(); }
     if (a === 'freeKind') { const k = t.dataset.k === 'next' ? 'next' : 'stay'; const reg = freeReg56(); if (!reg[freeSheet56.subId]) reg[freeSheet56.subId] = {}; if (!reg[freeSheet56.subId][k]) { reg[freeSheet56.subId][k] = { createdAt: Date.now() }; save(); } return freeOpen56(freeSheet56.subId, k); }
     if (a === 'planTask') return planApplyTask(t.dataset.task);
+    if (a === 'planBreak') { if (planSheet) planSheet.breakAsk = true; return render(); } // v57.41
+    if (a === 'planBreakBack') { if (planSheet) planSheet.breakAsk = false; return render(); } // v57.41
+    if (a === 'planBreakDur') return planApplyBreak(t.dataset.min); // v57.41
     if (a === 'planDur') return planSetDur(+t.dataset.min);
     if (a === 'planUp') return planMove(-1);
     if (a === 'planDown') return planMove(1);
@@ -12167,6 +12386,27 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'attDel') { if (confirm(L().attDelConfirm)) attDelete(t.dataset.f, l); return; }
     if (a === 'noteT') { noteOpen = (noteOpen === l) ? null : l; return render(); }
     if (a === 'fxSet') { try { localStorage.setItem(FX_KEY, t.dataset.m === 'full' ? 'full' : 'light'); } catch (e) { /* ignore */ } return render(); }
+    if (a === 'commuteSet') { // v57.41 preview: the way to college, picked once and synced
+      const m = Math.max(0, Math.round(Number(t.dataset.m) || 0));
+      const en = state.lang === 'en';
+      state.commute = { min: m > 0 ? m : 0 };
+      save();
+      let over = 0;
+      for (let i = 0; i < 14; i++) {
+        const dd = Scheduler.addDays(todayStr(), i);
+        const wins = Scheduler.commuteOn(state, dd);
+        if (!wins.length) continue;
+        planBlocks(dd).forEach((b) => {
+          const x = pMin(b.start), z = pMin(b.end);
+          if (x == null || z == null) return;
+          if (wins.some((w) => x < w.e && w.s < z)) over++;
+        });
+      }
+      toast(!m ? (en ? 'Commute off' : 'المواصلات اتقفلت')
+        : over ? (en ? 'Saved. ' + over + ' study block(s) now sit on the commute, move them when you like.' : 'اتحفظ. فيه ' + over + ' بلوك مذاكرة بقى على وقت المواصلات، ظبطه لما تحب.')
+        : (en ? 'Commute time saved' : 'وقت المواصلات اتحفظ'));
+      return render();
+    }
     if (a === 'remToggle') {
       const rm = state.remind;
       if (!rm.on && 'Notification' in window && Notification.permission === 'default') {
