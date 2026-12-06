@@ -1,0 +1,26 @@
+name: Daily notification
+# v57.34: one short notification per person per day, from their own data.
+# Runs every hour at :05 and sends to the people whose chosen hour has come round
+# (Cairo time), never between midnight and 07:00, never twice in a day.
+on:
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch: {}
+concurrency:
+  group: daily-push
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install firebase-admin
+        run: npm i --no-save --no-package-lock firebase-admin@12
+      - name: Send the notifications that are due
+        run: node scripts/daily-push.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
