@@ -904,8 +904,18 @@ a.btn { display: inline-block; text-decoration: none; }
 [data-theme="light"] .sess.cmtline { background: rgba(2, 132, 199, 0.08); }
 [data-theme="light"] .sess.cmtline b { color: #0369a1; }
 [data-theme="light"] .sess.cmtline .cmtico { background: rgba(2, 132, 199, 0.13); }
-.cmtpick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-[data-theme="light"] .cmtpick .btn.ghost { background: rgba(15, 23, 42, 0.045); border: 1px solid rgba(15, 23, 42, 0.12); color: var(--ink); }
+/* v57.47: the commute strip, closing the week-days section in Profile */
+.cmtbar { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 6px 9px 7px; margin: 0 0 8px; }
+.cmt-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cmt-ico { width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; background: rgba(56, 189, 248, 0.16); flex: none; }
+.cmt-head b { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.cmt-hint { font-size: 10px; color: var(--muted); margin-inline-start: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cmt-chips { display: flex; gap: 5px; overflow-x: auto; padding-top: 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.cmt-chips::-webkit-scrollbar { display: none; }
+.cmt-chip { flex: none; border: 1px solid var(--line); background: var(--ghost-bg); color: var(--text); font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.cmt-chip.on { background: linear-gradient(115deg, #0d9488, #14b8a6 46%, #f472b6 130%); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -12px rgba(20, 184, 166, 0.9); }
+[data-theme="light"] .cmt-chip { background: rgba(15, 23, 42, 0.045); border-color: rgba(15, 23, 42, 0.12); color: var(--ink); }
+[data-theme="light"] .cmt-chip.on { background: linear-gradient(115deg, #0d9488, #14b8a6 46%, #f472b6 130%); color: #fff; border-color: transparent; }
 
 /* v25 */
 .dayctl { gap: 8px; margin: 2px 0 10px; }
@@ -3709,7 +3719,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
      One window before the FIRST class of the day and one after the LAST class of the
      day - not one per lecture: between two lectures he is already at college. */
   function commuteMin(state) {
-    const m = Math.round(Number(((state && state.commute) || {}).min) || 0);
+    // v57.47: the field was shipped once as {min:n}; read a plain number or that shape
+    const c = (state || {}).commute;
+    const raw = (c && typeof c === 'object') ? c.min : c;
+    const m = Math.round(Number(raw) || 0);
     return m > 0 ? Math.min(240, m) : 0;
   }
 
@@ -4569,7 +4582,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const rem = (state && state.remind) || {};
     f['rem'] = { on: !!rem.on, time: rem.time || '' };
     f['tt'] = String((state && state.ttSection) || '').trim(); // v57.21: timetable section, typed once and synced
-    f['cm'] = { min: Math.max(0, Math.round(Number(((state && state.commute) || {}).min) || 0)) }; // v57.41 preview: commute minutes, synced
+    f['cm'] = Scheduler.commuteMin(state); // v57.47: commute minutes as a plain number, synced like every other field
     return f;
   }
 
@@ -4744,6 +4757,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       else if (k === 'lb') lb = val;
       else if (k === 'rem') rem = val;
       else if (k === 'tt') out.ttSection = val; // v57.21
+      else if (k === 'cm') out.commute = { min: Scheduler.commuteMin({ commute: val }) }; // v57.47: number or {min:n} both land here; without this branch the merge dropped the field
       else if (k === 'cm') out.commute = { min: Math.max(0, Math.round(Number(val && val.min) || 0)) }; // v57.41 preview
     });
 
@@ -6636,7 +6650,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!state.sleep || typeof state.sleep !== 'object') state.sleep = {};
     if (!state.studyCap || typeof state.studyCap !== 'object' || Array.isArray(state.studyCap)) state.studyCap = {};
     if (!state.plans || typeof state.plans !== 'object' || Array.isArray(state.plans)) state.plans = {};
-    if (!state.commute || typeof state.commute !== 'object') state.commute = { min: 0 }; // v57.41 preview: commute minutes
+    if (!state.commute || typeof state.commute !== 'object') state.commute = { min: Math.max(0, Math.round(Number(state.commute) || 0)) }; // v57.47: a bare number from an older sync becomes {min:n} instead of being reset
     // v34: tasks finished before this build earned task points on the day they were done.
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
       if (t && t.done && t.doneAt && !t.ptsAt && !t.noPts) t.ptsAt = t.doneAt;
@@ -8464,17 +8478,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const planStudyMin = (d) => planBlocks(d).reduce((x, b) => x + (b && b.type === 'break' ? 0 : pDur(b)), 0);
 
   // v57.41 preview: the commute setting, and the line that says what it does today.
-  const commuteMinApp = () => { const m = Math.round(Number((state.commute || {}).min) || 0); return m > 0 ? m : 0; };
-  const cmtLenTxt = (m) => m === 60 ? (state.lang === 'en' ? '1 hour' : 'ساعة') : m === 90 ? (state.lang === 'en' ? '1.5 h' : 'ساعة ونص') : fmtDur(m);
-  function cmtTodayLine() {
+  const commuteMinApp = () => { const c = state.commute; const raw = (c && typeof c === 'object') ? c.min : c; const m = Math.round(Number(raw) || 0); return m > 0 ? m : 0; };
+  const cmtChipTxt = (m) => {
+    const en = state.lang === 'en';
+    if (!m) return en ? 'Off' : 'مقفول';
+    if (!en) return m === 15 ? 'ربع' : m === 30 ? 'نص' : m === 60 ? 'ساعة' : m === 90 ? 'ساعة ونص' : m + ' د';
+    return m === 60 ? '1 hour' : m === 90 ? '1.5 h' : m + ' min';
+  };
+  function commuteBarHtml() {
     const en = state.lang === 'en';
     const m = commuteMinApp();
-    if (!m) return en ? 'Off, so no time is kept for it.' : 'مقفول، فمفيش وقت محجوز للمواصلات.';
-    const n = Scheduler.commuteOn(state, todayStr()).length;
-    if (!n) return en ? 'No classes today, so nothing is kept.' : 'مفيش محاضرات النهارده، فمفيش وقت محجوز.';
-    const each = cmtLenTxt(m);
-    return en ? n + ' commute block' + (n === 1 ? '' : 's') + ' on today\'s plan (' + each + ' each).'
-      : n + ' ' + (n === 1 ? 'بلوك مواصلات' : 'بلوكين مواصلات') + ' على جدول النهارده (' + each + ' لكل واحد).';
+    return `<div class="cmtbar"><div class="cmt-head"><span class="cmt-ico">\uD83D\uDE97</span><b>${en ? 'Commute time' : 'وقت المواصلات'}</b><span class="cmt-hint">${en ? 'Before the first class, after the last one' : 'قبل أول محاضرة وبعد آخر واحدة'}</span></div>
+      <div class="cmt-chips">${[0, 15, 30, 45, 60, 90].map((x) => `<button class="cmt-chip${m === x ? ' on' : ''}" data-act="commuteSet" data-m="${x}">${esc(cmtChipTxt(x))}</button>`).join('')}</div></div>`;
   }
 
   function planBlocks(d) {
@@ -10070,6 +10085,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         <button class="btn grow" data-act="saveDay" data-i="${i}">${esc(L().saveDay)}</button></div></div>`;
       h += '</div>';
     }
+    // v57.47: the commute strip closes "your week, day by day", right under the open day's card
+    h += commuteBarHtml();
     h += `<div class="card"><b>${esc(L().collTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().collSub)}</div>
       <div class="row" style="margin-top:8px;flex-wrap:wrap">${L().days.map((nm, k) => `<label class="tag"><input type="checkbox" id="cd${k}"> ${esc(nm)}</label>`).join('')}</div>
       <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">${esc(L().fromPh)}</span>${tpHTML('cs', '09:00')}<span class="muted">${esc(L().toPh)}</span>${tpHTML('ce', '15:00')}</div>
@@ -10127,12 +10144,6 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="row" style="margin-top:8px"><button class="btn ghost sm grow" data-act="mascotTry">${esc(L().mascotTry)}</button></div></div>`;
     h += `<div class="card"><b>\u2728 ${state.lang === 'en' ? 'Visual effects' : 'المؤثرات'}</b><div class="muted" style="margin-top:4px">${state.lang === 'en' ? 'Light is faster and saves battery. Full adds a slowly moving background.' : 'الخفيف أسرع وبيوفر بطارية. الكامل بيضيف خلفية بتتحرك ببطء.'}</div>
       <div class="row" style="margin-top:8px;gap:6px"><button class="btn ${fxMode() === 'light' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="light">${state.lang === 'en' ? 'Light' : 'خفيف'}</button><button class="btn ${fxMode() === 'full' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="full">${state.lang === 'en' ? 'Full' : 'كامل'}</button></div></div>`;
-    // v57.41 preview: commute time, picked once, kept before the first class and after the last one
-    const cmt = commuteMinApp();
-    h += `<div class="card"><b>\uD83D\uDE97 ${state.lang === 'en' ? 'Commute time' : 'وقت المواصلات'}</b>
-      <div class="muted" style="margin-top:4px">${state.lang === 'en' ? 'College days only. The app keeps the way there before the first lecture and the way back after the last one, so study is never planned on top of it.' : 'في أيام الكلية بس. التطبيق بيحجز الرايحة قبل أول محاضرة والرجوع بعد آخر محاضرة، فالمذاكرة مش بتتحط على وقت المواصلات.'}</div>
-      <div class="cmtpick">${[0, 15, 30, 45, 60, 90].map((m) => `<button class="btn ${cmt === m ? '' : 'ghost'} sm" data-act="commuteSet" data-m="${m}">${esc(m ? cmtLenTxt(m) : (state.lang === 'en' ? 'Off' : 'مقفول'))}</button>`).join('')}</div>
-      <div class="muted sml" style="margin-top:6px">${esc(cmtTodayLine())}</div></div>`;
     h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="guideOpen" style="width:100%">❓ ${esc(L().tourBtn)}</button></div>`;
       return h;
     }
@@ -11803,7 +11814,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       return;
     }
     const t = e.target.closest('[data-tab],[data-act]'); if (!t) return;
-    if (t.dataset.tab) { if (t.dataset.tab === 'subjects') openSubject = null; tab = t.dataset.tab; window.scrollTo(0, 0); return render(); }
+    if (t.dataset.tab) { if (t.dataset.tab === 'subjects') openSubject = null; if (tourStep != null) tourClose(); tab = t.dataset.tab; window.scrollTo(0, 0); return render(); } // v57.47: a nav tap always wins over the first-run tour
     const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
 
     if (a === 'lang') { state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); }
