@@ -5109,7 +5109,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const INSTAGRAM_URL = 'https://www.instagram.com/senny.app';
 
   /* ---- Backend config (public web client values, safe to ship in the page) ---- */
-  const FIREBASE_CONFIG = { apiKey: 'AIzaSyCoAn_ZO-wNV0qWzkQDHJ2ZmxXzkD0tSss', authDomain: 'dental-student-planner.firebaseapp.com', projectId: 'dental-student-planner', appId: '1:152191158765:web:9fb371c66fb6d403a23fe4' };
+  const FIREBASE_CONFIG = { apiKey: 'AIzaSyCoAn_ZO-wNV0qWzkQDHJ2ZmxXzkD0tSss', authDomain: 'dental-student-planner.firebaseapp.com', projectId: 'dental-student-planner', messagingSenderId: '152191158765', appId: '1:152191158765:web:9fb371c66fb6d403a23fe4' };
 
   const UNI = { ar: 'طب أسنان القصر العيني - جامعة القاهرة', en: 'Qasr Al-Ainy Dentistry, Cairo University' };
   // v41: universities. 'cu' = Cairo University, 'other' = every other student (they share one
@@ -12667,7 +12667,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const c = pushCfg57();
     if (!fbDb || !session || !session.email) return;
     const dig = pushDigest57();
-    const body = Object.assign({ on: !!c.on, at: c.at, lang: state.lang === 'en' ? 'en' : 'ar', dig: dig, v: 'v57.34' }, {});
+    const body = Object.assign({ on: !!c.on, at: c.at, lang: state.lang === 'en' ? 'en' : 'ar', dig: dig, v: 'v57.37' }, {});
     let last = '';
     try { last = localStorage.getItem(PUSH_DIG_LS57) || ''; } catch (e) { last = ''; }
     const key = JSON.stringify([c.on, c.at, dig]);
@@ -12703,6 +12703,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       await pushSync57();
       toast(L().pnOnDone + ' ' + c.at);
     } catch (e) {
+      try { console.warn('push57', (e && e.code) || '', (e && e.message) || e); } catch (_) { /* ignore */ }
       toast(L().pnNoKey);
     } finally { pushBusy57 = false; render(); }
   }
