@@ -1,3 +1,11 @@
+<!-- v57.34: one daily notification from the student's own data. Settings get a card where each
+     student turns it on and picks their hour (default 19:00, nothing between midnight and 07:00).
+     The app stores a small digest (upcoming exams and how far they got, today's plan, streak, stars
+     today) plus the device's push token in push/{uid}; a GitHub Action wakes every hour, reads who is
+     due, writes one short line from that digest and sends it with FCM so it arrives with the app
+     closed. One message per person per day, less often for anyone who stopped opening the app.
+     Additive only: push/{uid} is a new collection and no existing document or local key is changed.
+     Built on v57.33. -->
 <!-- v57.33: app numbers for the owner. One aggregate counter per Cairo day (counts/d-YYYY-MM-DD = {n})
      goes up by one the first time an account opens the app that day, and one per Cairo week
      (counts/w-YYYY-MM-DD = {n}) goes up for an account created inside that week. No uid, no email, no
@@ -5331,6 +5339,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dashLess: 'أقل',
       dashMore: 'أكتر',
       dashPgBtn: 'تتبع الأداء', dashPgSub: 'التحليل الذكي وتقدمك في مكان واحد', dashPgTitle: 'تتبع الأداء',
+      pnTitle: 'الإشعار اليومي', pnSub: 'إشعار واحد في اليوم بأهم حاجة عندك، وبيوصل حتى لو التطبيق مقفول.',
+      pnOn: 'شغال', pnOff: 'مقفول', pnNote: 'مفيش إشعارات بين ١٢ بالليل و٧ الصبح. لو مفتحتش التطبيق ٣ أيام، بنقلل مش بنكتر.',
+      pnNoPerm: 'المتصفح رافض الإشعارات. فعّلها من إعدادات المتصفح للتطبيق ده وبعدين جرّب تاني.',
+      pnNoSupport: 'المتصفح ده مش بيدعم إشعارات الويب. افتح التطبيق من Chrome على الأندرويد أو من الكمبيوتر.',
+      pnNoKey: 'الإشعارات مش متظبطة من ناحية صاحب التطبيق لسه.', pnOnDone: 'تمام، هنبعتلك إشعار واحد كل يوم الساعة',
+      pnOffDone: 'قفلنا الإشعار اليومي.', pnSignIn: 'سجّل دخولك الأول عشان الإشعار يوصلك على حسابك.',
       st57Btn: 'أرقام التطبيق', st57Sub: 'كام واحد فتح النهاردة وكام واحد جديد', st57Title: 'أرقام التطبيق',
       st57Today: 'فتحوا التطبيق النهاردة', st57New: 'حسابات جديدة الأسبوع ده', st57Week: 'آخر ٧ أيام', st57Yest: 'امبارح',
       st57Note: 'أرقام مجمّعة بس: مفيش أسماء ولا إيميلات ولا معرفات، ومحدش يقدر يعرف مين فتح. الحساب بيتحسب مرة واحدة في اليوم على كل جهاز، فالرقم تقريبي.',
@@ -5981,6 +5995,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dashLess: 'Less',
       dashMore: 'More',
       dashPgBtn: 'Performance', dashPgSub: 'Smart analysis and progress in one place', dashPgTitle: 'Performance tracking',
+      pnTitle: 'Daily notification', pnSub: 'One notification a day with what matters most, and it arrives with the app closed.',
+      pnOn: 'On', pnOff: 'Off', pnNote: 'Nothing between midnight and 07:00. If you have not opened the app for 3 days, we send less, not more.',
+      pnNoPerm: 'The browser is blocking notifications. Allow them for this app in the browser settings, then try again.',
+      pnNoSupport: 'This browser does not support web notifications. Open the app in Chrome on Android or on a computer.',
+      pnNoKey: 'Notifications are not set up by the app owner yet.', pnOnDone: 'Done. One notification a day at',
+      pnOffDone: 'The daily notification is off.', pnSignIn: 'Sign in first so the notification reaches your account.',
       st57Btn: 'App numbers', st57Sub: 'How many opened today, how many are new', st57Title: 'App numbers',
       st57Today: 'Opened the app today', st57New: 'New accounts this week', st57Week: 'Last 7 days', st57Yest: 'Yesterday',
       st57Note: 'Aggregate numbers only: no names, no emails, no IDs, and nobody can tell who opened the app. An account counts once a day per device, so the numbers are close but not exact.',
@@ -7749,7 +7769,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           if (session.email) { try { await exploreCheck56(); } catch (e) { /* not a tester */ } } // v56.4
           await loadCloud();
           attachCloud();
-          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); openCountStart57(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
+          if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); openCountStart57(); pushStart57(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
           // v32: always
           // v36: a stored challenge is checked at start; a stale one is dropped
           try { if (localStorage.getItem(FR_FLAG) === '1' && !fr.loaded) frLoad(); } catch (e) { /* ignore */ }
@@ -9845,6 +9865,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     h += `<div class="card"><b>🔔 ${esc(L().remTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().remSub)}</div>
       <div class="row" style="margin-top:8px"><input type="time" data-act="remTime" value="${esc(state.remind.time || '20:00')}" style="width:110px">
       <button class="btn ${state.remind.on ? '' : 'ghost'} grow" data-act="remToggle">${state.remind.on ? esc(L().remOn) : esc(L().remOff)}</button></div></div>`;
+    h += `<div class="card"><b>\uD83D\uDD14 ${esc(L().pnTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().pnSub)}</div>
+      <div class="row" style="margin-top:8px"><input type="time" data-act="pnTime" min="07:00" value="${esc(pushCfg57().at)}" dir="ltr" style="width:138px">
+      <button class="btn ${pushCfg57().on ? '' : 'ghost'} grow" data-act="pnToggle">${pushCfg57().on ? esc(L().pnOn) : esc(L().pnOff)}</button></div>
+      <div class="muted sml" style="margin-top:6px">${esc(L().pnNote)}</div>${pushLine57()}</div>`;
     h += `<div class="card"><b>\uD83E\uDDB7 ${esc(L().mascotTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().mascotSub)}</div>
       <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${Mascot.FREQS.map((m) => `<button class="btn ${mascotFreq() === m ? '' : 'ghost'} sm grow" data-act="mascotFreq" data-m="${m}">${esc(m ? L().mascotEvery(m) : L().mascotOff)}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><button class="btn ghost sm grow" data-act="mascotTry">${esc(L().mascotTry)}</button></div></div>`;
@@ -11502,6 +11526,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     else if (a === 'note') { const tk = taskOf(t.dataset.s, t.dataset.l); if (tk) tk.note = t.value; }
     else if (a === 'cap') { const v = +t.value || 0; state.studyCap = state.studyCap || {}; if (v) state.studyCap[t.dataset.i] = v; else delete state.studyCap[t.dataset.i]; }
     else if (a === 'remTime') { state.remind.time = t.value || '20:00'; state.remind.last = ''; }
+    else if (a === 'pnTime') { pushTime57(t.value); } // v57.34
     else if (a === 'examAddPick') { examAddSubj = t.value || ''; render(); return; }
     else return;
     save(); render();
@@ -11550,6 +11575,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'closeSettings') { profSettings = false; return render(); }
     if (a === 'openDash') { profDash = true; profSettings = false; return render(); }
     if (a === 'closeDash') { profDash = false; return render(); }
+    if (a === 'pnToggle') { return pushToggle57(); } // v57.34
     if (a === 'openStats57') { profStats57 = true; profSettings = false; profDash = false; stats57 = null; statsLoad57(); return render(); } // v57.33
     if (a === 'closeStats57') { profStats57 = false; return render(); }
     if (a === 'stats57Refresh') { stats57 = null; statsLoad57(); return render(); }
@@ -12562,6 +12588,143 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
   window.__v564 = { enableExplore56, exploreCheck56, isExplore: () => explore56 };
   // ===== end v56.4 explore =====
+  // ===== v57.34: one daily notification, written from the student's own data =====
+  // The app keeps a small digest of what it already knows (the next exams and how far the student got
+  // in each subject, today's plan, the streak, whether they earned stars today), plus the device's push
+  // token and the hour they picked. It lives in push/{uid}, a new collection: no existing document and
+  // no existing local key is touched. A GitHub Action wakes every hour, reads who is due, turns the
+  // digest into one short line and sends it with FCM, so it arrives with the app closed.
+  const PUSH_C57 = 'push';
+  const PUSH_LS57 = 'sn.push.v1';
+  const PUSH_DIG_LS57 = 'sn.push.digest.v1';
+  const PUSH_SDK57 = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js';
+  let pushBusy57 = false, pushSdk57 = null;
+  function pushCfg57() {
+    try {
+      const o = JSON.parse(localStorage.getItem(PUSH_LS57) || '{}') || {};
+      return { at: /^\d\d:\d\d$/.test(String(o.at || '')) ? o.at : '19:00', on: !!o.on };
+    } catch (e) { return { at: '19:00', on: false }; }
+  }
+  function pushSave57(c) { try { localStorage.setItem(PUSH_LS57, JSON.stringify({ at: c.at, on: !!c.on })); } catch (e) { /* ignore */ } }
+  const pushCan57 = () => typeof Notification !== 'undefined' && 'serviceWorker' in navigator && typeof PushManager !== 'undefined';
+  function pushLine57() {
+    if (!pushCan57()) return `<div class="muted sml" style="margin-top:6px;color:#e8b954">${esc(L().pnNoSupport)}</div>`;
+    if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return `<div class="muted sml" style="margin-top:6px;color:#e8b954">${esc(L().pnNoPerm)}</div>`;
+    if (!session || !session.email) return `<div class="muted sml" style="margin-top:6px">${esc(L().pnSignIn)}</div>`;
+    return '';
+  }
+  function pushLoadSdk57() {
+    if (pushSdk57) return pushSdk57;
+    pushSdk57 = new Promise((res, rej) => {
+      if (window.firebase && window.firebase.messaging) return res();
+      const el = document.createElement('script');
+      el.src = PUSH_SDK57; el.async = true;
+      el.onload = () => res();
+      el.onerror = () => { pushSdk57 = null; rej(new Error('sdk')); };
+      document.head.appendChild(el);
+    });
+    return pushSdk57;
+  }
+  async function pushVapid57() {
+    try {
+      const d = await fbDb.collection('config').doc('push').get();
+      return (d && d.exists) ? String((d.data() || {}).vapid || '') : '';
+    } catch (e) { return ''; }
+  }
+  // The digest: only what the app already knows, and only numbers and short strings.
+  function pushDigest57() {
+    const day = cairoToday57();
+    const ex = [];
+    (state.subjects || []).forEach((s) => {
+      const list = (Array.isArray(s.exams) ? s.exams : (s.exam ? [s.exam] : [])).filter((e) => e && e.date);
+      if (!list.length) return;
+      const tasks = s.tasks || [];
+      const done = tasks.filter((t) => t.done).length;
+      const p = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+      list.forEach((e) => {
+        const dl = Math.round((Date.parse(e.date + 'T00:00:00Z') - Date.parse(day + 'T00:00:00Z')) / 864e5);
+        if (dl >= 0 && dl <= 30) ex.push({ n: String(s.name || '').slice(0, 40), d: e.date, dl, p });
+      });
+    });
+    ex.sort((a, b) => a.dl - b.dl);
+    let sch = '';
+    try {
+      const r = Scheduler.generate(state, day, { nowMin: 0 });
+      sch = (r.sessions || []).filter((x) => x.date === day && x.subjectId).slice(0, 3).map((x) => {
+        const sj = (state.subjects || []).find((z) => z.id === x.subjectId);
+        const m = x.startMin || 0;
+        return (sj ? sj.name : '') + ' ' + Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+      }).filter((t) => t.trim().length > 3).join(' · ').slice(0, 90);
+    } catch (e) { sch = ''; }
+    let cur = 0;
+    try { cur = streakCalc(todayStr()).cur || 0; } catch (e) { cur = 0; }
+    let stars = 0;
+    try { const w = JSON.parse(localStorage.getItem('sn.stars.v1') || '{}'); stars = (w && w.day === todayStr() && (+w.dayEarned || 0) > 0) ? 1 : 0; } catch (e) { stars = 0; }
+    return { d: day, ex: ex.slice(0, 3), sch, cur, stars };
+  }
+  // Write it, but only when something really changed: one small write, not one per open.
+  async function pushSync57() {
+    const c = pushCfg57();
+    if (!fbDb || !session || !session.email) return;
+    const dig = pushDigest57();
+    const body = Object.assign({ on: !!c.on, at: c.at, lang: state.lang === 'en' ? 'en' : 'ar', dig: dig, v: 'v57.34' }, {});
+    let last = '';
+    try { last = localStorage.getItem(PUSH_DIG_LS57) || ''; } catch (e) { last = ''; }
+    const key = JSON.stringify([c.on, c.at, dig]);
+    if (key === last) return;
+    try {
+      const FV = window.firebase.firestore.FieldValue;
+      const ref = fbDb.collection(PUSH_C57).doc(session.uid);
+      const patch = { on: body.on, at: body.at, lang: body.lang, dig: body.dig, v: body.v, updatedAt: FV.serverTimestamp() };
+      if (pushToken57) patch.t = pushToken57;
+      await ref.set(patch, { merge: true });
+      try { localStorage.setItem(PUSH_DIG_LS57, key); } catch (e) { /* ignore */ }
+    } catch (e) { /* offline or rules not published: retried on the next open */ }
+  }
+  let pushToken57 = '';
+  async function pushEnable57() {
+    if (pushBusy57) return;
+    if (!pushCan57()) return toast(L().pnNoSupport);
+    if (!session || !session.email) return toast(L().pnSignIn);
+    pushBusy57 = true;
+    try {
+      let perm = Notification.permission;
+      if (perm === 'default') perm = await Notification.requestPermission();
+      if (perm !== 'granted') { toast(L().pnNoPerm); return; }
+      await pushLoadSdk57();
+      const vapid = await pushVapid57();
+      if (!vapid) { toast(L().pnNoKey); return; }
+      const reg = await navigator.serviceWorker.ready;
+      const tok = await window.firebase.messaging().getToken({ vapidKey: vapid, serviceWorkerRegistration: reg });
+      if (!tok) { toast(L().pnNoKey); return; }
+      pushToken57 = tok;
+      const c = pushCfg57(); c.on = true; pushSave57(c);
+      try { localStorage.removeItem(PUSH_DIG_LS57); } catch (e) { /* ignore */ }
+      await pushSync57();
+      toast(L().pnOnDone + ' ' + c.at);
+    } catch (e) {
+      toast(L().pnNoKey);
+    } finally { pushBusy57 = false; render(); }
+  }
+  async function pushDisable57() {
+    const c = pushCfg57(); c.on = false; pushSave57(c);
+    try { localStorage.removeItem(PUSH_DIG_LS57); } catch (e) { /* ignore */ }
+    await pushSync57();
+    toast(L().pnOffDone); render();
+  }
+  function pushToggle57() { return pushCfg57().on ? pushDisable57() : pushEnable57(); }
+  function pushTime57(v) {
+    const c = pushCfg57();
+    c.at = /^\d\d:\d\d$/.test(String(v || '')) ? v : '19:00';
+    // the quiet window is 00:00-07:00, so an earlier hour is pulled up to 07:00
+    if (Number(c.at.slice(0, 2)) < 7) c.at = '07:00';
+    pushSave57(c);
+    try { localStorage.removeItem(PUSH_DIG_LS57); } catch (e) { /* ignore */ }
+    pushSync57();
+  }
+  function pushStart57() { if (pushCfg57().on) pushSync57(); }
+  window.__v5734 = { pushDigest57, pushSync57, pushEnable57, pushDisable57, pushCfg57, pushCan57 };
+  // ===== end v57.34 =====
   // ===== v57.33: app-open counter + the owner-only numbers page =====
   // Two numbers and nothing else: how many accounts opened the app today, and how many accounts were
   // created this week. Each lives in ONE document that holds ONE number (counts/d-2026-12-05 = {n: 37},
