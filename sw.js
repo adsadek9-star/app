@@ -1,9 +1,9 @@
-/* Senny service worker (v57.16: heavy files kept out of the release cache)
+/* Senny service worker (v57.34: daily notifications on the same worker)
    Lives next to index.html, so its scope is the site's own folder.
    All paths are relative so nothing depends on the domain or subpath.
 
    Two caches, on purpose:
-   - VERSION  (dsp-v57-18) holds index.html and the small app files. It changes
+   - VERSION  (dsp-v57-34) holds index.html and the small app files. It changes
      with every release, so a new version re-downloads only these.
    - LIB_CACHE (senny-lib-v1) holds pdf.js, tesseract.js, its worker, the wasm
      core and the English language data. Its name never changes with a release,
@@ -19,8 +19,13 @@
    - Firebase/font CDNs: cache-first so the app boots fast.
    - Everything else on our origin: network-first, cache fallback.
 
+   v57.34: this same worker receives the daily notification. The app hands it to
+   firebase-messaging (getToken with this registration), and the push event below
+   shows the line the GitHub Action wrote. No second service worker, so nothing
+   fights over the scope.
+
    To release: change VERSION below. Nothing else needs touching. */
-const VERSION = 'dsp-v57-33';
+const VERSION = 'dsp-v57-34';
 const LIB_CACHE = 'senny-lib-v1';
 
 // index.html is not precached here on purpose: every navigation already stores it,
@@ -126,4 +131,37 @@ self.addEventListener('fetch', (e) => {
   if (url.origin === location.origin) {
     e.respondWith(networkFirst(req, VERSION));
   }
+});
+
+/* ---- v57.34: the daily notification ---- */
+// The GitHub Action sends a data-only message: { title, body }. FCM wraps it in a
+// push event whose data is JSON. Nothing personal is kept here: the text is shown
+// once and dropped.
+self.addEventListener('push', (e) => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (err) { p = {}; }
+  const n = (p && p.notification) || {};
+  const d = (p && p.data) || {};
+  const title = n.title || d.title || 'سِنّي';
+  const body = n.body || d.body || '';
+  if (!body) return;
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    dir: d.lang === 'en' ? 'ltr' : 'rtl',
+    lang: d.lang === 'en' ? 'en' : 'ar',
+    tag: 'senny-daily',
+    renotify: false,
+    data: { url: './' },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    if (self.clients.openWindow) return self.clients.openWindow('./');
+  })());
 });
