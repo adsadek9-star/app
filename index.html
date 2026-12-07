@@ -1,4 +1,11 @@
 <!-- layout update: Dec 7 2026 (home order, six-tab profile, day-tab cards) -->
+<!-- v57.65: the header controls now sit together as one cluster - the online count next to the
+     sync label, then the avatar, theme and language controls as squares (one small rectangle for
+     the language) with the same height, the same corner radius and one even 8px gap. No stretching
+     across the row. Everything else is unchanged. -->
+<!-- v57.64: the date/clock pill left the header. The header row is now the sync chip plus three
+     round buttons (avatar, theme, language) with room around them; the day and the time moved to
+     the My Day date line ("الثلاثاء 8 ديسمبر · 12:10 AM"). Everything else is unchanged. -->
 <!-- v57.63: the Schedule and the Exams screens rebuilt on the layout he approved.
      Schedule: a week of day pills (name, date, a bar for the day's planned minutes, a coral dot on
      exam days, struck through on days off), one card for the picked day with "اقترح جدول الأسبوع"
@@ -2309,18 +2316,45 @@ html[data-th]:not([data-th="senny"]) .b56gl.fl{border-color:var(--primary)}
    than the screen (the nav and the + button used to be cut off on a 390px phone). */
 .hrow{min-width:0;flex-wrap:nowrap;justify-content:flex-end}
 .hrow>*{flex:none;min-width:0}
-.hrow #todayLbl{flex:0 1 auto;min-width:62px;overflow:hidden;text-overflow:ellipsis}
+/* v57.65: the header row is one cluster. The sync label and the online count sit together as a
+   single unit, then the three controls right next to them: squares of the same height and corner
+   radius (a slightly wider rectangle for the language), separated by one even 8px gap. */
+#langBtn, #themeBtn, #profileBtn{width:40px;height:40px;padding:0;border-radius:13px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+#langBtn{width:46px}
+#themeBtn{font-size:16px}
+#profileBtn{overflow:hidden}
+#profileBtn svg, #profileBtn img{width:34px;height:34px;border-radius:9px;display:block}
+.hrow .sync, .hrow .onlinehdr{flex:none;white-space:nowrap}
+/* the sync label and the online count share one tile, same height and radius as the squares */
+.hunit{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:13px;flex:none;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--ink)}
+.hunit.is-off{display:none}
+.hunit .sync{font-size:12.5px;font-weight:800}
+.hunit .onlinehdr{font-size:12.5px}
+[data-theme="light"] .hunit{background:#fff;border-color:rgba(10,40,44,.12);color:#10282b}
+html[data-th="neon"] .hunit{background:rgba(139,92,246,.10);border:1px solid rgba(167,139,250,.22);color:var(--ink)}
+html[data-th="galaxy"][data-theme="light"] .hunit{background:#fbe3f1;border:1px solid rgba(157,23,77,.18);color:var(--ink)}
+html[data-th="ocean"] .hunit{background:rgba(34,211,238,.09);border:1px solid rgba(94,234,212,.20);color:var(--ink)}
+html[data-th="paper"][data-theme="light"] .hunit{background:#efe4cb;border:1px solid rgba(92,64,28,.22);color:var(--ink)}
+html[data-th="glitch"] .hunit{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--ink)}
+html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px solid rgba(240,190,170,.22);color:var(--ink)}
+.dh-clock{font-variant-numeric:tabular-nums}
+/* v57.64: on a 320px phone in English the two "done" chips in a My Day row were wider
+   than the card, so they wrapped outside it. Let them wrap inside the row instead. */
+.donepair{flex-wrap:wrap;min-width:0}
+.donepair .btn{min-width:0}
 @media (max-width:430px){
   /* v57.63: six tabs on a 390px phone left ~48px per label, so the bold active
      label clipped ("الامتحان..."). Tighter side padding and 10.5px keep every
      label whole, active or not. */
   nav{gap:3px}
   nav button{padding:7px 2px;font-size:10.5px}
-  .hrow{gap:6px}
-  #todayLbl{font-size:11.5px;padding:4px 8px;white-space:normal;line-height:1.3;text-align:center;max-width:140px}
-  #todayLbl .tlsep{display:none}
-  #todayLbl #clockLbl{display:block}
-  #langBtn,#themeBtn,#profileBtn{min-width:34px;padding-left:0;padding-right:0}
+  /* v57.65: the controls keep their own row under the brand, packed together at the
+     start of it instead of being stretched across the width. */
+  header{padding:12px 14px}
+  .hrow{width:100%;gap:8px;justify-content:flex-start;margin-top:6px}
+  .hrow .sync, .hrow .onlinehdr{font-size:11.5px}
 }
 
 .daybig{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px}
@@ -2468,6 +2502,13 @@ html[data-th]:not([data-th="senny"]) .b56gl.fl{border-color:var(--primary)}
 .wkcol.on .wkbar{box-shadow:0 0 0 1.5px rgba(20,184,166,.5)}
 .exnames{font-size:11px;color:var(--primary-2);margin-top:9px}
 
+/* v57.64: at 320px the English day line ("Tuesday 8 December 12:12 AM") wrapped, so the
+   three parts step down a notch instead of breaking onto a second line. */
+@media (max-width:340px){
+  .daybig{gap:6px}
+  .daybig .dh-big{font-size:27px}
+  .daybig .dh-small{font-size:13px}
+}
 .exhero{position:relative;padding:12px 14px;border-radius:20px;margin-bottom:12px;overflow:hidden;background:linear-gradient(140deg,rgba(251,113,133,.16),rgba(20,184,166,.09) 55%,var(--card));border:1px solid rgba(251,113,133,.3)}
 .exhero .lbl{font-size:11px;font-weight:800;color:#fda4af}
 .exhero .cdrow{display:flex;align-items:flex-end;gap:8px;margin:2px 0 8px}
@@ -2507,8 +2548,7 @@ html[data-th]:not([data-th="senny"]) .b56gl.fl{border-color:var(--primary)}
 <header>
   <h1><span class="brand"><svg id="brandSvg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bgs)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#042f2e" opacity=".25" transform="translate(0 14)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#ffffff"/><circle cx="212" cy="216" r="15" fill="#0f766e"/><circle cx="300" cy="216" r="15" fill="#0f766e"/><path d="M220 262q36 40 72 0" stroke="#0f766e" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/></svg></span><span class="brandtxt"><span id="appTitle">سِنّي</span><span class="tagline" id="appTag"></span></span></h1>
   <div class="hrow">
-    <span id="syncLbl" class="sync"></span>
-    <div id="todayLbl"></div>
+    <span class="hunit is-off" id="hUnit"><span id="syncLbl" class="sync"></span></span>
     <button id="profileBtn" type="button" data-act="openProfile" title="profile">👤</button>
     <button id="themeBtn" type="button" data-act="theme" title="theme">☀</button>
     <button id="langBtn" type="button" data-act="lang">EN</button>
@@ -11134,8 +11174,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     tick.lastAct = now;
     try { frTick(); } catch (e) { /* ignored */ }
     if (!tick.lastRem || now - tick.lastRem > 30000) { tick.lastRem = now; try { checkReminder(); } catch (e) { /* ignored */ } }
-    // keep the header clock fresh and roll the app over to the new day at midnight
-    const clk = $('clockLbl');
+    // keep the My Day clock fresh and roll the app over to the new day at midnight
+    const clk = $('dayClock');
     if (clk) { const c = clockNow(); if (clk.textContent !== c) clk.textContent = c; }
     if (rollDay()) return; // v35
     if (focusRun && !focusRun.paused && (focusRun.phase === 'focus' || focusRun.phase === 'break') && focusRun.endsAt && now >= focusRun.endsAt) {
@@ -12038,11 +12078,6 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (tourStep != null) { tab = TOUR_TABS[tourStep] === 'profile' ? tab : TOUR_TABS[tourStep]; if (TOUR_TABS[tourStep] === 'profile' && tab !== 'profile') { prevTab = tab; tab = 'profile'; } }
     if (focusRun && !taskOf(focusRun.subjectId, focusRun.taskId)) { focusRun = null; persistFocus(); }
     applyChrome();
-    const nowD = new Date();
-    const hd = state.lang === 'en'
-      ? L().days[nowD.getDay()] + ', ' + L().months[nowD.getMonth()] + ' ' + nowD.getDate()
-      : L().days[nowD.getDay()] + '\u060c ' + nowD.getDate() + ' ' + L().months[nowD.getMonth()];
-    $('todayLbl').innerHTML = `<span>${esc(hd)}</span><span class="tlsep"> \u00b7 </span><span id="clockLbl" dir="ltr">${esc(clockNow())}</span>`;
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     try { const fd = document.querySelector('#tabs button[data-tab="friends"]'); if (fd) fd.classList.toggle('dot', frBadge() > 0); } catch (e) { /* ignore */ }
     const fab = $('fab'); if (fab) fab.style.display = sharedData ? 'none' : ((tab === 'day' || tab === 'subjects') && state.profile.onboarded && state.subjects.length) ? 'flex' : 'none';
@@ -16660,22 +16695,32 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   /* ---------- 1. header: small green dot + the real online count ---------- */
   (function pmHeaderDot() {
     const hrow = document.querySelector('header .hrow');
-    const lbl = document.getElementById('todayLbl');
-    if (!hrow || !lbl || document.getElementById('onlineHdr')) return;
+    const anchor = document.getElementById('profileBtn');
+    if (!hrow || !anchor || document.getElementById('onlineHdr')) return;
     const sp = document.createElement('span');
     sp.id = 'onlineHdr';
     sp.className = 'onlinehdr';
     sp.setAttribute('data-act', 'onlineRefresh');
     try { sp.setAttribute('title', L().onlineNowSub || ''); } catch (e) {}
     sp.innerHTML = '<i></i><b>0</b>';
-    hrow.insertBefore(sp, lbl);
+    const unit = document.getElementById('hUnit') || hrow;
+    unit.appendChild(sp);
+    const unitOff = function () {
+      if (!unit || unit.id !== 'hUnit') return;
+      const sl = document.getElementById('syncLbl');
+      const hasSync = !!(sl && String(sl.textContent || '').trim());
+      unit.classList.toggle('is-off', !hasSync && sp.style.display === 'none');
+    };
+    /* the sync label is written by an earlier patch, so watch it instead of waiting for the tick */
+    try { new MutationObserver(unitOff).observe(unit, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (e) {}
     const sync = function () {
       let n = null;
       try { n = (window.__v563 && window.__v563.onlineNow) ? window.__v563.onlineNow() : null; } catch (e) { n = null; }
-      if (n == null) { sp.style.display = 'none'; return; }
+      if (n == null) { sp.style.display = 'none'; unitOff(); return; }
       sp.style.display = '';
       const b = sp.querySelector('b');
       if (b && b.textContent !== String(n)) b.textContent = n;
+      unitOff();
     };
     sync();
     setInterval(sync, 4000);
@@ -16727,7 +16772,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     let h = '';
     if (!viewDate) h += reviewCard(today);
     const dd = schedDate;
-    h += `<div class="day today daybig"><span class="dh-big">${esc(L().days[Scheduler.weekday(dd)])}</span><span class="dh-small">${+dd.slice(8)} ${esc(L().months[+dd.slice(5, 7) - 1])}</span></div>`;
+    h += `<div class="day today daybig"><span class="dh-big">${esc(L().days[Scheduler.weekday(dd)])}</span><span class="dh-small">${+dd.slice(8)} ${esc(L().months[+dd.slice(5, 7) - 1])}</span>` +
+      (viewDate ? '' : `<span class="dh-small dh-clock" id="dayClockWrap"><span dir="ltr" id="dayClock">${esc(clockNow())}</span></span>`) + `</div>`;
     if (!viewDate && Scheduler.dayOff(state, today)) h += `<div class="card offday">${esc(L().dayOffToday)}</div>`;
     h += dayControlsHtml(schedDate);
     if (viewDate) h += `<div style="margin:0 0 8px"><button class="btn ghost sm" data-act="pickDay" data-d="${today}">${esc(L().backToday)}</button></div>`;

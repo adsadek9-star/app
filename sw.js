@@ -3,7 +3,7 @@
    All paths are relative so nothing depends on the domain or subpath.
 
    Two caches, on purpose:
-   - VERSION  (dsp-v57-63) holds index.html and the small app files. It changes
+   - VERSION  (dsp-v57-64) holds index.html and the small app files. It changes
      with every release, so a new version re-downloads only these.
    - LIB_CACHE (senny-lib-v1) holds pdf.js, tesseract.js, its worker, the wasm
      core and the English language data. Its name never changes with a release,
@@ -25,7 +25,7 @@
    fights over the scope.
 
    To release: change VERSION below. Nothing else needs touching. */
-const VERSION = 'dsp-v57-63';
+const VERSION = 'dsp-v57-65';
 const LIB_CACHE = 'senny-lib-v1';
 
 // index.html is not precached here on purpose: every navigation already stores it,
