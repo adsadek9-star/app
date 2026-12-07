@@ -1,4 +1,12 @@
 <!-- layout update: Dec 7 2026 (home order, six-tab profile, day-tab cards) -->
+<!-- v57.69: one visual fix on the v57.68 subject cards - the exam line broke inside the ISO date
+     ("2026-12-" / "10") and the fragment ran past the card edge. The date and the clock are now
+     isolated LTR units, so the line wraps between words and the date always reads whole.
+     Nothing else changed: no data, control, storage key or Firestore path touches. -->
+<!-- v57.68: المواد / الألعاب / الأصدقاء get the same treatment as the Schedule and the Exams:
+     a hero at the top with the screen's headline number, the long explanations folded into
+     one-tap sections that start closed and remember their state on this device, and tighter
+     cards. No data, control, storage key or Firestore path changes. -->
 <!-- v57.65: the header controls now sit together as one cluster - the online count next to the
      sync label, then the avatar, theme and language controls as squares (one small rectangle for
      the language) with the same height, the same corner radius and one even 8px gap. No stretching
@@ -2542,6 +2550,58 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
 .overlay.sheetwrap{align-items:flex-end;padding:0}
 .overlay .sheet.bsheet{max-width:100%;width:100%;border-radius:22px 22px 0 0;border-bottom:none;max-height:88vh;overflow-y:auto;padding:10px 16px calc(26px + env(safe-area-inset-bottom, 0px))}
 .bsgrab{width:44px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+</style>
+
+<style id="v5768">
+/* ===== v57.68: المواد / الألعاب / الأصدقاء — hero blocks and folded sections ===== */
+.phero{position:relative;padding:14px 15px 13px;border-radius:20px;margin:0 0 12px;overflow:hidden;
+  background:linear-gradient(140deg,rgba(20,184,166,.20),rgba(45,212,191,.06) 58%,var(--card));border:1px solid rgba(94,234,212,.30)}
+.phero .plbl{font-size:11px;font-weight:800;color:#5eead4;letter-spacing:.2px}
+.phero .pbig{font-size:33px;font-weight:900;line-height:1.12;margin:3px 0 0;font-variant-numeric:tabular-nums;
+  background:linear-gradient(120deg,var(--ink),#5eead4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.phero .pmeta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}
+.pstat{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.pstat>div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:7px 4px;text-align:center;min-width:0}
+.pstat span{display:block;font-size:10px;color:var(--muted);font-weight:700;line-height:1.3}
+.pstat b{display:block;font-size:15px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr 46px;gap:6px;margin:0 0 12px}
+.seg>button{display:flex;align-items:center;justify-content:center;gap:4px;height:42px;border-radius:13px;padding:0 4px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);font:inherit;font-size:11.5px;font-weight:800;
+  min-width:0;white-space:nowrap;overflow:hidden}
+.seg>button.on{background:linear-gradient(135deg,var(--primary),var(--primary-d));border-color:transparent;color:#fff;box-shadow:0 12px 24px -16px var(--primary)}
+.seg .soonpill{font-size:9px;padding:2px 4px;flex:none}
+@media (max-width:345px){
+  .seg{grid-template-columns:1fr 1fr 40px}
+  .seg>button{white-space:normal;line-height:1.15;font-size:11px;height:46px;gap:3px}
+}
+.pdet{border-radius:16px;background:var(--card);border:1px solid var(--line);margin:0 0 12px;overflow:hidden}
+.pdet>summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.pdet>summary::-webkit-details-marker{display:none}
+.pdet>summary::after{content:'\2304';margin-inline-start:auto;color:var(--muted);font-size:13px}
+.pdet[open]>summary::after{content:'\2303'}
+.pdet .pdetbody{padding:0 14px 12px}
+.pdet .pdetbody .muted{font-size:11.5px;line-height:1.6}
+[data-theme="light"] .phero{background:linear-gradient(140deg,rgba(20,184,166,.14),rgba(45,212,191,.05) 58%,#fff)}
+[data-theme="light"] .pstat>div{background:#f2fbfa}
+[data-theme="light"] .seg>button{background:#f2fbfa}
+[data-theme="light"] .pdet{background:#fff}
+[data-theme="light"] .phero .plbl{color:var(--teal-ink)}
+[data-theme="light"] .seg>button.on{background:var(--primary-d);background-image:none;color:#fff}
+/* v57.68: on a 320px phone the six tab labels were 3-7px wider than their slot and clipped
+   ("الامتحانات", "Schedule"). One notch smaller and 1px of side padding keeps them whole. */
+@media (max-width:335px){
+  nav{gap:2px}
+  nav button{padding:7px 1px;font-size:10px}
+}
+</style>
+<style id="v5769">
+/* ===== v57.69: the subject-card exam line wraps at spaces and keeps the date and time whole =====
+   Before: the ISO date sat inside the Arabic sentence as one long LTR run, so the line broke at a
+   hyphen in the middle of the date (and the fragment ran past the card's rounded edge on a
+   two-column card). Now the date and the clock are isolated LTR units that never split. */
+.subjcard .subjex{line-height:1.5;overflow-wrap:break-word}
+.subjcard .subjex .exnow{white-space:nowrap;unicode-bidi:isolate;direction:ltr;display:inline-block}
+.subjcard .subjex .extime{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -10177,7 +10237,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const inSub = !!state.subjects.find((x) => x.id === openSubject); // v25: a subject opens as its own screen
 
     if (curForYear().length && !inSub) {
-      h += `<div class="card"><b>${esc(L().curTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().curSub)}</div>`;
+      h += `<details class="pdet" data-fold="cur"${__p68Attr('cur')}><summary>📘 ${esc(L().curTitle)}<span class="muted sml" style="margin-inline-start:6px">${missing.length}</span></summary><div class="pdetbody"><div class="muted" style="margin-top:2px">${esc(L().curSub)}</div>`;
       if (!missing.length) h += `<div class="muted" style="margin-top:8px">${esc(L().curAllAdded)}</div>`;
       missing.forEach((c) => {
         h += `<div class="row" style="margin-top:8px"><span class="sicon" style="background:${colorOf(c.code)}22">${c.icon || '📖'}</span>
@@ -10185,7 +10245,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           <button class="btn sm" data-act="addCur" data-code="${esc(c.code)}">${esc(L().addCurBtn)}</button></div>`;
       });
       if (missing.length > 1) h += `<div style="margin-top:10px"><button class="btn ghost" data-act="loadCur">${esc(L().loadCurBtn)}</button></div>`;
-      h += '</div>';
+      h += '</div></details>';
     }
     // v41.9: everyone can add their own subjects - the ready-made lists are Cairo University
     // dentistry only, so students of any other college were stuck with no way to add a subject.
@@ -10210,7 +10270,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       h += `<div class="subjcard${openSubject === s.id ? ' on' : ''}" data-act="toggle" data-s="${s.id}" style="background:${colorOfS(s)}14;border-color:${colorOfS(s)}44">
         <span class="sicon big" style="background:${colorOfS(s)}22">${iconOf(s)}</span>
         <b class="subjname">${esc(s.name)}</b>
-        <div class="muted sml">${ex ? esc(L().examLine(ex.kind, ex.date, fmtClock(ex.time), L().natureWord[ex.nature] || ex.nature)) : esc(L().noExamYet)}</div>
+        <div class="muted sml subjex">${ex ? __p69ex(ex, L()) : esc(L().noExamYet)}</div>
         ${Number(s.fav) >= 1 ? `<div class="favmini">${'\u2605'.repeat(Math.min(5, Number(s.fav)))}${'\u2606'.repeat(5 - Math.min(5, Number(s.fav)))}</div>` : ''}
         ${s.tasks.length ? `<div class="bar" style="margin:8px 0 4px"><i style="width:${pctS}%"></i></div><div class="muted sml">${esc(L().taskCount(doneN, s.tasks.length, pctS))}</div>` : ''}
       </div>`;
@@ -16725,6 +16785,157 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     sync();
     setInterval(sync, 4000);
   })();
+
+  /* ============ v57.68: المواد / الألعاب / الأصدقاء — hero blocks, folded sections ============ */
+  const __p68FOLD_KEY = 'senny.folds.v1';
+  let __p68f = {};
+  try { __p68f = JSON.parse(localStorage.getItem(__p68FOLD_KEY) || '{}') || {}; } catch (e) { __p68f = {}; }
+  const __p68Attr = function (id) { return __p68f[id] ? ' open' : ''; };
+  try {
+    document.addEventListener('toggle', function (ev) {
+      const d = ev.target;
+      if (!d || d.tagName !== 'DETAILS' || !d.getAttribute('data-fold')) return;
+      __p68f[d.getAttribute('data-fold')] = d.open ? 1 : 0;
+      try { localStorage.setItem(__p68FOLD_KEY, JSON.stringify(__p68f)); } catch (e) {}
+    }, true);
+  } catch (e) { /* ignore */ }
+  const __p68PB = {
+    ar: {
+      subj1: 'مادة', subjN: 'مواد',
+      meta: function (d, a, p2) { return 'مذاكرة ' + d + ' من ' + a + ' مهمة · ' + p2 + '%'; },
+      noTasks: 'لسه مفيش مهام',
+      sDone: 'مهام مخلصة', sExams: 'امتحانات مسجلة', sNoExam: 'بدون امتحان',
+      frHero: 'أسبوعك', pts: function (n) { return n + ' نقطة'; },
+      frMetaA: 'أسبوع ', frMetaB: ' · بين دفعتك على لوحة الشطار',
+      frWeek: 'مذاكرة الأسبوع', frFriends: 'أصدقاء', frPtsLbl: 'نقاطك', dShort: 'د',
+      lbWhy: 'إزاي اللوحة بتتحسب؟'
+    },
+    en: {
+      subj1: 'subject', subjN: 'subjects',
+      meta: function (d, a, p2) { return d + ' of ' + a + ' tasks studied · ' + p2 + '%'; },
+      noTasks: 'No tasks yet',
+      sDone: 'Tasks done', sExams: 'Exams saved', sNoExam: 'No exam yet',
+      frHero: 'Your week', pts: function (n) { return n + ' pts'; },
+      frMetaA: 'Week ', frMetaB: ' · against your class on the board',
+      frWeek: 'Studied this week', frFriends: 'Friends', frPtsLbl: 'Your points', dShort: 'm',
+      lbWhy: 'How the board works?'
+    }
+  };
+  const __p68pb = function () { return __p68PB[state.lang === 'en' ? 'en' : 'ar']; };
+  const __p68stat = function (rows) {
+    return '<div class="pstat">' + rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(String(r[1])) + '</b></div>'; }).join('') + '</div>';
+  };
+  const __p68det = function (id, title, body) {
+    return '<details class="pdet" data-fold="' + id + '"' + __p68Attr(id) + '><summary>' + title + '</summary><div class="pdetbody">' + body + '</div></details>';
+  };
+  const __p68wk = function () {
+    const a = Scheduler.boardWeekKey(), b = Scheduler.addDays(a, 6);
+    return a.slice(5).replace('-', '/') + ' - ' + b.slice(5).replace('-', '/');
+  };
+
+  /* ---------- المواد: hero with the subject and task counts ---------- */
+  const __p68oVS = viewSubjects;
+  viewSubjects = function () {
+    const subs = state.subjects || [];
+    if (subs.find(function (x) { return x.id === openSubject; })) return __p68oVS();
+    const P = __p68pb();
+    let done = 0, all = 0, withExam = 0;
+    subs.forEach(function (s2) {
+      done += s2.tasks.filter(function (t) { return t.done; }).length;
+      all += s2.tasks.length;
+      if (primaryExamOf(s2)) withExam++;
+    });
+    const pct = all ? Math.round(done / all * 100) : 0;
+    const hero = '<div class="phero"><div class="plbl">📚 ' + esc(L().tabs.subjects) + '</div>' +
+      '<div class="pbig">' + subs.length + ' ' + esc(subs.length === 1 ? P.subj1 : P.subjN) + '</div>' +
+      '<div class="pmeta">' + esc(all ? P.meta(done, all, pct) : P.noTasks) + '</div>' +
+      __p68stat([[P.sDone, done + '/' + all], [P.sExams, withExam], [P.sNoExam, subs.length - withExam]]) + '</div>';
+    return hero + __p68oVS();
+  };
+
+  /* ---------- الألعاب: play-time hero and the game tabs as one row ---------- */
+  viewGames = function () {
+    const T = T40[state.lang === 'en' ? 'en' : 'ar'];
+    const v = (g40.view === 'store' || g40.view === 'subj') ? g40.view : 'sudoku';
+    let h = '<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:19px">🎮 ' + esc(L().tabs.games) + '</b>' + starChip() + '</div>';
+    h += '<div class="seg">' +
+      '<button class="' + (v === 'sudoku' ? 'on' : '') + '" data-act="gView" data-v="sudoku">🔢 ' + esc(T.tabSud) + '</button>' +
+      '<button class="' + (v === 'subj' ? 'on' : '') + '" data-act="gView" data-v="subj">📚 ' + esc(T.tabSubj) + ' <span class="soonpill">' + esc(T.soon) + '</span></button>' +
+      '<button class="' + (v === 'store' ? 'on' : '') + '" data-act="gView" data-v="store" title="' + esc(T.storeBtn) + '" aria-label="' + esc(T.storeBtn) + '">🛍️</button>' +
+      '</div>';
+    if (v === 'store') return h + storeHtml();
+    if (v === 'subj') return h + '<div class="card" style="text-align:center;padding:36px 16px"><div style="font-size:46px">📚</div><b style="font-size:19px">' + esc(T.subjSoon) + '</b><div class="muted" style="margin:10px 0 4px"><span class="soonpill" style="font-size:14px">' + esc(T.soon) + '</span></div><div class="muted sml" style="margin-top:8px">' + esc(T.subjSoonSub) + '</div></div>';
+    return h + gamesHubHtml();
+  };
+  gamesHubHtml = function () {
+    const T = T40[state.lang === 'en' ? 'en' : 'ar'];
+    const p = GB40.parts(), av = p.hp + p.sp, tot = GB40.HOUR_SEC + GB40.studyEarned();
+    const left = function (n) { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+    let h = '<div class="phero"><div class="plbl">🎮 ' + esc(T.breakTitle) + '</div>' +
+      '<div class="pbig">' + left(av) + '</div>' +
+      '<div class="pmeta">' + esc(T.rule) + '</div>' +
+      '<div class="gbar" style="margin-top:10px"><i style="width:' + (tot ? Math.min(100, 100 * av / tot) : 0) + '%"></i></div>' +
+      __p68stat([[T.clockL, left(p.hp) + ' / 5:00'], [T.studyL, left(p.sp)], [T.usedL, left(GB40.usedToday())]]) +
+      '<div class="row" style="margin-top:10px"><button class="btn grow" data-act="gSudoku"' + (av < 30 ? ' disabled' : '') + '>' + esc(T.play) + '</button>' +
+      '<button class="btn ghost" data-act="gSudokuHow">' + esc(T.howBtn) + '</button></div>' +
+      (av < 30 ? '<div class="muted sml lock" style="margin-top:8px">' + esc(T.lock) + '</div>' : '') + '</div>';
+    h += '<div class="muted sml" style="margin:0 0 10px">' + esc(T.earnNote) + ((session && session.email) ? '' : ' ' + esc(T.guestStars)) + '</div>';
+    h += __p68det('eco', '🌟 ' + esc(T.ecoT), '<table class="tbl">' + T.eco.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table><div class="muted" style="margin-top:6px">' + esc(T.lbNote) + '</div>');
+    return h;
+  };
+
+  /* ---------- الأصدقاء: weekly hero, the long board explanation folded ---------- */
+  leaderboardCard = function () {
+    const lb = state.leaderboard || {};
+    const first = String((state.profile.name || '').trim().split(/\s+/)[0] || '');
+    const named = !!lb.showName && !!first;
+    let h = '<div class="card lbcard"><div class="lbhead"><span class="lbtrophy" style="color:#e8b954">' + LB_TROPHY + '</span><b class="grow">' + esc(L().lbTitle) + '</b></div>';
+    h += __p68det('lbwhy', '❓ ' + esc(__p68pb().lbWhy), '<div class="muted">' + esc(L().lbSub) + '</div><div class="muted" style="margin-top:6px">' + esc(L().lbReset) + '</div>');
+    h += '<div class="lbnamebar"><span class="grow"><span class="muted sml">' + esc(L().lbNameLbl) + '</span><br><b>' + esc(named ? first : L().anonName) + '</b></span>' +
+      '<button class="btn ghost sm" data-act="lbNameToggle">' + esc(named ? L().lbNameHide : L().lbNameShow) + '</button></div>';
+    h += '<div class="muted sml">' + esc(named ? L().lbNameOnHint : L().lbNameHint) + '</div>';
+    if (!cloudEnabled()) h += '<div class="muted" style="margin-top:8px">' + esc(L().lbNoCloud) + '</div>';
+    else if (!session) h += '<div class="lbnoacc"><span class="grow muted sml">' + esc(L().lbNoAcc) + '</span><button class="btn sm" data-act="showAuth">' + esc(L().lbNoAccBtn) + '</button></div>';
+    h += '<div class="day" style="margin-top:12px">' + esc(L().lbTop) + '</div>' +
+      '<div class="muted sml lbweek">' + esc(L().lbWeekLbl) + ' <bdi dir="ltr">' + esc(__p68wk()) + '</bdi></div>' +
+      '<div class="muted sml lbweek">' + esc(L().lbBatchNote) + ': <b>' + esc(uniName(uniId())) + '</b>' + (yearNum() >= 1 ? ' - <b>' + esc(L().years[yearNum() - 1] || '') + '</b>' : '') + '</div><div id="lbList">' + lbListHtml() + '</div>';
+    if (cloudEnabled() && (lbWriteErr || lbReadErr)) {
+      h += '<div class="row" style="margin-top:8px"><span class="muted sml grow errline">' + esc(fbErrText(lbWriteErr || lbReadErr)) + '</span><button class="btn ghost sm" data-act="lbRetry">' + esc(L().lbRetry) + '</button></div>';
+    }
+    return h + '</div>';
+  };
+  const __p68oVF = viewFriends;
+  viewFriends = function () {
+    const P = __p68pb();
+    const subs = (fr && fr.list) ? fr.list.filter(function (f) { return f.status === 'accepted'; }).length : 0;
+    const ws = Scheduler.weekScore(state, todayStr());
+    const hero = '<div class="phero"><div class="plbl">🏆 ' + esc(P.frHero) + '</div>' +
+      '<div class="pbig">' + esc(P.pts(ws.score)) + '</div>' +
+      '<div class="pmeta">' + esc(P.frMetaA) + '<bdi dir="ltr">' + esc(__p68wk()) + '</bdi>' + esc(P.frMetaB) + '</div>' +
+      __p68stat([[P.frPtsLbl, ws.score], [P.frWeek, ws.minutes + ' ' + P.dShort], [P.frFriends, subs]]) + '</div>';
+    return hero + __p68oVF();
+  };
+
+  /* ============ v57.69: the subject-card exam line keeps its date and clock whole ============ */
+  function __p69ex(ex, Ld) {
+    const clock = ex.time ? fmtClock(ex.time) : '';
+    let out = esc(Ld.examLine(ex.kind, ex.date, clock, Ld.natureWord[ex.nature] || ex.nature));
+    const dEsc = esc(ex.date);
+    if (dEsc) out = out.split(dEsc).join('<bdi class="exnow" dir="ltr">' + dEsc + '</bdi>');
+    if (clock) {
+      const cEsc = esc(clock);
+      const at = out.lastIndexOf(cEsc);
+      const head = out.slice(0, at);
+      const m = head.match(/(^|[\s\u00a0])(\S+)[\s\u00a0]$/);
+      // keep the preposition ("الساعة" / "at") with the clock so the time never lands alone on a line
+      const timeHtml = '<bdi class="exnow" dir="ltr">' + cEsc + '</bdi>';
+      out = m
+        ? head.slice(0, head.length - m[0].length) + m[1] + '<span class="extime">' + m[2] + '\u00a0' + timeHtml + '</span>'
+        : head + timeHtml;
+    }
+    return out;
+  }
+
 
   /* ---------- keep the original views so the profile can reuse its cards ---------- */
   const __pmOrigDayHead = viewDayHead, __pmOrigDayPanel = viewDayPanel, __pmOrigDayTail = viewDayTail;
