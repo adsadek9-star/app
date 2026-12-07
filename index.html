@@ -1,3 +1,4 @@
+<!-- layout update: Dec 7 2026 (home order, six-tab profile, day-tab cards) -->
 <!-- v57.50: built on v57.49 (the colorOf/colorOfS/iconOf crash fix). Adds the commute time strip
      in the Profile tab (last item in the week-days section, under the open day's card and before the
      college schedule card): the student picks 15/30/45/60/90 minutes, or off. College days only, one
@@ -2288,6 +2289,88 @@ html[data-th]:not([data-th="senny"]) .b56gl .c2{background:var(--teal-bg);color:
 .b56gl.fl.full{inset:0!important;left:0!important;top:0!important;width:auto!important;height:auto!important;border-radius:0;border:none;box-shadow:none}
 .b56gl.fl.full .glt{cursor:default}
 html[data-th]:not([data-th="senny"]) .b56gl.fl{border-color:var(--primary)}
+</style>
+<style>
+/* ===== new layout patch (v57.50) — colours come from the active theme ===== */
+.onlinehdr{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.onlinehdr i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16)}
+#todayLbl{white-space:nowrap}
+
+.daybig{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px}
+.daybig .dh-big{font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.daybig .dh-small{font-size:14px;font-weight:600;color:var(--muted)}
+
+.schedbig .sess{padding:14px 2px;font-size:16px;line-height:1.5}
+.schedbig .sess .grow b{font-size:16.5px}
+.schedbig .sess .sicon{width:38px;height:38px;font-size:19px;border-radius:12px}
+.worow .btn.sm{font-size:12.5px;padding:9px 16px}
+.stbar i{background:linear-gradient(180deg,var(--primary),var(--primary-d))}
+
+/* ---------- profile ---------- */
+.pmTop{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.pmTop b{font-size:17px}
+.pmHead{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.pmAvWrap{position:relative;border:none;background:transparent;padding:0;width:74px;height:74px;flex:0 0 auto}
+.pmAv{display:block;width:74px;height:74px;border-radius:50%;overflow:hidden;background:var(--soft);border:2px solid var(--primary)}
+.pmAv svg{width:100%;height:100%;display:block}
+.pmPencil{position:absolute;bottom:-2px;left:-2px;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px}
+.pmName{font-size:19px}
+.pmLine{font-size:12.5px;margin-top:2px}
+.pmMail{font-size:11.5px;color:var(--muted);opacity:.8;margin-top:2px;word-break:break-all}
+.pmSync{margin-top:6px}
+.pmTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.pmTab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:700;line-height:1.2}
+.pmTab.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--primary),var(--primary-d))}
+
+.pmDayTabs{display:flex;gap:4px;padding:0 0 12px}
+.pmDayTab{flex:1 1 0;min-width:0;font:inherit;font-size:11px;font-weight:700;padding:10px 0;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);white-space:nowrap;overflow:hidden;position:relative}
+.pmDayTab.on{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;border-color:transparent;box-shadow:0 6px 16px -10px var(--primary)}
+.pmDayTab.today:not(.on){border-color:var(--primary);color:var(--primary)}
+.pmDayTab.off{opacity:.6;text-decoration:line-through}
+.pmDayTabsDates{overflow-x:auto}
+.pmDayTabsDates .pmDayTab{flex:0 0 auto;padding:10px 12px}
+.pmDot{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;margin-inline-start:3px;vertical-align:middle}
+
+.pmWeek .lec{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line-soft)}
+.pmWeek .lec .t.grow{min-width:0!important;flex:1 1 auto!important}
+.pmWeek .lec .btn{width:38px;height:34px;padding:0;font-size:13px;line-height:1;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pmWeek .lec .btn:last-child{color:#f87171;border-color:rgba(248,113,113,.3)}
+.pmWeek .addblock{border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line);padding:12px;margin-top:12px}
+.pmWeek .addblock select,.pmWeek .addblock input{font-size:13px}
+.pmWeek .addblock .row{flex-wrap:wrap;gap:6px;align-items:center}
+.pmWeek .addblock .row:nth-of-type(2){display:block}
+.pmWeek .addblock .row:nth-of-type(2)>.muted{display:none}
+.pmWeek .addblock .tpick{display:flex;width:100%;gap:6px;margin-top:8px}
+.pmWeek .addblock .tpick::before{font-size:12px;font-weight:700;color:var(--muted)}
+.pmWeek .addblock #bs::before{content:'من'}
+.pmWeek .addblock #be::before{content:'لـ'}
+.pmWeek .addblock .tpick select{padding:5px 6px;font-size:12px;min-width:0;width:auto}
+.pmWeek .addblock .tsep{margin:0 1px}
+.pmWeek .addblock .apseg button{padding:4px 7px;font-size:11px}
+
+.pmAddBlock{border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line);padding:12px;margin-top:12px}
+.pmAddBlock select,.pmAddBlock input{font-size:13px}
+.pmTline{display:flex;align-items:center;gap:6px;margin-top:8px}
+.pmTline>.muted{font-size:12px;font-weight:700;flex:0 0 auto;white-space:nowrap}
+.pmAddBlock .tpick{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.pmAddBlock .tpick select{padding:5px 6px;font-size:12px;min-width:0;width:auto}
+.pmAddBlock .tsep{margin:0 1px}
+.pmAddBlock .apseg button{padding:4px 7px;font-size:11px}
+.pmBtnSm{font-size:13px;padding:11px 8px;white-space:nowrap}
+
+.pmSaveWrap{position:fixed;bottom:76px;left:12px;right:12px;z-index:60}
+.pmSaveWrap .btn{width:100%;box-shadow:0 10px 24px -10px rgba(0,0,0,.7)}
+
+.pmSheetWrap{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end}
+.pmScrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.pmSheet{position:relative;width:100%;max-height:82vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;padding:14px 16px 96px}
+.pmSheetBar{width:44px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+.pmAvGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pmAvCell{padding:6px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.pmAvCell.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary) inset}
+.pmAvCell svg{width:100%;height:auto;display:block}
+.pmDanger{border-color:rgba(248,113,113,.35)}
+
 </style>
 </head>
 <body>
@@ -8593,7 +8676,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // v38.5: a finished task leaves the timeline (it shows under "Done today" instead). Past days keep it as the record.
     pb.forEach((b, i) => {
       const tk = b.taskId ? taskOf(b.subjectId, b.taskId) : null;
-      if (tk && tk.done && d >= today) return;
+      /* a finished block stays on the schedule with its tick */
       items.push({ m: pMin(b.start) == null ? 1e9 : pMin(b.start), html: planRowHtml(d, b, i) });
     });
     const readonly = !!(opts && opts.readonly);
@@ -16309,6 +16392,488 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
 
   /* v40: the buy-confirm sheet container lives on body from the start (render() never wipes it). */
   try { if (!document.getElementById('buy40')) { const d = document.createElement('div'); d.id = 'buy40'; document.body.appendChild(d); } } catch (e) { /* ignore */ }
+
+  /* =====================================================================
+     سِنّي — new layout (patch on v57.50, Dec 7)
+     Only view functions are replaced. Storage keys, Firestore paths, data
+     shapes and the theme system are untouched.
+     ===================================================================== */
+
+  /* ---------- 1. header: small green dot + the real online count ---------- */
+  (function pmHeaderDot() {
+    const hrow = document.querySelector('header .hrow');
+    const lbl = document.getElementById('todayLbl');
+    if (!hrow || !lbl || document.getElementById('onlineHdr')) return;
+    const sp = document.createElement('span');
+    sp.id = 'onlineHdr';
+    sp.className = 'onlinehdr';
+    sp.setAttribute('data-act', 'onlineRefresh');
+    try { sp.setAttribute('title', L().onlineNowSub || ''); } catch (e) {}
+    sp.innerHTML = '<i></i><b>0</b>';
+    hrow.insertBefore(sp, lbl);
+    const sync = function () {
+      let n = null;
+      try { n = (window.__v563 && window.__v563.onlineNow) ? window.__v563.onlineNow() : null; } catch (e) { n = null; }
+      if (n == null) { sp.style.display = 'none'; return; }
+      sp.style.display = '';
+      const b = sp.querySelector('b');
+      if (b && b.textContent !== String(n)) b.textContent = n;
+    };
+    sync();
+    setInterval(sync, 4000);
+  })();
+
+  /* ---------- keep the original views so the profile can reuse its cards ---------- */
+  const __pmOrigDayHead = viewDayHead, __pmOrigDayPanel = viewDayPanel, __pmOrigDayTail = viewDayTail;
+  const __pmOrigProfile = viewProfile, __pmOrigSchedPanel = schedPanelHtml;
+
+  /* ---------- 2. My Day: greeting, day heading, timeline, focus, boards, stats ---------- */
+  function pmWorkoutRow() {
+    const today = todayStr();
+    if (!Scheduler.isWorkoutDay(state, today)) return '';
+    const done = Scheduler.workoutDone(state, today);
+    const wk = Scheduler.workoutWeek(state, today);
+    return `<div class="sess worow"><span class="sicon" style="background:#f59e0b22">💪</span>` +
+      `<div class="grow"><b>${esc(L().woTitle)}</b> <span class="muted sml">· ${esc(L().woCount(wk.done, wk.target))}</span></div>` +
+      (done ? `<button class="btn ghost sm" data-act="woUndo">${esc(L().woUndoBtn)}</button>`
+            : `<button class="btn sm" data-act="woDone">✔ ${esc(L().woDoneBtn)}</button>`) + `</div>`;
+  }
+
+  viewDayHead = function () {
+    const today = todayStr();
+    const now = new Date();
+    const name = (state.profile.name || '').trim().split(/\s+/)[0];
+    const greet = (now.getHours() >= 5 && now.getHours() < 12 ? L().greetingAm : L().greetingPm)(name);
+    const motivLines = L().motiv || [];
+    if (motivLines.length && state.motivDate !== today) {
+      let i = Math.floor(Math.random() * motivLines.length);
+      if (motivLines.length > 1 && i === state.motivIdx) i = (i + 1) % motivLines.length;
+      state.motivDate = today; state.motivIdx = i; save();
+    }
+    const motiv = motivLines.length && state.motivIdx >= 0 ? motivLines[state.motivIdx % motivLines.length] : '';
+    let h = `<div class="hero"><div class="grow"><b class="hero-title">${esc(greet)}</b>` +
+      (motiv ? `<div><span class="motiv">${esc(motiv)}</span></div>` : '') +
+      `<div class="muted" style="margin-top:6px">${esc(L().myDaySub)}</div></div>${(window.starChip40 ? window.starChip40() : '')}</div>`;
+    h += prizeCard57();
+    if (!state.subjects.length) {
+      h += `<div class="card empty"><div class="big">🦷</div><p>${esc(L().noPlan)}</p></div>`;
+      if (curMissing().length) h += `<div class="card"><button class="btn" data-act="loadCur" style="width:100%">${esc(L().loadCurBtn)}</button></div>`;
+    }
+    return h;
+  };
+
+  viewDayPanel = function () {
+    const today = todayStr();
+    const viewDate = (dayViewDate && dayViewDate !== today && dayViewDate >= Scheduler.addDays(today, -1)) ? dayViewDate : null;
+    const schedDate = viewDate || today;
+    let h = '';
+    if (!viewDate) h += reviewCard(today);
+    const dd = schedDate;
+    h += `<div class="day today daybig"><span class="dh-big">${esc(L().days[Scheduler.weekday(dd)])}</span><span class="dh-small">${+dd.slice(8)} ${esc(L().months[+dd.slice(5, 7) - 1])}</span></div>`;
+    if (!viewDate && Scheduler.dayOff(state, today)) h += `<div class="card offday">${esc(L().dayOffToday)}</div>`;
+    h += dayControlsHtml(schedDate);
+    if (viewDate) h += `<div style="margin:0 0 8px"><button class="btn ghost sm" data-act="pickDay" data-d="${today}">${esc(L().backToday)}</button></div>`;
+    let tl = timelineHtml(schedDate, { readonly: schedDate < today, emptyText: viewDate ? L().emptyDay : L().emptyToday });
+    if (!viewDate) {
+      const row = pmWorkoutRow();
+      if (row) {
+        const needle = esc(L().collName || '');
+        const chunks = tl.split('<div class="sess');
+        let idx = -1;
+        for (let k = 1; k < chunks.length; k++) {
+          if ((needle && chunks[k].indexOf(needle) >= 0) || chunks[k].indexOf('الكلية') >= 0) { idx = k; break; }
+        }
+        if (idx > 0) { chunks[idx] += row; tl = chunks.join('<div class="sess'); }
+        else tl += row;
+      }
+    }
+    h += `<div class="card schedbig">${tl}</div>`;
+    if (!viewDate) h += `<div class="row" style="margin:-4px 0 12px"><button class="btn ghost sm grow" data-act="shareSchedImg">📤 ${esc(L().shareSchedImg)}</button></div>`;
+    h += `<div class="card focuscard"><div class="row"><div class="grow"><div class="fc-title">🎯 ${esc(L().focusCardTitle)}</div><div class="fc-sub">${esc(L().focusCardSub)}</div></div>
+      <button class="btn fcbtn" data-act="focusOpen">${esc(L().startStudying)}</button></div></div>`;
+    h += boardsCardHtml57();
+    h += viewDayStatic();
+    return h;
+  };
+
+  viewDayTail = function () {
+    const today = todayStr();
+    const stats = Scheduler.focusStats(state.focusLog, today);
+    const plannedMin = planStudyMin(today);
+    const doneTasksMin = Math.round(state.subjects.reduce((a, s) => a + s.tasks.reduce((a2, t) =>
+      a2 + (t.done && t.doneAt === today ? (t.kind === 'clinic' ? (t.workH || 0) : (t.studyH || 0) + (t.solveH || 0)) : 0), 0), 0) * 60);
+    const doneMin = stats.todayMin + doneTasksMin;
+    const pct = plannedMin > 0 ? Math.min(100, Math.round(doneMin / plannedMin * 100)) : (doneMin > 0 ? 100 : 0);
+    let h = `<div class="day">${esc(L().statsTitle)}</div>`;
+    h += `<div class="statrow">` +
+      `<div class="statcard"><div class="sc-label">${esc(L().statTodayShort)}</div><div class="sc-num">${pct}%</div><div class="bar slim"><i style="width:${pct}%"></i></div></div>` +
+      `<div class="statcard"><div class="sc-label">${esc(L().statStudiedShort)}</div><div class="sc-num">${esc(fmtDur(doneMin))}</div><div class="sc-sub muted">${plannedMin > 0 ? esc(L().planOf(fmtDur(plannedMin))) : ''}</div></div>` +
+      `<div class="statcard"><div class="sc-label">${esc(L().statWeekShort)}</div><div class="sc-num">${esc(fmtDur(stats.weekMin))}</div><div class="sc-sub muted">${esc(L().statSessions(stats.sessions))}</div></div>` +
+      `</div>`;
+    const max = Math.max(1, ...stats.days.map((d) => d.minutes));
+    h += `<div class="card"><div class="stats7">` +
+      stats.days.map((d) => `<div class="stcol${d.date === today ? ' now' : ''}"><span class="stmin">${d.minutes || ''}</span><div class="stbar"><i style="height:${Math.round(d.minutes / max * 100)}%"></i></div><span class="std">${esc(L().daysShort[Scheduler.weekday(d.date)])}</span></div>`).join('') +
+      `</div><div class="row" style="margin-top:10px"><span class="tag">${esc(L().statToday(fmtDur(stats.todayMin)))}</span><span class="tag">${esc(L().statWeek(fmtDur(stats.weekMin)))}</span><span class="tag">${esc(L().statSessions(stats.sessions))}</span></div></div>`;
+    return h;
+  };
+
+  /* ---------- 3. Schedule page: bigger day table, boards under it, week stats kept ---------- */
+  schedPanelHtml = function () {
+    const today = todayStr();
+    let sel = schedDate || today;
+    const weekStart = Scheduler.addDays(today, -1 + 7 * schedOff);
+    const days = [0, 1, 2, 3, 4, 5, 6].map((i) => Scheduler.addDays(weekStart, i));
+    if (!days.includes(sel)) { sel = schedOff === 0 ? today : days[0]; schedDate = sel; }
+    let h = `<div class="row" style="margin-bottom:2px"><button class="btn ghost sm" data-act="weekPrev">‹</button>
+      <b class="grow" style="text-align:center">${esc(PT().weekTitle)} ${esc(weekStart.slice(5).replace('-', '/'))} - ${esc(days[6].slice(5).replace('-', '/'))}</b>
+      <button class="btn ghost sm" data-act="weekNext">›</button></div>`;
+    h += '<div class="wkstrip">' + days.map((d) => {
+      const min = planStudyMin(d);
+      const hasExam = state.subjects.some((s) => subjectExams(s).some((e2) => e2.date === d));
+      return `<button class="wkcell${d === today ? ' now' : ''}${d === sel ? ' sel' : ''}" data-act="schedDay" data-d="${d}">
+        <span class="wkname">${esc(L().daysShort[Scheduler.weekday(d)])}</span><b class="wknum">${+d.slice(8)}</b>
+        ${hasExam ? '<i class="wkdot exam"></i>' : min ? '<i class="wkdot"></i>' : '<i class="wkdot off"></i>'}</button>`;
+    }).join('') + '</div>';
+    h += overdueHtml();
+    h += `<div class="day ${sel === today ? 'today' : ''}">${esc(dayLabel(sel, today))}</div>`;
+    h += weekControlsHtml(sel);
+    h += `<div class="card schedbig">${timelineHtml(sel, { readonly: sel < today })}</div>`;
+    h += boardsCardHtml57();
+    h += weekOverviewHtml(days);
+    return h;
+  };
+
+  /* ---------- 4. Profile: six tabs ---------- */
+  let pmTabIdx = 0, pmDirty = false, pmUser = false, pmSheetOpen = false;
+  let pmCollDay = null, pmOnceSel = null, pmOffSel = null;
+
+  const PM_TABS = [
+    ['👤', 'بياناتي', 'Profile'],
+    ['🎨', 'المظهر', 'Theme'],
+    ['📅', 'جدولي', 'Schedule'],
+    ['🔐', 'الحساب', 'Account'],
+    ['📈', 'تتبع الأداء', 'Progress'],
+    ['⚙️', 'الإعدادات', 'Settings']
+  ];
+
+  function pmDivEnd(s, start) {
+    let i = start, depth = 0;
+    while (i < s.length) {
+      const o = s.indexOf('<div', i), c = s.indexOf('</div>', i);
+      if (c < 0) return s.length;
+      if (o >= 0 && o < c) { depth++; i = o + 4; }
+      else { depth--; i = c + 6; if (depth === 0) return i; }
+    }
+    return s.length;
+  }
+
+  function pmSlice(html, marker) {
+    const i = html.indexOf(marker);
+    if (i < 0) return '';
+    const start = html.lastIndexOf('<div class="card', i);
+    if (start < 0) return '';
+    let next = html.length;
+    ['<div class="card', '<div class="secthead"', '<div class="day ', '<div class="day"'].forEach((m) => {
+      const k = html.indexOf(m, start + 14);
+      if (k > 0 && k < next) next = k;
+    });
+    return html.slice(start, next);
+  }
+
+  function pmTline(label, id, val) {
+    return `<div class="pmTline"><span class="muted">${label}</span>${tpHTML(id, val)}</div>`;
+  }
+
+  function pmBlkRows(blocks, w, day) {
+    let rows = '';
+    blocks.forEach((b) => {
+      if (editBlk && editBlk.w === w && (w === 'w' ? editBlk.i === day : editBlk.d === day) && editBlk.id === b.id) {
+        rows += blockEditHtml(b, w, w === 'w' ? day : 0, day);
+        return;
+      }
+      rows += `<div class="lec"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind] || '🏫'}</span>
+        <span class="t grow">${esc(b.label || L().kindWord[b.kind])}<br><span class="muted" dir="ltr">${fmtClockRange(b.start, b.end)}</span></span>
+        <button class="btn ghost sm" data-act="editBlk" data-w="${w}" data-i="${w === 'w' ? day : ''}" data-d="${w === 'o' ? day : ''}" data-b="${esc(b.id)}" title="${esc(L().editBlk)}" aria-label="${esc(L().editBlk)}">✎</button>
+        <button class="btn ghost" data-act="${w === 'w' ? 'delBlock' : 'delBusyOnce'}" data-i="${w === 'w' ? day : ''}" data-d="${w === 'o' ? day : ''}" data-b="${esc(b.id)}">x</button></div>`;
+    });
+    return rows;
+  }
+
+  /* the week editor: seven day tabs, the picked day's card under them */
+  function pmWeekEditor() {
+    let h = '';
+    try { h = daysEditorHTML(); } catch (e) { return '<div class="card">EDITERR ' + (e && e.message) + '</div>'; }
+    const today = todayStr(), wdToday = Scheduler.weekday(today);
+    const dq = h.indexOf('<div class="daysq">');
+    if (dq >= 0) {
+      const end = h.indexOf('</div>', dq) + 6;
+      const chips = [6, 0, 1, 2, 3, 4, 5].map((i) => {
+        const ref = Scheduler.addDays(today, (i - wdToday + 7) % 7);
+        const off = Scheduler.dayOff(state, ref);
+        return `<button class="pmDayTab${i === timeDay ? ' on' : ''}${i === wdToday ? ' today' : ''}${off ? ' off' : ''}" data-act="toggleDay" data-i="${i}">${esc(L().daysShort[i])}</button>`;
+      }).join('');
+      h = h.slice(0, dq) + '<div class="pmDayTabs">' + chips + '</div>' + h.slice(end);
+    }
+    h = pmCollCard(h);
+    h = pmOffCard(h);
+    h = pmOnceCard(h);
+    return '<div class="pmWeek">' + h + '</div>';
+  }
+
+  function pmCollCard(h) {
+    const mi = h.indexOf('id="cd0"');
+    if (mi < 0) return h;
+    const start = h.lastIndexOf('<div class="card">', mi);
+    if (start < 0) return h;
+    const end = pmDivEnd(h, start);
+    const today = todayStr(), wdToday = Scheduler.weekday(today);
+    const day = pmCollDay == null ? wdToday : pmCollDay;
+    const tabs = [6, 0, 1, 2, 3, 4, 5].map((i) => {
+      const n = ((state.busy || {})[i] || []).filter((b) => (b.kind || 'class') === 'class').length;
+      return `<button class="pmDayTab${i === day ? ' on' : ''}${i === wdToday ? ' today' : ''}" data-act="pmCollDay" data-i="${i}">${esc(L().daysShort[i])}${n ? '<i class="pmDot"></i>' : ''}</button>`;
+    }).join('');
+    const blocks = ((state.busy || {})[day] || []).map(Scheduler.normBlock)
+      .filter((b) => b.start != null && b.end != null && b.kind === 'class')
+      .sort((a, b) => a.start - b.start);
+    let body = `<div class="card"><b>${esc(L().collTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().collSub)}</div>`;
+    body += `<div class="pmDayTabs">${tabs}</div>`;
+    body += pmBlkRows(blocks, 'w', day);
+    body += `<div class="pmAddBlock">
+      <div class="row"><select id="bk2">${['class', 'gym', 'other'].map((k) => `<option value="${k}">${KIND_ICON[k]} ${esc(L().kindWord[k])}</option>`).join('')}</select>
+      <input id="bl2" class="grow" placeholder="${esc(L().blockLabelPh)}"></div>
+      ${pmTline(L().fromPh, 'cs2', '09:00')}
+      ${pmTline(L().toPh, 'ce2', '15:00')}
+      <div class="row" style="margin-top:10px;gap:6px"><button class="btn grow pmBtnSm" data-act="pmCollAdd">ضيف لليوم المختار</button>
+      <button class="btn ghost grow pmBtnSm" data-act="pmCollAddAll">كل الأسبوع</button></div></div>`;
+    body += '</div>';
+    return h.slice(0, start) + body + h.slice(end);
+  }
+
+  function pmOffCard(h) {
+    const mi = h.indexOf('id="offDate"');
+    if (mi < 0) return h;
+    const start = h.lastIndexOf('<div class="card">', mi);
+    if (start < 0) return h;
+    const end = pmDivEnd(h, start);
+    const dates = (state.blocked || []).slice().sort();
+    const sel = pmOffSel && dates.indexOf(pmOffSel) >= 0 ? pmOffSel : (dates[0] || null);
+    let body = `<div class="card"><b>${esc(L().offCardTitle)}</b>
+      <div class="muted" style="margin-top:6px">${esc(L().wkOffSub)}</div>
+      <div class="wopick">` + [6, 0, 1, 2, 3, 4, 5].map((wd) => `<button class="wopickbtn${(state.weekOff || []).indexOf(wd) !== -1 ? ' on' : ''}" data-act="wkOff" data-i="${wd}">${esc(L().daysShort[wd])}</button>`).join('') + `</div>`;
+    if (dates.length) {
+      body += `<div class="pmDayTabs pmDayTabsDates" style="margin-top:12px">` + dates.map((d) =>
+        `<button class="pmDayTab${d === sel ? ' on' : ''}" data-act="pmOffSel" data-d="${d}">${esc(L().daysShort[Scheduler.weekday(d)])} ${+d.slice(8)}</button>`).join('') + `</div>`;
+      body += `<div class="lec"><span class="sicon" style="background:#64748b22">🏖️</span><span class="t grow">${esc(sel)} · ${esc(L().dayOffTag)}</span>
+        <button class="btn ghost" data-act="delOff" data-d="${esc(sel)}">x</button></div>`;
+    }
+    body += `<div class="muted" style="margin:12px 0 4px">${esc(L().dayOffSub)}</div>
+      <div class="row" style="margin-top:6px"><input id="offDate" type="date" class="grow"><button class="btn" data-act="addOff">${esc(L().dayOffBtn)}</button></div></div>`;
+    return h.slice(0, start) + body + h.slice(end);
+  }
+
+  function pmOnceCard(h) {
+    const mi = h.indexOf('id="o1Date"');
+    if (mi < 0) return h;
+    const start = h.lastIndexOf('<div class="card">', mi);
+    if (start < 0) return h;
+    const end = pmDivEnd(h, start);
+    const dates = Object.keys(state.busyOnce || {}).sort();
+    const sel = pmOnceSel && dates.indexOf(pmOnceSel) >= 0 ? pmOnceSel : (dates[0] || null);
+    let body = `<div class="card"><b>${esc(L().onceTitle)}</b>`;
+    if (dates.length) {
+      body += `<div class="pmDayTabs pmDayTabsDates">` + dates.map((d) =>
+        `<button class="pmDayTab${d === sel ? ' on' : ''}" data-act="pmOnceSel" data-d="${d}">${esc(L().daysShort[Scheduler.weekday(d)])} ${+d.slice(8)}</button>`).join('') + `</div>`;
+      const blocks = ((state.busyOnce || {})[sel] || []).map(Scheduler.normBlock)
+        .filter((b) => b.start != null && b.end != null).sort((a, b) => a.start - b.start);
+      body += pmBlkRows(blocks, 'o', sel);
+    }
+    body += `<div class="pmAddBlock">
+      <div class="row"><input id="o2Date" type="date"><input id="o2Label" class="grow" placeholder="${esc(L().busyOncePh)}"></div>
+      ${pmTline(L().fromPh, 'o2s', '09:00')}
+      ${pmTline(L().toPh, 'o2e', '17:00')}
+      <div class="row" style="margin-top:10px"><button class="btn" style="width:100%" data-act="pmOnceAdd">${esc(L().addBtn)}</button></div></div>`;
+    body += '</div>';
+    return h.slice(0, start) + body + h.slice(end);
+  }
+
+  function pmWorkoutDaysCard() {
+    const woDays = Scheduler.workoutDays(state);
+    return `<div class="card"><b>💪 ${esc(L().woTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().woSub)}</div>
+      <div class="muted sml" style="margin-top:8px">${esc(L().woDaysLbl)}</div>
+      <div class="wopick">` + [6, 0, 1, 2, 3, 4, 5].map((wd) => `<button class="wopickbtn${woDays.indexOf(wd) !== -1 ? ' on' : ''}" data-act="woDay" data-wd="${wd}">${esc(L().daysShort[wd])}</button>`).join('') + `</div>
+      <div class="muted sml" style="margin-top:6px">${esc(L().woAddBlock)}</div></div>`;
+  }
+
+  function pmHead() {
+    const p = state.profile || {};
+    const av = avatarById(p.avatar || 'av01');
+    let email = '';
+    try { email = (typeof session !== 'undefined' && session && session.email) ? session.email : ''; } catch (e) { email = ''; }
+    const st = (typeof syncState !== 'undefined') ? syncState : '';
+    return `<div class="pmHead">
+      <button class="pmAvWrap" data-act="pmAvatar" aria-label="${esc(L().avSec || '')}">
+        <span class="pmAv">${av ? av.svg : ''}</span>
+        <span class="pmPencil">✏️</span>
+      </button>
+      <div class="grow pmId">
+        <b class="pmName">${esc(p.name || '')}</b>
+        <div class="muted pmLine">${esc(uniName(uniId()))}${p.year ? ' · ' + esc(L().years[p.year - 1] || '') : ''}</div>
+        ${email ? `<div class="pmMail" dir="ltr">${esc(email)}</div>` : ''}
+        <div class="pmSync"><span class="sync ${st}">${st === 'synced' ? '☁️ ' + esc(L().synced) : st === 'syncing' ? esc(L().syncing) : st === 'error' ? esc(L().syncErr) : ''}</span></div>
+      </div>
+    </div>`;
+  }
+
+  function pmTabs(active) {
+    const en = state.lang === 'en';
+    return '<div class="pmTabs">' + PM_TABS.map((t, i) =>
+      `<button class="pmTab${i === active ? ' on' : ''}" data-act="pmTab" data-i="${i}"><span style="font-size:17px">${t[0]}</span><span>${esc(en ? t[2] : t[1])}</span></button>`
+    ).join('') + '</div>';
+  }
+
+  function pmOrigHtml() {
+    try { return __pmOrigProfile() || ''; } catch (e) { return ''; }
+  }
+
+  function pmSettingsHtml() {
+    const a = profSettings, b = profDash, c = profStats57;
+    profSettings = true; profDash = false; profStats57 = false;
+    let h = '';
+    try { h = __pmOrigProfile() || ''; } catch (e) { h = ''; }
+    profSettings = a; profDash = b; profStats57 = c;
+    if (h.indexOf('<div class="row" style="margin-bottom:10px"') === 0) {
+      const cut = h.indexOf('</div>');
+      if (cut > 0) h = h.slice(cut + 6);
+    }
+    return h;
+  }
+
+  function pmTabBody(i) {
+    const orig = pmOrigHtml();
+    if (i === 0) {
+      let b = pmSlice(orig, 'id="pName"');
+      if (!b) b = '<div class="card">لا توجد بيانات</div>';
+      return b;
+    }
+    if (i === 1) {
+      let t = '';
+      try { t = profileThemesHtml() || ''; } catch (e) { t = ''; }
+      return t || '<div class="card">لا توجد ثيمات</div>';
+    }
+    if (i === 2) {
+      let b = '';
+      try { b = aiTtBoxHtml() || ''; } catch (e) { b = ''; }
+      b += pmWeekEditor();
+      b += pmWorkoutDaysCard();
+      return b;
+    }
+    if (i === 3) {
+      let acc = pmSlice(orig, 'data-act="logout"') || pmSlice(orig, 'data-act="showAuth"') || pmSlice(orig, 'data-act="privacyOpen"');
+      if (acc) acc = acc.replace('class="card"', 'class="card pmDanger"');
+      return acc || '<div class="card">لا يوجد حساب</div>';
+    }
+    if (i === 4) {
+      let d = '';
+      try { d = viewDash() || ''; } catch (e) { d = ''; }
+      if (d.indexOf('<div class="row" style="margin-bottom:10px"') === 0) {
+        const cut = d.indexOf('</div>');
+        if (cut > 0) d = d.slice(cut + 6);
+      }
+      let w = '';
+      try { w = wrappedCard53() || ''; } catch (e) { w = ''; }
+      return w + d;
+    }
+    const nums = pmSlice(orig, 'data-act="openStats57"');
+    return (nums ? nums : '') + pmSettingsHtml();
+  }
+
+  function pmAvatarSheet() {
+    const cur = (state.profile.avatar || 'av01');
+    let grid = '';
+    try {
+      grid = AVATARS.map((a) => `<button class="pmAvCell${cur === a.id ? ' on' : ''}" data-act="pickAv" data-v="${a.id}" title="${a.id}">${a.svg}</button>`).join('');
+      grid += shopAvGridHtml();
+    } catch (e) { grid = ''; }
+    return `<div class="pmSheetWrap"><div class="pmScrim" data-act="pmSheetClose"></div><div class="pmSheet">
+      <div class="pmSheetBar"></div>
+      <b style="font-size:16px">🦷 ${esc(L().avSec || 'الأفتار')}</b>
+      <div class="muted sml" style="margin:4px 0 12px">${esc(L().avSub || '')}</div>
+      <div class="avgrid pmAvGrid">${grid}</div>
+      <button class="btn ghost" data-act="pmSheetClose" style="width:100%;margin-top:12px">${esc(L().doneBtn || 'تمام')}</button>
+    </div></div>`;
+  }
+
+  function pmBuild() {
+    const i = Math.max(0, Math.min(5, pmTabIdx));
+    let h = '<div class="pmWrap">';
+    h += `<div class="pmTop"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">←</button><b class="grow">${esc(L().profileTitle)}</b></div>`;
+    h += pmHead();
+    h += pmTabs(i);
+    h += pmTabBody(i);
+    if (pmDirty) h += `<div class="pmSaveWrap"><button class="btn" data-act="pmSave">💾 ${esc(L().editSave || 'حفظ')}</button></div>`;
+    h += '</div>';
+    if (pmSheetOpen) h += pmAvatarSheet();
+    return h;
+  }
+
+  viewProfile = function () {
+    if (profStats57) { try { return __pmOrigProfile(); } catch (e) { return ''; } }
+    if (profSettings) { profSettings = false; pmTabIdx = 5; }
+    if (profDash) { profDash = false; pmTabIdx = 4; }
+    try { return pmBuild(); } catch (e) {
+      return '<div class="card" style="color:#fb7185;font-size:12px;white-space:pre-wrap">PMERR: ' + (e && e.message) + '</div>';
+    }
+  };
+
+  /* ---------- 5. the profile's own buttons ---------- */
+  ['click', 'input', 'change', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function () { pmUser = true; setTimeout(function () { pmUser = false; }, 0); }, true);
+  });
+
+  const __pmSaveOrig = save;
+  save = function (o) { try { if (pmUser) pmDirty = true; } catch (e) {} return __pmSaveOrig.apply(this, arguments); };
+
+  document.addEventListener('click', function (e) {
+    const t = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t) return;
+    const a = t.dataset.act;
+    if (a === 'pmTab') { pmTabIdx = +t.dataset.i || 0; pmDirty = false; render(); }
+    else if (a === 'pmCollDay') { pmCollDay = +t.dataset.i; render(); }
+    else if (a === 'pmOnceSel') { pmOnceSel = t.dataset.d; render(); }
+    else if (a === 'pmOffSel') { pmOffSel = t.dataset.d; render(); }
+    else if (a === 'pmAvatar') { pmSheetOpen = true; render(); }
+    else if (a === 'pmSheetClose') { pmSheetOpen = false; render(); }
+    else if (a === 'pickAv') { pmSheetOpen = false; }
+    else if (a === 'pmSave') { pmDirty = false; save(); try { toast(L().editSave || ''); } catch (er) {} render(); }
+    else if (a === 'pmCollAdd' || a === 'pmCollAddAll') {
+      const s0 = tpRead('cs2'), e0 = tpRead('ce2');
+      if (s0 == null || e0 == null || s0 === e0) { try { alert(L().errTime); } catch (er) {} return; }
+      const sm = Scheduler.hmToMin(s0), em = Scheduler.hmToMin(e0);
+      const kindEl = document.getElementById('bk2'), labEl = document.getElementById('bl2');
+      const kind = kindEl ? kindEl.value : 'class';
+      const label = labEl ? labEl.value.trim() : '';
+      const days = a === 'pmCollAddAll' ? [6, 0, 1, 2, 3, 4, 5] : [pmCollDay == null ? Scheduler.weekday(todayStr()) : pmCollDay];
+      let n = 0;
+      days.forEach((k) => {
+        if (Scheduler.blockClashes(Scheduler.blocksForWd(state, k), sm, em)) return;
+        state.busy[k] = (state.busy[k] || []).concat([{ id: uid(), label: label || L().collName, kind: kind, start: s0, end: e0 }]);
+        n++;
+      });
+      if (!n) { try { toast(L().errTime); } catch (er) {} return; }
+      save(); render(); try { toast(L().collDone(n)); } catch (er) {}
+    }
+    else if (a === 'pmOnceAdd') {
+      const dEl = document.getElementById('o2Date'), lEl = document.getElementById('o2Label');
+      const d = dEl ? dEl.value : '';
+      if (!d) return;
+      const s0 = tpRead('o2s'), e0 = tpRead('o2e');
+      if (s0 == null || e0 == null || s0 === e0) { try { alert(L().errTime); } catch (er) {} return; }
+      state.busyOnce = state.busyOnce || {};
+      state.busyOnce[d] = (state.busyOnce[d] || []).concat([{ id: uid(), label: (lEl ? lEl.value.trim() : ''), kind: 'other', start: s0, end: e0 }]);
+      pmOnceSel = d;
+      save(); render();
+    }
+  }, true);
 
 })();
 </script>
