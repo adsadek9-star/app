@@ -5643,7 +5643,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       undoBtn: 'رجّعها',
       footNote: 'ده مش موقع رسمي، اتعمل بس للمساعدة والتسهيل على الطلاب. تطبيق مستقل، غير تابع لأي جامعة أو كلية.',
       footSuggest: 'عندك اقتراح أو مشكلة؟ قولنا', subjBack: 'كل المواد', delSubjBtn: 'حذف المادة',
-      footCopy: '© 2026 أحمد صادق', footTerms: 'شروط الاستخدام', footPrivacy: 'الخصوصية', footMail: 'راسلنا إيميل',
+      footCopy: '© 2026 أحمد صادق', footTerms: 'شروط الاستخدام', footPrivacy: 'الخصوصية', footDelete: 'مسح الحساب', footMail: 'راسلنا إيميل',
       avSec: 'الأفتار بتاعك',
       avSub: 'اختار الشكل اللي يمثلك، هيظهر في البروفايل ولوحة الشطار',
       lbTitle: 'لوحة الشطار',
@@ -6121,7 +6121,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       vfOutWarn: 'هتسجل خروج من الحساب ده؟ هيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول تاني.',
       vfGuestWarn: 'هتكمّل كضيف؟ هتخرج من حسابك وهيتمسح اللي على الموبايل ده بس (أي حاجة لسه ماتحفظتش على الحساب هتضيع). الضيف شغال على الموبايل بس: من غير مزامنة ومن غير أصدقاء. بيانات حسابك على السيرفر مش هتتمسح، وهترجعلك لما تأكّد الإيميل وتسجل دخول.',
       privacyTitle: 'الخصوصية', privacyLink: 'الخصوصية', closeBtn: 'تمام',
-      privacy: [["المعلومات اللي بنجمعها", "• الإيميل (لو عملت حساب). الباسورد بيتحفظ عند Firebase مشفّر، ومحدش بيشوفه، ولا حتى صاحب التطبيق.\n• بيانات المذاكرة: موادك، مهامك، جدولك، مواعيد نومك وشغلك، تقدمك، اسمك الأول والأفتار لو كتبتهم.\n• اللوحة والأصدقاء (لو استخدمتهم): النقط، اسم ظاهر (أو \"مجهول\")، اسم مستخدم وكود الصداقة، ودقايق المذاكرة اللي اخترت تشاركها.\n• عداد الأونلاين 🟢: وقت آخر مرة فتحت فيها التطبيق بس، من غير إيميل ولا اسم، عشان يظهر للكل عدد مين فاتح دلوقتي.\n• الإشعارات (لو شغلتها): الساعة اللي اخترتها، لغتك، وملخص صغير لامتحاناتك القريبة وخطة النهاردة والستريك.\n• بنك الأسئلة (لو استخدمته): تقدمك وإجاباتك وملاحظاتك ومواعيد مراجعتك.\n• الملفات اللي بترفعها في المواد والبوردات بتفضل على موبايلك بس.\n• أرقام مجمّعة: عدد اللي فتحوا التطبيق النهاردة وعدد الحسابات الجديدة الأسبوع ده. أرقام بس، من غير أي اسم أو إيميل أو معرف، ومحدش يقدر يعرف مين فتح."], ["ليه", "عشان التطبيق يشتغل: نحفظ تقدمك ونفتحه على أكتر من جهاز، ونعمل اللوحة والأصدقاء والتحديات."], ["مين يقدر يشوف", "• عداد الأونلاين: الكل يشوف الرقم بس، محدش يقدر يعرف مين بالظبط.\n• بيانات مذاكرتك الشخصية: انت بس (على حسابك).\n• اللوحة: الكل يشوف الأفتار والنقط، والاسم بس لو فعّلت إظهاره.\n• الأصدقاء: اللي قبلتهم يشوفوا اللي اخترت تشاركه.\n• صاحب التطبيق عنده صلاحية دخول كونسول Firebase، فتقنيًا يقدر يشوف المخزّن. الخدمة بتشتغل على Google Firebase."], ["تحذف بياناتك إزاي", "من الملف الشخصي اضغط \"امسح حسابي\": بنمسح حسابك، وبيانات المذاكرة، والأصدقاء والتشجيعات، واسم المستخدم وكود الصداقة، واسمك ونقطك من اللوحة، ومحفظة النجوم ووقت اللعب، وإعدادات الإشعارات، وتقدمك في بنك الأسئلة، وسجل عداد الأونلاين، وكل اللي على موبايلك. ولو حاجة منهم فشلت، هنقولك بالظبط إيه اللي فضل. لأي سؤال استخدم زرار الاقتراحات والمشاكل في التطبيق."]],
+      privacy: [
+        ["اللي بنجمعه", "• إيميلك لو عملت حساب، والباسورد محفوظ مشفّر عند Firebase.\n• بيانات مذاكرتك: موادك، مهامك، جدولك، ملاحظاتك، تقدمك.\n• اللي بتختار تشاركه: أفتارك ونقطك في اللوحة، واسمك الأول لو فعّلته، والأرقام اللي بتشاركها مع أصحابك.\n• الإشعارات لو شغلتها: الساعة اللي اخترتها وملخص صغير من بياناتك.\n• تقدمك في بنك الأسئلة لو استخدمته."],
+        ["اللي بيفضل على موبايلك", "البوردات وكل اللي بترسمه عليها، والصور وملفات PDF اللي بترفعها، والقاموس. الحاجات دي مش بتطلع من جهازك."],
+        ["مين بيشوف إيه", "بيانات مذاكرتك ليك لوحدك. اللوحة بيشوفها اللي في دفعتك (أول ١٠). الأصدقاء بيشوفوا اللي إنت فعّلته بس. عداد الأونلاين رقم من غير أسماء. وصاحب التطبيق عنده صلاحية كونسول Firebase، فتقنيًا يقدر يوصل للمخزّن."],
+        ["تحذف بياناتك إزاي", "من الملف الشخصي: \"امسح حسابي\"، وبيسألك الباسورد. بيمسح حسابك وبيانات مذاكرتك والأصدقاء واللوحة والنجوم ووقت اللعب وإعدادات الإشعارات وتقدم بنك الأسئلة وسجل عداد الأونلاين وكل حاجة على موبايلك. ولو حاجة فشلت هنقولك إيه اللي فضل."]
+      ],
       passRule: 'الباسورد الجديد لازم 8 حروف أو أرقام على الأقل.', authTabUp: 'أول مرة', authTabIn: 'عندي حساب', pass2Ph: 'تأكيد الباسورد', passMismatch: 'الباسوردين مش متطابقين.',
       wlTitle: 'المذاكرة مش لازم تبقى فوضى', wlSub: 'سِنّي بيرتبلك موادك وجدولك وامتحاناتك في مكان واحد.',
       wlDays: ['السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'],
@@ -6308,7 +6313,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       undoBtn: 'Undo',
       footNote: 'This is not an official site. It is only here to help students and make things easier. Independent app, not affiliated with any university or faculty.',
       footSuggest: 'Got a suggestion or a problem? Tell us', subjBack: 'All subjects', delSubjBtn: 'Delete subject',
-      footCopy: '© 2026 Ahmed Sadek', footTerms: 'Terms of Use', footPrivacy: 'Privacy', footMail: 'Email us',
+      footCopy: '© 2026 Ahmed Sadek', footTerms: 'Terms of Use', footPrivacy: 'Privacy', footDelete: 'Delete account', footMail: 'Email us',
       avSec: 'Your avatar',
       avSub: 'Pick the look that represents you - it shows on your profile and the leaderboard',
       lbTitle: 'Leaderboard',
@@ -6786,7 +6791,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       vfOutWarn: 'Sign out of this account? This wipes what is on this phone only (anything not yet saved to your account is lost). Your account data on the server is NOT deleted, and comes back when you verify your email and sign in again.',
       vfGuestWarn: 'Continue as a guest? You leave your account and what is on this phone is wiped (anything not yet saved to your account is lost). A guest works on this phone only: no sync and no friends. Your account data on the server is NOT deleted, and comes back when you verify your email and sign in.',
       privacyTitle: 'Privacy', privacyLink: 'Privacy', closeBtn: 'OK',
-      privacy: [["What we collect", "• Your email (if you make an account). The password is stored by Firebase in protected form; nobody can read it, not even the app owner.\n• Study data: your subjects, tasks, schedule, sleep and busy times, progress, and your first name and avatar if you set them.\n• Leaderboard and Friends (if you use them): points, a display name (or \"Anonymous\"), username and friend code, and the study minutes you choose to share.\n• The online counter 🟢: only the time you last opened the app, with no email and no name, so everyone can see how many are online.\n• Notifications (if you turn them on): the hour you picked, your language, and a small digest of your next exams, today's plan and your streak.\n• The question bank (if you use it): your progress, answers, notes and review dates.\n• Files you attach to subjects, and your boards, stay on your phone only.\n• Aggregate numbers: how many opened the app today and how many accounts are new this week. Numbers only, with no name, email or ID, and nobody can tell who opened it."], ["Why", "To make the app work: save your progress, open it on more than one device, and run the leaderboard, friends and challenges."], ["Who can see it", "• Online counter: everyone sees only the number; nobody can tell who exactly.\n• Your personal study data: only you (on your account).\n• Leaderboard: everyone sees the avatar and points, and the name only if you turned it on.\n• Friends: people you accepted see what you chose to share.\n• The app owner has access to the Firebase console, so technically can see what is stored. The service runs on Google Firebase."], ["How to delete your data", "In your profile tap \"Delete my account\": we delete your account, your study data, your friends and cheers, your username and friend code, your name and points on the leaderboard, your stars balance and play time, your notification settings, your question bank progress, your online-counter record, and everything on this phone. If any of it fails, we tell you exactly what was left. For questions use the suggestions and problems button in the app."]],
+      privacy: [
+        ["What we keep", "• Your email if you make an account; the password is stored hashed by Firebase.\n• Your study data: subjects, tasks, schedule, notes, progress.\n• What you choose to share: avatar and points on the leaderboard, your first name if you turn it on, and the numbers you share with friends.\n• Notifications if you turn them on: the hour you picked and a small digest from your own data.\n• Your question bank progress if you use it."],
+        ["What stays on your phone", "Your boards and everything you draw on them, images and PDFs you attach, and the dictionary. None of it leaves your device."],
+        ["Who sees what", "Your study data is yours alone. Your batch sees the leaderboard (top 10). Friends see only what you turned on. The online counter is a number with no names. The app owner has Firebase console access, so technically can reach stored data."],
+        ["How to delete your data", "In Profile: \"Delete my account\", which asks for your password. It deletes your account, study data, friends, leaderboard entries, stars and play time, notification settings, question bank progress, your online-counter record, and everything on your phone. If anything fails, we tell you what was left."]
+      ],
       passRule: 'A new password needs at least 8 characters.', authTabUp: 'First time', authTabIn: 'I have an account', pass2Ph: 'Confirm password', passMismatch: 'The two passwords do not match.',
       wlTitle: 'Studying does not have to be chaos', wlSub: 'Senny keeps your subjects, schedule and exams in one place.',
       wlDays: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
@@ -11652,10 +11662,19 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* ---------------- overlays ---------------- */
 
+  // v57.71: the sheet is a short version; the full pages are one tap away.
+  const LEGAL_LINKS = [
+    ['privacy.html', 'اقرا السياسة الكاملة', 'Read the full policy'],
+    ['terms.html', 'شروط الاستخدام', 'Terms of use'],
+    ['delete-account.html', 'مسح الحساب من على الويب', 'Delete your account on the web']
+  ];
   function privacyHtml() {
     const P = L().privacy || [];
     return `<div class="overlay"><div class="sheet wide"><b style="font-size:17px">🔒 ${esc(L().privacyTitle)}</b>` +
       P.map((s) => `<div style="margin-top:10px"><b>${esc(s[0])}</b><div class="muted" style="margin-top:3px;white-space:pre-line">${esc(s[1])}</div></div>`).join('') +
+      `<div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:9px">` +
+      LEGAL_LINKS.map((l) => `<a href="${l[0]}" target="_blank" rel="noopener" style="color:var(--primary);font-size:13.5px;font-weight:700;text-decoration:none">${esc(state.lang === 'en' ? l[2] : l[1])} ↗</a>`).join('') +
+      `</div>` +
       `<div class="row" style="margin-top:14px"><button class="btn grow" data-act="privacyClose">${esc(L().closeBtn)}</button></div></div></div>`;
   }
   function delHtml() {
@@ -12209,7 +12228,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const link = FEEDBACK_URL ? ` <a class="btn ghost sm" href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">${esc(L().footSuggest)}</a>` : '';
     const ig = ` <a class="btn ghost sm" href="${esc(INSTAGRAM_URL)}" target="_blank" rel="noopener">${esc(L().igFollow)}</a>`;
     const mail = ` <a class="btn ghost sm" href="mailto:sennyapp.eg@gmail.com">${esc(L().footMail)}</a>`; // v41.4: email contact
-    const legal = `<div class="muted" style="margin-top:8px;font-size:11px">${esc(L().footCopy)} · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footTerms)}</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footPrivacy)}</a></div>`; // v41.3: copyright + terms/privacy
+    const legal = `<div class="muted" style="margin-top:8px;font-size:11px">${esc(L().footCopy)} · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footTerms)}</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footPrivacy)}</a> · <a href="delete-account.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footDelete)}</a></div>`; // v41.3: copyright + terms/privacy
     const qb = ` <a class="btn sm" href="${esc(QBANK_URL)}" target="_blank" rel="noopener">${state.lang === 'en' ? 'Question bank' : 'بنك الأسئلة'}</a>`; // v57.39
     return `<div class="foot"><div class="muted">${esc(L().footNote)}</div>${qb}${link}${ig}${mail}${legal}</div>`;
   }
