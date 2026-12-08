@@ -1,3 +1,14 @@
+<!-- v57.76: the desktop layout he approved on Dec 8 2026, from 1000px wide only.
+     The page becomes a 12-column grid: My Day puts the day heading, the suggest button and the
+     timeline in 8 columns, with the numbers, the focus card and the boards card in a 4-column side
+     column; the Schedule puts the day table at 8 with the boards and the week overview stacked
+     beside it; other tabs pair their cards two to a row and the subject cards go from six thin
+     ones to five wider ones. The tab bar stays at the bottom and sits in its own docked strip,
+     with the + inside that strip instead of floating over a card, and the page reserves 142px so
+     the last row scrolls clear. Below 1000px every rule is inert and the day's cards keep their
+     old order, so a phone renders exactly what v57.75 rendered. Additive CSS, one dock element,
+     one wrapper in the schedule markup and two moved cards in the day markup; no storage key,
+     Firestore path or saved format changes. Built on v57.75. -->
 <!-- v57.75: the daily notification's subscription is re-asserted on every app open instead of
      being written once, the moment the switch was flipped. Each open asks FCM for the live token
      (which re-subscribes a stale one and follows a regenerated Web Push key), reads push/{uid} back
@@ -2641,6 +2652,118 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
 .subjcard .subjex .exnow{white-space:nowrap;unicode-bidi:isolate;direction:ltr;display:inline-block}
 .subjcard .subjex .extime{white-space:nowrap}
 </style>
+<style id="senny-desktop-v5776">
+/* v57.76: desktop layout. Everything below 1000px is untouched, so a phone gets exactly the
+   layout it had in v57.75. The bottom tabs stay at the bottom, as he asked, and the width
+   goes to the content instead of a phone column stretched down the middle. */
+#desk-dock { display: none; }
+
+/* ============================================================
+   سِنّي — desktop layout, v57.76
+   His rule: the bottom tabs stay at the bottom and My Day stays My Day.
+   So the width goes to the content: My Day puts the day and its timeline
+   on one side and the numbers on the other, cards pair up, and the header
+   lines up with the page instead of the window edges.
+   Everything sits inside min-width:1000px, so phones are untouched.
+   ============================================================ */
+@media (min-width: 1000px) {
+
+  /* --- header: same content width as the page, bigger wordmark --- */
+  header {
+    padding-inline: max(24px, calc((100vw - 1320px) / 2));
+    padding-block: 16px;
+  }
+  header .brand { width: 44px; height: 44px; }
+  header #appTitle { font-size: 32px; }
+  header .tagline { font-size: 12px; margin-top: 4px; }
+  #langBtn, #themeBtn, #profileBtn { padding: 7px 16px; font-size: 14px; }
+  #themeBtn { padding: 7px 12px; }
+
+  /* --- the page becomes a 12-column grid --- */
+  main#view {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px 142px;
+    min-height: calc(100vh - 96px);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: start;
+    align-content: start;
+  }
+  main#view > * { grid-column: span 12; min-width: 0; }
+
+  /* cards that used to stack now sit two to a row */
+  main#view > .card { grid-column: span 6; }
+  main#view > .card.empty,
+  main#view > .card.warncard { grid-column: span 12; }
+
+  /* --- My Day: the day on one side, the numbers on the other --- */
+  main#view > #dayPanel { grid-column: span 8; }
+  main#view > #dayTail  { grid-column: span 4; }
+
+  /* --- Schedule: the day table wide, the boards beside it --- */
+  main#view > #schedPanel {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: start;
+  }
+  #schedPanel > * { grid-column: span 12; min-width: 0; }
+  #schedPanel > .card:has(.dhead) { grid-column: span 8; }
+  #schedPanel > .card.b57card { grid-column: span 4; }
+  #schedPanel > .desk-stack { grid-column: span 4; min-width: 0; }
+
+  /* --- subjects: fewer, wider cards instead of six thin ones --- */
+  .subjgrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .subjcard { padding: 18px 14px; }
+
+  /* --- room to breathe on a big screen --- */
+  .statrow { gap: 10px; }
+  .statcard { padding: 14px 14px; }
+  .day { font-size: 15px; margin-top: 16px; }
+  .daybig { margin: 6px 2px 12px; }
+  .daybig .dh-big { font-size: 34px; }
+  .daybig .dh-small { font-size: 15px; }
+  .card { padding: 16px; }
+  .schedbig .sess { padding: 15px 2px; }
+  .wktabs { gap: 8px; }
+
+  /* --- the tab bar: docked in its own strip at the bottom, so no card is ever
+         cut by a floating pill and the last row always clears it --- */
+  #desk-dock {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    height: 118px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -16px 28px -24px rgba(0, 0, 0, 0.75);
+    z-index: 25;
+    pointer-events: none;
+  }
+  nav {
+    max-width: 780px;
+    bottom: 17px;
+    padding: 7px;
+    border-radius: 24px;
+    z-index: 30;
+  }
+  nav button { font-size: 13px; padding: 10px 6px; border-radius: 18px; }
+  nav button.on { font-weight: 800; }
+
+  /* the + gets its own place in the bar instead of floating over the side column */
+  #fab {
+    position: fixed;
+    bottom: 20px;
+    inset-inline-start: calc((100vw - 780px) / 2 - 76px);
+    z-index: 31;
+  }
+}
+/* the strip only exists on a laptop; below 1000px the dock div stays display:none */
+@media (min-width: 1000px) { #desk-dock { display: block; } }
+
+</style>
 </head>
 <body>
 <header>
@@ -2662,6 +2785,7 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
 </nav>
 <main id="view"></main>
 <button id="fab" type="button" data-act="fabAdd" title="+" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="desk-dock" aria-hidden="true"></div>
 <div id="overlays"></div>
 <div id="toast"></div>
 <div id="skinfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -12307,6 +12431,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
   }
 
+  // v57.76: the day's cards sit in different columns above and below 1000px, so a resize that
+  // crosses that line redraws once. Nothing else about a resize needs a render.
+  let deskWideLast = null;
+  window.addEventListener('resize', () => {
+    const w = deskWide();
+    if (deskWideLast === null) { deskWideLast = w; return; }
+    if (w !== deskWideLast) { deskWideLast = w; try { render(); } catch (e) { /* ignore */ } }
+  });
+
   // v16: every tab ends with the unofficial-site note; the suggestions button
   // shows only once FEEDBACK_URL is filled in.
   function footerHtml() {
@@ -17406,6 +17539,13 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     return h;
   };
 
+  /* v57.76: the focus card and the boards card are the day's side column on a laptop and stay
+     under the timeline on a phone. One markup, used from wherever it belongs. */
+  const deskWide = () => { try { return window.matchMedia('(min-width: 1000px)').matches; } catch (e) { return false; } };
+  function focusCardHtml() {
+    return `<div class="card focuscard"><div class="row"><div class="grow"><div class="fc-title">\uD83C\uDFAF ${esc(L().focusCardTitle)}</div><div class="fc-sub">${esc(L().focusCardSub)}</div></div>
+      <button class="btn fcbtn" data-act="focusOpen">${esc(L().startStudying)}</button></div></div>`;
+  }
   viewDayPanel = function () {
     const today = todayStr();
     const viewDate = (dayViewDate && dayViewDate !== today && dayViewDate >= Scheduler.addDays(today, -1)) ? dayViewDate : null;
@@ -17434,9 +17574,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     }
     h += `<div class="card schedbig">${tl}</div>`;
     if (!viewDate) h += `<div class="row" style="margin:-4px 0 12px"><button class="btn ghost sm grow" data-act="shareSchedImg">📤 ${esc(L().shareSchedImg)}</button></div>`;
-    h += `<div class="card focuscard"><div class="row"><div class="grow"><div class="fc-title">🎯 ${esc(L().focusCardTitle)}</div><div class="fc-sub">${esc(L().focusCardSub)}</div></div>
-      <button class="btn fcbtn" data-act="focusOpen">${esc(L().startStudying)}</button></div></div>`;
-    h += boardsCardHtml57();
+    if (!deskWide()) h += focusCardHtml() + boardsCardHtml57(); // v57.76: on a laptop these two live in the side column
     h += viewDayStatic();
     return h;
   };
@@ -17459,6 +17597,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     h += `<div class="card"><div class="stats7">` +
       stats.days.map((d) => `<div class="stcol${d.date === today ? ' now' : ''}"><span class="stmin">${d.minutes || ''}</span><div class="stbar"><i style="height:${Math.round(d.minutes / max * 100)}%"></i></div><span class="std">${esc(L().daysShort[Scheduler.weekday(d.date)])}</span></div>`).join('') +
       `</div><div class="row" style="margin-top:10px"><span class="tag">${esc(L().statToday(fmtDur(stats.todayMin)))}</span><span class="tag">${esc(L().statWeek(fmtDur(stats.weekMin)))}</span><span class="tag">${esc(L().statSessions(stats.sessions))}</span></div></div>`;
+    if (deskWide()) h += focusCardHtml() + boardsCardHtml57(); // v57.76: the day's side column on a laptop
     return h;
   };
 
@@ -17495,8 +17634,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       ${past ? '' : `<button type="button" class="btn suggest" data-act="planSuggestWeek">\u2728 ${esc(PT().suggestWeek)}</button>`}
       ${past || !blocks.length ? '' : `<button type="button" class="iconbtn" data-act="planWipe" data-d="${sel}" title="${esc(PT().wipe)}" aria-label="${esc(PT().wipe)}">\u2715</button>`}
       </div>${timelineHtml(sel, { readonly: past, rail: true })}</div>`;
-    h += boardsCardHtml57();
-    h += weekOverviewHtml(days, sel);
+    h += '<div class="desk-stack">' + boardsCardHtml57() + weekOverviewHtml(days, sel) + '</div>'; // v57.76: one side column on a laptop, plain stacking on a phone
     return h;
   };
 
