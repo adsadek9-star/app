@@ -1,3 +1,11 @@
+<!-- v57.75: the daily notification's subscription is re-asserted on every app open instead of
+     being written once, the moment the switch was flipped. Each open asks FCM for the live token
+     (which re-subscribes a stale one and follows a regenerated Web Push key), reads push/{uid} back
+     to see what the hourly job will actually find, rewrites the document when the token rotated, the
+     document is missing or switched off, or the digest is from an older day, and the Settings card
+     now says whether that link is real and when the last notification was sent. Additive only: the
+     same document keeps the same fields, and no storage key, Firestore path or saved format changes.
+     Built on v57.74. -->
 <!-- v57.74: finishing a task from the focus session now credits it exactly like the row's
      button does. Every path that can finish a task (the row's خلصتها button, the Subjects
      checkbox and the session's 100% answer) goes through one routine that writes the same
@@ -5796,6 +5804,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       pnNoSupport: 'المتصفح ده مش بيدعم إشعارات الويب. افتح التطبيق من Chrome على الأندرويد أو من الكمبيوتر.',
       pnNoKey: 'الإشعارات مش متظبطة من ناحية صاحب التطبيق لسه.', pnOnDone: 'تمام، هنبعتلك إشعار واحد كل يوم الساعة',
       pnOffDone: 'قفلنا الإشعار اليومي.', pnSignIn: 'سجّل دخولك الأول عشان الإشعار يوصلك على حسابك.',
+      pnLinked: 'متصل بالسيرفر ✓ — آخر تأكيد', pnLastSent: 'آخر إشعار اتبعت:',
+      pnNotLinked: 'الإشعار مش متأكد إنه متصل بالسيرفر. اقفل التطبيق وافتحه تاني، ولو فضل كده اضغط "جرّب".',
+      pnTest: 'جرّب', pnTestBody: 'لو شفت الرسالة دي يبقى الموبايل بيظهر إشعارات سِنّي تمام.', pnTestDone: 'بعتنا إشعار تجريبي. لو مش ظهر، الإشعارات مقفولة للموبايل من الإعدادات.',
       st57Btn: 'أرقام التطبيق', st57Sub: 'كام واحد فتح النهاردة وكام واحد جديد', st57Title: 'أرقام التطبيق',
       st57Today: 'فتحوا التطبيق النهاردة', st57New: 'حسابات جديدة الأسبوع ده', st57Week: 'آخر ٧ أيام', st57Yest: 'امبارح',
       st57Note: 'أرقام مجمّعة بس: مفيش أسماء ولا إيميلات ولا معرفات، ومحدش يقدر يعرف مين فتح. الحساب بيتحسب مرة واحدة في اليوم على كل جهاز، فالرقم تقريبي.',
@@ -6467,6 +6478,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       pnNoSupport: 'This browser does not support web notifications. Open the app in Chrome on Android or on a computer.',
       pnNoKey: 'Notifications are not set up by the app owner yet.', pnOnDone: 'Done. One notification a day at',
       pnOffDone: 'The daily notification is off.', pnSignIn: 'Sign in first so the notification reaches your account.',
+      pnLinked: 'Linked to the server ✓ last confirmed', pnLastSent: 'Last notification sent:',
+      pnNotLinked: 'Not confirmed as linked to the server. Close the app and open it again, and if it stays like this tap "Test".',
+      pnTest: 'Test', pnTestBody: 'If you can see this, your phone shows Senny notifications fine.', pnTestDone: 'Test notification sent. If nothing appeared, notifications are blocked for the app on this phone.',
       st57Btn: 'App numbers', st57Sub: 'How many opened today, how many are new', st57Title: 'App numbers',
       st57Today: 'Opened the app today', st57New: 'New accounts this week', st57Week: 'Last 7 days', st57Yest: 'Yesterday',
       st57Note: 'Aggregate numbers only: no names, no emails, no IDs, and nobody can tell who opened the app. An account counts once a day per device, so the numbers are close but not exact.',
@@ -10669,7 +10683,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <button class="btn ${state.remind.on ? '' : 'ghost'} grow" data-act="remToggle">${state.remind.on ? esc(L().remOn) : esc(L().remOff)}</button></div></div>`;
     h += `<div class="card"><b>\uD83D\uDD14 ${esc(L().pnTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().pnSub)}</div>
       <div class="row" style="margin-top:8px"><input type="time" data-act="pnTime" min="07:00" value="${esc(pushCfg57().at)}" dir="ltr" style="width:138px">
-      <button class="btn ${pushCfg57().on ? '' : 'ghost'} grow" data-act="pnToggle">${pushCfg57().on ? esc(L().pnOn) : esc(L().pnOff)}</button></div>
+      <button class="btn ${pushCfg57().on ? '' : 'ghost'} grow" data-act="pnToggle">${pushCfg57().on ? esc(L().pnOn) : esc(L().pnOff)}</button>${pushCfg57().on ? `<button class="btn ghost sm" data-act="pnTest">${esc(L().pnTest)}</button>` : ''}</div>
       <div class="muted sml" style="margin-top:6px">${esc(L().pnNote)}</div>${pushLine57()}</div>`;
     h += `<div class="card"><b>\uD83E\uDDB7 ${esc(L().mascotTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().mascotSub)}</div>
       <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${Mascot.FREQS.map((m) => `<button class="btn ${mascotFreq() === m ? '' : 'ghost'} sm grow" data-act="mascotFreq" data-m="${m}">${esc(m ? L().mascotEvery(m) : L().mascotOff)}</button>`).join('')}</div>
@@ -12412,6 +12426,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'openDash') { profDash = true; profSettings = false; return render(); }
     if (a === 'closeDash') { profDash = false; return render(); }
     if (a === 'pnToggle') { return pushToggle57(); } // v57.34
+    if (a === 'pnTest') { return pushTest57(); } // v57.75
     if (a === 'openStats57') { profStats57 = true; profSettings = false; profDash = false; stats57 = null; statsLoad57(); return render(); } // v57.33
     if (a === 'closeStats57') { profStats57 = false; return render(); }
     if (a === 'stats57Refresh') { stats57 = null; statsLoad57(); return render(); }
@@ -13482,7 +13497,13 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!pushCan57()) return `<div class="muted sml" style="margin-top:6px;color:#e8b954">${esc(L().pnNoSupport)}</div>`;
     if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return `<div class="muted sml" style="margin-top:6px;color:#e8b954">${esc(L().pnNoPerm)}</div>`;
     if (!session || !session.email) return `<div class="muted sml" style="margin-top:6px">${esc(L().pnSignIn)}</div>`;
-    return '';
+    if (!pushCfg57().on) return '';
+    const st = pushStat57();
+    if (!st) return '';
+    const last = st.lastSent ? `<div class="muted sml" style="margin-top:2px">${esc(L().pnLastSent)} ${esc(st.lastSent)}</div>` : '';
+    if (st.ok === true) return `<div class="muted sml" style="margin-top:6px;color:#22c55e">${esc(L().pnLinked)} ${esc(pushHm57(st.at))}</div>${last}`;
+    if (st.ok === false) return `<div class="muted sml" style="margin-top:6px;color:#e8b954">${esc(L().pnNotLinked)}</div>${last}`;
+    return last;
   }
   function pushLoadSdk57() {
     if (pushSdk57) return pushSdk57;
@@ -13533,26 +13554,65 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     try { const w = JSON.parse(localStorage.getItem('sn.stars.v1') || '{}'); stars = (w && w.day === todayStr() && (+w.dayEarned || 0) > 0) ? 1 : 0; } catch (e) { stars = 0; }
     return { d: day, ex: ex.slice(0, 3), sch, cur, stars };
   }
-  // Write it, but only when something really changed: one small write, not one per open.
+  // v57.75: the subscription is re-asserted on every open, not written once and forgotten.
+  // v57.74 asked FCM for a token exactly once, the moment the switch was flipped, and never again:
+  // the document kept that evening's token forever, nothing ever read it back, and nothing checked
+  // that it was still there or still valid. A token that went stale (a regenerated Web Push key, a
+  // browser update, or the hourly job marking the document bad after one failed send) left the
+  // switch reading "شغال" while the job skipped this account every hour and every run stayed green.
+  let pushToken57 = '';
+  const PUSH_STAT_LS57 = 'sn.push.stat.v1';
+  function pushStat57() {
+    try { const o = JSON.parse(localStorage.getItem(PUSH_STAT_LS57) || 'null'); return (o && typeof o === 'object') ? o : null; } catch (e) { return null; }
+  }
+  function pushStatSave57(o) { try { localStorage.setItem(PUSH_STAT_LS57, JSON.stringify(o)); } catch (e) { /* ignore */ } }
+  const pushHm57 = (ms) => { try { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } catch (e) { return ''; } };
+  // The live token for this device. getToken() re-subscribes when the old subscription went stale
+  // and follows a regenerated Web Push key, which is the part v57.74 never ran a second time.
+  async function pushGetToken57() {
+    if (!pushCan57() || typeof Notification === 'undefined' || Notification.permission !== 'granted') return '';
+    await pushLoadSdk57();
+    const vapid = await pushVapid57();
+    if (!vapid) throw new Error('novapid');
+    const reg = await navigator.serviceWorker.ready;
+    return (await window.firebase.messaging().getToken({ vapidKey: vapid, serviceWorkerRegistration: reg })) || '';
+  }
+  // Read the same document the hourly job reads: is it on, does it carry a token, which day is its
+  // digest from, and did the job ever send. v57.74 never looked at any of this.
+  async function pushRead57() {
+    if (!fbDb || !session || !session.email) return null;
+    try {
+      const snap = await fbDb.collection(PUSH_C57).doc(session.uid).get();
+      const d = (snap && snap.exists) ? (snap.data() || {}) : null;
+      return { known: true, exists: !!d, on: !!(d && d.on), tok: (d && d.t) || '', digDay: (d && d.dig && d.dig.d) || '', lastSent: (d && d.lastSent) || '', bad: (d && d.bad) || '' };
+    } catch (e) {
+      return { known: false, code: (e && e.code) || 'read' }; // a refused read does not mean the write failed
+    }
+  }
+  // Write it, then prove it landed. The silent catch is gone: the result is kept and shown.
   async function pushSync57() {
     const c = pushCfg57();
-    if (!fbDb || !session || !session.email) return;
+    if (!fbDb || !session || !session.email) return false;
     const dig = pushDigest57();
-    const body = Object.assign({ on: !!c.on, at: c.at, lang: state.lang === 'en' ? 'en' : 'ar', dig: dig, v: 'v57.38' }, {});
-    let last = '';
-    try { last = localStorage.getItem(PUSH_DIG_LS57) || ''; } catch (e) { last = ''; }
-    const key = JSON.stringify([c.on, c.at, dig]);
-    if (key === last) return;
+    const ref = fbDb.collection(PUSH_C57).doc(session.uid);
+    const patch = { on: !!c.on, at: c.at, lang: state.lang === 'en' ? 'en' : 'ar', dig: dig, v: 'v57.75' };
+    if (pushToken57) patch.t = pushToken57;
     try {
-      const FV = window.firebase.firestore.FieldValue;
-      const ref = fbDb.collection(PUSH_C57).doc(session.uid);
-      const patch = { on: body.on, at: body.at, lang: body.lang, dig: body.dig, v: body.v, updatedAt: FV.serverTimestamp() };
-      if (pushToken57) patch.t = pushToken57;
+      patch.updatedAt = window.firebase.firestore.FieldValue.serverTimestamp();
       await ref.set(patch, { merge: true });
-      try { localStorage.setItem(PUSH_DIG_LS57, key); } catch (e) { /* ignore */ }
-    } catch (e) { /* offline or rules not published: retried on the next open */ }
+    } catch (e) {
+      pushStatSave57({ ok: false, at: Date.now(), why: (e && e.code) || 'write' });
+      return false;
+    }
+    const st = await pushRead57();
+    if (st && st.known) {
+      const ok = c.on ? !!(st.on && st.tok) : !st.on;
+      pushStatSave57({ ok: ok, at: Date.now(), why: ok ? '' : (st.on ? 'notoken' : 'off'), lastSent: st.lastSent, bad: st.bad });
+      return ok;
+    }
+    pushStatSave57({ ok: null, at: Date.now(), why: 'unknown' });
+    return true;
   }
-  let pushToken57 = '';
   async function pushEnable57() {
     if (pushBusy57) return;
     if (!pushCan57()) return toast(L().pnNoSupport);
@@ -13562,17 +13622,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       let perm = Notification.permission;
       if (perm === 'default') perm = await Notification.requestPermission();
       if (perm !== 'granted') { toast(L().pnNoPerm); return; }
-      await pushLoadSdk57();
-      const vapid = await pushVapid57();
-      if (!vapid) { toast(L().pnNoKey); return; }
-      const reg = await navigator.serviceWorker.ready;
-      const tok = await window.firebase.messaging().getToken({ vapidKey: vapid, serviceWorkerRegistration: reg });
+      const tok = await pushGetToken57();
       if (!tok) { toast(L().pnNoKey); return; }
       pushToken57 = tok;
       const c = pushCfg57(); c.on = true; pushSave57(c);
       try { localStorage.removeItem(PUSH_DIG_LS57); } catch (e) { /* ignore */ }
-      await pushSync57();
+      const ok = await pushSync57();
       toast(L().pnOnDone + ' ' + c.at);
+      if (!ok) toast(L().pnNotLinked);
     } catch (e) {
       try { console.warn('push57', (e && e.code) || '', (e && e.message) || e); } catch (_) { }
       toast(L().pnNoKey);
@@ -13594,8 +13651,32 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     try { localStorage.removeItem(PUSH_DIG_LS57); } catch (e) { /* ignore */ }
     pushSync57();
   }
-  function pushStart57() { if (pushCfg57().on) pushSync57(); }
-  window.__v5734 = { pushDigest57, pushSync57, pushEnable57, pushDisable57, pushCfg57, pushCan57 };
+  // v57.75: every open refreshes the token, looks at the document, and rewrites it when anything is
+  // off: a rotated token, a missing or switched-off document, or a digest from an older day.
+  async function pushStart57() {
+    const c = pushCfg57();
+    if (!c.on) return;
+    if (!pushCan57() || typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+      pushStatSave57({ ok: false, at: Date.now(), why: 'perm' });
+      return;
+    }
+    try { const t = await pushGetToken57(); if (t) pushToken57 = t; } catch (e) { /* the read below still tells the truth */ }
+    const st = await pushRead57();
+    const fresh = !!(st && st.known && st.on && pushToken57 && st.tok === pushToken57 && st.digDay === cairoToday57());
+    if (fresh) pushStatSave57({ ok: true, at: Date.now(), why: '', lastSent: st.lastSent, bad: st.bad });
+    else await pushSync57();
+  }
+  // v57.75: one local notification through the same worker, so "this phone will not show it" can be
+  // told apart from "the hourly job never sent it". Nothing leaves the device.
+  async function pushTest57() {
+    if (!pushCan57()) return toast(L().pnNoSupport);
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(L().pnTitle, { body: L().pnTestBody, icon: 'icon-192.png', badge: 'icon-192.png', dir: state.lang === 'en' ? 'ltr' : 'rtl', lang: state.lang === 'en' ? 'en' : 'ar', tag: 'senny-test' });
+      toast(L().pnTestDone);
+    } catch (e) { toast(L().pnNoPerm); }
+  }
+  window.__v5734 = { pushDigest57, pushSync57, pushEnable57, pushDisable57, pushCfg57, pushCan57, pushStart57, pushRead57, pushStat57, pushTest57 };
   // ===== end v57.34 =====
   // ===== v57.33: app-open counter + the owner-only numbers page =====
   // Two numbers and nothing else: how many accounts opened the app today, and how many accounts were
