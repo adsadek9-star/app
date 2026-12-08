@@ -7,7 +7,7 @@
 - Question bank: https://adsadek9-star.github.io/senny.qbank/
 - Instagram: [@senny.app](https://instagram.com/senny.app)
 - Contact: sennyapp.eg@gmail.com
-- Current release: **v57.71** (`VERSION = 'dsp-v57-70'` in `sw.js`)
+- Current release: **v57.71** (`VERSION = 'dsp-v57-71'` in `sw.js`)
 
 > سِنّي is an independent student project. It is not an official site of any university or faculty, and it is not connected to Cairo University or any other institution.
 
