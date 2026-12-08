@@ -1,3 +1,9 @@
+<!-- v57.78: three layout changes. (1) Friends tab from 720px: two columns, privacy card then the friends
+     list on the start side, board, points and challenge beside it; the phone order is unchanged.
+     (2) The bottom tab bar strip (#desk-dock) has no background, border or shadow any more: only the bar shows.
+     (3) An open subject uses the full width from 720px, lecture rows in a responsive grid (phone stays one column).
+     Also carries the v58.0 dictionary (GL_VER).
+-->
 <!-- v57.77: two visual fixes he filmed on his laptop against v57.76.
      (1) The laptop layout now follows the browser zoom. Chrome zoom (and a laptop's display
      scaling) shrinks the CSS viewport, so at 110-150% a 1366 laptop dropped under the old
@@ -2669,6 +2675,16 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
    goes to the content instead of a phone column stretched down the middle. */
 #desk-dock { display: none; }
 
+/* v57.78: Friends tab wrapper. On a phone it is a plain column in today's order
+   (board, friends, privacy, points, challenge); the two column wrappers vanish. */
+.frcols { display: flex; flex-direction: column; margin-bottom: -12px; } /* the last card's 12px margin used to collapse out of main; keep the phone height identical */
+.frL, .frR { display: contents; }
+.fr-lb { order: 1; } .fr-list { order: 2; } .fr-priv { order: 3; } .fr-pts { order: 4; } .fr-ch { order: 5; }
+.fr-priv:empty { display: none; }
+/* v57.78: each lecture row sits in its own item so a wide screen can lay them out in columns;
+   on a phone the item is a plain block and the row looks exactly as before */
+.lecitem > .lec:first-of-type { border-top: 1px solid var(--line-soft); }
+
 /* ============================================================
    سِنّي — desktop layout, v57.76
    His rule: the bottom tabs stay at the bottom and My Day stays My Day.
@@ -2754,9 +2770,9 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
     inset-inline: 0;
     bottom: 0;
     height: 118px;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -16px 28px -24px rgba(0, 0, 0, 0.75);
+    background: none;
+    border: 0;
+    box-shadow: none;
     z-index: 25;
     pointer-events: none;
   }
@@ -2780,6 +2796,21 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
 }
 /* the strip only exists on a laptop; below 720px the dock div stays display:none */
 @media (min-width: 720px) { #desk-dock { display: block; } }
+
+/* v57.78: from 720px the Friends tab is two columns (privacy + friends on the start side,
+   board + points + challenge beside it) and a subject opens across the full width with its
+   lecture rows in a responsive grid. Below 720px none of this applies. */
+@media (min-width: 720px) {
+  .frcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; align-items: start; margin-bottom: 0; }
+  .frL, .frR { display: flex; flex-direction: column; min-width: 0; }
+  .frR { grid-column: 1; grid-row: 1; }
+  .frL { grid-column: 2; grid-row: 1; }
+  .fr-priv { order: 1; } .fr-list { order: 2; }
+  main#view > .card.bigsub { grid-column: span 12; }
+  .lecgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 14px; align-items: start; }
+  .lecgrid > .lecitem { min-width: 0; border-top: 1px solid var(--line-soft); }
+  .lecgrid > .lecitem > .lec { border-top: 0; }
+}
 
 /* ============================================================
    سِنّي — v57.77: the laptop layout from 720px up, so browser zoom cannot
@@ -2861,9 +2892,9 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
     inset-inline: 0;
     bottom: 0;
     height: 118px;
-    background: var(--bg);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -16px 28px -24px rgba(0, 0, 0, 0.75);
+    background: none;
+    border: 0;
+    box-shadow: none;
     z-index: 25;
     pointer-events: none;
   }
@@ -8362,33 +8393,41 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="muted sml" style="margin-top:6px">${esc(L().ptsHow)}</div>
       <div class="muted sml" style="margin-top:6px">${esc(L().ptsHonest)}</div></div>`;
   }
-  function friendsSection() {
-    if (!cloudEnabled()) return `<div class="card"><b>👫 ${esc(L().frTitle)}</b><div class="muted" style="margin-top:6px">${esc(L().frNoNet)}</div></div>`;
+  // v57.78: returns the pieces so the Friends tab can place the privacy card apart from the list
+  function friendsSection() { const p = friendsParts(); return p.list + p.priv; }
+  function friendsParts() {
+    const only = (x) => ({ list: x, priv: '' });
+    if (!cloudEnabled()) return only(`<div class="card"><b>👫 ${esc(L().frTitle)}</b><div class="muted" style="margin-top:6px">${esc(L().frNoNet)}</div></div>`);
     const head = `<div class="card"><b>👫 ${esc(L().frTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().frIntro)}</div>`;
     if (!isVerified()) {
       // v38: guests and unverified emails cannot use friends
-      return head + `<div class="muted" style="margin-top:8px">${esc(hasEmail() ? L().frNeedVerifyEmail : L().frNeedVerifyGuest)}</div>
-        <div style="margin-top:10px"><button class="btn" data-act="${hasEmail() ? 'verifyOpen' : 'linkOpen'}">${esc(hasEmail() ? L().vfBtnOpen : L().linkBtn)}</button></div></div>`;
+      return only(head + `<div class="muted" style="margin-top:8px">${esc(hasEmail() ? L().frNeedVerifyEmail : L().frNeedVerifyGuest)}</div>
+        <div style="margin-top:10px"><button class="btn" data-act="${hasEmail() ? 'verifyOpen' : 'linkOpen'}">${esc(hasEmail() ? L().vfBtnOpen : L().linkBtn)}</button></div></div>`);
     }
     if (!session || (fr.loaded && !fr.on) || (session && !fr.loaded && !fr.loading && fr.err)) {
-      return head + `<div class="muted sml" style="margin-top:8px">${esc(L().frEnableSub)}</div>${fr.err ? `<div class="muted err" style="margin-top:6px">${esc(fr.err)}</div>` : ''}
-        <div style="margin-top:10px"><button class="btn" data-act="frEnable"${fr.busy ? ' disabled' : ''}>${esc(L().frEnable)}</button></div></div>`;
+      return only(head + `<div class="muted sml" style="margin-top:8px">${esc(L().frEnableSub)}</div>${fr.err ? `<div class="muted err" style="margin-top:6px">${esc(fr.err)}</div>` : ''}
+        <div style="margin-top:10px"><button class="btn" data-act="frEnable"${fr.busy ? ' disabled' : ''}>${esc(L().frEnable)}</button></div></div>`);
     }
-    if (!fr.loaded) return head + `<div class="muted" style="margin-top:8px">${esc(L().frLoading)}</div></div>`;
+    if (!fr.loaded) return only(head + `<div class="muted" style="margin-top:8px">${esc(L().frLoading)}</div></div>`);
     let h = head + frUnameHtml() + `<div class="row" style="margin-top:12px"><input id="frAdd" class="grow" placeholder="${esc(L().frAddPh)}" dir="ltr" maxlength="17" autocomplete="off" autocapitalize="none" spellcheck="false">
       <button class="btn" data-act="frAddBtn">${esc(L().frAddBtn)}</button></div></div>`;
     h += `<div id="frReqBox">${frReqHtml()}</div>`;
     h += `<div class="card"><div class="row"><b class="grow">${FR_PEOPLE} ${esc(L().frListTitle)}</b><button class="btn ghost sm" data-act="frRefresh">${esc(L().frRefresh)}</button></div>
       <div class="muted sml" style="margin:2px 0 8px">${esc(L().frSortNote)}</div><div id="frListBox">${frListHtml()}</div></div>`;
     const pv = [['all', L().frPrivAll, L().frPrivAllD], ['min', L().frPrivMin, L().frPrivMinD], ['off', L().frPrivOff, L().frPrivOffD]];
-    h += `<div class="card"><b>🔒 ${esc(L().frPrivTitle)}</b>
+    const ph = `<div class="card"><b>🔒 ${esc(L().frPrivTitle)}</b>
       <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${pv.map((x) => `<button class="btn ${fr.share === x[0] ? '' : 'ghost'} sm grow" data-act="frShareSet" data-m="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
       <div class="muted sml" style="margin-top:8px">${esc(pv.filter((x) => x[0] === fr.share)[0][2])}</div>
       <div class="muted sml" style="margin-top:6px">${esc(L().frPrivNote)}</div>${(window.frStarsRow40 ? window.frStarsRow40() : '')}</div>`;
-    return h;
+    return { list: h, priv: ph };
   }
   function viewFriends() {
-    return (window.starChipRow40 ? window.starChipRow40() : '') + leaderboardCard() + friendsSection() + friendsTop() + challengeCard(); // v32: the board leads, as in the approved design
+    // v57.78: phone order is unchanged (board, friends, privacy, points, challenge). From 720px the
+    // wrapper becomes two columns: privacy + friends on the start side, board + points + challenge beside it.
+    const fp = friendsParts();
+    const pc = (c, h) => '<div class="' + c + '">' + h + '</div>';
+    return (window.starChipRow40 ? window.starChipRow40() : '') + '<div class="frcols"><div class="frL">' + pc('fr-lb', leaderboardCard()) + pc('fr-pts', friendsTop()) + pc('fr-ch', challengeCard()) +
+      '</div><div class="frR">' + pc('fr-list', fp.list) + pc('fr-priv', fp.priv) + '</div></div>';
   }
 
   // a friendly line for a Firebase error code, without dumping raw internals
@@ -10682,6 +10721,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
             '</div>';
         }
         h += '</div>';
+        h += '<div class="lecgrid">';
         s.tasks.forEach((t) => {
           let estTxt = (t.kind === 'clinic'
             ? L().estClinic(L().diff[t.difficulty - 1] || '', fmtHTxt(t.workH))
@@ -10689,7 +10729,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
             (t.src === 'est' ? ' · ' + L().estBadge : '');
           if (t.src === 'batch') estTxt += ' · ' + L().batchFromTag;
           if (t.week) estTxt += ' · ' + L().weekShort(t.week);
-          h += `<div class="lec ${t.done ? 'done' : ''}">${t.done ? `<input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" checked>` : ''}
+          h += '<div class="lecitem">' + `<div class="lec ${t.done ? 'done' : ''}">${t.done ? `<input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" checked>` : ''}
             <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + studyBtn(s.id, t.id) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
             <button class="btn ghost sm" data-act="boardT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().boardBtn)}">🖊</button>
@@ -10699,8 +10739,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
             (attOpen === t.id ? attPanel(s, t) : '') +
             (noteOpen === t.id
               ? `<textarea class="notebox" data-act="note" data-s="${s.id}" data-l="${t.id}" placeholder="${esc(L().notePh)}">${esc(t.note || '')}</textarea>`
-              : (t.note ? `<div class="noteview muted">${esc(t.note)}</div>` : ''));
+              : (t.note ? `<div class="noteview muted">${esc(t.note)}</div>` : '')) + '</div>';
         });
+        h += '</div>';
       }
       h += '</div>';
       // v38.5: deleting a subject is a separate red button at the bottom (the X above only closes the page)
