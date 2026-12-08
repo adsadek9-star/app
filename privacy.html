@@ -4,29 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سياسة الخصوصية · سِنّي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body{font-family:Tahoma,Arial,sans-serif;background:#f8fafc;color:#0f172a;max-width:760px;margin:0 auto;padding:24px 18px 60px;line-height:1.9}
-  h1{color:#0f766e;font-size:24px} h2{color:#0f766e;font-size:18px;margin-top:28px}
-  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-top:14px}
-  .en{direction:ltr;text-align:left;margin-top:36px;border-top:2px dashed #e2e8f0;padding-top:20px}
-  a{color:#0f766e;word-break:break-word} li{margin-bottom:6px}
-  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
-  th,td{border:1px solid #e2e8f0;padding:8px 10px;vertical-align:top;text-align:start}
-  th{background:#f1f5f9}
-  @media (max-width:600px){
-    table,tbody,tr,td{display:block;width:auto}
-    thead{display:none}
-    tr{border:1px solid #e2e8f0;border-radius:10px;margin-bottom:12px;overflow:hidden}
-    td{border:0;border-bottom:1px solid #eef2f6;padding:8px 10px}
-    td:last-child{border-bottom:0}
-    td::before{content:attr(data-label);display:block;font-weight:700;color:#0f766e;font-size:12.5px;margin-bottom:2px}
-  }
+:root{
+  --bg:#0b1416; --card:#142226; --ink:#e7f1f0; --body:#d3e4e3; --muted:#93aab0;
+  --line:#234045; --line-soft:#1d3237; --soft:#18292e;
+  --primary:#0d9488; --primary-d:#0f766e; --primary-2:#0284c7; --teal:#4fd8c6;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); line-height:1.9; min-height:100vh;
+  font-family:"Inter","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(13,148,136,.16), transparent 60%),
+    radial-gradient(900px 420px at 0% -10%, rgba(2,132,199,.10), transparent 55%),
+    var(--bg);
+}
+header{
+  background:linear-gradient(120deg,var(--primary-d),var(--primary) 55%,var(--primary-2));
+  color:#fff; padding:14px 16px; display:flex; justify-content:space-between;
+  align-items:center; gap:10px; flex-wrap:wrap;
+  box-shadow:0 6px 20px -10px rgba(13,60,56,.5);
+}
+header h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:9px}
+.brand{width:30px;height:30px;flex:none;display:inline-flex}
+.brand svg{width:100%;height:100%;border-radius:9px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.hsub{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:20px 16px 20px}
+.sheet{
+  background:var(--card); border:1px solid var(--line-soft); border-radius:20px;
+  padding:24px 20px; box-shadow:0 24px 60px -18px rgba(13,60,56,.45);
+}
+.sheet+.sheet{margin-top:22px}
+.sheet.en{direction:ltr;text-align:left}
+.card{background:var(--soft);border:1px solid var(--line-soft);border-radius:14px;padding:16px 16px 6px;margin-top:14px}
+.card h2{margin-top:0;padding-top:0;border-top:0}
+h1.doc,h1{font-size:23px;font-weight:800;margin:0 0 4px;letter-spacing:.2px;color:#fff}
+.meta,.muted{color:var(--muted);font-size:13px}
+.meta{margin:0 0 6px}
+h2{
+  font-size:17px;font-weight:800;color:var(--teal);margin:26px 0 8px;
+  padding-top:18px;border-top:1px solid var(--line-soft);
+}
+h2:first-of-type{border-top:0;padding-top:0}
+p{margin:10px 0;color:var(--body);font-size:15px}
+ul{margin:10px 0;padding-inline-start:20px}
+li{margin:6px 0;color:var(--body);font-size:15px}
+b,strong{color:#fff;font-weight:700}
+a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;word-break:break-word}
+a:hover{color:#7fe9d9}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;vertical-align:top;text-align:start;color:var(--body)}
+th{background:var(--soft);color:#cfeeea;font-weight:700}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.langbar{display:flex;align-items:center;gap:12px;margin:26px 0 14px;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.6px}
+.langbar::before,.langbar::after{content:"";height:1px;background:var(--line);flex:1}
+.btn{
+  display:inline-block;background:linear-gradient(120deg,var(--primary),var(--primary-2));
+  color:#fff;text-decoration:none;padding:11px 20px;border-radius:999px;font-weight:700;
+  margin-top:10px;box-shadow:0 4px 12px -5px rgba(13,148,136,.6);transition:transform .12s,filter .12s;
+}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.warn{
+  background:linear-gradient(120deg,#2b1717,#2b1d12);border:1px solid #4d2622;color:#f2a0a0;
+  border-radius:14px;padding:12px 14px;margin-top:16px;font-size:14px;
+}
+.pagefoot{max-width:760px;margin:0 auto;padding:22px 16px 44px;color:var(--muted);font-size:12.5px;text-align:center}
+.pagefoot a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+.pagefoot a:hover{color:var(--teal)}
+#ar a:not(.btn)[href^="http"],#ar a:not(.btn)[href^="mailto"]{
+  direction:ltr;unicode-bidi:isolate;white-space:nowrap;display:inline-block;
+  max-width:100%;vertical-align:bottom;
+}
+#ar bdi[dir="ltr"]{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+@media (max-width:600px){
+  table,tbody,tr,td{display:block;width:auto}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;background:var(--soft)}
+  tr:nth-child(even) td{background:transparent}
+  td{border:0;border-bottom:1px solid var(--line-soft);padding:9px 12px}
+  td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);display:block;font-weight:700;color:var(--teal);font-size:12.5px;margin-bottom:3px}
+  .sheet{padding:20px 16px;border-radius:18px}
+  #ar a:not(.btn)[href^="http"]{font-size:14px}
+  h1.doc{font-size:21px}
+}
 </style>
 </head>
 <body>
-<div class="card">
-<h1>سياسة الخصوصية · سِنّي</h1>
-<p>آخر تحديث: ٨ ديسمبر ٢٠٢٦ · النسخة ٢٫٠</p>
+<header><h1><span class="brand"><svg class="bsv" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bgh)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#042f2e" opacity=".25" transform="translate(0 14)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#ffffff"/><circle cx="212" cy="216" r="15" fill="#0f766e"/><circle cx="300" cy="216" r="15" fill="#0f766e"/><path d="M220 262q36 40 72 0" stroke="#0f766e" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/></svg></span><span>سِنّي · Senny</span></h1><span class="hsub">الخصوصية</span></header>
+<main>
+<section class="sheet" id="ar">
+<h1 class="doc">سياسة الخصوصية · سِنّي</h1>
+<p class="meta">آخر تحديث: ٨ ديسمبر ٢٠٢٦ · النسخة ٢٫٠</p>
 <h2>١) مين إحنا</h2>
 <p>سِنّي تطبيق مذاكرة مجاني لطلبة طب الأسنان. اللي بيقدمه وبيشرف على البيانات فيه شخص واحد: <b>أحمد صادق</b>، طالب في كلية طب الأسنان، بيقيم في القاهرة، مصر. مفيش شركة مسجلة ورا التطبيق.</p>
 <ul><li>المسؤول عن البيانات: أحمد صادق</li><li>التواصل بخصوص الخصوصية: <b><a href="mailto:sennyapp.eg@gmail.com">sennyapp.eg@gmail.com</a></b></li><li>التطبيق: <a href="https://adsadek9-star.github.io/app/">https://adsadek9-star.github.io/app/</a></li><li>بنك الأسئلة: <a href="https://adsadek9-star.github.io/senny.qbank/">https://adsadek9-star.github.io/senny.qbank/</a></li></ul>
@@ -94,11 +167,11 @@
 <p>أي تعديل في السياسة دي بيتكتب هنا بتاريخ جديد. التعديلات المهمة بنحاول نقولها جوه التطبيق أو على قناة التحديثات قبل ما تنفذ.</p>
 <h2>١٨) الشكاوى والتواصل</h2>
 <p>لو عندك سؤال أو شكوى: <b><a href="mailto:sennyapp.eg@gmail.com">sennyapp.eg@gmail.com</a></b>. ولو مش راضي عن الرد، من حقك تشتكي لسلطة حماية البيانات المختصة في بلدك.</p>
-</div>
-<div class="en">
-<div class="card">
-<h1>Privacy Policy · Senny</h1>
-<p>Last updated: 8 December 2026 · Version 2.0</p>
+</section>
+<div class="langbar">English</div>
+<section class="sheet en" id="en">
+<h1 class="doc">Privacy Policy · Senny</h1>
+<p class="meta">Last updated: 8 December 2026 · Version 2.0</p>
 <h2>1) Who we are</h2>
 <p>Senny is a free study app for dental students. It is run by one person: <b>Ahmed Sadek</b>, a dental student based in Cairo, Egypt. There is no registered company behind it.</p>
 <ul><li>Data controller: Ahmed Sadek</li><li>Privacy contact: <b><a href="mailto:sennyapp.eg@gmail.com">sennyapp.eg@gmail.com</a></b></li><li>App: <a href="https://adsadek9-star.github.io/app/">https://adsadek9-star.github.io/app/</a></li><li>Question bank: <a href="https://adsadek9-star.github.io/senny.qbank/">https://adsadek9-star.github.io/senny.qbank/</a></li></ul>
@@ -166,7 +239,8 @@
 <p>Any change to this policy is published here with a new date. For important changes we try to say so in the app or on the updates channel before they take effect.</p>
 <h2>18) Complaints and contact</h2>
 <p>Questions or complaints: <b><a href="mailto:sennyapp.eg@gmail.com">sennyapp.eg@gmail.com</a></b>. If you are not satisfied with the answer, you can complain to the data protection authority in your country.</p>
-</div>
-</div>
+</section>
+</main>
+<div class="pagefoot"><a href="terms.html">شروط الاستخدام</a> · <a href="delete-account.html">مسح الحساب</a> · <a href="index.html">سِنّي</a></div>
 </body>
 </html>
