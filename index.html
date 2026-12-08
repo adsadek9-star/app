@@ -1,3 +1,9 @@
+<!-- v57.74: finishing a task from the focus session now credits it exactly like the row's
+     button does. Every path that can finish a task (the row's خلصتها button, the Subjects
+     checkbox and the session's 100% answer) goes through one routine that writes the same
+     done / doneAt / ptsAt the weekly board and the challenge read, and the points are pushed
+     to the board and the challenge at once instead of waiting on a timer that a closed app
+     never fires. No storage key, Firestore path or saved format changes. -->
 <!-- v57.73: a Start studying button on every task and lecture row - in the subject's task list,
      in the My Day timeline and in the Schedule timeline. It opens the same focus sheet the focus
      card opens, with that task already picked, so a session starts from the row he is looking at.
@@ -7644,6 +7650,20 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const el = $('chList'); if (el) el.innerHTML = chListHtml();
   }
 
+  // v57.74: a finished task's points go to the board and the challenge straight away. save()
+  // only arms a 30s board push and a 5s challenge push, and a timer that never fires (the app
+  // closed or sent to the background right after a session) is how a finished task ended up
+  // credited on the phone but missing from the board and the challenge. These are the same
+  // writes the timers make, so the later timer push changes nothing and nothing is counted twice.
+  function creditPushNow() {
+    if (!session || !fbDb || deleting) return;
+    try { pushLbScore(true); } catch (e) { /* the timer in save() still runs */ }
+    if (!chCode()) return;
+    const go = () => { try { pushChScore(true); } catch (e) { /* ignore */ } };
+    if (chDoc) go();
+    else { try { fetchCh().then(go).catch(() => {}); } catch (e) { /* ignore */ } }
+  }
+
   async function chWin() {
     if (!session || !chDoc || chDoc.status !== 'open') return;
     try {
@@ -12129,6 +12149,21 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const lbl = L().startStudying;
     return `<button type="button" class="btn ghost sm studybtn" data-act="focusTask" data-s="${esc(sid)}" data-l="${esc(lid)}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${esc(lbl)}</button>`;
   }
+  // v57.74: one completion routine for every path that can finish a task - the row's button,
+  // the Subjects checkbox and the focus session's 100% answer. It writes exactly the fields the
+  // weekly board and the challenge read (done / doneAt / ptsAt), so the paths cannot drift apart,
+  // and the payment rule stays the one the board already had: a task pays once, ever. ptsAt keeps
+  // the day it first paid, so undoing a task and finishing it again - today or in a later week -
+  // never pays a second time.
+  function creditTaskDone(t) {
+    if (!t) return false;
+    const wasDone = !!t.done;
+    t.done = true;
+    t.doneAt = todayStr();
+    delete t.noPts;
+    if (!t.ptsAt) t.ptsAt = todayStr();
+    return !wasDone;
+  }
   function doneBtns(sid, lid, t, sm) {
     const c = sm ? ' sm' : '';
     if (isOldTask(t)) return `<span class="donepair"><button class="btn${c}" data-act="done" data-c="1" data-s="${sid}" data-l="${lid}">${esc(L().doneWeek)}</button><button class="btn ghost${c}" data-act="done" data-c="0" data-s="${sid}" data-l="${lid}">${esc(L().doneBefore)}</button></span>`;
@@ -12321,7 +12356,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       return;
     }
     if (!a) return;
-    if (a === 'check') { const x = taskOf(t.dataset.s, t.dataset.l); x.done = t.checked; if (t.checked) { x.doneAt = todayStr(); if (!x.ptsAt && !x.noPts) x.ptsAt = todayStr(); mascotDoneAt = Date.now(); } else { x.confidence = 0; delete x.doneAt; } }
+    if (a === 'check') { const x = taskOf(t.dataset.s, t.dataset.l); x.done = t.checked; if (t.checked) { creditTaskDone(x); mascotDoneAt = Date.now(); creditPushNow(); } else { x.confidence = 0; delete x.doneAt; } }
     else if (a === 'conf') taskOf(t.dataset.s, t.dataset.l).confidence = +t.value;
     else if (a === 'tdiff') { /* difficulty select re-renders chip */ const el = $('est-' + t.dataset.s); if (el) el.textContent = estChipText(t.dataset.s); return; }
     else if (a === 'note') { const tk = taskOf(t.dataset.s, t.dataset.l); if (tk) tk.note = t.value; }
@@ -12415,9 +12450,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const v = Math.min(100, Math.max(25, Math.round(+t.dataset.v || 0)));
       const tk2 = ask && taskOf(ask.s, ask.l);
       if (tk2 && !tk2.done && v) {
-        if (v >= 100) {
-          tk2.done = true; tk2.doneAt = todayStr(); delete tk2.confidence; delete tk2.progress;
-          delete tk2.noPts; if (!tk2.ptsAt) tk2.ptsAt = todayStr();
+        const full = v >= 100;
+        if (full) {
+          delete tk2.confidence; delete tk2.progress;
+          creditTaskDone(tk2);
           mascotDoneAt = Date.now();
           toast(L().focusPctDone);
         } else {
@@ -12425,6 +12461,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
           toast(L().focusPctSaved(v));
         }
         save();
+        if (full) creditPushNow(); // v57.74: the credit reaches the board and the challenge now, not on a timer
       }
       return render();
     }
@@ -12994,7 +13031,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       save(); return render();
     }
     if (a === 'delTask') { attDeleteMany((m) => m.taskId === l); boardDel56(l); const sj = subj(s); sj.tasks = sj.tasks.filter((x) => x.id !== l); save(); return render(); }
-    if (a === 'done') { const x = taskOf(s, l); if (x) { x.done = true; x.doneAt = todayStr(); if (t.dataset.c === '0') { x.noPts = 1; } else { delete x.noPts; if (!x.ptsAt) x.ptsAt = todayStr(); } mascotDoneAt = Date.now(); } save(); return render(); }
+    if (a === 'done') { const x = taskOf(s, l); if (x) { if (t.dataset.c === '0') { x.done = true; x.doneAt = todayStr(); x.noPts = 1; } else { creditTaskDone(x); creditPushNow(); } mascotDoneAt = Date.now(); } save(); return render(); }
     if (a === 'undone') { const x = taskOf(s, l); if (x) { x.done = false; delete x.doneAt; delete x.confidence; } save(); return render(); }
   });
 
