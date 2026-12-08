@@ -1,3 +1,8 @@
+<!-- v57.73: a Start studying button on every task and lecture row - in the subject's task list,
+     in the My Day timeline and in the Schedule timeline. It opens the same focus sheet the focus
+     card opens, with that task already picked, so a session starts from the row he is looking at.
+     Carries every v57.72 board change unchanged; no storage key, Firestore path or saved format
+     touches. -->
 <!-- v57.72: the mind map's four interaction changes, the ones he approved in the preview.
      A branch is created at once with no name dialog, named and selected so he types over it;
      double-tap (or double-click) edits a node's text right on the node; the text tool drops a
@@ -955,6 +960,13 @@ a.btn { display: inline-block; text-decoration: none; }
 .dayctl .btn.ghost { min-width: 44px; }
 .card.overdue { border-color: var(--warn, #f59e0b); background: color-mix(in srgb, #f59e0b 12%, var(--card)); margin: 8px 0; }
 .sess.planline .btn.sm + .btn.sm { margin-inline-start: 2px; }
+/* v57.73: the "Start studying" pill on every task and lecture row (subject list, My Day, Schedule).
+   It opens the focus sheet with that task picked. Three classes so it keeps its tint in every skin
+   without !important, and so it beats the .tacts and .planline button sizes. */
+.btn.ghost.studybtn { background: color-mix(in srgb, var(--primary) 16%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 50%, transparent); color: var(--primary); font-weight: 800; box-shadow: none; padding: 5px 11px; font-size: 12px; border-radius: 999px; white-space: nowrap; }
+.btn.ghost.studybtn:hover { background: color-mix(in srgb, var(--primary) 24%, transparent); transform: none; filter: none; }
+[data-theme="light"] .btn.ghost.studybtn { color: var(--primary-d); }
+.donerow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* v27: guide + what's new */
 .newsbar { margin: 8px 0 12px; border-color: var(--primary); }
@@ -8975,7 +8987,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <span class="sicon" style="background:${colorOfS(sj)}22">${iconOf(sj)}</span>
       <div class="grow"><b>${esc(sj.name || '')}</b>${title ? ' - ' + esc(title) : ''}${t && t.done ? ' \u2714' : ''}</div>
       <span class="muted hrs" dir="ltr">${a != null && z != null ? esc(fmtClockRange(a, z)) : ''}</span>
-      ${t && !t.done ? doneBtns(b.subjectId, b.taskId, t, true) : ''}
+      ${t && !t.done ? studyBtn(b.subjectId, b.taskId) + doneBtns(b.subjectId, b.taskId, t, true) : ''}
       <button class="btn ghost sm" data-act="planEdit" data-d="${d}" data-i="${i}" title="${esc(PT().editTitle)}">\u270E</button>
       <button class="btn ghost sm" data-act="planX" data-d="${d}" data-i="${i}" aria-label="x">\u2715</button></div>`;
   }
@@ -9038,7 +9050,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <span class="sicon" style="background:${colorOfS(sj)}22">${iconOf(sj)}</span>
       <div class="tt"><b>${esc(sj.name || '')}${t && t.done ? ' \u2714' : ''}</b><span>${esc(title)}</span></div>
       <span class="dur" dir="ltr">${esc(range)}</span></div>
-      <div class="tacts">${t && !t.done ? doneBtns(b.subjectId, b.taskId, t, true) : ''}<span class="spacer"></span>
+      <div class="tacts">${t && !t.done ? studyBtn(b.subjectId, b.taskId) + doneBtns(b.subjectId, b.taskId, t, true) : ''}<span class="spacer"></span>
       <button type="button" class="tmini" data-act="planEdit" data-d="${d}" data-i="${i}" title="${esc(PT().editTitle)}">\u270E</button>
       <button type="button" class="tmini" data-act="planX" data-d="${d}" data-i="${i}" aria-label="x">\u2715</button></div>`;
   }
@@ -10402,7 +10414,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           if (t.src === 'batch') estTxt += ' · ' + L().batchFromTag;
           if (t.week) estTxt += ' · ' + L().weekShort(t.week);
           h += `<div class="lec ${t.done ? 'done' : ''}">${t.done ? `<input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" checked>` : ''}
-            <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + '</div>'}</span>
+            <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + studyBtn(s.id, t.id) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
             <button class="btn ghost sm" data-act="boardT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().boardBtn)}">🖊</button>
             <button class="btn ghost sm" data-act="aiT" data-l="${t.id}" title="${esc(L().aiBtn)}">✨</button>
@@ -12012,6 +12024,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       planBlocks(todayStr()).slice().sort((a, b) => (pMin(a.start) || 0) - (pMin(b.start) || 0)).forEach((b) => { if (b.taskId) addF(b.subjectId, b.taskId); });
       if (focusSel) addF(focusSel.s, focusSel.l);
       if (open.length && !(focusSel && taskOf(focusSel.s, focusSel.l) && !taskOf(focusSel.s, focusSel.l).done)) focusSel = { s: open[0].sj.id, l: open[0].t.id };
+      // v57.73: the task he tapped from a row is put first in the list, so the selected task is never
+      // the one sitting below the fold of the scrolling list (the list keeps plan order otherwise).
+      if (focusSel) { const kFirst = open.findIndex((x) => x.sj.id === focusSel.s && x.t.id === focusSel.l); if (kFirst > 0) open.unshift(open.splice(kFirst, 1)[0]); }
       h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">${esc(L().focusTitle)}</b>`;
       if (!open.length) {
         h += `<p class="muted">${esc(PT().focusNoPlan)}</p>
@@ -12107,6 +12122,13 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     state.lbAdded = 1;
   }
   function isOldTask(t) { return !!(t && t.addedAt && t.addedAt < Scheduler.boardWeekKey()); }
+  // v57.73: "Start studying" on every task and lecture row. It opens the focus sheet the focus card
+  // opens (data-act="focusTask" picks the task and shows the same sheet), so the session starts from
+  // the row he is looking at instead of the card, then the task, then start.
+  function studyBtn(sid, lid) {
+    const lbl = L().startStudying;
+    return `<button type="button" class="btn ghost sm studybtn" data-act="focusTask" data-s="${esc(sid)}" data-l="${esc(lid)}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${esc(lbl)}</button>`;
+  }
   function doneBtns(sid, lid, t, sm) {
     const c = sm ? ' sm' : '';
     if (isOldTask(t)) return `<span class="donepair"><button class="btn${c}" data-act="done" data-c="1" data-s="${sid}" data-l="${lid}">${esc(L().doneWeek)}</button><button class="btn ghost${c}" data-act="done" data-c="0" data-s="${sid}" data-l="${lid}">${esc(L().doneBefore)}</button></span>`;
