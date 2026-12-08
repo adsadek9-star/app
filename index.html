@@ -1,3 +1,14 @@
+<!-- v57.77: two visual fixes he filmed on his laptop against v57.76.
+     (1) The laptop layout now follows the browser zoom. Chrome zoom (and a laptop's display
+     scaling) shrinks the CSS viewport, so at 110-150% a 1366 laptop dropped under the old
+     1000px breakpoint and the app turned back into a 780px phone column standing on the dark
+     page - the black slab around the app. From 720px up the page keeps the laptop shell now
+     (content across the window, header lined up, the tab bar in its own bottom strip with the
+     + inside it) and only stacks what does not fit side by side; below 720px nothing changed.
+     (2) The three header controls keep the phone's proportions: the old desktop padding ate the
+     button's inside, so the avatar svg was clipped to a sliver and the tooth looked tiny.
+     CSS and one breakpoint constant only: no storage key, Firestore path or saved format
+     changes. Built on v57.76. -->
 <!-- v57.76: the desktop layout he approved on Dec 8 2026, from 1000px wide only.
      The page becomes a 12-column grid: My Day puts the day heading, the suggest button and the
      timeline in 8 columns, with the numbers, the focus card and the boards card in a 4-column side
@@ -2676,8 +2687,15 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
   header .brand { width: 44px; height: 44px; }
   header #appTitle { font-size: 32px; }
   header .tagline { font-size: 12px; margin-top: 4px; }
-  #langBtn, #themeBtn, #profileBtn { padding: 7px 16px; font-size: 14px; }
-  #themeBtn { padding: 7px 12px; }
+  /* v57.77: the controls keep the phone's shape - a square with the glyph inset inside it.
+     The old padding (7px 16px) shrank the inside of a 40px button to 8px, so the avatar svg
+     was clipped to a sliver and the tooth looked tiny next to the sun and EN buttons. */
+  #langBtn, #themeBtn, #profileBtn { padding: 0; height: 44px; border-radius: 14px; }
+  #langBtn { width: 52px; font-size: 14px; }
+  #themeBtn { width: 44px; font-size: 18px; }
+  #profileBtn { width: 44px; }
+  #profileBtn svg, #profileBtn img { width: 38px; height: 38px; border-radius: 10px; }
+  header .hunit { height: 44px; }
 
   /* --- the page becomes a 12-column grid --- */
   main#view {
@@ -2760,8 +2778,108 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
     z-index: 31;
   }
 }
-/* the strip only exists on a laptop; below 1000px the dock div stays display:none */
-@media (min-width: 1000px) { #desk-dock { display: block; } }
+/* the strip only exists on a laptop; below 720px the dock div stays display:none */
+@media (min-width: 720px) { #desk-dock { display: block; } }
+
+/* ============================================================
+   سِنّي — v57.77: the laptop layout from 720px up, so browser zoom cannot
+   turn the app back into a phone column on a dark page. At 110-150% zoom
+   (and on a laptop at 125% display scaling) the CSS viewport of a 1366
+   screen lands between 720 and 1000, which used to be the phone layout: a
+   780px column with the dark page showing on both sides. From 720px the
+   page fills the window with the same laptop shell (header lined up,
+   content across the window, the tab bar in its own strip with the +
+   inside it) and only what cannot sit side by side stacks. Below 720px
+   every rule here is inert and the phone is exactly what it was, because
+   a viewport that narrow is already narrower than the 780px column, so
+   nothing is left showing around it.
+   ============================================================ */
+@media (min-width: 720px) and (max-width: 999.98px) {
+
+  /* header: lined up with the page, controls at their own size */
+  header { padding-inline: 24px; padding-block: 14px; }
+  header .brand { width: 40px; height: 40px; }
+  header #appTitle { font-size: 26px; }
+  #langBtn, #themeBtn, #profileBtn { padding: 0; height: 44px; border-radius: 14px; }
+  #langBtn { width: 52px; font-size: 14px; }
+  #themeBtn { width: 44px; font-size: 18px; }
+  #profileBtn { width: 44px; }
+  #profileBtn svg, #profileBtn img { width: 38px; height: 38px; border-radius: 10px; }
+  header .hunit { height: 44px; }
+
+  /* the page fills the window instead of a phone column */
+  main#view {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px 142px;
+    min-height: calc(100vh - 96px);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: start;
+    align-content: start;
+  }
+  main#view > * { grid-column: span 12; min-width: 0; }
+  main#view > .card { grid-column: span 6; }
+  main#view > .card.empty,
+  main#view > .card.warncard { grid-column: span 12; }
+
+  /* My Day: the timeline takes the width, the numbers and the side cards
+     pair up under it instead of one per row */
+  #dayTail {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: start;
+  }
+  #dayTail > * { grid-column: span 12; min-width: 0; }
+  #dayTail > .card { grid-column: span 6; }
+  #dayTail > .card.b57card { grid-column: span 12; }
+
+  /* Schedule: the day table across the width, the boards and the week
+     overview side by side under it */
+  #schedPanel {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: start;
+  }
+  #schedPanel > * { grid-column: span 12; min-width: 0; }
+  #schedPanel > .desk-stack {
+    grid-column: span 12;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .subjgrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+
+  /* the tab bar in its own strip, the + inside the strip */
+  #desk-dock {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    height: 118px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -16px 28px -24px rgba(0, 0, 0, 0.75);
+    z-index: 25;
+    pointer-events: none;
+  }
+  nav {
+    max-width: min(780px, calc(100vw - 140px));
+    bottom: 17px;
+    padding: 7px;
+    border-radius: 24px;
+    z-index: 30;
+  }
+  nav button { font-size: 13px; padding: 10px 6px; border-radius: 18px; }
+  nav button.on { font-weight: 800; }
+  /* the + keeps its own place in the strip, at the start edge where the pill
+     leaves room for it (below 1000px there is no 76px gutter beside the pill) */
+  #fab { position: fixed; bottom: 20px; inset-inline-start: 10px; z-index: 31; }
+}
 
 </style>
 </head>
@@ -17541,7 +17659,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
 
   /* v57.76: the focus card and the boards card are the day's side column on a laptop and stay
      under the timeline on a phone. One markup, used from wherever it belongs. */
-  const deskWide = () => { try { return window.matchMedia('(min-width: 1000px)').matches; } catch (e) { return false; } };
+  const deskWide = () => { try { return window.matchMedia('(min-width: 720px)').matches; } catch (e) { return false; } }; // v57.77: same breakpoint as the laptop CSS, so zoom cannot leave the day's side cards in the wrong column
   function focusCardHtml() {
     return `<div class="card focuscard"><div class="row"><div class="grow"><div class="fc-title">\uD83C\uDFAF ${esc(L().focusCardTitle)}</div><div class="fc-sub">${esc(L().focusCardSub)}</div></div>
       <button class="btn fcbtn" data-act="focusOpen">${esc(L().startStudying)}</button></div></div>`;
