@@ -1,3 +1,7 @@
+<!-- v57.82: Google Analytics 4 (G-0HGYPV981T, property "dental-student-planner"). The standard
+     gtag.js loader plus the inline config call with send_page_view, in <head>. Nothing else: no
+     custom events, no consent banner. If the tag is blocked or the device is offline the app
+     boots and runs exactly as before, because nothing waits on the library. GL_VER stays v58.0. -->
 <!-- v57.79: one fix, nothing else. The v57.68 fold state and __p68Attr moved above the first
      render() call: viewSubjects reads __p68Attr and the const sat about 900 lines further down
      this same scope, so the very first render threw "Cannot access '__p68Attr' before
@@ -133,6 +137,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سِنّي · Senny</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0HGYPV981T"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-0HGYPV981T', { send_page_view: true });
+</script>
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232dd4bf%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%2314b8a6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f766e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M256%2086c-60-37-139-14-152%2065-11%2060%2018%20101%2032%20157%2014%2060%2028%20129%2065%20129%2032%200%2032-64%2055-64s23%2064%2055%2064c37%200%2051-69%2065-129%2014-56%2043-97%2032-157-13-79-92-102-152-65z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%22212%22%20cy%3D%22216%22%20r%3D%2217%22%20fill%3D%22%230f766e%22/%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22216%22%20r%3D%2217%22%20fill%3D%22%230f766e%22/%3E%3Cpath%20d%3D%22M220%20262q36%2040%2072%200%22%20stroke%3D%22%230f766e%22%20stroke-width%3D%2221%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M392%2092l9%2020%2020%209-20%209-9%2020-9-20-20-9%2020-9z%22%20fill%3D%22%235eead4%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
