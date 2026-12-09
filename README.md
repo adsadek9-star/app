@@ -147,14 +147,6 @@ Two things worth knowing before you do:
 1. **A local copy talks to the live project.** The Firebase config in `index.html` points at the real `dental-student-planner` project, and `sheets.json` points at the real sheets. Anything you create locally is real data, and a delete you press locally deletes a real account. To experiment safely, use a throwaway account, or copy the file, swap `FIREBASE_CONFIG` for your own Firebase project, and point `sheets.json` at your own sheet.
 2. **The service worker only runs on http or https**, never from `file://`. While working, keep devtools open and use "Update on reload" or unregister the worker, otherwise you will keep seeing an old build.
 
-## Releasing
-
-1. Change `index.html`.
-2. Bump `VERSION` in `sw.js`. Nothing else in that file needs touching. Without the bump, phones keep the old build; even with it, an installed app updates after it is fully closed and reopened.
-3. If the release changes what Firestore allows, publish the new rules in the console as part of the same release.
-4. Upload the files to the repo. WhatsApp will not carry an `.html` file, so the app travels as a `.txt` and gets renamed on the way in.
-
-There is no version number visible inside the app on purpose; the version lives in `sw.js`.
 
 ## Data and third parties
 
