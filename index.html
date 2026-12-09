@@ -1,3 +1,7 @@
+<!-- v57.79: one fix, nothing else. The v57.68 fold state and __p68Attr moved above the first
+     render() call: viewSubjects reads __p68Attr and the const sat about 900 lines further down
+     this same scope, so the very first render threw "Cannot access '__p68Attr' before
+     initialization" for anyone with subjects stored. GL_VER stays v58.0; no other line changed. -->
 <!-- v57.78: three layout changes. (1) Friends tab from 720px: two columns, privacy card then the friends
      list on the start side, board, points and challenge beside it; the phone order is unchanged.
      (2) The bottom tab bar strip (#desk-dock) has no background, border or shadow any more: only the bar shows.
@@ -16185,6 +16189,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     isOpen: () => !!boardOpen56
   };
   // ===== end v56 =====
+  /* v57.79: the fold state and __p68Attr live here, above the first render(), because viewSubjects
+     reads __p68Attr and the const used to be declared further down this same scope (first render threw). */
+  const __p68FOLD_KEY = 'senny.folds.v1';
+  let __p68f = {};
+  try { __p68f = JSON.parse(localStorage.getItem(__p68FOLD_KEY) || '{}') || {}; } catch (e) { __p68f = {}; }
+  const __p68Attr = function (id) { return __p68f[id] ? ' open' : ''; };
   render();
   showSplash();
   attLoadMeta();
@@ -17509,10 +17519,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   })();
 
   /* ============ v57.68: المواد / الألعاب / الأصدقاء — hero blocks, folded sections ============ */
-  const __p68FOLD_KEY = 'senny.folds.v1';
-  let __p68f = {};
-  try { __p68f = JSON.parse(localStorage.getItem(__p68FOLD_KEY) || '{}') || {}; } catch (e) { __p68f = {}; }
-  const __p68Attr = function (id) { return __p68f[id] ? ' open' : ''; };
   try {
     document.addEventListener('toggle', function (ev) {
       const d = ev.target;
