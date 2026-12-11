@@ -10579,7 +10579,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return '<div id="schedPanel">' + schedPanelHtml() + '</div>'; // v57.22
   }
   // v57.63: short duration label used by the week overview
-  function shortMin(m) { const h = Math.floor(m / 60), r = m % 60; return m >= 60 ? h + '\u0633' + (r ? ' ' + r + '\u062F' : '') : m + '\u062F'; }
+  function shortMin(m) { // v57.83.1: units follow the language, never Arabic letters in the English UI
+    const h = Math.floor(m / 60), r = m % 60;
+    if (state.lang === 'en') return m >= 60 ? h + 'h' + (r ? ' ' + r + 'm' : '') : m + 'm';
+    return m >= 60 ? h + '\u0633' + (r ? ' ' + r + '\u062F' : '') : m + '\u062F';
+  }
   // v57.22: the Schedule body on its own, so picking a day or a week redraws only this
   function schedPanelHtml() {
     const today = todayStr();
@@ -18261,6 +18265,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       /* 1 — kit */
       secToday: 'سكاشن النهارده', kitTag: '🎒 قبل السكشن', kitTitle: 'جهّز شنطتك',
       kitSub: (s, r) => 'سكشن ' + s + ' · ' + r,
+      kitWhen: (s) => '\u0627\u0644\u0633\u0643\u0634\u0646 ' + s,
       kitReady: (d, n) => d + ' من ' + n + ' جاهزين', kitLeft: (n) => 'فاضل ' + n, kitAll: 'الشنطة جاهزة ✓',
       kitEdit: 'تعديل اللستة', kitEditDone: 'خلصت التعديل', kitAddPh: 'ضيف حاجة للشنطة', kitAdd: 'ضيف',
       kitEmpty: 'اللستة فاضية — ضيف أول حاجة.', kitNeedName: 'اكتب اسم الحاجة الأول', kitNote: 'بتتحفظ على الموبايل بس',
@@ -18270,7 +18275,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       trNotePh: 'مثال: الإضاءة والزوم على البور', trSave: 'حفظ', trSaved: 'اتحفظ ✓ هتشوفه قبل السكشن الجاي',
       trEmptyNote: 'السطر فضى', trHelp: 'السطر ده مش هيتنسي: بيرجع يظهرلك قبل السكشن الجاي، وقبل كل سكشن بعده.',
       trNext: 'السكشن الجاي', trLast: 'آخر مرة كتبت: ', trNoNote: 'لسه مكتبتش حاجة المرة اللي فاتت. افتح سكشن النهارده واكتب سطر واحد.',
-      trDefTask: (s) => 'اتدرّب على موديل ' + s + ' قبل السكشن', trDefault: 'اتدرّب على الموديل',
+      trYear12: 'حل اللوجبوك', trYear35: 'حل اللوجبوك واتدرب على العملي',
       /* 3 — clinic */
       roleWork: 'أنا اللي هشتغل', roleAssist: 'أنا أسيستنت', roleLbl: 'دورك في العيادة',
       prepWork: 'تحضير الشغل', prepAssist: 'تحضير الأسيستنت',
@@ -18295,7 +18300,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       chTab: 'التحديات', chWeek: 'أسبوعي', chDay: 'يومي', chDone: 'المكتملة',
       chWeekTag: 'تحديات الأسبوع', chWeekTitle: 'خمسة من سبعة',
       chWeekSub: (n) => 'كمّل أي ' + n + ' من التحديات السبعة وتاخد جايزة الأسبوع. الباقي مش شرط.',
-      chOf: (n) => n + ' من 7', chLeft: (n) => 'فاضل ' + n, chGot: 'خدت الجايزة ✓',
+      chOf: (n, of) => n + ' من ' + of, chLeft: (n) => 'فاضل ' + n, chGot: 'خدت الجايزة ✓', chThisWeek: 'الأسبوع ده', minWord: 'دقيقة',
       chMile: 'ميلستون', chMileTitle: 'أربع أسابيع نضيفة ورا بعض = ثيم',
       chMileSub: 'الثيم ده مش من المتجر ومش بتتشرى بنجوم — بتيجي من التحديات بس.',
       chDayTag: 'تحدي النهارده', chDayTitle: 'حاجة واحدة بس في اليوم', chDaySub: 'واحد من الاتنين، اللي يريحك:',
@@ -18317,12 +18322,13 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       rmNone: 'مفيش تحدي شغال. اعمل واحد أو اكتب كود وصلك.', rmNeedAcc: 'محتاج حساب (إيميل) عشان التحديات.',
       rmWait: 'بيحمّل...', rmCreate: 'اعمل التحدي', rmCreating: 'ثانية...', rmErr: 'مقدرناش نعمل ده دلوقتي، جرّب تاني.',
       rmTypeLbl: 'نوع التحدي', rmTargetLbl: 'الهدف', rmFriendsLbl: 'ابعت دعوة لمين؟ (اختياري)',
-      rmNewTitle: 'تحدي جديد', rmJoined: (n) => 'دخلت تحدي ' + n, rmOut: 'خرجت من التحدي',
+      rmNewTitle: 'تحدي جديد', rmJoined: (n) => 'دخلت تحدي ' + n, rmOut: 'خرجت من التحدي', rmWho: 'معاك:', rmNobody: 'لسه محدش دخل',
       rmPointsWord: 'نقطة', close: '✕'
     },
     en: {
       secToday: "Today's sections", kitTag: '🎒 Before the section', kitTitle: 'Pack your kit',
       kitSub: (s, r) => 'Section ' + s + ' · ' + r,
+      kitWhen: (s) => 'Section ' + s,
       kitReady: (d, n) => d + ' of ' + n + ' ready', kitLeft: (n) => n + ' left', kitAll: 'Kit ready ✓',
       kitEdit: 'Edit the list', kitEditDone: 'Done editing', kitAddPh: 'Add something to the kit', kitAdd: 'Add',
       kitEmpty: 'The list is empty - add the first item.', kitNeedName: 'Type the item name first', kitNote: 'Saved on this phone only',
@@ -18331,7 +18337,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       trNotePh: 'e.g. the light and the zoom on the bur', trSave: 'Save', trSaved: 'Saved ✓ it comes back before the next section',
       trEmptyNote: 'The line is empty', trHelp: 'This line is not lost: it comes back before the next section, and before every one after it.',
       trNext: 'Next section', trLast: 'Last time you wrote: ', trNoNote: 'Nothing written last time. Open today\'s section and write one line.',
-      trDefTask: (s) => 'Practise the model for ' + s + ' before the section', trDefault: 'Practise the model',
+      trYear12: 'Solve the logbook', trYear35: 'Solve the logbook and practise the practical',
       roleWork: "I'm working", roleAssist: "I'm assisting", roleLbl: 'Your role in the clinic',
       prepWork: 'Working prep', prepAssist: 'Assisting prep',
       prepN: (n, t) => 'Prep: ' + n + ' of ' + t, prepReady: '✓ Prep ready', clinicTag: 'Clinic',
@@ -18353,7 +18359,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       chTab: 'Challenges', chWeek: 'Weekly', chDay: 'Daily', chDone: 'Completed',
       chWeekTag: "This week's challenges", chWeekTitle: 'Five of seven',
       chWeekSub: (n) => 'Finish any ' + n + ' of the seven and you take the week\'s prize. The rest are optional.',
-      chOf: (n) => n + ' of 7', chLeft: (n) => n + ' left', chGot: 'Prize taken ✓',
+      chOf: (n, of) => n + ' of ' + of, chLeft: (n) => n + ' left', chGot: 'Prize taken ✓', chThisWeek: 'this week', minWord: 'min',
       chMile: 'Milestone', chMileTitle: 'Four clean weeks in a row = a theme',
       chMileSub: 'That theme is not in the store and cannot be bought with stars - it comes from challenges only.',
       chDayTag: "Today's challenge", chDayTitle: 'One thing a day', chDaySub: 'Either one, whichever suits you:',
@@ -18374,7 +18380,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       rmNone: 'No challenge running. Make one or type a code you got.', rmNeedAcc: 'You need an email account for challenges.',
       rmWait: 'Loading...', rmCreate: 'Create it', rmCreating: 'One moment...', rmErr: 'Could not do that right now, try again.',
       rmTypeLbl: 'Challenge type', rmTargetLbl: 'Target', rmFriendsLbl: 'Invite who? (optional)',
-      rmNewTitle: 'New challenge', rmJoined: (n) => 'Joined ' + n + "'s challenge", rmOut: 'Left the challenge',
+      rmNewTitle: 'New challenge', rmJoined: (n) => 'Joined ' + n + "'s challenge", rmOut: 'Left the challenge', rmWho: 'In it:', rmNobody: 'nobody yet',
       rmPointsWord: 'points', close: '✕'
     }
   };
@@ -18414,27 +18420,56 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   }
 
   /* ================= 1 · شنطة العملي ================= */
-  const KIT_SEED_EN = {
-    'oral histology': ['White coat', 'Tool box', 'Gloves and mask', 'Slides and cover slips', 'Pens (blue and red) and a ruler', 'The book or the atlas', 'Section card'],
-    'dental biomaterials': ['White coat', 'Tool box', 'Nitrile gloves', 'Mask and goggles', 'Spatula and ruler', 'Cotton towel'],
-    microbiology: ['White coat', 'Gloves and mask', 'Tool box', 'Marker pen', 'Micro notebook'],
-    'operative dentistry technology': ['White coat', 'Tool box', 'Gloves and mask', 'Craft wax', 'Preparation instruments', 'Section card']
+  /* Suggested items are stored as keys and read in the current language, so the
+     list is never half-translated when the student flips the toggle. Anything he
+     typed or renamed himself is stored as plain text and stays exactly as written. */
+  const KIT_W = {
+    coat: ['\u062c\u0627\u0648\u0646 \u0623\u0628\u064a\u0636', 'White coat'],
+    toolbox: ['\u0628\u0648\u0643\u0633 \u0627\u0644\u0623\u062f\u0648\u0627\u062a', 'Tool box'],
+    gloves: ['\u0642\u0641\u0627\u0632\u0627\u062a \u0648\u0645\u0627\u0633\u0643', 'Gloves and mask'],
+    nitrile: ['\u062c\u0648\u0627\u0646\u062a\u064a \u0646\u064a\u062a\u0631\u064a\u0644', 'Nitrile gloves'],
+    goggles: ['\u0645\u0627\u0633\u0643 \u0648\u0648\u0627\u0642\u064a \u0646\u0638\u0627\u0631\u0629', 'Mask and goggles'],
+    slides: ['\u0633\u0644\u0627\u064a\u062f\u0627\u062a \u0648\u0643\u0648\u0641\u0631 \u0633\u0644\u064a\u0628\u0633', 'Slides and cover slips'],
+    pens: ['\u0623\u0642\u0644\u0627\u0645 (\u0623\u0632\u0631\u0642 \u0648\u0623\u062d\u0645\u0631) \u0648\u0645\u0633\u0637\u0631\u0629', 'Pens (blue and red) and a ruler'],
+    book: ['\u0627\u0644\u0643\u062a\u0627\u0628 \u0623\u0648 \u0627\u0644\u0623\u0637\u0644\u0633', 'The book or the atlas'],
+    card: ['\u0643\u0627\u0631\u062a \u0627\u0644\u0633\u0643\u0634\u0646', 'Section card'],
+    spatula: ['\u0634\u0627\u0628\u0644\u062a \u0648\u0645\u0633\u0637\u0631\u0629', 'Spatula and ruler'],
+    cotton: ['\u0641\u0648\u0637\u0629 \u0642\u0637\u0646', 'Cotton towel'],
+    marker: ['\u0642\u0644\u0645 \u0645\u0627\u0631\u0643\u0631', 'Marker pen'],
+    micronote: ['\u062f\u0641\u062a\u0631 \u0627\u0644\u0645\u064a\u0643\u0631\u0648', 'Micro notebook'],
+    wax: ['\u0634\u0645\u0639 \u0627\u0644\u0643\u0631\u0627\u0641\u062a', 'Craft wax'],
+    prepinst: ['\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u062a\u062d\u0636\u064a\u0631', 'Preparation instruments']
   };
-  const KIT_SEED = {
-    'oral histology': ['جاون أبيض', 'بوكس الأدوات', 'قفازات وماسك', 'سلايدات وكوفر سليبس', 'أقلام (أزرق وأحمر) ومسطرة', 'الكتاب أو الأطلس', 'كارت السكشن'],
-    'dental biomaterials': ['جاون أبيض', 'بوكس الأدوات', 'جوانتي نيتريل', 'ماسك وواقي نظارة', 'شابلت ومسطرة', 'فوطة قطن'],
-    microbiology: ['جاون أبيض', 'قفازات وماسك', 'بوكس الأدوات', 'قلم ماركر', 'دفتر الميكرو'],
-    'operative dentistry technology': ['جاون أبيض', 'بوكس الأدوات', 'قفازات وماسك', 'شمع الكرافت', 'أدوات التحضير', 'كارت السكشن']
+  const KIT_SEED_K = {
+    'oral histology': ['coat', 'toolbox', 'gloves', 'slides', 'pens', 'book', 'card'],
+    'dental biomaterials': ['coat', 'toolbox', 'nitrile', 'goggles', 'spatula', 'cotton'],
+    microbiology: ['coat', 'gloves', 'toolbox', 'marker', 'micronote'],
+    'operative dentistry technology': ['coat', 'toolbox', 'gloves', 'wax', 'prepinst', 'card']
   };
-  const KIT_BASE = ['جاون أبيض', 'بوكس الأدوات', 'قفازات وماسك', 'كارت السكشن'];
-  const KIT_BASE_EN = ['White coat', 'Tool box', 'Gloves and mask', 'Section card'];
+  const KIT_BASE_K = ['coat', 'toolbox', 'gloves', 'card'];
+  const kitSeedOf = (k) => KIT_SEED_K[k] || KIT_BASE_K;
+  function kitLabel(it) {
+    if (!it) return '';
+    if (it.k && KIT_W[it.k]) return KIT_W[it.k][isEn() ? 1 : 0];
+    return it.t || '';
+  }
+  function kitMigrate(k, list) { // older builds saved the suggested names as text: turn the untouched ones back into keys
+    const keys = kitSeedOf(k);
+    let touched = false;
+    list.forEach((it, i) => {
+      if (!it || it.e || it.k) return;
+      const key = keys[i];
+      if (!key || !KIT_W[key]) return;
+      if (it.t === KIT_W[key][0] || it.t === KIT_W[key][1]) { it.k = key; delete it.t; touched = true; }
+    });
+    return touched;
+  }
   function kitOf(name) {
     const k = subjKey(name);
     if (!V.kit[k]) {
-      const seed = (isEn() ? KIT_SEED_EN[k] : KIT_SEED[k]) || (isEn() ? KIT_BASE_EN : KIT_BASE);
-      V.kit[k] = seed.map((x) => ({ t: x, d: 0 }));
+      V.kit[k] = kitSeedOf(k).map((key) => ({ k: key, d: 0 }));
       saveV();
-    }
+    } else if (kitMigrate(k, V.kit[k])) saveV();
     return V.kit[k];
   }
   let kitSec = ''; // which section's kit the card is showing
@@ -18458,15 +18493,16 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
           ' <span class="sn6num">' + esc6(hm(x.b.s)) + '</span></button>').join('') + '</div>';
     }
     const rows = items.map((it, i) => kitEdit
-      ? '<div class="sn6item"><input type="text" class="sn6edit" value="' + esc6(it.t) + '" data-act="v6KitRename" data-i="' + i + '"><button class="sn6del" data-act="v6KitDel" data-i="' + i + '">✕</button></div>'
-      : '<div class="sn6item' + (it.d ? ' done' : '') + '"><button class="sn6box' + (it.d ? ' on' : '') + '" data-act="v6KitTog" data-i="' + i + '" aria-label="' + esc6(it.t) + '">✓</button><span class="sn6txt">' + esc6(it.t) + '</span></div>'
+      ? '<div class="sn6item"><input type="text" class="sn6edit" value="' + esc6(kitLabel(it)) + '" data-act="v6KitRename" data-i="' + i + '"><button class="sn6del" data-act="v6KitDel" data-i="' + i + '">✕</button></div>'
+      : '<div class="sn6item' + (it.d ? ' done' : '') + '"><button class="sn6box' + (it.d ? ' on' : '') + '" data-act="v6KitTog" data-i="' + i + '" aria-label="' + esc6(kitLabel(it)) + '">✓</button><span class="sn6txt">' + esc6(kitLabel(it)) + '</span></div>'
     ).join('');
     h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.kitTag, 'amber') + '<span class="sn6sp"></span>' +
       '<button class="sn6link" data-act="v6KitEdit">' + esc6(kitEdit ? tt.kitEditDone : tt.kitEdit) + '</button></div>' +
       '<div class="sn6title">' + esc6(tt.kitTitle) + '</div>' +
-      '<div class="sn6muted">' + esc6(tt.kitSub(hm(pick.b.s) + ' – ' + hm(pick.b.e), pick.i.subj)) + '</div>' +
+      '<div class="sn6muted">' + esc6(pick.i.subj) + '</div>' +
       '<div class="sn6row" style="margin-top:11px"><span class="sn6tiny">' + esc6(tt.kitReady(done, items.length)) + '</span><span class="sn6sp"></span>' +
-      (left ? tag(tt.kitLeft(left), 'plain') : tag(tt.kitAll, '')) + '</div>' + bar(pct) +
+      (left ? tag(tt.kitLeft(left), 'plain') : tag(tt.kitAll, '')) + '</div>' +
+      '<div class="sn6tiny" style="margin:7px 0 0">' + esc6(tt.kitWhen(hm(pick.b.s) + ' – ' + hm(pick.b.e))) + '</div>' + bar(pct) +
       '<div class="sn6items">' + (rows || '<div class="sn6tiny" style="padding:8px 0">' + esc6(tt.kitEmpty) + '</div>') + '</div>' +
       '<div class="sn6inrow" style="margin-top:10px"><input id="v6KitNew" type="text" placeholder="' + esc6(tt.kitAddPh) + '">' +
       '<button class="sn6btn sm" data-act="v6KitAdd">' + esc6(tt.kitAdd) + '</button></div></div>';
@@ -18479,11 +18515,10 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (!V.train[k]) V.train[k] = { task: '', doneFor: '', line: '', lineFor: '' };
     return V.train[k];
   };
-  const trTaskOf = (name) => trOf(name).task || t().trDefTask(name);
-  const trShort = (name) => {
-    const s = trOf(name).task || t().trDefault;
-    return s.length > 42 ? s.slice(0, 42).trim() + '…' : s;
-  };
+  // v57.83.1: the line follows the year - 1 and 2: «حل البوك», 3 to 5 (and 6): «حل البوك واتدرّب على العملي»
+  const trLine = () => (yearNum() >= 3 ? t().trYear35 : t().trYear12);
+  const trTaskOf = () => trLine();
+  const trShort = () => trLine();
   function trainAttach(b, d) {
     const info = blockInfo(b);
     if (!info || !info.isSection) return '';
@@ -18582,17 +18617,20 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   }
 
   /* ================= 4 · نذاكر سوا ================= */
-  let s4when = 'today', s4dur = 50, s4busy = false, s4tick = null, s4join = null;
+  let s4dur = 50, s4busy = false, s4join = null;
+  const s4d0 = () => todayStr();
+  const s4t0 = () => { const d = new Date(); if (d.getHours() >= 20) return '21:00'; return '20:00'; };
+  let s4date = s4d0(), s4time = s4t0();
   const S4_COL = 'study_sessions';
   const s4Codes = () => (V.s4 || []).filter((x) => x && x.code);
   const s4Mine = (code) => (V.s4 || []).filter((x) => x && x.code === code)[0] || null;
   const linkOf = (code) => 'https://adsadek9-star.github.io/app/#s=' + code;
   function s4At() {
-    const d = new Date();
-    if (s4when === 'today') { d.setHours(20, 0, 0, 0); if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1); }
-    else if (s4when === 'tomorrow') { d.setDate(d.getDate() + 1); d.setHours(18, 0, 0, 0); }
-    else { d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 2); }
-    return d;
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(s4date) ? s4date : todayStr();
+    const min = (function () { try { return Scheduler.hmToMin(s4time); } catch (e) { return null; } })();
+    const at = new Date(day + 'T00:00:00');
+    at.setMinutes((min == null ? 1200 : min) % 1440);
+    return at;
   }
   function s4Card() {
     if (sharedData) return '';
@@ -18600,14 +18638,14 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const mine = s4Codes();
     let h = '<div class="card sn6card"><div class="sn6row">' + tag(tt.s4Tag, '') + '<span class="sn6sp"></span><span class="sn6tiny">' + esc6(tt.s4NoCall) + '</span></div>' +
       '<div class="sn6title">' + esc6(tt.s4Title) + '</div><div class="sn6tiny">' + esc6(tt.s4Sub) + '</div>';
-    if (!(session && session.email)) {
-      return h + '<div class="sn6tiny" style="margin-top:10px">' + esc6(tt.s4NeedAcc) + '</div></div>';
-    }
-    h += '<div class="sn6tiny" style="margin:12px 0 6px">' + esc6(tt.s4When) + '</div><div class="sn6chips">' +
-      [['today', tt.s4Today], ['tomorrow', tt.s4Tomorrow], ['other', tt.s4Other]].map((x) => '<button class="sn6segb' + (s4when === x[0] ? ' on' : '') + '" data-act="v6S4When" data-v="' + x[0] + '">' + esc6(x[1]) + '</button>').join('') + '</div>' +
+    const guest = !(session && session.email);
+    h += '<div class="sn6tiny" style="margin:12px 0 6px">' + esc6(tt.s4When) + '</div>' +
+      '<div class="sn6row" style="gap:8px;align-items:center"><input type="date" id="v6s4d" class="sn6date" value="' + esc6(s4date) + '" min="' + esc6(todayStr()) + '">' +
+      '<span class="sn6tp">' + tpHTML('v6s4t', s4time, false) + '</span></div>' +
       '<div class="sn6tiny" style="margin:12px 0 6px">' + esc6(tt.s4Dur) + '</div><div class="sn6chips">' +
-      [25, 50, 90].map((n) => '<button class="sn6segb' + (s4dur === n ? ' on' : '') + '" data-act="v6S4Dur" data-v="' + n + '"><span class="sn6num">' + n + '</span> ' + esc6(tt.s4Min('').trim()) + '</button>').join('') + '</div>' +
-      '<button class="sn6btn wide" style="margin-top:14px" data-act="v6S4Make"' + (s4busy ? ' disabled' : '') + '>' + esc6(s4busy ? tt.s4Busy : tt.s4Make) + '</button></div>';
+      [25, 50, 90].map((n) => '<button class="sn6segb' + (s4dur === n ? ' on' : '') + '" data-act="v6S4Dur" data-v="' + n + '"><span class="sn6num">' + n + '</span> ' + esc6(tt.minWord) + '</button>').join('') + '</div>' +
+      '<button class="sn6btn wide" style="margin-top:14px" data-act="v6S4Make"' + (s4busy || guest ? ' disabled' : '') + '>' + esc6(s4busy ? tt.s4Busy : tt.s4Make) + '</button>' +
+      (guest ? '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.s4NeedAcc) + '</div>' : '') + '</div>';
     // my sessions
     mine.forEach((s) => {
       h += '<div class="card sn6card tight"><div class="sn6row">' + tag(s.role === 'host' ? tt.s4Mine : tt.s4Joined, '') + '<span class="sn6sp"></span><span class="sn6tiny sn6num">' + esc6(hm(new Date(s.at).getHours() * 60 + new Date(s.at).getMinutes())) + ' · ' + s.dur + ' ' + esc6(tt.s4Min('').trim()) + '</span></div>' +
@@ -18625,72 +18663,112 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     return h;
   }
 
-  /* ================= 5 · التحديات ================= */
+  /* ================= 5 · التحديات — computed by the app, never ticked by hand ================= */
   const weekKeyNow = () => Scheduler.boardWeekKey();
-  const weekTicks = () => (V.wk[weekKeyNow()] || (V.wk[weekKeyNow()] = {}));
-  const nWeek = () => Object.keys(weekTicks()).filter((k) => weekTicks()[k]).length;
   const CH_STARS = [40, 30, 30, 20, 20, 20, 10];
   const CH_BONUS = 150, CH_NEED = 5, CH_DAILY = 10;
-  function chTick(i) {
-    const k = weekKeyNow(), wk = weekTicks(), key = 'w' + i;
-    if (wk[key]) { wk[key] = false; saveV(); return 0; }
-    wk[key] = true; saveV();
-    const got = ST40.claimOnce ? ST40.claimOnce('ch_' + k + '_' + key, CH_STARS[i]) : 0;
-    if (nWeek() >= CH_NEED) {
-      const bonus = ST40.claimOnce ? ST40.claimOnce('ch5_' + k, CH_BONUS) : 0;
-      if (bonus) { donePush(t().chItems[i], CH_STARS[i]); return got + bonus; }
+  const weekStart = () => weekKeyNow();
+  const inWeek = (d) => { const a = weekStart(), b = Scheduler.addDays(a, 7); return !!d && d >= a && d < b; };
+  const weekStartMs = () => { try { return new Date(weekStart() + 'T00:00:00').getTime(); } catch (e) { return 0; } };
+  function boardsThisWeek() {
+    try {
+      if (typeof boardIdx57 === 'undefined' || !boardIdx57) return false;
+      const from = weekStartMs();
+      return Object.keys(boardIdx57).some((k) => { const e = boardIdx57[k]; return e && e.u && e.u >= from; });
+    } catch (e) { return false; }
+  }
+  function chalCreatedThisWeek() {
+    const from = weekStartMs();
+    return chCodes().some((c) => { const r = rooms[c]; return r && r.doc && (Number(r.doc.createdAt) || 0) >= from; });
+  }
+  function chData() {
+    const days = {}, done = [];
+    (state.focusLog || []).forEach((f) => {
+      const d = String((f && f.date) || '');
+      if (!inWeek(d)) return;
+      days[d] = (days[d] || 0) + (+f.minutes || 0);
+    });
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
+      if (!(t && t.done && inWeek(t.doneAt))) return;
+      done.push(t);
+      const m = Math.round(((t.studyH || 0) + (t.solveH || 0) + (t.workH || 0)) * 60);
+      if (m) days[t.doneAt] = (days[t.doneAt] || 0) + m;
+    }));
+    const fl = (state.focusLog || []).filter((f) => inWeek(String((f && f.date) || '')));
+    const studyDays = Object.keys(days).filter((d) => days[d] > 0).length;
+    const f50 = fl.filter((f) => (+f.minutes || 0) >= 50).length;
+    const f10 = fl.filter((f) => (+f.minutes || 0) >= 10).length;
+    const lec = done.filter((t) => t.kind === 'lecture').length;
+    const taskDays = {};
+    done.forEach((t) => { taskDays[t.doneAt] = 1; });
+    return [
+      { n: Math.min(studyDays, 5), of: 5 },
+      { n: Math.min(f50, 3), of: 3 },
+      { n: Math.min(lec, 2), of: 2 },
+      { n: boardsThisWeek() ? 1 : 0, of: 1 },
+      { n: Math.min(f10, 1), of: 1 },
+      { n: Object.keys(taskDays).length, of: 7 },
+      { n: chalCreatedThisWeek() ? 1 : 0, of: 1 }
+    ];
+  }
+  const chDoneCount = () => chData().filter((x) => x.n >= x.of).length;
+  function chAuto() { // the stars land the moment an item is reached - once per item per week
+    try {
+      const wk = weekKeyNow(), data = chData(), ok = data.filter((x) => x.n >= x.of).length;
+      data.forEach((x, i) => { if (x.n >= x.of) ST40.claimOnce('ch_' + wk + '_w' + i, CH_STARS[i]); });
+      if (ok >= CH_NEED) ST40.claimOnce('ch5_' + wk, CH_BONUS);
+      if (ok >= CH_NEED) { V.weeks = V.weeks || []; if (V.weeks.indexOf(wk) < 0) { V.weeks.push(wk); saveV(); } }
+    } catch (e) { /* no stars, no error */ }
+  }
+  function chDailyData() {
+    const today = todayStr();
+    const min = (state.focusLog || []).filter((f) => String((f && f.date) || '') === today).reduce((a, f) => a + (+f.minutes || 0), 0);
+    let tasks = 0;
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && t.doneAt === today) tasks++; }));
+    return { min: Math.min(min, 25), ofMin: 25, tasks: Math.min(tasks, 1), ofTasks: 1 };
+  }
+  function chDailyAuto() {
+    try { const d = chDailyData(); if (d.min >= d.ofMin || d.tasks >= d.ofTasks) ST40.claimOnce('chd_' + todayStr(), CH_DAILY); } catch (e) { /* ignore */ }
+  }
+  function chStreakDays() {
+    let n = 0;
+    for (let i = 0; i < 90; i++) {
+      const d = Scheduler.addDays(todayStr(), -i);
+      const min = (state.focusLog || []).filter((f) => String((f && f.date) || '') === d).reduce((a, f) => a + (+f.minutes || 0), 0);
+      let tasks = 0;
+      (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && t.doneAt === d) tasks++; }));
+      if (!(min >= 25 || tasks > 0)) break;
+      n++;
     }
-    if (got) donePush(t().chItems[i], CH_STARS[i]);
-    return got;
-  }
-  function donePush(label, stars) {
-    V.done = [{ t: label, d: todayStr(), s: stars }].concat(V.done || []).slice(0, 12);
-    saveV();
-  }
-  const dailyKey = () => 'd' + todayStr();
-  const dailyDone = () => V.day === dailyKey();
-  function chDaily(v) {
-    if (dailyDone()) { V.day = ''; saveV(); return 0; }
-    V.day = dailyKey(); saveV();
-    donePush(v === 'focus' ? t().chDayFocus : t().chDayTask, CH_DAILY);
-    return ST40.claimOnce ? ST40.claimOnce('chd_' + todayStr(), CH_DAILY) : 0;
+    return n;
   }
   function cleanWeeks() {
-    // weeks (ending with this one or the last one) where five of seven were ticked
-    const wks = Object.keys(V.wk || {}).filter((k) => Object.keys(V.wk[k] || {}).filter((x) => V.wk[k][x]).length >= CH_NEED).sort();
+    const wks = (V.weeks || []).slice().sort();
     const thisW = weekKeyNow(), lastW = Scheduler.addDays(thisW, -7);
-    let end = wks.indexOf(thisW) >= 0 ? thisW : (wks.indexOf(lastW) >= 0 ? lastW : '');
+    const end = wks.indexOf(thisW) >= 0 ? thisW : (wks.indexOf(lastW) >= 0 ? lastW : '');
     if (!end) return 0;
     let n = 0, cur = end;
     while (wks.indexOf(cur) >= 0) { n++; cur = Scheduler.addDays(cur, -7); }
     return n;
   }
-  function chDayStreak() {
-    let n = 0;
-    for (let i = 0; i < 60; i++) {
-      const d = Scheduler.addDays(todayStr(), -i);
-      const k = 'd' + d;
-      const has = (V.day === k) || ((V.done || []).some((x) => x.d === d && (x.t === T.ar.chDayFocus || x.t === T.ar.chDayTask || x.t === T.en.chDayFocus || x.t === T.en.chDayTask)));
-      if (!has) break;
-      n++;
-    }
-    return n;
-  }
   let chSub = 'week';
   function chGameHtml() {
-    const tt = t(), n = nWeek(), left = Math.max(0, CH_NEED - n);
+    const tt = t();
+    chAuto(); chDailyAuto();
+    const data = chData(), n = data.filter((x) => x.n >= x.of).length, left = Math.max(0, CH_NEED - n);
     let h = '<div class="sn6dtabs"><button class="sn6dtab' + (chSub === 'week' ? ' on' : '') + '" data-act="v6ChSub" data-v="week">' + esc6(tt.chWeek) + '</button>' +
       '<button class="sn6dtab' + (chSub === 'day' ? ' on' : '') + '" data-act="v6ChSub" data-v="day">' + esc6(tt.chDay) + '</button>' +
       '<button class="sn6dtab' + (chSub === 'done' ? ' on' : '') + '" data-act="v6ChSub" data-v="done">' + esc6(tt.chDone) + '</button></div>';
     if (chSub === 'week') {
       const rows = tt.chItems.map((txt, i) => {
-        const on = !!weekTicks()['w' + i];
-        return '<div class="sn6item' + (on ? ' done' : '') + '"><button class="sn6box' + (on ? ' on' : '') + '" data-act="v6ChTick" data-i="' + i + '">✓</button>' +
-          '<span class="sn6txt">' + esc6(txt) + '</span><span class="sn6stars">⭐ <span class="sn6num">' + CH_STARS[i] + '</span></span></div>';
+        const x = data[i], ok = x.n >= x.of;
+        return '<div class="sn6item' + (ok ? ' done' : '') + '"><span class="sn6box' + (ok ? ' on' : '') + '">✓</span>' +
+          '<span class="sn6txt">' + esc6(txt) + '<div class="sn6tiny">' + esc6(tt.chOf(x.n, x.of)) + '</div></span>' +
+          '<span class="sn6stars">⭐ <span class="sn6num">' + CH_STARS[i] + '</span></span></div>';
       }).join('');
       h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.chWeekTag, 'amber') + '<span class="sn6sp"></span><span class="sn6stars">⭐ <span class="sn6num">' + CH_BONUS + '</span></span></div>' +
         '<div class="sn6title2">' + esc6(tt.chWeekTitle) + '</div><div class="sn6tiny">' + esc6(tt.chWeekSub(CH_NEED)) + '</div>' +
-        '<div class="sn6row" style="margin-top:10px"><span class="sn6tiny">' + esc6(tt.chOf(n)) + '</span><span class="sn6sp"></span>' +
+        '<div class="sn6row" style="margin-top:10px"><span class="sn6tiny">' + esc6(tt.chOf(n, CH_NEED)) + '</span><span class="sn6sp"></span>' +
         tag(n >= CH_NEED ? tt.chGot : tt.chLeft(left), n >= CH_NEED ? '' : 'plain') + '</div>' + bar((n / CH_NEED) * 100) +
         '<div class="sn6items">' + rows + '</div></div>';
       const cw = cleanWeeks();
@@ -18699,23 +18777,26 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         '<div class="sn6milestone">' + [0, 1, 2, 3].map((i) => '<i class="' + (i < cw ? 'on' : '') + '"></i>').join('') + '</div>' +
         '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.chMileSub) + '</div></div>';
     } else if (chSub === 'day') {
-      const done = dailyDone();
+      const d = chDailyData(), ok = d.min >= d.ofMin || d.tasks >= d.ofTasks;
       h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.chDayTag, '') + '<span class="sn6sp"></span><span class="sn6stars">⭐ <span class="sn6num">' + CH_DAILY + '</span></span></div>' +
         '<div class="sn6title2">' + esc6(tt.chDayTitle) + '</div><div class="sn6tiny">' + esc6(tt.chDaySub) + '</div>' +
-        '<div class="sn6chips" style="margin-top:10px"><button class="sn6segb' + (done ? ' on' : '') + '" data-act="v6ChDay" data-v="focus">⏱ ' + esc6(tt.chDayFocus) + '</button>' +
-        '<button class="sn6segb' + (done ? ' on' : '') + '" data-act="v6ChDay" data-v="task">✅ ' + esc6(tt.chDayTask) + '</button></div>' +
-        '<div class="sn6attach' + (done ? ' ok' : '') + '" style="margin-top:12px">' + esc6(done ? tt.chDayDone : tt.chDayNot) + '</div>' +
-        '<div class="sn6row" style="margin-top:10px"><span class="sn6tiny">' + esc6(tt.chDayReset) + '</span><span class="sn6sp"></span>' + tag('🔥 ' + tt.chStreak(chDayStreak()), 'amber') + '</div></div>';
+        '<div class="sn6items" style="margin-top:8px">' +
+        '<div class="sn6item' + (d.min >= d.ofMin ? ' done' : '') + '"><span class="sn6box' + (d.min >= d.ofMin ? ' on' : '') + '">✓</span><span class="sn6txt">⏱ ' + esc6(tt.chDayFocus) + '<div class="sn6tiny">' + esc6(tt.chOf(d.min, d.ofMin)) + ' ' + esc6(tt.minWord) + '</div></span></div>' +
+        '<div class="sn6item' + (d.tasks >= d.ofTasks ? ' done' : '') + '"><span class="sn6box' + (d.tasks >= d.ofTasks ? ' on' : '') + '">✓</span><span class="sn6txt">✅ ' + esc6(tt.chDayTask) + '<div class="sn6tiny">' + esc6(tt.chOf(d.tasks, d.ofTasks)) + '</div></span></div>' +
+        '</div>' +
+        '<div class="sn6attach' + (ok ? ' ok' : '') + '" style="margin-top:12px">' + esc6(ok ? tt.chDayDone : tt.chDayNot) + '</div>' +
+        '<div class="sn6row" style="margin-top:10px"><span class="sn6tiny">' + esc6(tt.chDayReset) + '</span><span class="sn6sp"></span>' + tag('🔥 ' + tt.chStreak(chStreakDays()), 'amber') + '</div></div>';
     } else {
-      const list = V.done || [];
-      h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.chDoneTag, 'plain') + '<span class="sn6sp"></span><span class="sn6tiny">' + esc6(tt.chLast) + '</span></div>' +
-        '<div class="sn6items">' + (list.length ? list.map((x) => '<div class="sn6item done"><span class="sn6box on">✓</span><span class="sn6txt">' + esc6(x.t) + '<div class="sn6tiny">' + esc6(dayWord(x.d) + ' ' + monWord(x.d)) + '</div></span><span class="sn6stars">⭐ <span class="sn6num">' + x.s + '</span></span></div>').join('') : '<div class="sn6tiny" style="padding:8px 0">' + esc6(tt.chNoDone) + '</div>') + '</div></div>';
+      const list = chData().map((x, i) => ({ t: tt.chItems[i], ok: x.n >= x.of, n: x.n, of: x.of })).filter((x) => x.ok);
+      h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.chDoneTag, 'plain') + '<span class="sn6sp"></span><span class="sn6tiny">' + esc6(tt.chThisWeek) + '</span></div>' +
+        '<div class="sn6items">' + (list.length ? list.map((x) => '<div class="sn6item done"><span class="sn6box on">✓</span><span class="sn6txt">' + esc6(x.t) + '<div class="sn6tiny">' + esc6(tt.chOf(x.n, x.of)) + '</div></span></div>').join('') : '<div class="sn6tiny" style="padding:8px 0">' + esc6(tt.chNoDone) + '</div>') + '</div></div>';
     }
     return h;
   }
   function chMyDayCard() {
     if (sharedData || !state.subjects.length) return '';
-    const tt = t(), n = nWeek(), left = Math.max(0, CH_NEED - n);
+    chAuto(); chDailyAuto();
+    const tt = t(), n = chDoneCount(), left = Math.max(0, CH_NEED - n);
     return '<div class="card sn6card tight"><div class="sn6row">' + tag(tt.chCardTag, 'amber') + '<span class="sn6sp"></span><span class="sn6stars">⭐ <span class="sn6num">' + CH_BONUS + '</span></span></div>' +
       '<div class="sn6sub" style="margin-top:6px">' + esc6(tt.chCardN(n)) + '</div>' + bar((n / CH_NEED) * 100) +
       '<div class="sn6tiny">' + esc6(left ? tt.chCardLeft(left) : tt.chGot) + '</div>' +
@@ -18888,7 +18969,10 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (!codes.length) h += '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.rmNone) + '</div>';
     codes.forEach((code) => {
       const r = rooms[code];
-      if (!r || !r.doc) return;
+      if (!r || !r.doc) {
+        h += '<div class="sn6room"><div class="sn6row"><span class="sn6code">' + esc6(code) + '</span><span class="sn6sp"></span><span class="sn6tiny">' + esc6(tt.rmWait) + '</span></div></div>';
+        return;
+      }
       const doc = r.doc, rows = r.rows || [];
       const me = rows.filter((x) => x.id === session.uid)[0] || { score: 0 };
       const top = rows[0] || null;
@@ -18899,11 +18983,12 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         '<div class="sn6row">' + tag((isTask ? tt.rmTypeTask : tt.rmTypeStudy) + ' · ' + target + ' ' + tt.rmTarget, isTask ? 'violet' : '') +
         '<span class="sn6sp"></span><span class="sn6tiny sn6num">' + esc6(tt.rmMembers((doc.members || []).length)) + '</span></div>' +
         '<div class="sn6row" style="margin-top:8px"><div class="grow" style="min-width:0">' +
-        '<div class="sn6sub">' + esc6((top && top.id === session.uid ? '' : '') + (doc.name || tt.rmTitle)) + '</div>' +
+        '<div class="sn6sub">' + esc6(doc.name || tt.rmTitle) + '</div>' +
         '<div class="sn6tiny">' + esc6(tt.rmPts(Number(me.score) || 0) + ' · ' + (left ? tt.rmLeft(left) : tt.rmReached)) + '</div></div>' +
         '<button class="sn6code" data-act="v6RoomCopy" data-c="' + esc6(code) + '">' + esc6(code) + '</button></div>' +
         bar(((Number(me.score) || 0) / target) * 100) +
-        '<div class="sn6row"><span class="sn6tiny">' + esc6(top ? tt.rmLead + (top.name || L().anonName) + ' · ' + top.score : tt.rmWait) + '</span><span class="sn6sp"></span>' +
+        '<div class="sn6tiny" style="margin-top:6px">' + esc6(tt.rmWho + ' ' + ((rows.length ? rows.map((x) => (x.name || L().anonName) + (x.id === session.uid ? ' (' + L().lbYou + ')' : '')).join(' · ') : tt.rmNobody))) + '</div>' +
+        '<div class="sn6row" style="margin-top:4px"><span class="sn6tiny">' + esc6(top ? tt.rmLead + (top.name || L().anonName) + ' · ' + top.score : tt.rmWait) + '</span><span class="sn6sp"></span>' +
         '<button class="sn6link" data-act="v6RoomLeave" data-c="' + esc6(code) + '">' + esc6(tt.rmLeave) + '</button></div></div>';
     });
     if (roomSetup) {
@@ -18941,7 +19026,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         const inp = document.getElementById('v6KitNew');
         const v = ((inp && inp.value) || '').trim();
         if (!v) return toast(tt.kitNeedName);
-        (V.kit[kitSec] = V.kit[kitSec] || []).push({ t: v, d: 0 }); saveV(); render();
+        (V.kit[kitSec] = V.kit[kitSec] || []).push({ t: v, d: 0, e: 1 }); saveV(); render();
         const n = document.getElementById('v6KitNew'); if (n) n.focus();
         return;
       }
@@ -18961,7 +19046,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       case 'v6Clinic': return openSheet({ kind: 'clinic', key: el.dataset.k, subj: el.dataset.s, when: el.dataset.w || '', d: el.dataset.d });
       case 'v6Role': { V.role[el.dataset.k] = el.dataset.r; saveV(); return openSheet({ kind: 'clinic', key: el.dataset.k, subj: (sheet || {}).subj || '', when: (sheet || {}).when || '', d: (sheet || {}).d || '' }); }
       case 'v6Prep': { const p = prepOf(el.dataset.k); p[roleOf(el.dataset.k, 'work') + i] = !p[roleOf(el.dataset.k, 'work') + i]; saveV(); return openSheet({ kind: 'clinic', key: el.dataset.k, subj: (sheet || {}).subj || '', when: (sheet || {}).when || '', d: (sheet || {}).d || '' }); }
-      case 'v6S4When': s4when = el.dataset.v; return render();
       case 'v6S4Dur': s4dur = Number(el.dataset.v) || 50; return render();
       case 'v6S4Make': return s4Make();
       case 'v6S4Copy': {
@@ -18971,8 +19055,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       }
       case 'v6S4State': return s4SetState(el.dataset.c, el.dataset.v);
       case 'v6ChSub': chSub = el.dataset.v; return render();
-      case 'v6ChTick': { const got = chTick(i); render(); if (got) toast(tt.chStarsIn(got)); return; }
-      case 'v6ChDay': { const got = chDaily(el.dataset.v); render(); if (got) toast(tt.chStarsIn(got)); return; }
+      case 'v6ChRefresh': return render();
       case 'v6OpenCh': g40.view = 'ch'; tab = 'games'; window.scrollTo(0, 0); return render();
       case 'v6RoomCopy': { try { navigator.clipboard.writeText(el.dataset.c); } catch (er) { /* ignore */ } return toast(tt.rmCopied); }
       case 'v6RoomLeave': return roomLeave(el.dataset.c);
@@ -18989,12 +19072,19 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     }
   });
 
+  document.addEventListener('change', function (e) {
+    const el = e.target;
+    if (!el || !el.id) return;
+    if (el.id === 'v6s4d') { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) s4date = el.value; return; }
+    if (/^v6s4t(H|M)$/.test(el.id)) { try { const v = tpRead('v6s4t', false); if (v) s4time = v; } catch (er) { /* ignore */ } }
+  });
+
   document.addEventListener('input', function (e) {
     const el = e.target;
     if (!el || !el.dataset || !el.dataset.act) return;
     if (el.dataset.act === 'v6KitRename') {
       const l = V.kit[kitSec], it = l && l[Number(el.dataset.i)];
-      if (it) { it.t = el.value; saveV(); }
+      if (it) { it.t = el.value; it.e = 1; delete it.k; saveV(); }
     }
   });
 
@@ -19033,8 +19123,16 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         const st = (doc.states || {})[other] || '';
         s.friend = other ? ((doc.names || {})[other] || '') + (st ? ' · ' + (st === 'done' ? t().s4StateDone : t().s4StateLeft) : '') : '';
         s.friendState = st;
+        // v57.83.1: a session nobody joined goes away once it is done; one with someone stays
+        const over = Date.now() > (Number(doc.at) || 0) + (Number(doc.dur) || 50) * 60000;
+        const finished = over || !!(doc.states && doc.states[session.uid]);
+        if ((doc.members || []).length <= 1 && finished) {
+          try { await fbDb.collection(S4_COL).doc(s.code).delete(); } catch (e) { /* ignore */ }
+          s.gone = 1;
+        }
       } catch (e) { /* ignore */ }
     }
+    V.s4 = (V.s4 || []).filter((x) => x && x.code && !x.gone);
     saveV();
     if (tab === 'friends') render();
   }
@@ -19131,11 +19229,13 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     overlays = function () { const base = __ov(); if (base) return base; return sheetHtml() || s4JoinSheet(); };
     challengeCard = function () { return roomsCard(); };
     const __vf = viewFriends;
-    viewFriends = function () {
+    viewFriends = function () { // v57.83.1: «نذاكر سوا» is the last card in Friends, under «يلا نتحدى»
       const h = __vf();
-      if (sharedData || h.indexOf('<div class="frcols">') < 0) return h;
-      return h.replace('<div class="frcols">', s4Card() + '<div class="frcols">');
+      if (sharedData) return h;
+      return h + s4Card();
     };
+    const __cpn = creditPushNow;
+    creditPushNow = function () { const r = __cpn.apply(this, arguments); try { pushRooms(); } catch (e) { /* ignore */ } return r; };
     const __save = save;
     let pushT6 = null;
     save = function (o) { const r = __save.apply(this, arguments); try { clearTimeout(pushT6); pushT6 = setTimeout(() => { try { pushRooms(); } catch (e) {} }, 6000); } catch (e) {} return r; };
