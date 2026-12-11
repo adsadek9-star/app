@@ -1,3 +1,5 @@
+<!-- v57.83: the six features Ahmed approved (kit, home training, clinic role, study together,
+     weekly/daily challenges, several challenge rooms). See the V6 block at the end of the script. -->
 <!-- v57.82: Google Analytics 4 (G-0HGYPV981T, property "dental-student-planner"). The standard
      gtag.js loader plus the inline config call with send_page_view, in <head>. Nothing else: no
      custom events, no consent banner. If the tag is blocked or the device is offline the app
@@ -2928,6 +2930,81 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
 }
 
 </style>
+<style>
+/* ===== v57.83: the six approved features. Every class is sn6-*, so nothing else is touched.
+   Colours come from the active theme's variables, so light mode and every store theme follow. ===== */
+.sn6card{padding:14px}
+.sn6card.tight{padding:12px}
+.sn6row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sn6sp{flex:1}
+.sn6grow{flex:1;min-width:0}
+.sn6muted{color:var(--muted);font-size:12.5px}
+.sn6tiny{font-size:11px;color:var(--muted)}
+.sn6num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.sn6title{font-size:17px;font-weight:900;margin-top:8px}
+.sn6title2{font-size:16.5px;font-weight:900;margin-top:8px}
+.sn6sub{font-size:14px;font-weight:800}
+.sn6h3{margin:0;font-size:16px;font-weight:900}
+.sn6tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;
+  background:var(--teal-bg);color:var(--teal-ink);white-space:nowrap}
+.sn6tag.amber{background:var(--amber-bg);color:var(--amber-ink)}
+.sn6tag.violet{background:var(--violet-bg);color:var(--violet-ink)}
+.sn6tag.coral{background:var(--danger-bg);color:var(--danger-ink)}
+.sn6tag.plain{background:var(--soft);color:var(--muted)}
+.sn6bar{height:8px;border-radius:999px;background:var(--bar-bg);overflow:hidden;margin:8px 0 6px}
+.sn6bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary-d),var(--primary) 55%,var(--primary-2));transition:width .25s}
+.sn6items{margin:2px 0 0}
+.sn6item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.sn6item:last-child{border-bottom:0}
+.sn6box{width:22px;height:22px;flex:none;border-radius:50%;border:1.6px solid var(--line);display:flex;align-items:center;
+  justify-content:center;font-size:12px;color:transparent;cursor:pointer;background:none;font-family:inherit;transition:.15s}
+.sn6box.on{background:linear-gradient(135deg,var(--primary-d),var(--primary));border-color:transparent;color:#fff}
+.sn6txt{flex:1;min-width:0;font-size:13.5px}
+.sn6item.done .sn6txt{color:var(--done-ink);text-decoration:line-through;text-decoration-color:var(--line)}
+.sn6item .sn6del{border:0;background:var(--danger-bg);color:var(--danger-ink);font:inherit;font-size:12px;font-weight:800;
+  border-radius:8px;padding:3px 8px;cursor:pointer;flex:none}
+.sn6item input.sn6edit{flex:1;min-width:0;font-size:13px;padding:6px 9px;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--input-bg);color:var(--ink);font-family:inherit}
+.sn6inrow{display:flex;gap:7px;align-items:center}
+.sn6inrow input{flex:1;min-width:0;font:inherit;font-size:13px;padding:9px 11px;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--input-bg);color:var(--ink)}
+.sn6inrow input::placeholder{color:var(--muted)}
+.sn6inrow input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(20,184,166,.16)}
+.sn6btn{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:800;color:#fff;cursor:pointer;
+  background:linear-gradient(115deg,var(--primary-d),var(--primary) 46%,var(--primary-2) 130%);
+  box-shadow:0 12px 28px -14px rgba(20,184,166,.7)}
+.sn6btn.ghost{background:var(--ghost-bg);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+.sn6btn.sm{padding:7px 13px;font-size:12.5px}
+.sn6btn.wide{width:100%;display:block;text-align:center}
+.sn6btn:disabled{opacity:.55}
+.sn6chips{display:flex;gap:6px;flex-wrap:wrap}
+.sn6segb{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;
+  background:var(--ghost-bg);border:1px solid var(--line);color:var(--muted)}
+.sn6segb.on{background:linear-gradient(135deg,var(--primary-d),var(--primary) 70%,var(--primary-2) 150%);color:#fff;border-color:transparent}
+.sn6attach{margin-top:8px;display:flex;align-items:center;gap:6px;font:inherit;font-size:11.5px;font-weight:700;text-align:start;
+  background:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:6px 9px;color:var(--teal-ink);cursor:pointer;width:100%}
+.sn6attach.ok{border-style:solid;border-color:var(--primary);background:var(--teal-bg)}
+.sn6line{margin-top:6px;font-size:11.5px;color:var(--amber-ink);background:var(--amber-bg);border-radius:9px;padding:5px 8px}
+.sn6rolechip{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.sn6rolechip.work{background:var(--teal-bg);color:var(--teal-ink)}
+.sn6rolechip.assist{background:var(--violet-bg);color:var(--violet-ink)}
+.sn6dtabs{display:flex;gap:5px;margin-bottom:12px;background:var(--soft);border:1px solid var(--line-soft);border-radius:12px;padding:3px}
+.sn6dtab{flex:1;font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;border-radius:9px;padding:6px 4px;cursor:pointer}
+.sn6dtab.on{background:var(--ghost-bg);color:var(--ink)}
+.sn6code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate;font-size:11.5px;
+  letter-spacing:1.2px;font-weight:700;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:9px;
+  padding:3px 9px;color:var(--teal-ink);cursor:pointer;font-style:normal}
+.sn6stars{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:var(--amber-ink)}
+.sn6milestone{display:flex;gap:6px;align-items:center;margin-top:8px}
+.sn6milestone i{flex:1;height:7px;border-radius:99px;background:var(--bar-bg)}
+.sn6milestone i.on{background:linear-gradient(90deg,var(--primary-d),var(--primary) 60%,var(--primary-2))}
+.sn6link{color:var(--teal-ink);font-size:12px;font-weight:700;background:none;border:0;font-family:inherit;cursor:pointer;padding:0}
+.sn6box2{background:var(--soft);border:1px solid var(--line-soft);border-radius:14px;padding:12px}
+.sn6taskline{font-size:14px;font-weight:700;line-height:1.65}
+.sn6room{margin-top:10px;border:1px solid var(--line-soft);border-radius:14px;padding:10px 12px;background:var(--soft)}
+.sn6sheet{max-height:88vh;overflow-y:auto}
+.sn6grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 10px}
+</style>
 </head>
 <body>
 <header>
@@ -5223,6 +5300,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     f['rem'] = { on: !!rem.on, time: rem.time || '' };
     f['tt'] = String((state && state.ttSection) || '').trim(); // v57.21: timetable section, typed once and synced
     f['cm'] = Scheduler.commuteMin(state); // v57.47: commute minutes as a plain number, synced like every other field
+    f['ch'] = (Array.isArray(state.challenges) ? state.challenges : []).map(function (x) { return String(x || '').toUpperCase(); }).filter(Boolean); // v57.83: the challenge rooms
     return f;
   }
 
@@ -5397,6 +5475,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       else if (k === 'lb') lb = val;
       else if (k === 'rem') rem = val;
       else if (k === 'tt') out.ttSection = val; // v57.21
+      else if (k === 'ch') out.challenges = Array.isArray(val) ? val : [];
       else if (k === 'cm') out.commute = { min: Scheduler.commuteMin({ commute: val }) }; // v57.47: number or {min:n} both land here; without this branch the merge dropped the field
       else if (k === 'cm') out.commute = { min: Math.max(0, Math.round(Number(val && val.min) || 0)) }; // v57.41 preview
     });
@@ -7320,7 +7399,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!state.busy || typeof state.busy !== 'object') state.busy = {};
     if (!state.busyOnce || typeof state.busyOnce !== 'object') state.busyOnce = {};
     if (!Array.isArray(state.focusLog)) state.focusLog = [];
-    try { const lc = localStorage.getItem(KEY + '.chleft'); if (lc && state.challenge && String(state.challenge.code || '').toUpperCase() === lc) state.challenge = { code: '' }; } catch (e) { /* ignore */ } // v36
+    try { const lc = localStorage.getItem(KEY + '.chleft'); if (lc) { state.challenges = (state.challenges || []).filter(function (c) { return String(c || '').toUpperCase() !== lc; }); } if (lc && state.challenge && String(state.challenge.code || '').toUpperCase() === lc) state.challenge = { code: '' }; } catch (e) { /* ignore */ } // v36 / v57.83
+    if (!Array.isArray(state.challenges)) state.challenges = []; // v57.83: several challenge rooms at once
     if (!Array.isArray(state.blocked)) state.blocked = [];
     if (!Array.isArray(state.weekOff)) state.weekOff = []; // v45
     if (!state.sleep || typeof state.sleep !== 'object') state.sleep = {};
@@ -12987,7 +13067,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
-    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj') ? v40v : 'sudoku'; return render(); }
+    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ch') ? v40v : 'sudoku'; return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
     if (a === 'gStoreTab') { g40.storeTab = t.dataset.v === 't' ? 't' : 'c'; return render(); }
@@ -16606,7 +16686,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         '<p class="hbGoal">الهدف: تملا كل الخانات الفاضية بأرقام من <b>1 لـ 9</b> من غير تكرار في الصف أو العمود أو المربع الصغير (3×3).</p>',
       profThemes: 'الثيمات', profThemesSub: 'الثيمات المتاحة عندك. عاين أي ثيم مقفول بـ 👁، أو افتحه من المتجر.',
       syncFail: 'النجوم مش بتتزامن دلوقتي. هنحاول تاني مع أول تغيير في رصيدك، ومفيش حاجة بتضيع.', preview: 'معاينة', pvNote: 'معاينة بس، من غير ما يتغير ثيمك. دوس في أي حتة للقفل.', profStore: 'افتح المتجر', lockedGo: (n) => 'الشخصية دي مقفولة. افتحها من المتجر بـ ' + n + ' نجمة.', thLockedGo: (n) => 'السمة دي مقفولة. افتحها بـ ' + n + ' نجمة.',
-      tabStore: 'المتجر', guestStars: 'النجوم بتتحفظ على الجهاز ده بس. اعمل حساب بإيميل عشان تتزامن على كل أجهزتك.',
+      tabCh: 'التحديات', tabStore: 'المتجر', guestStars: 'النجوم بتتحفظ على الجهاز ده بس. اعمل حساب بإيميل عشان تتزامن على كل أجهزتك.',
       tabSud: 'سودوكو', tabSubj: 'ألعاب المواد',
       frStarsLbl: 'ظهور رصيد نجومك للأصدقاء', frStarsOn: 'ظاهر', frStarsOff: 'مخفي',
       frStarsD: 'أصدقاءك بيشوفوا رصيد نجومك في قائمتهم لما المشاركة تكون على "الكل".'
@@ -16650,7 +16730,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       '<p class="hbGoal">Goal: fill every empty cell with a number from <b>1 to 9</b> with no repeats in the row, column or small box (3×3).</p>',
     profThemes: 'Themes', profThemesSub: 'Your available themes. Preview a locked theme with 👁, or unlock it in the Store.',
     syncFail: 'Stars are not syncing right now. We will retry on the next change to your balance - nothing is lost.', preview: 'Preview', pvNote: 'Preview only, your theme is unchanged. Tap anywhere to close.', profStore: 'Open the Store', lockedGo: (n) => 'This character is locked. Unlock it in the Store for ' + n + ' stars.', thLockedGo: (n) => 'This theme is locked. Unlock it for ' + n + ' stars.',
-    tabStore: 'Store', guestStars: 'Stars are saved on this device only. Make an email account to sync them across devices.',
+    tabCh: 'Challenges', tabStore: 'Store', guestStars: 'Stars are saved on this device only. Make an email account to sync them across devices.',
     tabSud: 'Sudoku', tabSubj: 'Subject games',
     frStarsLbl: 'Show your star balance to friends', frStarsOn: 'Shown', frStarsOff: 'Hidden',
     frStarsD: 'Friends see your star balance in their list while sharing is set to "All".'
@@ -16672,6 +16752,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const add = Math.min(n, Math.max(0, S40_CAP - S.dayEarned));
       if (add > 0) { S.earned += add; S.dayEarned += add; persist(); }
       return add;
+    }
+    function claimOnce(key, n) { // v57.83: one payout per key, ever (challenge ticks and the weekly bonus)
+      roll(); n = Math.max(0, Math.floor(n || 0));
+      if (!n || S.claims[key]) return 0;
+      S.claims[key] = true; S.bonus += n; persist(); return n;
     }
     function spend(n) { roll(); n = Math.max(0, Math.floor(n)); if (n > 0 && bal() < n) return false; S.spent += n; persist(); return true; }
     function claimSudoku(lv) { // lv 1..5, one time each
@@ -16920,7 +17005,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       return paid;
     }
 
-    return { bal, earn, spend, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, useHint, hintsFreeLeft, nextHintCost,
+    return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, useHint, hintsFreeLeft, nextHintCost,
       peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S, bankBonus };
   })();
   /* ---- v57.17: automatic weekly prize (no server) ----
@@ -17159,14 +17244,15 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   }
   function viewGames() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const v = (g40.view === 'store' || g40.view === 'subj') ? g40.view : 'sudoku';
+    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ch') ? g40.view : 'sudoku';
     let h = `<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:18px">🎮 ${esc(L().tabs.games)}</b>${starChip()}</div>`;
     h += `<div class="gtabs">
       <button class="gtab${v === 'sudoku' ? ' on' : ''}" data-act="gView" data-v="sudoku">🔢 ${esc(T.tabSud)}</button>
-      <button class="gtab${v === 'subj' ? ' on' : ''}" data-act="gView" data-v="subj">📚 ${esc(T.tabSubj)} <span class="soonpill">${esc(T.soon)}</span></button>
+      <button class="gtab${v === 'ch' ? ' on' : ''}" data-act="gView" data-v="ch">🏆 ${esc(T.tabCh)}</button>
       <button class="gtab sq${v === 'store' ? ' on' : ''}" data-act="gView" data-v="store" title="${esc(T.storeBtn)}" aria-label="${esc(T.storeBtn)}">🛍️</button>
     </div>`;
     if (v === 'store') return h + storeHtml();
+    if (v === 'ch') return h + (window.__v6 ? window.__v6.ch() : '');
     if (v === 'subj') return h + `<div class="card" style="text-align:center;padding:36px 16px"><div style="font-size:46px">📚</div><b style="font-size:19px">${esc(T.subjSoon)}</b><div class="muted" style="margin:10px 0 4px"><span class="soonpill" style="font-size:14px">${esc(T.soon)}</span></div><div class="muted sml" style="margin-top:8px">${esc(T.soonSub)}</div></div>`;
     return h + gamesHubHtml();
   }
@@ -17595,14 +17681,15 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   /* ---------- الألعاب: play-time hero and the game tabs as one row ---------- */
   viewGames = function () {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const v = (g40.view === 'store' || g40.view === 'subj') ? g40.view : 'sudoku';
+    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ch') ? g40.view : 'sudoku';
     let h = '<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:19px">🎮 ' + esc(L().tabs.games) + '</b>' + starChip() + '</div>';
     h += '<div class="seg">' +
       '<button class="' + (v === 'sudoku' ? 'on' : '') + '" data-act="gView" data-v="sudoku">🔢 ' + esc(T.tabSud) + '</button>' +
-      '<button class="' + (v === 'subj' ? 'on' : '') + '" data-act="gView" data-v="subj">📚 ' + esc(T.tabSubj) + ' <span class="soonpill">' + esc(T.soon) + '</span></button>' +
+      '<button class="' + (v === 'ch' ? 'on' : '') + '" data-act="gView" data-v="ch">🏆 ' + esc(T.tabCh) + '</button>' +
       '<button class="' + (v === 'store' ? 'on' : '') + '" data-act="gView" data-v="store" title="' + esc(T.storeBtn) + '" aria-label="' + esc(T.storeBtn) + '">🛍️</button>' +
       '</div>';
     if (v === 'store') return h + storeHtml();
+    if (v === 'ch') return h + (window.__v6 ? window.__v6.ch() : '');
     if (v === 'subj') return h + '<div class="card" style="text-align:center;padding:36px 16px"><div style="font-size:46px">📚</div><b style="font-size:19px">' + esc(T.subjSoon) + '</b><div class="muted" style="margin:10px 0 4px"><span class="soonpill" style="font-size:14px">' + esc(T.soon) + '</span></div><div class="muted sml" style="margin-top:8px">' + esc(T.subjSoonSub) + '</div></div>';
     return h + gamesHubHtml();
   };
@@ -18145,6 +18232,936 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       save(); render();
     }
   }, true);
+
+/* ============================================================================
+   v57.83 — the six features Ahmed approved (preview: senny-preview.html)
+   1 شنطة العملي       per-section kit checklist, My Day card
+   2 تدريب البيت        every section carries the training due before it
+   3 دور العيادة        clinics carry «أنا اللي هشتغل / أنا أسيستنت» + that role's prep
+   4 نذاكر سوا          a link, one tap to join, each phone its own timer
+   5 التحديات           weekly (five of seven) + daily + completed, My Day card
+   6 تحدياتي            several challenge rooms at once, each with its own code
+   Everything of 1-3 and the challenge ticks lives on the device (localStorage);
+   4 and 6 use Firestore (study_sessions / challenges). Nothing else changes.
+   ============================================================================ */
+(function () {
+  'use strict';
+  const LS = 'sn.v6.v1';
+  const fresh = () => ({ kit: {}, train: {}, role: {}, prep: {}, wk: {}, day: '', done: [], weeks: [], s4: [] });
+  let V;
+  try {
+    const o = JSON.parse(localStorage.getItem(LS) || 'null');
+    V = (o && typeof o === 'object') ? Object.assign(fresh(), o) : fresh();
+  } catch (e) { V = fresh(); }
+  const saveV = () => { try { localStorage.setItem(LS, JSON.stringify(V)); } catch (e) { /* ignore */ } };
+
+  const isEn = () => state.lang === 'en';
+  const T = {
+    ar: {
+      /* 1 — kit */
+      secToday: 'سكاشن النهارده', kitTag: '🎒 قبل السكشن', kitTitle: 'جهّز شنطتك',
+      kitSub: (s, r) => 'سكشن ' + s + ' · ' + r,
+      kitReady: (d, n) => d + ' من ' + n + ' جاهزين', kitLeft: (n) => 'فاضل ' + n, kitAll: 'الشنطة جاهزة ✓',
+      kitEdit: 'تعديل اللستة', kitEditDone: 'خلصت التعديل', kitAddPh: 'ضيف حاجة للشنطة', kitAdd: 'ضيف',
+      kitEmpty: 'اللستة فاضية — ضيف أول حاجة.', kitNeedName: 'اكتب اسم الحاجة الأول', kitNote: 'بتتحفظ على الموبايل بس',
+      /* 2 — training */
+      trBefore: 'قبلها: ', trDone: '✓ خلصت التدريب', trDoneBtn: 'خلصت التدريب', trWrote: 'كتبت المرة دي: ',
+      trTask: 'المطلوب قبل السكشن', trNoteLbl: 'المرة الجاية أظبط إيه؟', trNoteSub: '(سطر واحد)',
+      trNotePh: 'مثال: الإضاءة والزوم على البور', trSave: 'حفظ', trSaved: 'اتحفظ ✓ هتشوفه قبل السكشن الجاي',
+      trEmptyNote: 'السطر فضى', trHelp: 'السطر ده مش هيتنسي: بيرجع يظهرلك قبل السكشن الجاي، وقبل كل سكشن بعده.',
+      trNext: 'السكشن الجاي', trLast: 'آخر مرة كتبت: ', trNoNote: 'لسه مكتبتش حاجة المرة اللي فاتت. افتح سكشن النهارده واكتب سطر واحد.',
+      trDefTask: (s) => 'اتدرّب على موديل ' + s + ' قبل السكشن', trDefault: 'اتدرّب على الموديل',
+      /* 3 — clinic */
+      roleWork: 'أنا اللي هشتغل', roleAssist: 'أنا أسيستنت', roleLbl: 'دورك في العيادة',
+      prepWork: 'تحضير الشغل', prepAssist: 'تحضير الأسيستنت',
+      prepN: (n, t) => 'التحضير: ' + n + ' من ' + t, prepReady: '✓ التحضير جاهز', clinicTag: 'عيادة',
+      clinicsToday: (n) => 'النهارده ' + n + ' عيادات', workN: (n) => n + ' شغل', assistN: (n) => n + ' أسيستنت',
+      clinicNote: 'تفتح العيادة تلاقي تحضير الدور بس — مش قائمة واحدة للكل.',
+      /* 4 — study together */
+      s4Tag: '🤝 جلسة مع صاحبك', s4NoCall: 'اللينك بس، مفيش مكالمة', s4Title: 'نذاكر سوا',
+      s4Sub: 'تختار وقت ومدة، وتاخد لينك تبعته لصاحبك. هو بيدوس مرة واحدة وبيدخل جدوله.',
+      s4When: 'امتى؟', s4Today: 'النهارده 8:00 م', s4Tomorrow: 'بكرة 6:00 م', s4Other: 'وقت تاني',
+      s4Dur: 'قد إيه؟', s4Min: (n) => n + ' دقيقة', s4Make: 'اعمل لينك الجلسة', s4Remake: 'اعمل لينك جديد',
+      s4LinkLbl: 'لينك الجلسة', s4Copy: 'انسخ', s4Copied: 'اللينك اتنسخ ✓', s4Send: 'ابعت لصاحبك',
+      s4Invite: 'وصلتك دعوة', s4From: 'من', s4InviteTitle: 'نذاكروا سوا؟', s4Add: 'ضيفها لجدولي',
+      s4Added: '✓ اتضافت في جدولك', s4OneTap: 'دوسة واحدة، ومفيش حاجة تانية.',
+      s4Today2: 'جلسة النهارده', s4Start: '▶ ابدأ الجلسة', s4Finish: 'خلصت', s4Left: 'خرجت',
+      s4StateDone: 'خلصت', s4StateLeft: 'خرجت', s4Friend: 'صاحبك: ',
+      s4NotLive: 'صاحبك هيشوف الحالة أول ما يفتح التطبيق — مش لحظة بلحظة.',
+      s4NeedAcc: 'محتاج حساب (إيميل) عشان اللينك يشتغل عند صاحبك.', s4Bad: 'اللينك مش مظبوط أو الجلسة اتشالت.',
+      s4Mine: 'جلساتك', s4Joined: '✓ دخلت الجلسة', s4Waiting: 'مستنية صاحبك يدخل',
+      s4LinkMade: 'اللينك جاهز — ابعته لصاحبك', s4Busy: 'ثانية...',
+      /* 5 — challenges */
+      chTab: 'التحديات', chWeek: 'أسبوعي', chDay: 'يومي', chDone: 'المكتملة',
+      chWeekTag: 'تحديات الأسبوع', chWeekTitle: 'خمسة من سبعة',
+      chWeekSub: (n) => 'كمّل أي ' + n + ' من التحديات السبعة وتاخد جايزة الأسبوع. الباقي مش شرط.',
+      chOf: (n) => n + ' من 7', chLeft: (n) => 'فاضل ' + n, chGot: 'خدت الجايزة ✓',
+      chMile: 'ميلستون', chMileTitle: 'أربع أسابيع نضيفة ورا بعض = ثيم',
+      chMileSub: 'الثيم ده مش من المتجر ومش بتتشرى بنجوم — بتيجي من التحديات بس.',
+      chDayTag: 'تحدي النهارده', chDayTitle: 'حاجة واحدة بس في اليوم', chDaySub: 'واحد من الاتنين، اللي يريحك:',
+      chDayFocus: '25 دقيقة تركيز في التطبيق', chDayTask: 'مهمة واحدة',
+      chDayDone: '✓ خلصت تحدي النهارده — شوفك بكرة', chDayNot: 'لسه ما خلصتش',
+      chDayReset: 'بتتصفّر نص الليل، وبتفتح من جديد الصبح.', chStreak: (n) => n + ' أيام ورا بعض',
+      chDoneTag: 'المكتملة', chLast: 'آخر 4', chMonth: 'نجوم من التحديات الشهر ده', chNoDone: 'لسه مفيش حاجة خلصت.',
+      chCardTag: '🏆 التحديات', chCardN: (n) => n + ' من 7 خلصت',
+      chCardLeft: (n) => 'كمّل ' + n + ' كمان وتاخد جايزة الأسبوع', chOpen: 'افتح التحديات',
+      chStarsIn: (n) => '+' + n + ' نجمة نزلت محفظتك ⭐',
+      chItems: ['ذاكر 5 أيام في الأسبوع', '3 جلسات تركيز 50 دقيقة', 'خلّص محاضرتين متأخرين', 'افتح البورد وارسم ملخص لمحاضرة', 'راجع 10 دقايق لمحاضرة قديمة', 'متفوّتش يوم من غير مهمة واحدة', 'شجّع صاحبك أو ابعته تحدي'],
+      /* 6 — rooms */
+      rmTitle: 'تحدياتي', rmWorking: (n) => n + ' شغالين', rmCode: 'عندك كود؟', rmTry: 'جرّب',
+      rmCodePh: 'اكتب كود التحدي', rmJoin: 'ادخل', rmNew: '+ تحدي جديد',
+      rmPts: (n) => 'نقطتك ' + n, rmLeft: (n) => 'فاضل ' + n + ' نقطة', rmReached: 'وصلت الهدف ✓',
+      rmLead: 'المتصدر: ', rmJoin2: 'دخلت التحدي ✓', rmNo: 'مفيش تحدي بالكود ده', rmAlready: 'انت داخل التحدي ده خلاص',
+      rmNeedCode: 'اكتب الكود الأول', rmCopied: 'الكود اتنسخ ✓', rmLeave: 'اخرج', rmTypeStudy: 'مذاكرة', rmTypeTask: 'مهام',
+      rmTarget: 'نقطة', rmMembers: (n) => n + ' من 10', rmSub: 'تحدياتي — كل تحدي ليه كوده، وتقدر تكون في كذا واحد في نفس الوقت',
+      rmNone: 'مفيش تحدي شغال. اعمل واحد أو اكتب كود وصلك.', rmNeedAcc: 'محتاج حساب (إيميل) عشان التحديات.',
+      rmWait: 'بيحمّل...', rmCreate: 'اعمل التحدي', rmCreating: 'ثانية...', rmErr: 'مقدرناش نعمل ده دلوقتي، جرّب تاني.',
+      rmTypeLbl: 'نوع التحدي', rmTargetLbl: 'الهدف', rmFriendsLbl: 'ابعت دعوة لمين؟ (اختياري)',
+      rmNewTitle: 'تحدي جديد', rmJoined: (n) => 'دخلت تحدي ' + n, rmOut: 'خرجت من التحدي',
+      rmPointsWord: 'نقطة', close: '✕'
+    },
+    en: {
+      secToday: "Today's sections", kitTag: '🎒 Before the section', kitTitle: 'Pack your kit',
+      kitSub: (s, r) => 'Section ' + s + ' · ' + r,
+      kitReady: (d, n) => d + ' of ' + n + ' ready', kitLeft: (n) => n + ' left', kitAll: 'Kit ready ✓',
+      kitEdit: 'Edit the list', kitEditDone: 'Done editing', kitAddPh: 'Add something to the kit', kitAdd: 'Add',
+      kitEmpty: 'The list is empty - add the first item.', kitNeedName: 'Type the item name first', kitNote: 'Saved on this phone only',
+      trBefore: 'Before it: ', trDone: '✓ Training done', trDoneBtn: 'I did the training', trWrote: 'You wrote last time: ',
+      trTask: 'What the section asks of you', trNoteLbl: 'Next time I will fix?', trNoteSub: '(one line)',
+      trNotePh: 'e.g. the light and the zoom on the bur', trSave: 'Save', trSaved: 'Saved ✓ it comes back before the next section',
+      trEmptyNote: 'The line is empty', trHelp: 'This line is not lost: it comes back before the next section, and before every one after it.',
+      trNext: 'Next section', trLast: 'Last time you wrote: ', trNoNote: 'Nothing written last time. Open today\'s section and write one line.',
+      trDefTask: (s) => 'Practise the model for ' + s + ' before the section', trDefault: 'Practise the model',
+      roleWork: "I'm working", roleAssist: "I'm assisting", roleLbl: 'Your role in the clinic',
+      prepWork: 'Working prep', prepAssist: 'Assisting prep',
+      prepN: (n, t) => 'Prep: ' + n + ' of ' + t, prepReady: '✓ Prep ready', clinicTag: 'Clinic',
+      clinicsToday: (n) => n + ' clinics today', workN: (n) => n + ' working', assistN: (n) => n + ' assisting',
+      clinicNote: 'Open a clinic and you get that role\'s prep only - not one list for everyone.',
+      s4Tag: '🤝 Session with a friend', s4NoCall: 'Just the link, no call', s4Title: 'Study together',
+      s4Sub: 'Pick a time and a length, get a link, send it. They tap once and it is in their day.',
+      s4When: 'When?', s4Today: 'Today 8:00 PM', s4Tomorrow: 'Tomorrow 6:00 PM', s4Other: 'Another time',
+      s4Dur: 'How long?', s4Min: (n) => n + ' min', s4Make: 'Make the session link', s4Remake: 'Make a new link',
+      s4LinkLbl: 'Session link', s4Copy: 'Copy', s4Copied: 'Link copied ✓', s4Send: 'Send it to your friend',
+      s4Invite: 'You got an invite', s4From: 'from', s4InviteTitle: 'Study together?', s4Add: 'Add it to my day',
+      s4Added: '✓ Added to your day', s4OneTap: 'One tap, nothing else.',
+      s4Today2: "Today's session", s4Start: '▶ Start the session', s4Finish: 'Done', s4Left: 'Left',
+      s4StateDone: 'Done', s4StateLeft: 'Left', s4Friend: 'Your friend: ',
+      s4NotLive: 'Your friend sees the state the next time they open the app - not live.',
+      s4NeedAcc: 'You need an email account for the link to work on your friend\'s phone.', s4Bad: 'That link is wrong or the session is gone.',
+      s4Mine: 'Your sessions', s4Joined: '✓ In the session', s4Waiting: 'waiting for your friend',
+      s4LinkMade: 'Link ready - send it to your friend', s4Busy: 'One moment...',
+      chTab: 'Challenges', chWeek: 'Weekly', chDay: 'Daily', chDone: 'Completed',
+      chWeekTag: "This week's challenges", chWeekTitle: 'Five of seven',
+      chWeekSub: (n) => 'Finish any ' + n + ' of the seven and you take the week\'s prize. The rest are optional.',
+      chOf: (n) => n + ' of 7', chLeft: (n) => n + ' left', chGot: 'Prize taken ✓',
+      chMile: 'Milestone', chMileTitle: 'Four clean weeks in a row = a theme',
+      chMileSub: 'That theme is not in the store and cannot be bought with stars - it comes from challenges only.',
+      chDayTag: "Today's challenge", chDayTitle: 'One thing a day', chDaySub: 'Either one, whichever suits you:',
+      chDayFocus: '25 minutes of focus in the app', chDayTask: 'One task',
+      chDayDone: '✓ Done for today - see you tomorrow', chDayNot: 'Not done yet',
+      chDayReset: 'Resets at midnight and opens again in the morning.', chStreak: (n) => n + ' days in a row',
+      chDoneTag: 'Completed', chLast: 'last 4', chMonth: 'Stars from challenges this month', chNoDone: 'Nothing completed yet.',
+      chCardTag: '🏆 Challenges', chCardN: (n) => n + ' of 7 done',
+      chCardLeft: (n) => n + ' more and you take the week\'s prize', chOpen: 'Open challenges',
+      chStarsIn: (n) => '+' + n + ' stars added to your balance ⭐',
+      chItems: ['Study 5 days this week', '3 focus sessions of 50 minutes', 'Finish two late lectures', 'Open a board and draw a lecture summary', 'Review 10 minutes of an old lecture', 'A day with at least one task', 'Cheer a friend or send a challenge'],
+      rmTitle: 'My challenges', rmWorking: (n) => n + ' running', rmCode: 'Got a code?', rmTry: 'try',
+      rmCodePh: 'Type the challenge code', rmJoin: 'Join', rmNew: '+ New challenge',
+      rmPts: (n) => 'You: ' + n, rmLeft: (n) => n + ' points left', rmReached: 'Target reached ✓',
+      rmLead: 'Leader: ', rmJoin2: 'Joined the challenge ✓', rmNo: 'No challenge with that code', rmAlready: 'You are in that challenge already',
+      rmNeedCode: 'Type the code first', rmCopied: 'Code copied ✓', rmLeave: 'Leave', rmTypeStudy: 'Study', rmTypeTask: 'Tasks',
+      rmTarget: 'points', rmMembers: (n) => n + ' of 10', rmSub: 'My challenges - every one has its own code, and you can be in several at once',
+      rmNone: 'No challenge running. Make one or type a code you got.', rmNeedAcc: 'You need an email account for challenges.',
+      rmWait: 'Loading...', rmCreate: 'Create it', rmCreating: 'One moment...', rmErr: 'Could not do that right now, try again.',
+      rmTypeLbl: 'Challenge type', rmTargetLbl: 'Target', rmFriendsLbl: 'Invite who? (optional)',
+      rmNewTitle: 'New challenge', rmJoined: (n) => 'Joined ' + n + "'s challenge", rmOut: 'Left the challenge',
+      rmPointsWord: 'points', close: '✕'
+    }
+  };
+  const t = () => T[isEn() ? 'en' : 'ar'];
+  const esc6 = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------------- shared bits ---------------- */
+  const bar = (p) => '<div class="sn6bar"><i style="width:' + Math.max(0, Math.min(100, Math.round(p))) + '%"></i></div>';
+  const tag = (txt, cls) => '<span class="sn6tag' + (cls ? ' ' + cls : '') + '">' + esc6(txt) + '</span>';
+  const dayWord = (d) => (L().daysShort[Scheduler.weekday(d)] || '') + ' ' + (+d.slice(8));
+  const monWord = (d) => (L().months[+d.slice(5, 7) - 1] || '');
+  const hm = (m) => fmtClock(m);
+
+  // a busy block → { subj, isSection, isClinic }
+  function blockInfo(b) {
+    const label = String((b && b.label) || '').trim();
+    if (!label) return null;
+    const segs = label.split('·').map((x) => x.trim()).filter(Boolean);
+    const kindTxt = segs.length > 1 ? segs[segs.length - 1] : '';
+    const subj = segs.length > 1 ? segs.slice(0, -1).join(' · ') : label;
+    const isClinic = /عياد|كلينيك|clinic/i.test(label);
+    const isSection = !isClinic && (/سكشن|سكاشن|section|tutorial|^lab$|^عملي$/i.test(kindTxt) || /سكشن/.test(label));
+    return { subj: subj, isSection: isSection, isClinic: isClinic, label: label };
+  }
+  const subjKey = (name) => String(name || '').trim().toLowerCase();
+  const subjOf = (name) => (state.subjects || []).filter((s) => subjKey(s.name) === subjKey(name))[0] || null;
+  const blockKey = (info, b, d) => subjKey(info.subj) + '|' + Scheduler.weekday(d) + '|' + b.s;
+
+  function dayBlocks(d) {
+    try { return (blocksForDate(d) || []).filter((b) => b && b.kind !== 'commute' && b.label); } catch (e) { return []; }
+  }
+  function sectionsOn(d) {
+    return dayBlocks(d).map((b) => ({ b: b, i: blockInfo(b) })).filter((x) => x.i && x.i.isSection);
+  }
+  function clinicsOn(d) {
+    return dayBlocks(d).map((b) => ({ b: b, i: blockInfo(b) })).filter((x) => x.i && x.i.isClinic);
+  }
+
+  /* ================= 1 · شنطة العملي ================= */
+  const KIT_SEED_EN = {
+    'oral histology': ['White coat', 'Tool box', 'Gloves and mask', 'Slides and cover slips', 'Pens (blue and red) and a ruler', 'The book or the atlas', 'Section card'],
+    'dental biomaterials': ['White coat', 'Tool box', 'Nitrile gloves', 'Mask and goggles', 'Spatula and ruler', 'Cotton towel'],
+    microbiology: ['White coat', 'Gloves and mask', 'Tool box', 'Marker pen', 'Micro notebook'],
+    'operative dentistry technology': ['White coat', 'Tool box', 'Gloves and mask', 'Craft wax', 'Preparation instruments', 'Section card']
+  };
+  const KIT_SEED = {
+    'oral histology': ['جاون أبيض', 'بوكس الأدوات', 'قفازات وماسك', 'سلايدات وكوفر سليبس', 'أقلام (أزرق وأحمر) ومسطرة', 'الكتاب أو الأطلس', 'كارت السكشن'],
+    'dental biomaterials': ['جاون أبيض', 'بوكس الأدوات', 'جوانتي نيتريل', 'ماسك وواقي نظارة', 'شابلت ومسطرة', 'فوطة قطن'],
+    microbiology: ['جاون أبيض', 'قفازات وماسك', 'بوكس الأدوات', 'قلم ماركر', 'دفتر الميكرو'],
+    'operative dentistry technology': ['جاون أبيض', 'بوكس الأدوات', 'قفازات وماسك', 'شمع الكرافت', 'أدوات التحضير', 'كارت السكشن']
+  };
+  const KIT_BASE = ['جاون أبيض', 'بوكس الأدوات', 'قفازات وماسك', 'كارت السكشن'];
+  const KIT_BASE_EN = ['White coat', 'Tool box', 'Gloves and mask', 'Section card'];
+  function kitOf(name) {
+    const k = subjKey(name);
+    if (!V.kit[k]) {
+      const seed = (isEn() ? KIT_SEED_EN[k] : KIT_SEED[k]) || (isEn() ? KIT_BASE_EN : KIT_BASE);
+      V.kit[k] = seed.map((x) => ({ t: x, d: 0 }));
+      saveV();
+    }
+    return V.kit[k];
+  }
+  let kitSec = ''; // which section's kit the card is showing
+  let kitEdit = false;
+
+  function kitCard() {
+    if (sharedData) return '';
+    const today = todayStr();
+    const list = sectionsOn(today);
+    if (!list.length) return '';
+    const pick = list.filter((x) => subjKey(x.i.subj) === kitSec)[0] || list[0];
+    kitSec = subjKey(pick.i.subj);
+    const items = kitOf(pick.i.subj);
+    const done = items.filter((x) => x.d).length, left = items.length - done;
+    const pct = items.length ? (done / items.length) * 100 : 0;
+    const tt = t();
+    let h = '';
+    if (list.length > 1) {
+      h += '<div class="sn6tiny" style="margin:2px 2px 6px">' + esc6(tt.secToday) + '</div><div class="sn6chips" style="margin-bottom:10px">' +
+        list.map((x) => '<button class="sn6segb' + (subjKey(x.i.subj) === kitSec ? ' on' : '') + '" data-act="v6KitSec" data-k="' + esc6(subjKey(x.i.subj)) + '">' + esc6(x.i.subj) +
+          ' <span class="sn6num">' + esc6(hm(x.b.s)) + '</span></button>').join('') + '</div>';
+    }
+    const rows = items.map((it, i) => kitEdit
+      ? '<div class="sn6item"><input type="text" class="sn6edit" value="' + esc6(it.t) + '" data-act="v6KitRename" data-i="' + i + '"><button class="sn6del" data-act="v6KitDel" data-i="' + i + '">✕</button></div>'
+      : '<div class="sn6item' + (it.d ? ' done' : '') + '"><button class="sn6box' + (it.d ? ' on' : '') + '" data-act="v6KitTog" data-i="' + i + '" aria-label="' + esc6(it.t) + '">✓</button><span class="sn6txt">' + esc6(it.t) + '</span></div>'
+    ).join('');
+    h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.kitTag, 'amber') + '<span class="sn6sp"></span>' +
+      '<button class="sn6link" data-act="v6KitEdit">' + esc6(kitEdit ? tt.kitEditDone : tt.kitEdit) + '</button></div>' +
+      '<div class="sn6title">' + esc6(tt.kitTitle) + '</div>' +
+      '<div class="sn6muted">' + esc6(tt.kitSub(hm(pick.b.s) + ' – ' + hm(pick.b.e), pick.i.subj)) + '</div>' +
+      '<div class="sn6row" style="margin-top:11px"><span class="sn6tiny">' + esc6(tt.kitReady(done, items.length)) + '</span><span class="sn6sp"></span>' +
+      (left ? tag(tt.kitLeft(left), 'plain') : tag(tt.kitAll, '')) + '</div>' + bar(pct) +
+      '<div class="sn6items">' + (rows || '<div class="sn6tiny" style="padding:8px 0">' + esc6(tt.kitEmpty) + '</div>') + '</div>' +
+      '<div class="sn6inrow" style="margin-top:10px"><input id="v6KitNew" type="text" placeholder="' + esc6(tt.kitAddPh) + '">' +
+      '<button class="sn6btn sm" data-act="v6KitAdd">' + esc6(tt.kitAdd) + '</button></div></div>';
+    return h;
+  }
+
+  /* ================= 2 · تدريب البيت ================= */
+  const trOf = (name) => {
+    const k = subjKey(name);
+    if (!V.train[k]) V.train[k] = { task: '', doneFor: '', line: '', lineFor: '' };
+    return V.train[k];
+  };
+  const trTaskOf = (name) => trOf(name).task || t().trDefTask(name);
+  const trShort = (name) => {
+    const s = trOf(name).task || t().trDefault;
+    return s.length > 42 ? s.slice(0, 42).trim() + '…' : s;
+  };
+  function trainAttach(b, d) {
+    const info = blockInfo(b);
+    if (!info || !info.isSection) return '';
+    const st = trOf(info.subj);
+    let h = '<button class="sn6attach' + (st.doneFor === d ? ' ok' : '') + '" data-act="v6Train" data-s="' + esc6(info.subj) + '" data-d="' + esc6(d) + '">' +
+      (st.doneFor === d ? esc6(t().trDone) : '📌 ' + esc6(t().trBefore + trShort(info.subj))) + '</button>';
+    if (st.line && st.doneFor === d) h += '<div class="sn6line">' + esc6(t().trWrote + '«' + st.line + '»') + '</div>';
+    return h;
+  }
+  function nextSectionCard() {
+    if (sharedData) return '';
+    const today = todayStr();
+    const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+    let best = null;
+    for (let i = 0; i < 15 && !best; i++) {
+      const d = Scheduler.addDays(today, i);
+      const list = sectionsOn(d).filter((x) => i > 0 || x.b.e > nowM);
+      if (list.length) best = { d: d, b: list[0].b, i: list[0].i };
+    }
+    if (!best) return '';
+    const st = trOf(best.i.subj);
+    const tt = t();
+    let h = '<div class="card sn6card"><div class="sn6row">' + tag(tt.trNext, 'amber') + '<span class="sn6sp"></span>' +
+      '<span class="sn6tiny sn6num">' + esc6(dayWord(best.d) + ' ' + monWord(best.d)) + '</span></div>' +
+      '<div class="sn6sub" style="margin-top:8px">' + esc6(best.i.subj) + ' · <span class="sn6num">' + esc6(hm(best.b.s)) + '</span></div>' +
+      '<div class="sn6tiny" style="margin-top:2px">' + esc6(tt.trBefore + trShort(best.i.subj)) + '</div>';
+    if (st.line) h += '<div class="sn6line" style="margin-top:9px">' + esc6(tt.trLast + '«' + st.line + '»') + '</div>' +
+      '<div class="sn6tiny" style="margin-top:6px">' + esc6(tt.trHelp) + '</div>';
+    else h += '<div class="sn6tiny" style="margin-top:9px">' + esc6(tt.trNoNote) + '</div>';
+    return h + '</div>';
+  }
+
+  /* ================= 3 · دور العيادة ================= */
+  const PREP = {
+    work: [['راجع الحالة وخطة العلاج قبل ما تدخل', 'w1'], ['جهّز التراي والأدوات على الطاولة', 'w2'], ['اتأكد من التعقيم وقدامك الجوانتي', 'w3'], ['شوف الأشعة على الشاشة', 'w4'], ['المواد اللي هتحتاجها (حشو / تخدير)', 'w5']],
+    assist: [['امسك الشفط وكون جاهز على جنبه', 'a1'], ['جهّز المواد وابدأ الخلط في وقته', 'a2'], ['ساعد في العزل (rubber dam)', 'a3'], ['سجّل اللي اتعمل في الملف', 'a4'], ['نضّف التراي بعد ما تخلص الحالة', 'a5']]
+  };
+  const PREP_EN = {
+    work: ['Read the case and the treatment plan before you go in', 'Set the tray and the instruments on the table', 'Check the sterilisation, gloves in front of you', 'Look at the x-rays on the screen', 'The materials you will need (filling / anaesthetic)'],
+    assist: ['Hold the suction and stay ready beside them', 'Prepare the materials and mix them in time', 'Help with isolation (rubber dam)', 'Write down what was done in the file', 'Clear the tray when the case is done']
+  };
+  const prepList = (role) => (isEn() ? PREP_EN[role] : PREP[role].map((x) => x[0]));
+  const roleOf = (key, fallback) => V.role[key] || fallback || 'work';
+  const prepOf = (key) => V.prep[key] || (V.prep[key] = {});
+  function prepCount(key, role) {
+    const p = prepOf(key), n = prepList(role).length;
+    let c = 0;
+    for (let i = 0; i < n; i++) if (p[role + i]) c++;
+    return c;
+  }
+  function clinicChip(b, d) {
+    const info = blockInfo(b);
+    if (!info || !info.isClinic) return '';
+    const key = blockKey(info, b, d);
+    const role = roleOf(key, 'work'), n = prepCount(key, role), tot = prepList(role).length;
+    const tt = t();
+    return '<div class="sn6row" style="margin-top:8px;gap:6px"><span class="sn6rolechip ' + role + '">' + esc6(role === 'work' ? tt.roleWork : tt.roleAssist) + '</span>' +
+      '<button class="sn6attach' + (n === tot ? ' ok' : '') + '" style="margin:0;flex:1" data-act="v6Clinic" data-k="' + esc6(key) + '" data-s="' + esc6(info.subj) + '" data-d="' + esc6(d) + '" data-w="' + esc6(dayWord(d) + ' · ' + hm(b.s) + ' – ' + hm(b.e)) + '">' +
+      esc6(n === tot ? tt.prepReady : tt.prepN(n, tot)) + '</button></div>';
+  }
+
+  /* ================= the sheets ================= */
+  let sheet = null; // { kind:'train'|'clinic'|'join'|'room'|'newroom', ... }
+  function openSheet(o) { sheet = o; render(); }
+  function closeSheet() { sheet = null; render(); }
+  function sheetHtml() {
+    if (!sheet) return '';
+    const tt = t();
+    let inner = '';
+    if (sheet.kind === 'train') {
+      const subj = sheet.subj, st = trOf(subj), d = sheet.d;
+      inner = '<div class="sn6row">' + tag(tt.trTask, 'amber') + '<span class="sn6sp"></span><button class="sn6link" data-act="v6Close">' + tt.close + '</button></div>' +
+        '<div class="sn6h3" style="margin-top:8px">' + esc6(subj) + '</div>' +
+        '<div class="sn6muted"><span class="sn6num">' + esc6(dayWord(d) + ' · ' + hm((sectionsOn(d).filter((x) => subjKey(x.i.subj) === subjKey(subj))[0] || {}).b ? sectionsOn(d).filter((x) => subjKey(x.i.subj) === subjKey(subj))[0].b.s : 0)) + '</span></div>' +
+        '<div class="sn6box2" style="margin-top:12px"><div class="sn6tiny" style="margin-bottom:5px">' + esc6(tt.trTask) + '</div>' +
+        '<div class="sn6taskline">' + esc6(trTaskOf(subj)) + '</div>' +
+        '<button class="sn6btn wide ' + (st.doneFor === d ? 'ghost' : '') + '" style="margin-top:11px" data-act="v6TrainDone" data-s="' + esc6(subj) + '" data-d="' + esc6(d) + '">' +
+        esc6(st.doneFor === d ? tt.trDone : tt.trDoneBtn) + '</button></div>' +
+        '<div class="sn6tiny" style="margin:12px 0 6px">' + esc6(tt.trNoteLbl) + ' <span style="opacity:.7">' + esc6(tt.trNoteSub) + '</span></div>' +
+        '<div class="sn6inrow"><input id="v6TrainLine" type="text" placeholder="' + esc6(tt.trNotePh) + '" value="' + esc6(st.line) + '">' +
+        '<button class="sn6btn sm" data-act="v6TrainSave" data-s="' + esc6(subj) + '" data-d="' + esc6(d) + '">' + esc6(tt.trSave) + '</button></div>' +
+        '<p class="sn6tiny" style="margin-top:10px;line-height:1.6">' + esc6(tt.trHelp) + '</p>';
+    } else if (sheet.kind === 'clinic') {
+      const key = sheet.key, role = roleOf(key, 'work'), p = prepOf(key), list = prepList(role);
+      const rows = list.map((txt, i) => '<div class="sn6item' + (p[role + i] ? ' done' : '') + '"><button class="sn6box' + (p[role + i] ? ' on' : '') + '" data-act="v6Prep" data-k="' + esc6(key) + '" data-i="' + i + '">✓</button><span class="sn6txt">' + esc6(txt) + '</span></div>').join('');
+      inner = '<div class="sn6row">' + tag(tt.clinicTag, 'coral') + '<span class="sn6sp"></span><button class="sn6link" data-act="v6Close">' + tt.close + '</button></div>' +
+        '<div class="sn6h3" style="margin-top:8px">' + esc6(sheet.subj) + '</div>' +
+        '<div class="sn6muted">' + esc6(sheet.when || '') + '</div>' +
+        '<div class="sn6tiny" style="margin:14px 0 6px">' + esc6(tt.roleLbl) + '</div>' +
+        '<div class="sn6chips"><button class="sn6segb' + (role === 'work' ? ' on' : '') + '" data-act="v6Role" data-k="' + esc6(key) + '" data-r="work">' + esc6(tt.roleWork) + '</button>' +
+        '<button class="sn6segb' + (role === 'assist' ? ' on' : '') + '" data-act="v6Role" data-k="' + esc6(key) + '" data-r="assist">' + esc6(tt.roleAssist) + '</button></div>' +
+        '<div class="sn6box2" style="margin-top:12px"><div class="sn6tiny" style="margin-bottom:2px">' + esc6(role === 'work' ? tt.prepWork : tt.prepAssist) + '</div><div class="sn6items">' + rows + '</div></div>';
+    }
+    if (!inner) return '';
+    return '<div class="overlay on" id="v6ov"><div class="sheet sn6sheet"><div class="sn6grab"></div>' + inner + '</div></div>';
+  }
+
+  /* ================= 4 · نذاكر سوا ================= */
+  let s4when = 'today', s4dur = 50, s4busy = false, s4tick = null, s4join = null;
+  const S4_COL = 'study_sessions';
+  const s4Codes = () => (V.s4 || []).filter((x) => x && x.code);
+  const s4Mine = (code) => (V.s4 || []).filter((x) => x && x.code === code)[0] || null;
+  const linkOf = (code) => 'https://adsadek9-star.github.io/app/#s=' + code;
+  function s4At() {
+    const d = new Date();
+    if (s4when === 'today') { d.setHours(20, 0, 0, 0); if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1); }
+    else if (s4when === 'tomorrow') { d.setDate(d.getDate() + 1); d.setHours(18, 0, 0, 0); }
+    else { d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 2); }
+    return d;
+  }
+  function s4Card() {
+    if (sharedData) return '';
+    const tt = t();
+    const mine = s4Codes();
+    let h = '<div class="card sn6card"><div class="sn6row">' + tag(tt.s4Tag, '') + '<span class="sn6sp"></span><span class="sn6tiny">' + esc6(tt.s4NoCall) + '</span></div>' +
+      '<div class="sn6title">' + esc6(tt.s4Title) + '</div><div class="sn6tiny">' + esc6(tt.s4Sub) + '</div>';
+    if (!(session && session.email)) {
+      return h + '<div class="sn6tiny" style="margin-top:10px">' + esc6(tt.s4NeedAcc) + '</div></div>';
+    }
+    h += '<div class="sn6tiny" style="margin:12px 0 6px">' + esc6(tt.s4When) + '</div><div class="sn6chips">' +
+      [['today', tt.s4Today], ['tomorrow', tt.s4Tomorrow], ['other', tt.s4Other]].map((x) => '<button class="sn6segb' + (s4when === x[0] ? ' on' : '') + '" data-act="v6S4When" data-v="' + x[0] + '">' + esc6(x[1]) + '</button>').join('') + '</div>' +
+      '<div class="sn6tiny" style="margin:12px 0 6px">' + esc6(tt.s4Dur) + '</div><div class="sn6chips">' +
+      [25, 50, 90].map((n) => '<button class="sn6segb' + (s4dur === n ? ' on' : '') + '" data-act="v6S4Dur" data-v="' + n + '"><span class="sn6num">' + n + '</span> ' + esc6(tt.s4Min('').trim()) + '</button>').join('') + '</div>' +
+      '<button class="sn6btn wide" style="margin-top:14px" data-act="v6S4Make"' + (s4busy ? ' disabled' : '') + '>' + esc6(s4busy ? tt.s4Busy : tt.s4Make) + '</button></div>';
+    // my sessions
+    mine.forEach((s) => {
+      h += '<div class="card sn6card tight"><div class="sn6row">' + tag(s.role === 'host' ? tt.s4Mine : tt.s4Joined, '') + '<span class="sn6sp"></span><span class="sn6tiny sn6num">' + esc6(hm(new Date(s.at).getHours() * 60 + new Date(s.at).getMinutes())) + ' · ' + s.dur + ' ' + esc6(tt.s4Min('').trim()) + '</span></div>' +
+        '<div class="sn6row" style="margin-top:7px"><span class="sn6code" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">' + esc6(linkOf(s.code)) + '</span>' +
+        '<button class="sn6btn ghost sm" data-act="v6S4Copy" data-c="' + esc6(s.code) + '">' + esc6(tt.s4Copy) + '</button></div>';
+      if (s.state) {
+        h += '<div class="sn6attach ok" style="margin-top:8px">' + esc6((s.state === 'done' ? tt.s4StateDone : tt.s4StateLeft)) + '</div>' +
+          '<div class="sn6tiny" style="margin-top:8px">' + esc6(s.friend ? tt.s4Friend + s.friend : tt.s4Waiting) + '</div>';
+      } else {
+        h += '<div class="sn6row" style="gap:8px;margin-top:10px"><button class="sn6btn" style="flex:1" data-act="v6S4State" data-c="' + esc6(s.code) + '" data-v="done">' + esc6(tt.s4Finish) + '</button>' +
+          '<button class="sn6btn ghost" style="flex:1" data-act="v6S4State" data-c="' + esc6(s.code) + '" data-v="left">' + esc6(tt.s4Left) + '</button></div>';
+      }
+      h += '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.s4NotLive) + '</div></div>';
+    });
+    return h;
+  }
+
+  /* ================= 5 · التحديات ================= */
+  const weekKeyNow = () => Scheduler.boardWeekKey();
+  const weekTicks = () => (V.wk[weekKeyNow()] || (V.wk[weekKeyNow()] = {}));
+  const nWeek = () => Object.keys(weekTicks()).filter((k) => weekTicks()[k]).length;
+  const CH_STARS = [40, 30, 30, 20, 20, 20, 10];
+  const CH_BONUS = 150, CH_NEED = 5, CH_DAILY = 10;
+  function chTick(i) {
+    const k = weekKeyNow(), wk = weekTicks(), key = 'w' + i;
+    if (wk[key]) { wk[key] = false; saveV(); return 0; }
+    wk[key] = true; saveV();
+    const got = ST40.claimOnce ? ST40.claimOnce('ch_' + k + '_' + key, CH_STARS[i]) : 0;
+    if (nWeek() >= CH_NEED) {
+      const bonus = ST40.claimOnce ? ST40.claimOnce('ch5_' + k, CH_BONUS) : 0;
+      if (bonus) { donePush(t().chItems[i], CH_STARS[i]); return got + bonus; }
+    }
+    if (got) donePush(t().chItems[i], CH_STARS[i]);
+    return got;
+  }
+  function donePush(label, stars) {
+    V.done = [{ t: label, d: todayStr(), s: stars }].concat(V.done || []).slice(0, 12);
+    saveV();
+  }
+  const dailyKey = () => 'd' + todayStr();
+  const dailyDone = () => V.day === dailyKey();
+  function chDaily(v) {
+    if (dailyDone()) { V.day = ''; saveV(); return 0; }
+    V.day = dailyKey(); saveV();
+    donePush(v === 'focus' ? t().chDayFocus : t().chDayTask, CH_DAILY);
+    return ST40.claimOnce ? ST40.claimOnce('chd_' + todayStr(), CH_DAILY) : 0;
+  }
+  function cleanWeeks() {
+    // weeks (ending with this one or the last one) where five of seven were ticked
+    const wks = Object.keys(V.wk || {}).filter((k) => Object.keys(V.wk[k] || {}).filter((x) => V.wk[k][x]).length >= CH_NEED).sort();
+    const thisW = weekKeyNow(), lastW = Scheduler.addDays(thisW, -7);
+    let end = wks.indexOf(thisW) >= 0 ? thisW : (wks.indexOf(lastW) >= 0 ? lastW : '');
+    if (!end) return 0;
+    let n = 0, cur = end;
+    while (wks.indexOf(cur) >= 0) { n++; cur = Scheduler.addDays(cur, -7); }
+    return n;
+  }
+  function chDayStreak() {
+    let n = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = Scheduler.addDays(todayStr(), -i);
+      const k = 'd' + d;
+      const has = (V.day === k) || ((V.done || []).some((x) => x.d === d && (x.t === T.ar.chDayFocus || x.t === T.ar.chDayTask || x.t === T.en.chDayFocus || x.t === T.en.chDayTask)));
+      if (!has) break;
+      n++;
+    }
+    return n;
+  }
+  let chSub = 'week';
+  function chGameHtml() {
+    const tt = t(), n = nWeek(), left = Math.max(0, CH_NEED - n);
+    let h = '<div class="sn6dtabs"><button class="sn6dtab' + (chSub === 'week' ? ' on' : '') + '" data-act="v6ChSub" data-v="week">' + esc6(tt.chWeek) + '</button>' +
+      '<button class="sn6dtab' + (chSub === 'day' ? ' on' : '') + '" data-act="v6ChSub" data-v="day">' + esc6(tt.chDay) + '</button>' +
+      '<button class="sn6dtab' + (chSub === 'done' ? ' on' : '') + '" data-act="v6ChSub" data-v="done">' + esc6(tt.chDone) + '</button></div>';
+    if (chSub === 'week') {
+      const rows = tt.chItems.map((txt, i) => {
+        const on = !!weekTicks()['w' + i];
+        return '<div class="sn6item' + (on ? ' done' : '') + '"><button class="sn6box' + (on ? ' on' : '') + '" data-act="v6ChTick" data-i="' + i + '">✓</button>' +
+          '<span class="sn6txt">' + esc6(txt) + '</span><span class="sn6stars">⭐ <span class="sn6num">' + CH_STARS[i] + '</span></span></div>';
+      }).join('');
+      h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.chWeekTag, 'amber') + '<span class="sn6sp"></span><span class="sn6stars">⭐ <span class="sn6num">' + CH_BONUS + '</span></span></div>' +
+        '<div class="sn6title2">' + esc6(tt.chWeekTitle) + '</div><div class="sn6tiny">' + esc6(tt.chWeekSub(CH_NEED)) + '</div>' +
+        '<div class="sn6row" style="margin-top:10px"><span class="sn6tiny">' + esc6(tt.chOf(n)) + '</span><span class="sn6sp"></span>' +
+        tag(n >= CH_NEED ? tt.chGot : tt.chLeft(left), n >= CH_NEED ? '' : 'plain') + '</div>' + bar((n / CH_NEED) * 100) +
+        '<div class="sn6items">' + rows + '</div></div>';
+      const cw = cleanWeeks();
+      h += '<div class="card sn6card tight"><div class="sn6row">' + tag(tt.chMile, 'violet') + '<span class="sn6sp"></span><span class="sn6tiny"><span class="sn6num">' + cw + '</span> / <span class="sn6num">4</span></span></div>' +
+        '<div class="sn6sub" style="margin-top:7px">' + esc6(tt.chMileTitle) + '</div>' +
+        '<div class="sn6milestone">' + [0, 1, 2, 3].map((i) => '<i class="' + (i < cw ? 'on' : '') + '"></i>').join('') + '</div>' +
+        '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.chMileSub) + '</div></div>';
+    } else if (chSub === 'day') {
+      const done = dailyDone();
+      h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.chDayTag, '') + '<span class="sn6sp"></span><span class="sn6stars">⭐ <span class="sn6num">' + CH_DAILY + '</span></span></div>' +
+        '<div class="sn6title2">' + esc6(tt.chDayTitle) + '</div><div class="sn6tiny">' + esc6(tt.chDaySub) + '</div>' +
+        '<div class="sn6chips" style="margin-top:10px"><button class="sn6segb' + (done ? ' on' : '') + '" data-act="v6ChDay" data-v="focus">⏱ ' + esc6(tt.chDayFocus) + '</button>' +
+        '<button class="sn6segb' + (done ? ' on' : '') + '" data-act="v6ChDay" data-v="task">✅ ' + esc6(tt.chDayTask) + '</button></div>' +
+        '<div class="sn6attach' + (done ? ' ok' : '') + '" style="margin-top:12px">' + esc6(done ? tt.chDayDone : tt.chDayNot) + '</div>' +
+        '<div class="sn6row" style="margin-top:10px"><span class="sn6tiny">' + esc6(tt.chDayReset) + '</span><span class="sn6sp"></span>' + tag('🔥 ' + tt.chStreak(chDayStreak()), 'amber') + '</div></div>';
+    } else {
+      const list = V.done || [];
+      h += '<div class="card sn6card"><div class="sn6row">' + tag(tt.chDoneTag, 'plain') + '<span class="sn6sp"></span><span class="sn6tiny">' + esc6(tt.chLast) + '</span></div>' +
+        '<div class="sn6items">' + (list.length ? list.map((x) => '<div class="sn6item done"><span class="sn6box on">✓</span><span class="sn6txt">' + esc6(x.t) + '<div class="sn6tiny">' + esc6(dayWord(x.d) + ' ' + monWord(x.d)) + '</div></span><span class="sn6stars">⭐ <span class="sn6num">' + x.s + '</span></span></div>').join('') : '<div class="sn6tiny" style="padding:8px 0">' + esc6(tt.chNoDone) + '</div>') + '</div></div>';
+    }
+    return h;
+  }
+  function chMyDayCard() {
+    if (sharedData || !state.subjects.length) return '';
+    const tt = t(), n = nWeek(), left = Math.max(0, CH_NEED - n);
+    return '<div class="card sn6card tight"><div class="sn6row">' + tag(tt.chCardTag, 'amber') + '<span class="sn6sp"></span><span class="sn6stars">⭐ <span class="sn6num">' + CH_BONUS + '</span></span></div>' +
+      '<div class="sn6sub" style="margin-top:6px">' + esc6(tt.chCardN(n)) + '</div>' + bar((n / CH_NEED) * 100) +
+      '<div class="sn6tiny">' + esc6(left ? tt.chCardLeft(left) : tt.chGot) + '</div>' +
+      '<button class="sn6btn sm ghost wide" style="margin-top:9px" data-act="v6OpenCh">' + esc6(tt.chOpen) + '</button></div>';
+  }
+
+  /* ================= 6 · تحدياتي (rooms) ================= */
+  const chCodes = () => {
+    const a = (Array.isArray(state.challenges) ? state.challenges : []).map((x) => String(x || '').toUpperCase()).filter(Boolean);
+    const c = String((state.challenge || {}).code || '').toUpperCase();
+    if (c && a.indexOf(c) < 0) a.unshift(c);
+    return a;
+  };
+  const chAdd = (code) => {
+    const c = String(code || '').toUpperCase();
+    if (!c) return;
+    const a = chCodes().filter((x) => x !== c);
+    a.push(c);
+    state.challenges = a;
+    if (!String((state.challenge || {}).code || '')) state.challenge = { code: c };
+    save();
+  };
+  const chDel = (code) => {
+    const c = String(code || '').toUpperCase();
+    state.challenges = chCodes().filter((x) => x !== c);
+    if (String((state.challenge || {}).code || '').toUpperCase() === c) state.challenge = { code: (state.challenges[0] || '') };
+    save();
+  };
+  const rooms = {};       // code -> { doc, rows }
+  let roomsAt = 0, roomsBusy = false, roomSetup = null, roomJoinCode = '';
+  const canCloud = () => !!(session && session.uid && fbDb);
+
+  async function fetchRooms(force) {
+    if (!canCloud()) return;
+    const codes = chCodes();
+    if (!codes.length) return;
+    if (!force && Date.now() - roomsAt < 4000) return;
+    roomsAt = Date.now();
+    for (let i = 0; i < codes.length; i++) {
+      const code = codes[i];
+      try {
+        const ref = fbDb.collection('challenges').doc(code);
+        const d = await ref.get();
+        if (!d.exists) { rooms[code] = null; continue; }
+        const doc = d.data() || {};
+        let rows = [];
+        try {
+          const snap = await ref.collection('entries').orderBy('score', 'desc').limit(10).get();
+          rows = snap.docs.map((x) => { const v = x.data() || {}; return { id: x.id, avatar: v.avatar, score: Number(v.score) || 0, name: String(v.name || '') }; });
+        } catch (e) { rows = []; }
+        rooms[code] = { doc: doc, rows: rows };
+      } catch (e) { rooms[code] = rooms[code] || null; }
+    }
+    if (tab === 'friends') render();
+  }
+
+  async function pushRoom(code) {
+    const r = rooms[code];
+    if (!r || !r.doc || !canCloud()) return;
+    const ws = Scheduler.weekScore(state, todayStr()), wk = ws.week;
+    const ref = fbDb.collection('challenges').doc(code).collection('entries').doc(session.uid);
+    try {
+      await fbDb.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        const cur = snap.exists ? (snap.data() || {}) : null;
+        const same = !!(cur && cur.week === wk);
+        const dStudy = !cur ? 0 : Math.max(0, ws.study - (same ? (Number(cur.seenStudy) || 0) : 0));
+        const dTask = !cur ? 0 : Math.max(0, ws.taskPts - (same ? (Number(cur.seenTask) || 0) : 0));
+        const add = r.doc.type === 'task' ? dTask : dStudy;
+        tx.set(ref, {
+          name: String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24),
+          avatar: (typeof avatarById === 'function' && (avatarById(state.profile.avatar) || {}).id) || 'av01',
+          study: Math.min(20000, (Number(cur && cur.study) || 0) + dStudy),
+          task: Math.min(20000, (Number(cur && cur.task) || 0) + dTask),
+          score: Math.min(20000, (Number(cur && cur.score) || 0) + add),
+          seenStudy: ws.study, seenTask: ws.taskPts, week: wk,
+          joinedAt: (cur && cur.joinedAt) || Date.now(), updatedAt: Date.now()
+        });
+      });
+    } catch (e) { /* offline or rules: nothing changes */ }
+  }
+  async function pushRooms() {
+    if (!canCloud() || roomsBusy) return;
+    roomsBusy = true;
+    try {
+      const codes = chCodes();
+      for (let i = 0; i < codes.length; i++) await pushRoom(codes[i]);
+    } catch (e) { /* ignore */ }
+    roomsBusy = false;
+    await fetchRooms(true);
+  }
+
+  async function roomCreate(setup) {
+    if (!canCloud()) return toast(t().rmNeedAcc);
+    const code = genChCode();
+    const doc = { host: session.uid, mode: setup.picks.length === 1 ? 'duel' : 'group', type: setup.type, target: setup.target,
+      members: [session.uid], memberCap: CH_CAP, status: 'open', winner: '', winnerAt: 0, week: Scheduler.boardWeekKey(), createdAt: Date.now() };
+    try {
+      await fbDb.collection('challenges').doc(code).set(doc);
+      chAdd(code);
+      rooms[code] = { doc: doc, rows: [] };
+      const from = { from: session.uid, fromName: frFirst(), code: code, type: setup.type, target: setup.target, at: Date.now() };
+      for (let i = 0; i < setup.picks.length; i++) {
+        try { await fbDb.collection('challenge_invites').doc(setup.picks[i]).set(from); } catch (e) { /* best effort */ }
+      }
+      await pushRooms();
+      toast(t().rmJoined(String((state.profile.name || '').trim().split(/\s+/)[0] || '')));
+    } catch (e) { toast(chFailText(e)); }
+    render();
+  }
+
+  async function roomJoin(code) {
+    code = String(code || '').trim().toUpperCase();
+    if (!code) return toast(t().rmNeedCode);
+    if (chCodes().indexOf(code) >= 0) return toast(t().rmAlready);
+    if (!canCloud()) return toast(t().rmNeedAcc);
+    try {
+      const ref = fbDb.collection('challenges').doc(code);
+      const snap = await ref.get();
+      if (!snap.exists) return toast(t().rmNo);
+      const d = snap.data() || {};
+      const mem = Array.isArray(d.members) ? d.members : [];
+      if (d.status === 'done') return toast(L().chEnded);
+      if (mem.indexOf(session.uid) < 0 && mem.length >= (d.memberCap || CH_CAP)) return toast(L().chFull);
+      if (mem.indexOf(session.uid) < 0) {
+        await fbDb.runTransaction(async (tx) => {
+          const s2 = await tx.get(ref);
+          const dd = s2.data() || {};
+          const list = Array.isArray(dd.members) ? dd.members.slice() : [];
+          if (list.indexOf(session.uid) < 0 && list.length < (dd.memberCap || CH_CAP)) list.push(session.uid);
+          tx.update(ref, { members: list });
+        });
+      }
+      chAdd(code);
+      try { await fbDb.collection('challenge_invites').doc(session.uid).delete(); } catch (e) { /* ignore */ }
+      rooms[code] = { doc: d, rows: [] };
+      await pushRooms();
+      toast(t().rmJoin2);
+    } catch (e) { toast(chFailText(e)); }
+    render();
+  }
+
+  async function roomLeave(code) {
+    const c = String(code || '').toUpperCase();
+    chDel(c);
+    delete rooms[c];
+    render();
+    if (!canCloud()) return;
+    try { await fbDb.collection('challenges').doc(c).collection('entries').doc(session.uid).delete(); } catch (e) { /* ignore */ }
+    try {
+      const ref = fbDb.collection('challenges').doc(c);
+      await fbDb.runTransaction(async (tx) => {
+        const s2 = await tx.get(ref);
+        if (!s2.exists) return;
+        const d2 = s2.data() || {};
+        const mem = (Array.isArray(d2.members) ? d2.members : []).filter((u) => u !== session.uid);
+        if (!mem.length) { tx.delete(ref); return; }
+        tx.update(ref, { members: mem });
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  function roomsCard() {
+    const tt = t();
+    let h = '<div class="card chcard sn6card"><div class="sn6row"><b class="sn6sub grow">' + esc6(tt.rmTitle) + '</b>' +
+      (chCodes().length ? tag(tt.rmWorking(chCodes().length), '') : '') + '</div>' +
+      '<div class="sn6tiny" style="margin-top:4px">' + esc6(tt.rmSub) + '</div>';
+    if (!canCloud()) return h + '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.rmNeedAcc) + '</div></div>';
+    const codes = chCodes();
+    if (!codes.length) h += '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.rmNone) + '</div>';
+    codes.forEach((code) => {
+      const r = rooms[code];
+      if (!r || !r.doc) return;
+      const doc = r.doc, rows = r.rows || [];
+      const me = rows.filter((x) => x.id === session.uid)[0] || { score: 0 };
+      const top = rows[0] || null;
+      const target = Math.max(1, Number(doc.target) || 1);
+      const left = Math.max(0, target - (Number(me.score) || 0));
+      const isTask = doc.type === 'task';
+      h += '<div class="sn6room">' +
+        '<div class="sn6row">' + tag((isTask ? tt.rmTypeTask : tt.rmTypeStudy) + ' · ' + target + ' ' + tt.rmTarget, isTask ? 'violet' : '') +
+        '<span class="sn6sp"></span><span class="sn6tiny sn6num">' + esc6(tt.rmMembers((doc.members || []).length)) + '</span></div>' +
+        '<div class="sn6row" style="margin-top:8px"><div class="grow" style="min-width:0">' +
+        '<div class="sn6sub">' + esc6((top && top.id === session.uid ? '' : '') + (doc.name || tt.rmTitle)) + '</div>' +
+        '<div class="sn6tiny">' + esc6(tt.rmPts(Number(me.score) || 0) + ' · ' + (left ? tt.rmLeft(left) : tt.rmReached)) + '</div></div>' +
+        '<button class="sn6code" data-act="v6RoomCopy" data-c="' + esc6(code) + '">' + esc6(code) + '</button></div>' +
+        bar(((Number(me.score) || 0) / target) * 100) +
+        '<div class="sn6row"><span class="sn6tiny">' + esc6(top ? tt.rmLead + (top.name || L().anonName) + ' · ' + top.score : tt.rmWait) + '</span><span class="sn6sp"></span>' +
+        '<button class="sn6link" data-act="v6RoomLeave" data-c="' + esc6(code) + '">' + esc6(tt.rmLeave) + '</button></div></div>';
+    });
+    if (roomSetup) {
+      const setup = roomSetup;
+      h += '<div class="sn6box2" style="margin-top:12px"><div class="sn6sub">' + esc6(tt.rmNewTitle) + '</div>' +
+        '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.rmTypeLbl) + '</div><div class="sn6row" style="gap:6px;margin-top:4px">' +
+        '<button class="sn6btn sm ' + (setup.type === 'study' ? '' : 'ghost') + ' grow" data-act="v6SetupType" data-v="study">' + esc6(tt.rmTypeStudy) + '</button>' +
+        '<button class="sn6btn sm ' + (setup.type === 'task' ? '' : 'ghost') + ' grow" data-act="v6SetupType" data-v="task">' + esc6(tt.rmTypeTask) + '</button></div>' +
+        '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.rmTargetLbl) + '</div><div class="sn6chips" style="margin-top:4px">' +
+        CH_TARGETS.map((n) => '<button class="sn6segb' + (setup.target === n ? ' on' : '') + '" data-act="v6SetupTarget" data-n="' + n + '">' + n + '</button>').join('') + '</div>' +
+        '<div class="sn6row" style="margin-top:10px"><button class="sn6btn grow" data-act="v6SetupGo">' + esc6(tt.rmCreate) + '</button>' +
+        '<button class="sn6btn ghost" data-act="v6SetupNo">' + tt.close + '</button></div></div>';
+    }
+    h += '<div class="sn6row" style="margin-top:10px"><input id="v6Join" class="grow" placeholder="' + esc6(tt.rmCodePh) + '" dir="ltr" maxlength="8" style="text-transform:uppercase" value="' + esc6(roomJoinCode) + '">' +
+      '<button class="sn6btn sm" data-act="v6RoomJoin">' + esc6(tt.rmJoin) + '</button></div>';
+    if (!roomSetup) h += '<button class="sn6btn ghost wide" style="margin-top:10px" data-act="v6SetupNew">' + esc6(tt.rmNew) + '</button>';
+    return h + '</div>';
+  }
+
+  /* ================= actions ================= */
+  document.addEventListener('click', function (e) {
+    const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    const a = el.dataset.act;
+    if (!a || a.indexOf('v6') !== 0) return;
+    const i = Number(el.dataset.i);
+    const tt = t();
+    switch (a) {
+      case 'v6Close': return closeSheet();
+      case 'v6KitSec': kitSec = el.dataset.k; kitEdit = false; return render();
+      case 'v6KitTog': { const k = kitSec, it = V.kit[k] && V.kit[k][i]; if (it) { it.d = it.d ? 0 : 1; saveV(); } return render(); }
+      case 'v6KitEdit': kitEdit = !kitEdit; return render();
+      case 'v6KitDel': { const l = V.kit[kitSec]; if (l) { l.splice(i, 1); saveV(); } return render(); }
+      case 'v6KitAdd': {
+        const inp = document.getElementById('v6KitNew');
+        const v = ((inp && inp.value) || '').trim();
+        if (!v) return toast(tt.kitNeedName);
+        (V.kit[kitSec] = V.kit[kitSec] || []).push({ t: v, d: 0 }); saveV(); render();
+        const n = document.getElementById('v6KitNew'); if (n) n.focus();
+        return;
+      }
+      case 'v6Train': return openSheet({ kind: 'train', subj: el.dataset.s, d: el.dataset.d });
+      case 'v6TrainDone': {
+        const st = trOf(el.dataset.s);
+        st.doneFor = st.doneFor === el.dataset.d ? '' : el.dataset.d;
+        saveV(); return openSheet({ kind: 'train', subj: el.dataset.s, d: el.dataset.d });
+      }
+      case 'v6TrainSave': {
+        const st = trOf(el.dataset.s), inp = document.getElementById('v6TrainLine');
+        st.line = ((inp && inp.value) || '').trim();
+        st.lineFor = el.dataset.d;
+        saveV(); openSheet({ kind: 'train', subj: el.dataset.s, d: el.dataset.d });
+        return toast(st.line ? tt.trSaved : tt.trEmptyNote);
+      }
+      case 'v6Clinic': return openSheet({ kind: 'clinic', key: el.dataset.k, subj: el.dataset.s, when: el.dataset.w || '', d: el.dataset.d });
+      case 'v6Role': { V.role[el.dataset.k] = el.dataset.r; saveV(); return openSheet({ kind: 'clinic', key: el.dataset.k, subj: (sheet || {}).subj || '', when: (sheet || {}).when || '', d: (sheet || {}).d || '' }); }
+      case 'v6Prep': { const p = prepOf(el.dataset.k); p[roleOf(el.dataset.k, 'work') + i] = !p[roleOf(el.dataset.k, 'work') + i]; saveV(); return openSheet({ kind: 'clinic', key: el.dataset.k, subj: (sheet || {}).subj || '', when: (sheet || {}).when || '', d: (sheet || {}).d || '' }); }
+      case 'v6S4When': s4when = el.dataset.v; return render();
+      case 'v6S4Dur': s4dur = Number(el.dataset.v) || 50; return render();
+      case 'v6S4Make': return s4Make();
+      case 'v6S4Copy': {
+        const code = el.dataset.c;
+        try { navigator.clipboard.writeText(linkOf(code)); } catch (er) { /* ignore */ }
+        return toast(tt.s4Copied);
+      }
+      case 'v6S4State': return s4SetState(el.dataset.c, el.dataset.v);
+      case 'v6ChSub': chSub = el.dataset.v; return render();
+      case 'v6ChTick': { const got = chTick(i); render(); if (got) toast(tt.chStarsIn(got)); return; }
+      case 'v6ChDay': { const got = chDaily(el.dataset.v); render(); if (got) toast(tt.chStarsIn(got)); return; }
+      case 'v6OpenCh': g40.view = 'ch'; tab = 'games'; window.scrollTo(0, 0); return render();
+      case 'v6RoomCopy': { try { navigator.clipboard.writeText(el.dataset.c); } catch (er) { /* ignore */ } return toast(tt.rmCopied); }
+      case 'v6RoomLeave': return roomLeave(el.dataset.c);
+      case 'v6RoomJoin': {
+        const inp = document.getElementById('v6Join');
+        roomJoinCode = ((inp && inp.value) || '').trim();
+        return roomJoin(roomJoinCode);
+      }
+      case 'v6SetupNew': roomSetup = { type: 'study', target: 100, picks: [] }; return render();
+      case 'v6SetupNo': roomSetup = null; return render();
+      case 'v6SetupType': roomSetup = Object.assign({}, roomSetup, { type: el.dataset.v }); return render();
+      case 'v6SetupTarget': roomSetup = Object.assign({}, roomSetup, { target: Number(el.dataset.n) || 100 }); return render();
+      case 'v6SetupGo': { const s = roomSetup; roomSetup = null; return roomCreate(s); }
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    const el = e.target;
+    if (!el || !el.dataset || !el.dataset.act) return;
+    if (el.dataset.act === 'v6KitRename') {
+      const l = V.kit[kitSec], it = l && l[Number(el.dataset.i)];
+      if (it) { it.t = el.value; saveV(); }
+    }
+  });
+
+  /* ================= study together: Firestore ================= */
+  async function s4Make() {
+    if (!(session && session.email) || !fbDb) return toast(t().s4NeedAcc);
+    if (s4busy) return;
+    s4busy = true; render();
+    const code = genChCode();
+    const at = s4At().getTime();
+    try {
+      await fbDb.collection(S4_COL).doc(code).set({
+        host: session.uid, hostName: String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24),
+        at: at, dur: s4dur, members: [session.uid],
+        names: (function () { const o = {}; o[session.uid] = String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24); return o; })(),
+        states: {}, createdAt: Date.now()
+      });
+      V.s4 = (V.s4 || []).filter((x) => x && x.code !== code);
+      V.s4.unshift({ code: code, at: at, dur: s4dur, role: 'host', state: '' });
+      saveV();
+      toast(t().s4LinkMade);
+    } catch (e) { toast(fbErrText(e)); }
+    s4busy = false; render();
+  }
+
+  async function s4Refresh() {
+    if (!fbDb || !s4Codes().length) return;
+    for (let i = 0; i < V.s4.length; i++) {
+      const s = V.s4[i];
+      if (!s || !s.code) continue;
+      try {
+        const d = await fbDb.collection(S4_COL).doc(s.code).get();
+        if (!d.exists) continue;
+        const doc = d.data() || {};
+        const other = (doc.members || []).filter((u) => u !== session.uid)[0];
+        const st = (doc.states || {})[other] || '';
+        s.friend = other ? ((doc.names || {})[other] || '') + (st ? ' · ' + (st === 'done' ? t().s4StateDone : t().s4StateLeft) : '') : '';
+        s.friendState = st;
+      } catch (e) { /* ignore */ }
+    }
+    saveV();
+    if (tab === 'friends') render();
+  }
+
+  async function s4SetState(code, v) {
+    const s = s4Mine(code);
+    if (!s || !fbDb) return;
+    s.state = v; saveV(); render();
+    try {
+      const upd = {};
+      upd['states.' + session.uid] = v;
+      await fbDb.collection(S4_COL).doc(code).update(upd);
+    } catch (e) { /* ignore */ }
+  }
+
+  async function s4JoinFromLink(code) {
+    if (!/^[A-Z0-9]{4,8}$/.test(code)) return;
+    if (!(session && session.email)) { s4join = { code: code, err: '' }; return render(); }
+    try {
+      const ref = fbDb.collection(S4_COL).doc(code);
+      const d = await ref.get();
+      if (!d.exists) { s4join = { code: code, err: t().s4Bad }; return render(); }
+      const doc = d.data() || {};
+      s4join = { code: code, doc: doc };
+    } catch (e) { s4join = { code: code, err: fbErrText(e) }; }
+    render();
+  }
+
+  async function s4AcceptJoin() {
+    const j = s4join;
+    if (!j || !j.doc || !fbDb) return;
+    const code = j.code, doc = j.doc;
+    const tt = t();
+    try {
+      await fbDb.runTransaction(async (tx) => {
+        const ref = fbDb.collection(S4_COL).doc(code);
+        const s2 = await tx.get(ref);
+        if (!s2.exists) throw new Error('gone');
+        const dd = s2.data() || {};
+        const mem = Array.isArray(dd.members) ? dd.members.slice() : [];
+        if (mem.indexOf(session.uid) < 0) mem.push(session.uid);
+        const names = Object.assign({}, dd.names || {});
+        names[session.uid] = String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24);
+        tx.update(ref, { members: mem, names: names });
+      });
+      // add it to the day
+      const dt = new Date(Number(doc.at) || Date.now());
+      const date = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      const st = Math.round((dt.getHours() * 60 + dt.getMinutes()) / 5) * 5;
+      const en = Math.min(1440, st + (Number(doc.dur) || 50));
+      const pad = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+      const sj = (state.subjects || [])[0];
+      state.plans = state.plans || {};
+      state.plans[date] = (state.plans[date] || []).concat([{ id: uid(), type: 'study', subjectId: sj ? sj.id : '', taskId: '', title: tt.s4Title, start: pad(st), end: pad(en) }]);
+      V.s4 = (V.s4 || []).filter((x) => x && x.code !== code);
+      V.s4.unshift({ code: code, at: Number(doc.at) || Date.now(), dur: Number(doc.dur) || 50, role: 'guest', state: '' });
+      saveV(); save();
+      s4join = null;
+      toast(tt.s4Added);
+    } catch (e) { toast(fbErrText(e)); }
+    render();
+  }
+
+  function s4JoinSheet() {
+    const j = s4join;
+    if (!j) return '';
+    const tt = t();
+    const doc = j.doc;
+    const when = doc ? (dayWord(new Date(doc.at).toISOString().slice(0, 10)) + ' · ' + hm(new Date(doc.at).getHours() * 60 + new Date(doc.at).getMinutes())) : '';
+    return '<div class="overlay on"><div class="sheet sn6sheet"><div class="sn6grab"></div>' +
+      '<div class="sn6row">' + tag(tt.s4Invite, 'amber') + '<span class="sn6sp"></span><button class="sn6link" data-act="v6Close">' + tt.close + '</button></div>' +
+      (j.err ? '<div class="sn6muted" style="margin-top:10px">' + esc6(j.err) + '</div>' :
+        '<div class="sn6h3" style="margin-top:8px">' + esc6(tt.s4InviteTitle) + '</div>' +
+        '<div class="sn6muted">' + esc6(when + ' · ' + (doc.dur || 50) + ' ' + tt.s4Min('').trim()) + '</div>' +
+        '<div class="sn6tiny" style="margin-top:4px">' + esc6(tt.s4From + ' ' + ((doc.names || {})[doc.host] || '')) + '</div>' +
+        '<button class="sn6btn wide" style="margin-top:14px" data-act="v6S4Accept">' + esc6(tt.s4Add) + '</button>' +
+        '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.s4OneTap) + '</div>') + '</div></div>';
+  }
+
+  /* ================= hooks into the app ================= */
+  let curD = '';
+  try {
+    const __tl = timelineHtml;
+    timelineHtml = function (d, opts) { curD = d; return __tl(d, opts); };
+    const __br = busyRow;
+    busyRow = function (b) { const base = __br(b); return sharedData ? base : base + trainAttach(b, curD) + clinicChip(b, curD); };
+    const __sb = schedBusyRow;
+    schedBusyRow = function (b) { const base = __sb(b); return sharedData ? base : base + trainAttach(b, curD) + clinicChip(b, curD); };
+    const __dp = viewDayPanel;
+    viewDayPanel = function () { const base = __dp(); return sharedData ? base : kitCard() + chMyDayCard() + base; };
+    const __sp = schedPanelHtml;
+    schedPanelHtml = function () { const base = __sp(); return sharedData ? base : base + nextSectionCard(); };
+    const __ov = overlays;
+    overlays = function () { const base = __ov(); if (base) return base; return sheetHtml() || s4JoinSheet(); };
+    challengeCard = function () { return roomsCard(); };
+    const __vf = viewFriends;
+    viewFriends = function () {
+      const h = __vf();
+      if (sharedData || h.indexOf('<div class="frcols">') < 0) return h;
+      return h.replace('<div class="frcols">', s4Card() + '<div class="frcols">');
+    };
+    const __save = save;
+    let pushT6 = null;
+    save = function (o) { const r = __save.apply(this, arguments); try { clearTimeout(pushT6); pushT6 = setTimeout(() => { try { pushRooms(); } catch (e) {} }, 6000); } catch (e) {} return r; };
+  } catch (e) { /* a hook failed: the app still runs, only that feature is off */ }
+
+  // the games tab asks for the challenges screen
+  window.__v6 = { ch: chGameHtml, rooms: roomsCard, refresh: () => { fetchRooms(true); s4Refresh(); } };
+
+  // a #s=<code> link opens the invite (the app's #s=<base64> schedule links are untouched)
+  function hashCheck() {
+    try {
+      const h = location.hash || '';
+      const m = /^#s=([A-Za-z0-9]{4,8})$/.exec(h);
+      if (m && !sharedData) s4JoinFromLink(m[1].toUpperCase());
+    } catch (e) { /* ignore */ }
+  }
+  setTimeout(hashCheck, 1500);
+  window.addEventListener('hashchange', hashCheck);
+
+  // keep the rooms and the session states fresh while the Friends tab is open
+  setInterval(function () {
+    if (tab !== 'friends' || sharedData) return;
+    if (Date.now() - roomsAt > 60000) { try { pushRooms(); } catch (e) {} }
+    try { s4Refresh(); } catch (e) {}
+  }, 45000);
+})();
 
 })();
 </script>
