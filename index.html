@@ -5370,6 +5370,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     f['rem'] = { on: !!rem.on, time: rem.time || '' };
     f['tt'] = String((state && state.ttSection) || '').trim(); // v57.21: timetable section, typed once and synced
     f['cm'] = Scheduler.commuteMin(state); // v57.47: commute minutes as a plain number, synced like every other field
+    f['tr'] = (state && state.trophies) || {}; // v57.89: earned trophies ride in the account
+    f['wk'] = (Array.isArray(state && state.weeks) ? state.weeks : []).slice().sort(); // v57.90: the weeks behind the four-week run
     f['ch'] = (Array.isArray(state.challenges) ? state.challenges : []).map(function (x) { return String(x || '').toUpperCase(); }).filter(Boolean); // v57.83: the challenge rooms
     return f;
   }
@@ -5545,9 +5547,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       else if (k === 'lb') lb = val;
       else if (k === 'rem') rem = val;
       else if (k === 'tt') out.ttSection = val; // v57.21
+      else if (k === 'tr') out.trophies = val; // v57.89: without this branch the merge dropped the trophy
+      else if (k === 'wk') { // v57.90: weeks are united, never chosen - a banked week is never lost
+        const u = {};
+        (Array.isArray(lv) ? lv : []).forEach((w) => { if (w) u[w] = 1; });
+        (Array.isArray(cv) ? cv : []).forEach((w) => { if (w) u[w] = 1; });
+        out.weeks = Object.keys(u).sort();
+      }
       else if (k === 'ch') out.challenges = Array.isArray(val) ? val : [];
       else if (k === 'cm') out.commute = { min: Scheduler.commuteMin({ commute: val }) }; // v57.47: number or {min:n} both land here; without this branch the merge dropped the field
-      else if (k === 'cm') out.commute = { min: Math.max(0, Math.round(Number(val && val.min) || 0)) }; // v57.41 preview
+
     });
 
     out.sleep = sleep;
@@ -7364,7 +7373,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // v17: the student's tooth avatar (one of the 15 in avatars.js)
   const avatarById = (id) => { let av = (typeof AVATARS !== 'undefined' && AVATARS.find((a) => a.id === id)) || null; if (!av) { try { if (shopCharById(id)) av = { id: id, svg: ShopArt.art(id) }; } catch (e) { /* v40 module not ready yet */ } } return av || (typeof AVATARS !== 'undefined' ? AVATARS[0] : null); };
-  const avatarSvg = (id) => { const a = avatarById(id); return a ? a.svg : ''; };
+  const avatarSvg = (id) => { const a = avatarById(id); return a ? (window.sn89svg ? window.sn89svg(a.svg) : a.svg) : ''; }; // v57.89: ids unique per instance
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Math.random().toString(36).slice(2, 9);
@@ -9785,6 +9794,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🎒 شنطة العملي وتدريب البيت لكل سكشن، ودورك في العيادة (هشتغل / أسيستنت)، و«نذاكر سوا» بلينك ومؤقت لكل واحد.',
+        'جديد 🏆 التحديات بقت بتتحسب لوحدها من مذاكرتك وتاسكاتك (٥ من ٧ أسبوعي + يومي)، و«تحدياتي» بغرف وكود لكل واحدة.',
+        'جديد 🎟️ كود الدعوة من اسم المستخدم، وعملة «تيكت» وقسمها في المتجر، وثيم «الملتزم» بعد أربع أسابيع ورا بعض.',
         'جديد ☕ زرار «بريك» في فتحة «ضيف لليوم»: اختار من 15 دقيقة لساعتين، والبريك ينزل في يومك بعلامة ☕، ومش بيتحسب مذاكرة.',
         'جديد 📌 التاسك اللي بتحطه في يوم بيخلص من قايمة التاسكات لباقي أيام الأسبوع، فمش هتلاقيه تاني في يوم تاني. اليوم اللي فات ومسيبتش تاسكه بيرجعلك تاني.',
         'جديد 📄 تنبيه المصادر بقى مخفي ورا زرار «؟» في فتحة القاموس، واللي تحت بقى سطر واحد قصير. دوس «؟» تشوف المصادر والتراخيص كاملة زي ما هي، ودوس ✕ تقفلها. الكروت رجعتلها مساحتها.',
@@ -9993,6 +10005,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🎒 a kit list and home training for every section, your clinic role (working / assisting), and Study together with a link and a timer each.',
+        'New 🏆 challenges now count themselves from your study and your tasks (5 of 7 weekly + daily), and My challenges gives you several rooms with a code each.',
+        'New 🎟️ your username is your invite code, a ticket currency with its own Store section, and the «Committed» theme after four weeks in a row.',
         'New ☕ a "Break" button in the "Add to your day" sheet: 15, 30, 45 min, 1 hour or 2 hours. It lands in your day with a ☕ and is not counted as study.',
         'New 📌 a task you place on a day leaves the task list for the rest of that week, so it no longer shows up on another day. A day that passed without it done gives it back.',
         'New 📄 the sources notice now sits behind a "?" button in the glossary header, and the bottom line is one short line. Tap "?" to read the full sources and licence text, and ✕ to close it. The cards get their space back.',
@@ -18790,7 +18805,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       const wk = weekKeyNow(), data = chData(), ok = data.filter((x) => x.n >= x.of).length;
       data.forEach((x, i) => { if (x.n >= x.of) ST40.claimOnce('ch_' + wk + '_w' + i, CH_STARS[i]); });
       if (ok >= CH_NEED) ST40.claimOnce('ch5_' + wk, CH_BONUS);
-      if (ok >= CH_NEED) { V.weeks = V.weeks || []; if (V.weeks.indexOf(wk) < 0) { V.weeks.push(wk); saveV(); } }
+      if (ok >= CH_NEED) { V.weeks = V.weeks || []; if (V.weeks.indexOf(wk) < 0) { V.weeks.push(wk); saveV(); } try { weeksSync(); } catch (e) { /* ignore */ } }
     } catch (e) { /* no stars, no error */ }
   }
   function chDailyData() {
@@ -18815,8 +18830,31 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     }
     return n;
   }
+  /* v57.90: the qualified weeks ride in the account as well (state.weeks), so a reinstall or a new
+     phone keeps the run. The device list stays as the fast path; the two are always united, so a
+     week banked on either side is never lost. */
+  const weeksAll = () => {
+    const seen = {};
+    (V.weeks || []).forEach((w) => { if (w) seen[w] = 1; });
+    try { (state.weeks || []).forEach((w) => { if (w) seen[w] = 1; }); } catch (e) { /* ignore */ }
+    return Object.keys(seen).sort();
+  };
+  function weeksSync() {
+    let changedV = false, changedS = false;
+    let sw = [];
+    try { sw = Array.isArray(state.weeks) ? state.weeks.slice() : []; } catch (e) { sw = []; }
+    const seen = {};
+    (V.weeks || []).forEach((w) => { if (w) seen[w] = 1; });
+    const fromCloud = [];
+    sw.forEach((w) => { if (w && !seen[w]) { fromCloud.push(w); changedV = true; } });
+    if (fromCloud.length) { V.weeks = (V.weeks || []).concat(fromCloud); saveV(); }
+    const all = weeksAll();
+    if (all.length !== sw.length) changedS = true;
+    if (changedS) { try { state.weeks = all; save(); } catch (e) { /* offline: the device list still holds them */ } }
+    return changedV || changedS;
+  }
   function cleanWeeks() {
-    const wks = (V.weeks || []).slice().sort();
+    const wks = weeksAll();
     const thisW = weekKeyNow(), lastW = Scheduler.addDays(thisW, -7);
     const end = wks.indexOf(thisW) >= 0 ? thisW : (wks.indexOf(lastW) >= 0 ? lastW : '');
     if (!end) return 0;
@@ -19126,6 +19164,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         try { navigator.clipboard.writeText(linkOf(code)); } catch (er) { /* ignore */ }
         return toast(tt.s4Copied);
       }
+      case 'v6S4Accept': return s4AcceptJoin(); // v57.88: the button existed but nothing listened to it
       case 'v6S4State': return s4SetState(el.dataset.c, el.dataset.v);
       case 'v6ChSub': chSub = el.dataset.v; return render();
       case 'v6ChRefresh': return render();
@@ -19352,12 +19391,16 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     } catch (e) { /* ignore */ }
   }
   setTimeout(hashCheck, 1500);
-  setTimeout(function () { try { s4CreditBackfill(); } catch (e) { /* ignore */ } }, 8000); // v57.87: old finished sessions get their credit
+  setTimeout(function () { try { s4CreditBackfill(); } catch (e) { /* ignore */ } }, 8000);
+  setTimeout(function () { try { weeksSync(); } catch (e) { /* ignore */ } }, 5000); // v57.90: push banked weeks up / restore them down // v57.87: old finished sessions get their credit
   window.addEventListener('hashchange', hashCheck);
 
   // keep the rooms and the session states fresh while the Friends tab is open
   setInterval(function () {
     if (tab !== 'friends' || sharedData) return;
+    // v57.88: never repaint over a field the student is typing in (the invite code, a friend's name)
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '')) return;
     if (Date.now() - roomsAt > 60000) { try { pushRooms(); } catch (e) {} }
     try { s4Refresh(); } catch (e) {}
   }, 45000);
@@ -19734,11 +19777,12 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   const weeksRun = () => {
     try { return (window.__v6 && typeof window.__v6.weeks === 'function') ? Math.max(0, Number(window.__v6.weeks()) || 0) : 0; } catch (e) { return 0; }
   };
-  const gotTheme = () => V8.got === 1;
+  const gotTheme = () => (V8.got === 1) || !!(window.__v9 && window.__v9.got && window.__v9.got()); // v57.89: device or account
   function checkUnlock() {
     if (gotTheme()) return false;
     if (weeksRun() < NEED_WEEKS) return false;
     V8.got = 1; V8.at = Date.now(); saveV8();
+    try { if (window.__v9 && window.__v9.grant) window.__v9.grant(); } catch (e) { /* the device copy still holds it */ } // v57.89: it rides in the account too
     try { toast(t().justGot(isEn() ? NAME.en : NAME.ar)); } catch (e) { /* ignore */ }
     return true;
   }
@@ -19797,6 +19841,70 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   /* open the theme the first time the fourth week lands, and remember it */
   setTimeout(function () { try { if (checkUnlock()) render(); } catch (e) { /* ignore */ } }, 5000);
   window.__v8 = { theme: THEME, name: NAME, run: weeksRun, need: NEED_WEEKS, got: gotTheme, shop: () => SHOP, check: checkUnlock };
+})();
+
+/* ============================================================================
+   v57.89 — two fixes Ahmed picked
+   6 the same avatar can appear twice on one screen; its inline SVG ids are now
+     unique per instance so one copy cannot borrow the other's gradients
+   7 the earned theme is written into the account (the synced planner state) as
+     well as the device, so a reinstall or a new phone brings it back. Anyone
+     who earned it on v57.87/88 has the device copy pushed up on the first open.
+   ============================================================================ */
+(function () {
+  'use strict';
+  const TROPHY = 'fourwk';
+  const LS = 'sn.v8.v1';   // the device copy v57.87 wrote
+
+  const deviceAt = () => {
+    try { const o = JSON.parse(localStorage.getItem(LS) || 'null'); return (o && o.got === 1) ? (Number(o.at) || 1) : 0; } catch (e) { return 0; }
+  };
+  const deviceSet = (at) => {
+    try { const o = JSON.parse(localStorage.getItem(LS) || 'null') || {}; o.got = 1; o.at = Number(at) || Date.now(); localStorage.setItem(LS, JSON.stringify(o)); return true; } catch (e) { return false; }
+  };
+  const cloudAt = () => { try { return Number((state.trophies || {})[TROPHY]) || 0; } catch (e) { return 0; } };
+  const cloudSet = (at) => {
+    try {
+      state.trophies = Object.assign({}, state.trophies || {}, { [TROPHY]: Number(at) || Date.now() });
+      save();
+      return true;
+    } catch (e) { return false; }
+  };
+
+  const got = () => deviceAt() > 0 || cloudAt() > 0;
+  function grant() { // write both sides, keeping the earliest known date
+    const at = deviceAt() || cloudAt() || Date.now();
+    deviceSet(at);
+    if (!cloudAt()) cloudSet(at);
+    return true;
+  }
+  // first open on this build: push an old device-only trophy up, or restore one from the account
+  function migrate() {
+    const d = deviceAt(), c = cloudAt();
+    if (d && !c) return cloudSet(d) ? 'up' : '';
+    if (c && !d) return deviceSet(c) ? 'down' : '';
+    return '';
+  }
+  setTimeout(function () {
+    try {
+      const r = migrate();
+      if (r) { try { if (window.__v8 && window.__v8.check) window.__v8.check(); } catch (e) {} try { render(); } catch (e) {} }
+    } catch (e) { /* ignore */ }
+  }, 4500);
+
+  window.__v9 = { got, grant, migrate, deviceAt, cloudAt };
+
+  /* every avatar SVG instance gets its own ids (gShade, gSheen, ... were shared) */
+  let n = 0;
+  window.sn89svg = function (svg) {
+    if (typeof svg !== 'string' || !svg) return svg;
+    const k = 's89_' + (++n) + '_';
+    return svg
+      .replace(/id="([A-Za-z0-9_-]+)"/g, (m, id) => 'id="' + k + id + '"')
+      .replace(/url\(#([A-Za-z0-9_-]+)\)/g, (m, id) => 'url(#' + k + id + ')')
+      .replace(/xlink:href="#([A-Za-z0-9_-]+)"/g, (m, id) => 'xlink:href="#' + k + id + '"')
+      .replace(/href="#([A-Za-z0-9_-]+)"/g, (m, id) => 'href="#' + k + id + '"');
+  };
 })();
 
 })();
