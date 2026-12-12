@@ -3004,6 +3004,10 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
 .sn6room{margin-top:10px;border:1px solid var(--line-soft);border-radius:14px;padding:10px 12px;background:var(--soft)}
 .sn6sheet{max-height:88vh;overflow-y:auto}
 .sn6grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 10px}
+
+/* v57.86: the invite code on the card and in the «دعواتي» sheet */
+.sn7big{font-family:"Manrope","Cairo",monospace;font-size:26px;font-weight:900;letter-spacing:.5px;margin-top:6px;color:var(--ink);word-break:break-all}
+html[dir="rtl"] .sn7big{font-family:"Manrope","Cairo",sans-serif}
 </style>
 </head>
 <body>
@@ -13074,7 +13078,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ch') ? v40v : 'sudoku'; return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
-    if (a === 'gStoreTab') { g40.storeTab = t.dataset.v === 't' ? 't' : 'c'; return render(); }
+    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k') ? sv : 'c'; return render(); }
     if (a === 'gSudoku') { SD40.open(false); return; }
     if (a === 'gSudokuHow') { SD40.open(true); return; }
     if (a === 'gBuyChar') { g40.pending = t.dataset.v; $('buy40') && ($('buy40').innerHTML = buySheetHtml()); if (!$('buy40')) { g40.view = 'store'; } return render(); }
@@ -17219,7 +17223,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
 
   // the star balance chip outside the Games tab (My Day hero, Friends tab top)
   window.starChip40 = starChip;
-  window.starChipRow40 = () => `<div class="row" style="margin-bottom:10px;justify-content:flex-end">${starChip()}</div>`;
+  window.starChipRow40 = () => `<div class="row" style="margin-bottom:10px;justify-content:flex-end">${starChip()}${window.snTkChip ? window.snTkChip() : ''}</div>`;
   // the show/hide-my-stars row inside the Friends privacy card
   window.frStarsRow40 = () => {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
@@ -17249,7 +17253,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   function viewGames() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ch') ? g40.view : 'sudoku';
-    let h = `<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:18px">🎮 ${esc(L().tabs.games)}</b>${starChip()}</div>`;
+    let h = `<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:18px">🎮 ${esc(L().tabs.games)}</b>${starChip()}${window.snTkChip ? window.snTkChip() : ''}</div>`;
     h += `<div class="gtabs">
       <button class="gtab${v === 'sudoku' ? ' on' : ''}" data-act="gView" data-v="sudoku">🔢 ${esc(T.tabSud)}</button>
       <button class="gtab${v === 'ch' ? ' on' : ''}" data-act="gView" data-v="ch">🏆 ${esc(T.tabCh)}</button>
@@ -17265,7 +17269,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const bal = ST40.bal();
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
-    h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button></div>`;
+    h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button><button class="btn ${g40.storeTab === 'k' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="k">${esc(window.snTkTab ? window.snTkTab() : '🎟️')}</button></div>`;
+    if (g40.storeTab === 'k') { h += (window.snStoreTickets ? window.snStoreTickets() : ''); return h; }
     if (g40.storeTab === 't') {
       h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml('store')}</div>`;
       return h;
@@ -17686,7 +17691,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   viewGames = function () {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ch') ? g40.view : 'sudoku';
-    let h = '<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:19px">🎮 ' + esc(L().tabs.games) + '</b>' + starChip() + '</div>';
+    let h = '<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:19px">🎮 ' + esc(L().tabs.games) + '</b>' + starChip() + (window.snTkChip ? window.snTkChip() : '') + '</div>';
     h += '<div class="seg">' +
       '<button class="' + (v === 'sudoku' ? 'on' : '') + '" data-act="gView" data-v="sudoku">🔢 ' + esc(T.tabSud) + '</button>' +
       '<button class="' + (v === 'ch' ? 'on' : '') + '" data-act="gView" data-v="ch">🏆 ' + esc(T.tabCh) + '</button>' +
@@ -19261,6 +19266,321 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (Date.now() - roomsAt > 60000) { try { pushRooms(); } catch (e) {} }
     try { s4Refresh(); } catch (e) {}
   }, 45000);
+})();
+
+/* ============================================================================
+   v57.86 — the invite system and its own currency
+   1 every account's invite code is the username it already has
+   2 an invited account writes one code, once, and cannot change it after
+   3 the inviter's count only moves for an account with a verified email
+   4 «دعواتي»: your code, how many you brought, how many are left to the goal
+   5 «تيكت» 🎟️: its own Firestore collection, earned from invites, shown by the stars
+   6 a real, empty tickets section in the Store (Ahmed fills it later)
+   7 the goal at 20 is his to fulfil by hand: the app promises nothing
+   Nothing else changes: stars, friends, challenges and the planner are untouched.
+   ============================================================================ */
+(function () {
+  'use strict';
+  const TK_LS = 'sn.tk.v1';       // local mirror of the ticket balance (guests and offline)
+  const INV = 'invites', TKS = 'tickets';
+  const GOAL = 20;                // the milestone Ahmed fulfils by hand
+  const PER = 1;                  // tickets one verified invite brings. The rules allow exactly +1:
+                                  // change this and the two tickets rules in the rules file together.
+
+  const isEn = () => state.lang === 'en';
+  const AR = {
+    invTitle: 'دعواتي', invOpen: 'افتح دعواتي',
+    invCodeLbl: 'كود الدعوة بتاعك', invCopy: 'انسخ الكود', invShare: 'شارك',
+    invShareText: (u) => 'انضم لسِنّي معايا 👋\nكود الدعوة بتاعي: @' + u,
+    invBrought: (n) => 'جبت ' + n + (n === 1 ? ' صاحب' : ' أصحاب'),
+    invMilestone: (n, of) => n + ' من ' + of,
+    invLeft: (n) => 'فاضل ' + n + ' للهدف', invDone: 'وصلت الهدف ✓',
+    invTk: (n) => 'رصيدك ' + n + ' 🎟️',
+    invTkNote: 'كل صاحب بيدخل كودك بيجيبلك تيكت واحد، بعد ما يأكد إيميله.',
+    invEnterLbl: 'عندك كود دعوة؟', invEnterPh: 'اسم صاحبك', invEnterBtn: 'اربط',
+    invEnterOnce: 'الكود بيتكتب مرة واحدة، ومش هينفع تغيره بعد كده.',
+    invFrom: (u) => 'انت جيت بدعوة من ' + u,
+    invPending: 'الكود اتحفظ. هيتحسب لصاحبك أول ما تأكد إيميلك.',
+    invGuest: 'الدعوات محتاجة حساب بإيميل. اعمل حساب عشان يبقى عندك كود وتدعي أصحابك.',
+    invNeedAcc: 'الدعوات محتاجة حساب بإيميل.',
+    invBad: 'مفيش حد بالاسم ده. راجع الاسم وجرب تاني.',
+    invSelf: 'ده كودك انت 🙂', invOnce: 'انت كتبت كود قبل كده، ومش هينفع تغيره.',
+    invSaved: 'تمام، الكود اتحفظ ✓', invCopied: 'الكود اتنسخ ✓',
+    invNoName: 'لسه مالكش اسم مستخدم، وهو اللي بيبقى كود الدعوة بتاعك.',
+    invNoNameBtn: 'اختار اسم المستخدم',
+    tkTab: 'تيكت', tkStoreEmpty: 'مفيش عروض في المتجر دلوقتي.',
+    tkStoreSub: 'لما تتنزل عروض هتلاقيها هنا، وبتتاشترى بالتيكت.',
+    tkHow: 'بتجيب تيكت لما صاحبك يدخل كودك.',
+    invOffline: 'مش عارف أجيب أرقامك دلوقتي. جرب تاني بعد شوية.',
+    close: 'إغلاق'
+  };
+  const EN = {
+    invTitle: 'My invites', invOpen: 'Open my invites',
+    invCodeLbl: 'Your invite code', invCopy: 'Copy the code', invShare: 'Share',
+    invShareText: (u) => 'Join me on Senny 👋\nMy invite code: @' + u,
+    invBrought: (n) => (n === 1 ? '1 friend joined' : n + ' friends joined'),
+    invMilestone: (n, of) => n + ' of ' + of,
+    invLeft: (n) => n + ' to go', invDone: 'Goal reached ✓',
+    invTk: (n) => 'You have ' + n + ' 🎟️',
+    invTkNote: 'Each friend who enters your code brings you one ticket, once they verify their email.',
+    invEnterLbl: 'Got an invite code?', invEnterPh: "Your friend's username", invEnterBtn: 'Link it',
+    invEnterOnce: 'A code is entered once and cannot be changed after that.',
+    invFrom: (u) => 'You joined from ' + u,
+    invPending: 'Saved. It counts for your friend once you verify your email.',
+    invGuest: 'Invites need an email account. Make one to get your code and invite friends.',
+    invNeedAcc: 'Invites need an email account.',
+    invBad: 'Nobody has that username. Check it and try again.',
+    invSelf: 'That is your own code 🙂', invOnce: 'You already entered a code, and it cannot be changed.',
+    invSaved: 'Saved ✓', invCopied: 'Code copied ✓',
+    invNoName: 'You have no username yet, and your username is your invite code.',
+    invNoNameBtn: 'Pick a username',
+    tkTab: 'Tickets', tkStoreEmpty: 'Nothing in the ticket store right now.',
+    tkStoreSub: 'Offers show up here once they are in, and they are paid for in tickets.',
+    tkHow: 'You earn a ticket when a friend enters your code.',
+    invOffline: 'Could not load your numbers just now. Try again in a moment.',
+    close: 'Close'
+  };
+  const t = () => (isEn() ? EN : AR);
+
+  /* ---- the ticket balance (its own storage, never mixed with the stars) ---- */
+  let TK = { bal: 0, at: 0 };
+  try { const o = JSON.parse(localStorage.getItem(TK_LS) || 'null'); if (o && typeof o.bal === 'number') TK = o; } catch (e) { /* ignore */ }
+  const tkSave = () => { try { localStorage.setItem(TK_LS, JSON.stringify(TK)); } catch (e) { /* ignore */ } };
+  const tkBal = () => Math.max(0, Number(TK.bal) || 0);
+
+  /* ---- the invite state ---- */
+  const inv = { loaded: false, loading: false, mine: null, brought: 0, busy: false, err: '', perr: '', at: 0 };
+  let sheet = false; // the «دعواتي» screen is open
+
+  const myUid = () => (session && session.uid) || '';
+  const myName = () => String((typeof fr !== 'undefined' && fr && fr.username) || '').toLowerCase();
+  const canInvite = () => !!(session && session.uid && session.email);
+  const bar7 = (p) => '<div class="sn6bar"><i style="width:' + Math.max(0, Math.min(100, Math.round(p))) + '%"></i></div>';
+
+  async function invPull(force) {
+    if (!session || !fbDb || !session.uid) { inv.loaded = true; inv.mine = null; inv.brought = 0; return; }
+    if (inv.loading) return;
+    if (!force && Date.now() - inv.at < 15000) return;
+    inv.loading = true;
+    try {
+      const uid = session.uid;
+      const mine = await fbDb.collection(INV).doc(uid).get();
+      let brought = 0;
+      try {
+        const list = await fbDb.collection(INV).where('byUid', '==', uid).get();
+        list.forEach((d) => { const v = d.data() || {}; if (v.paid === true) brought++; });
+      } catch (e2) { brought = inv.brought; }
+      let bal = tkBal();
+      try {
+        const tk = await fbDb.collection(TKS).doc(uid).get();
+        bal = tk.exists ? Math.max(0, Number((tk.data() || {}).bal) || 0) : 0;
+      } catch (e3) { /* keep the local mirror */ }
+      inv.mine = mine.exists ? (mine.data() || null) : null;
+      inv.brought = brought;
+      TK = { bal: bal, at: Date.now() }; tkSave();
+      inv.err = ''; inv.perr = ''; inv.loaded = true; inv.at = Date.now();
+    } catch (e) {
+      inv.perr = '1'; inv.loaded = true; inv.at = Date.now();
+    }
+    inv.loading = false;
+    if (inv.mine && inv.mine.paid !== true && isVerified()) { try { await invSettle(); } catch (e) { /* ignore */ } }
+  }
+
+  /* the grant: one write that flips the invite to paid and hands the inviter PER tickets.
+     The rules only let it happen on that one flip, so a balance cannot be farmed. */
+  async function invSettle() {
+    if (!session || !fbDb || !inv.mine || inv.mine.paid === true || !isVerified()) return;
+    const uid = session.uid, by = String(inv.mine.byUid || '');
+    if (!by || by === uid) return;
+    try {
+      await fbDb.runTransaction(async (tx) => {
+        const iRef = fbDb.collection(INV).doc(uid);
+        const iSnap = await tx.get(iRef);
+        if (!iSnap.exists) throw new Error('gone');
+        const d = iSnap.data() || {};
+        if (d.paid === true) return;
+        const tRef = fbDb.collection(TKS).doc(String(d.byUid || ''));
+        const tSnap = await tx.get(tRef);
+        const cur = tSnap.exists ? (tSnap.data() || {}) : {};
+        const bal = Math.max(0, Number(cur.bal) || 0), earned = Math.max(0, Number(cur.earned) || 0);
+        tx.update(iRef, { paid: true });
+        tx.set(tRef, { bal: bal + PER, earned: earned + PER, updatedAt: Date.now() });
+      });
+      inv.mine = Object.assign({}, inv.mine, { paid: true });
+    } catch (e) { /* the count catches up on a later open */ }
+  }
+
+  async function invLink(raw) {
+    const tt = t();
+    if (!session || !fbDb) return toast(tt.invNeedAcc);
+    if (inv.mine) { inv.err = tt.invOnce; return render(); }
+    const nm = String(raw || '').trim().toLowerCase().replace(/^@+/, '');
+    if (!/^[a-z0-9._]{3,16}$/.test(nm)) { inv.err = tt.invBad; return render(); }
+    if (nm === myName()) { inv.err = tt.invSelf; return render(); }
+    inv.busy = true; inv.err = ''; render();
+    try {
+      const claim = await fbDb.collection('usernames').doc(nm).get();
+      const byUid = claim.exists ? String((claim.data() || {}).uid || '') : '';
+      if (!byUid) throw new Error('nouser');
+      if (byUid === session.uid) throw new Error('self');
+      await fbDb.collection(INV).doc(session.uid).set({ code: nm, byUid: byUid, paid: false, at: Date.now() });
+      inv.mine = { code: nm, byUid: byUid, paid: false, at: Date.now() };
+      inv.busy = false;
+      toast(tt.invSaved);
+      if (isVerified()) { try { await invSettle(); } catch (e) { /* ignore */ } }
+      try { await invPull(true); } catch (e) { /* ignore */ }
+      return render();
+    } catch (e) {
+      inv.busy = false;
+      const m = String((e && e.message) || '');
+      inv.err = /nouser/.test(m) ? tt.invBad : (/self/.test(m) ? tt.invSelf : fbErrText(e));
+      return render();
+    }
+  }
+
+  /* ---- the card in Friends ---- */
+  function invCard() {
+    if (sharedData) return '';
+    const tt = t();
+    const nm = myName(), brought = inv.brought, left = Math.max(0, GOAL - brought);
+    let body = '';
+    if (!canInvite()) {
+      body = '<div class="sn6muted" style="margin-top:6px">' + esc(tt.invGuest) + '</div>';
+    } else if (!nm) {
+      body = '<div class="sn6muted" style="margin-top:6px">' + esc(tt.invNoName) + '</div>' +
+        '<button class="sn6btn wide" style="margin-top:10px" data-act="unAsk">' + esc(tt.invNoNameBtn) + '</button>';
+    } else {
+      body = '<div class="sn6muted" style="margin-top:4px">' + esc(tt.invCodeLbl) + '</div>' +
+        '<div class="sn7big" dir="ltr">@' + esc(nm) + '</div>' +
+        '<div class="sn6row" style="margin-top:8px"><span class="sn6tiny">' + esc(tt.invBrought(brought)) + '</span><span class="sn6sp"></span><span class="sn6tag plain">' + esc(left ? tt.invLeft(left) : tt.invDone) + '</span></div>' +
+        bar7((brought / GOAL) * 100) +
+        '<button class="sn6btn wide" style="margin-top:6px" data-act="v7InvOpen">' + esc(tt.invOpen) + '</button>';
+    }
+    return '<div class="card sn6card"><div class="sn6row"><b class="sn6h3">🎟️ ' + esc(tt.invTitle) + '</b><span class="sn6sp"></span>' +
+      '<span class="starchip" data-act="v7InvGoStore">🎟️ ' + tkBal() + '</span></div>' + body + '</div>';
+  }
+
+  /* ---- the «دعواتي» screen ---- */
+  function invSheetHtml() {
+    if (!sheet) return '';
+    const tt = t();
+    const nm = myName(), brought = inv.brought, left = Math.max(0, GOAL - brought);
+    let inner = '<div class="sn6row">' + '<span class="sn6tag amber">🎟️ ' + esc(tt.invTitle) + '</span><span class="sn6sp"></span>' +
+      '<button class="sn6link" data-act="v7InvClose">' + esc(tt.close) + '</button></div>';
+    if (!canInvite()) {
+      inner += '<div class="sn6muted" style="margin-top:14px">' + esc(tt.invGuest) + '</div>';
+      return wrap7(inner);
+    }
+    inner += '<div class="sn6box2" style="margin-top:12px"><div class="sn6tiny">' + esc(tt.invCodeLbl) + '</div>';
+    if (nm) {
+      inner += '<div class="sn7big" dir="ltr">@' + esc(nm) + '</div>' +
+        '<div class="sn6row" style="gap:8px;margin-top:10px"><button class="sn6btn sm grow" data-act="v7InvCopy">' + esc(tt.invCopy) + '</button>' +
+        '<button class="sn6btn sm ghost grow" data-act="v7InvShare">' + esc(tt.invShare) + '</button></div>';
+    } else {
+      inner += '<div class="sn6muted" style="margin-top:6px">' + esc(tt.invNoName) + '</div>' +
+        '<button class="sn6btn wide" style="margin-top:10px" data-act="unAsk">' + esc(tt.invNoNameBtn) + '</button>';
+    }
+    inner += '</div>';
+    inner += '<div class="sn6box2" style="margin-top:10px"><div class="sn6row"><b class="sn6h3">' + esc(tt.invBrought(brought)) + '</b>' +
+      '<span class="sn6sp"></span><span class="sn6tag plain">' + esc(left ? tt.invLeft(left) : tt.invDone) + '</span></div>' +
+      '<div class="sn6tiny" style="margin-top:3px">' + esc(tt.invMilestone(brought, GOAL)) + '</div>' + bar7((brought / GOAL) * 100) +
+      '<div class="sn6row" style="margin-top:8px"><span class="sn6tiny">' + esc(tt.invTk(tkBal())) + '</span></div>' +
+      '<div class="sn6tiny" style="margin-top:4px;line-height:1.6">' + esc(tt.invTkNote) + '</div></div>';
+    inner += '<div class="sn6box2" style="margin-top:10px">';
+    if (inv.mine) {
+      inner += '<div class="sn6tiny">' + esc(tt.invFrom('@' + String(inv.mine.code || ''))) + '</div>';
+      if (inv.mine.paid !== true) inner += '<div class="sn6muted" style="margin-top:6px">' + esc(tt.invPending) + '</div>';
+    } else {
+      inner += '<div class="sn6tiny">' + esc(tt.invEnterLbl) + '</div>' +
+        '<div class="sn6inrow" style="margin-top:8px"><input id="v7InvCode" type="text" dir="ltr" maxlength="16" placeholder="' + esc(tt.invEnterPh) + '" autocomplete="off" autocapitalize="none" spellcheck="false">' +
+        '<button class="sn6btn sm" data-act="v7InvLink"' + (inv.busy ? ' disabled' : '') + '>' + esc(tt.invEnterBtn) + '</button></div>' +
+        '<div class="sn6tiny" style="margin-top:6px">' + esc(tt.invEnterOnce) + '</div>';
+    }
+    if (inv.err) inner += '<div class="sn6tiny" style="margin-top:8px;color:var(--danger-ink)">' + esc(inv.err) + '</div>';
+    if (inv.perr && !inv.err) inner += '<div class="sn6tiny" style="margin-top:8px">' + esc(tt.invOffline) + '</div>';
+    inner += '</div>';
+    return wrap7(inner);
+  }
+  function wrap7(inner) {
+    return '<div class="overlay on" id="v7ov"><div class="sheet sn6sheet"><div class="sn6grab"></div>' + inner + '</div></div>';
+  }
+
+  /* ---- the Store's ticket section (real, finished, nothing in it yet) ---- */
+  window.snStoreTickets = function () {
+    const tt = t();
+    const brought = inv.brought, left = Math.max(0, GOAL - brought);
+    return '<div class="card sn6card"><div class="sn6row"><b class="sn6h3">🎟️ ' + esc(tt.tkTab) + '</b><span class="sn6sp"></span>' +
+      '<span class="starchip">🎟️ ' + tkBal() + '</span></div>' +
+      '<div class="sn6muted" style="margin-top:8px">' + esc(tt.tkStoreEmpty) + '</div>' +
+      '<div class="sn6tiny" style="margin-top:4px">' + esc(tt.tkStoreSub) + '</div>' +
+      '<div class="sn6box2" style="margin-top:12px"><div class="sn6tiny">' + esc(tt.tkHow) + '</div>' +
+      '<div class="sn6row" style="margin-top:8px"><span class="sn6tiny">' + esc(tt.invBrought(brought)) + '</span><span class="sn6sp"></span>' +
+      '<span class="sn6tag plain">' + esc(left ? tt.invLeft(left) : tt.invDone) + '</span></div>' + bar7((brought / GOAL) * 100) +
+      '<button class="sn6btn wide" style="margin-top:12px" data-act="v7InvOpen">' + esc(tt.invOpen) + '</button></div></div>';
+  };
+  window.snTkTab = function () { return '🎟️ ' + t().tkTab; };
+  window.snTkChip = function () { return '<span class="starchip" data-act="v7InvGoStore" style="margin-inline-start:6px">🎟️ ' + tkBal() + '</span>'; };
+
+  /* ---- actions ---- */
+  document.addEventListener('click', function (e) {
+    const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    const a = el.dataset.act || '';
+    if (a.indexOf('v7') !== 0) return;
+    const tt = t();
+    if (a === 'v7InvOpen') {
+      sheet = true; render();
+      invPull(true).then(() => render()).catch(() => {});
+      return;
+    }
+    if (a === 'v7InvClose') { sheet = false; return render(); }
+    if (a === 'v7InvCopy') {
+      try { navigator.clipboard.writeText('@' + myName()); } catch (er) { /* ignore */ }
+      return toast(tt.invCopied);
+    }
+    if (a === 'v7InvShare') {
+      const txt = tt.invShareText(myName());
+      if (navigator.share) { try { navigator.share({ text: txt }); return; } catch (er) { /* fall through */ } }
+      try { navigator.clipboard.writeText(txt); } catch (er) { /* ignore */ }
+      return toast(tt.invCopied);
+    }
+    if (a === 'v7InvLink') {
+      const inp = document.getElementById('v7InvCode');
+      return invLink((inp && inp.value) || '');
+    }
+    if (a === 'v7InvGoStore') {
+      sheet = false;
+      try { g40.view = 'store'; g40.storeTab = 'k'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } catch (er) { /* ignore */ }
+      render();
+      invPull().then(() => render()).catch(() => {});
+      return;
+    }
+  });
+
+  /* ---- hooks ---- */
+  try {
+    const __ov = overlays;
+    overlays = function () { const base = __ov(); if (base) return base; return invSheetHtml(); };
+    const __vf = viewFriends;
+    viewFriends = function () { // the invite card sits under the star row, above the friends columns
+      const h = __vf();
+      if (sharedData) return h;
+      const card = invCard();
+      if (!card) return h;
+      const anchor = '</div><div class="frcols">';
+      return h.indexOf(anchor) >= 0 ? h.replace(anchor, '</div>' + card + '<div class="frcols">') : card + h;
+    };
+  } catch (e) { /* a hook failed: the app still runs, only invites are off */ }
+
+  window.__v7 = { state: inv, pull: invPull, tickets: tkBal, goal: GOAL, per: PER };
+
+  /* keep the counts and the ticket balance fresh without a reload */
+  setTimeout(function () { if (session && fbDb) invPull(true).then(function () { try { render(); } catch (e) {} }).catch(function () {}); }, 3500);
+  setInterval(function () {
+    if (sharedData || sheet || !session || !fbDb) return;
+    if (tab !== 'friends' && !(tab === 'games' && g40.view === 'store')) return;
+    invPull().then(function () { try { render(); } catch (e) {} }).catch(function () {});
+  }, 60000);
 })();
 
 })();
