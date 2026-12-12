@@ -3008,6 +3008,72 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
 /* v57.86: the invite code on the card and in the «دعواتي» sheet */
 .sn7big{font-family:"Manrope","Cairo",monospace;font-size:26px;font-weight:900;letter-spacing:.5px;margin-top:6px;color:var(--ink);word-break:break-all}
 html[dir="rtl"] .sn7big{font-family:"Manrope","Cairo",sans-serif}
+
+/* v57.87 — the four-week reward theme (earned, never sold) + the ticket shop rows */
+
+/* ---- the theme itself ---- */
+html[data-th="fourwk"]{
+  --bg:#0b0a06; --card:#16130a; --ink:#fdf6e3; --muted:#b9ab88;
+  --line:rgba(234,179,8,.22); --line-soft:rgba(234,179,8,.11);
+  --soft:rgba(234,179,8,.06); --input-bg:rgba(12,10,5,.9);
+  --ghost-bg:rgba(234,179,8,.10); --ghost-hover:rgba(234,179,8,.18);
+  --nav-bg:rgba(11,10,6,.97); --bar-bg:rgba(234,179,8,.15);
+  --teal-bg:rgba(251,191,36,.14); --teal-ink:#fcd34d;
+  --amber-bg:rgba(251,191,36,.16); --amber-ink:#fde68a;
+  --primary:#d4a017; --primary-d:#a16207; --primary-2:#fbbf24;
+  --shadow:0 1px 2px rgba(0,0,0,.55), 0 14px 34px -16px rgba(212,160,23,.34);
+}
+html[data-th="fourwk"]{background:#0b0a06}
+html[data-th="fourwk"] body{
+  background:
+    radial-gradient(820px 500px at 88% -8%, rgba(251,191,36,.20), transparent 62%),
+    radial-gradient(700px 460px at 0% 74%, rgba(212,160,23,.12), transparent 60%),
+    linear-gradient(180deg,#141006 0%,#0b0a06 58%,#070603 100%);
+}
+html[data-th="fourwk"] body::before{
+  background:radial-gradient(70% 38% at 78% 0%, rgba(251,191,36,.16), transparent 70%),
+             radial-gradient(55% 34% at 4% 8%, rgba(212,160,23,.10), transparent 70%);
+}
+html[data-th="fourwk"] header{background:linear-gradient(180deg, rgba(20,16,6,.98), rgba(11,10,6,.94));
+  border-image:linear-gradient(90deg, transparent, rgba(251,191,36,.55), rgba(212,160,23,.45), transparent) 1}
+html[data-th="fourwk"] .btn{background:linear-gradient(120deg,#b8860b,#f59e0b 55%,#fbbf24);color:#1b1303;border-color:transparent}
+html[data-th="fourwk"] .btn.ghost{background:rgba(251,191,36,.10);color:#fde68a;border:1px solid rgba(251,191,36,.26)}
+html[data-th="fourwk"] .starchip{background:rgba(251,191,36,.18);color:#fde68a}
+html[data-th="fourwk"] .hero,html[data-th="fourwk"] .streakcard{
+  position:relative;overflow:hidden;border:1px solid rgba(251,191,36,.24);
+}
+html[data-th="fourwk"] .hero::after,html[data-th="fourwk"] .streakcard::after{
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 34%,rgba(251,191,36,.13) 46%,rgba(255,255,255,.18) 50%,rgba(251,191,36,.13) 54%,transparent 66%);
+  background-size:280% 100%;animation:sn8sheen 7.5s linear infinite;opacity:.7;
+}
+@keyframes sn8sheen{0%{background-position:190% 0}100%{background-position:-90% 0}}
+@media (prefers-reduced-motion: reduce){html[data-th="fourwk"] .hero::after,html[data-th="fourwk"] .streakcard::after{animation:none;opacity:.35}}
+
+/* ---- the earned category in the theme picker ---- */
+.sn8earn{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.sn8earn-h{font-weight:900;font-size:11.5px;letter-spacing:.3px;color:var(--muted)}
+
+/* ---- the ticket shop rows ---- */
+.sn8shop{margin-top:10px}
+.sn8item{background:var(--soft);border:1px solid var(--line-soft);border-radius:14px;padding:11px 12px;margin-top:8px}
+.sn8item.demo{border-style:dashed;opacity:.92}
+.sn8em{font-size:20px;margin-inline-end:9px;line-height:1}
+.sn8tag{font-size:10px;font-weight:800;background:var(--amber-bg);color:var(--amber-ink);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sn8got{font-size:11px;font-weight:800;color:var(--teal-ink)}
+
+/* cards, the + button and the active tab follow the theme instead of the base teal */
+html[data-th="fourwk"] .card{
+  background:
+    linear-gradient(180deg,#1b1609,#13100a) padding-box,
+    linear-gradient(150deg, rgba(251,191,36,.42), rgba(212,160,23,.18) 45%, rgba(255,255,255,.06) 78%) border-box;
+}
+html[data-th="fourwk"] #fab{
+  background:linear-gradient(135deg,#d4a017,#a16207 55%,#fbbf24);
+  box-shadow:0 16px 32px -12px rgba(212,160,23,.75), 0 0 0 1px rgba(255,255,255,.12) inset;
+}
+html[data-th="fourwk"] #tabs button.on{color:#1b1303;background:linear-gradient(135deg,#d4a017,#f59e0b 60%,#fbbf24)}
+html[data-th="fourwk"] #tabs button.on svg{stroke:#1b1303}
 </style>
 </head>
 <body>
@@ -17321,7 +17387,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   function themeRowsHtml(ctx) { // v41.5/v41.6: theme picker rows. ctx 'profile': locked tap goes to the Store (like characters); ctx 'store': buy asks for confirmation first
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const cur = SKINS41[state.skin] ? state.skin : 'senny';
-    return Object.keys(SKINS41).map((id) => {
+    return Object.keys(SKINS41).filter((id) => !SKINS41[id].earn).map((id) => {
       const k = SKINS41[id], on = cur === id;
       const owned = k.free || ST40.ownsTheme(id);
       const prev = k.free ? '' : `<button class="btn ghost sm" data-act="thPrev" data-v="${id}" style="margin-inline-end:6px">👁 ${esc(T.preview)}</button>`;
@@ -17330,7 +17396,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         : ctx === 'profile' ? `<button class="btn ghost sm" data-act="thGo" data-v="${id}">🔒 ${SKIN41_PRICE} ⭐</button>`
         : `<button class="btn ghost sm" data-act="thBuy" data-v="${id}">🔒 ${SKIN41_PRICE} ⭐</button>`;
       return `<div class="row" style="margin-top:8px;align-items:center"><span style="font-size:22px">${k.em}</span><span class="grow"><b>${esc(skinName(id))}</b></span>${prev}${right}</div>`;
-    }).join('');
+    }).join('') + (window.sn87ThemeRow ? window.sn87ThemeRow(ctx) : '');
   }
   function thBuySheetHtml() { // v41.6: confirm sheet before a theme purchase (mirrors the character sheet)
     const id = g40.pendingTh, k = id && SKINS41[id];
@@ -18297,6 +18363,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       s4Added: '✓ اتضافت في جدولك', s4OneTap: 'دوسة واحدة، ومفيش حاجة تانية.',
       s4Today2: 'جلسة النهارده', s4Start: '▶ ابدأ الجلسة', s4Finish: 'خلصت', s4Left: 'خرجت',
       s4StateDone: 'خلصت', s4StateLeft: 'خرجت', s4Friend: 'صاحبك: ',
+      s4Credited: (m) => 'اتسجلت ' + m + ' دقيقة مذاكرة ✓',
       s4NotLive: 'صاحبك هيشوف الحالة أول ما يفتح التطبيق — مش لحظة بلحظة.',
       s4NeedAcc: 'محتاج حساب (إيميل) عشان اللينك يشتغل عند صاحبك.', s4Bad: 'اللينك مش مظبوط أو الجلسة اتشالت.',
       s4Mine: 'جلساتك', s4Joined: '✓ دخلت الجلسة', s4Waiting: 'مستنية صاحبك يدخل',
@@ -18357,6 +18424,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       s4Added: '✓ Added to your day', s4OneTap: 'One tap, nothing else.',
       s4Today2: "Today's session", s4Start: '▶ Start the session', s4Finish: 'Done', s4Left: 'Left',
       s4StateDone: 'Done', s4StateLeft: 'Left', s4Friend: 'Your friend: ',
+      s4Credited: (m) => 'Logged ' + m + ' minutes of study ✓',
       s4NotLive: 'Your friend sees the state the next time they open the app - not live.',
       s4NeedAcc: 'You need an email account for the link to work on your friend\'s phone.', s4Bad: 'That link is wrong or the session is gone.',
       s4Mine: 'Your sessions', s4Joined: '✓ In the session', s4Waiting: 'waiting for your friend',
@@ -19142,10 +19210,36 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (tab === 'friends') render();
   }
 
+  /* v57.87: a finished session is real study. Until this, «خلصت» only flipped a string in the
+     session document and in V.s4, so the session never reached state.focusLog - and every counter
+     the UI reads is computed from focusLog: stars, week points, the streak, the weekly challenges
+     and the leaderboard. One write here, once per session. */
+  function s4Credit(s) {
+    if (!s || s.credited) return 0;
+    const dur = Math.max(10, Math.min(600, Number(s.dur) || 50));
+    const at = Number(s.at) || Date.now();
+    const d = new Date(at);
+    const date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    s.credited = dur; saveV();
+    (state.focusLog = state.focusLog || []).push({ id: uid(), taskId: '', subjectId: '', date: date, minutes: dur, am: dur, at: at, src: 's4' });
+    try { ST40.earn(dur); } catch (e) { /* stars are best effort */ }
+    save();
+    return dur;
+  }
+  // sessions finished on an older build were never credited: pay each one once, on the day it happened
+  function s4CreditBackfill() {
+    let n = 0;
+    (V.s4 || []).forEach((s) => { if (s && s.code && s.state === 'done' && !s.credited) { const m = s4Credit(s); if (m) n += m; } });
+    if (n) { try { toast(t().s4Credited(n)); } catch (e) { /* ignore */ } }
+    return n;
+  }
+
   async function s4SetState(code, v) {
     const s = s4Mine(code);
     if (!s || !fbDb) return;
-    s.state = v; saveV(); render();
+    s.state = v;
+    if (v === 'done') { const m = s4Credit(s); if (m) { try { toast(t().s4Credited(m)); } catch (e) { /* ignore */ } } }
+    saveV(); render();
     try {
       const upd = {};
       upd['states.' + session.uid] = v;
@@ -19247,7 +19341,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   } catch (e) { /* a hook failed: the app still runs, only that feature is off */ }
 
   // the games tab asks for the challenges screen
-  window.__v6 = { ch: chGameHtml, rooms: roomsCard, refresh: () => { fetchRooms(true); s4Refresh(); } };
+  window.__v6 = { ch: chGameHtml, rooms: roomsCard, refresh: () => { fetchRooms(true); s4Refresh(); }, weeks: cleanWeeks, need: CH_NEED, backfill: s4CreditBackfill };
 
   // a #s=<code> link opens the invite (the app's #s=<base64> schedule links are untouched)
   function hashCheck() {
@@ -19258,6 +19352,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     } catch (e) { /* ignore */ }
   }
   setTimeout(hashCheck, 1500);
+  setTimeout(function () { try { s4CreditBackfill(); } catch (e) { /* ignore */ } }, 8000); // v57.87: old finished sessions get their credit
   window.addEventListener('hashchange', hashCheck);
 
   // keep the rooms and the session states fresh while the Friends tab is open
@@ -19283,7 +19378,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   'use strict';
   const TK_LS = 'sn.tk.v1';       // local mirror of the ticket balance (guests and offline)
   const INV = 'invites', TKS = 'tickets';
-  const GOAL = 20;                // the milestone Ahmed fulfils by hand
   const PER = 1;                  // tickets one verified invite brings. The rules allow exactly +1:
                                   // change this and the two tickets rules in the rules file together.
 
@@ -19293,8 +19387,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     invCodeLbl: 'كود الدعوة بتاعك', invCopy: 'انسخ الكود', invShare: 'شارك',
     invShareText: (u) => 'انضم لسِنّي معايا 👋\nكود الدعوة بتاعي: @' + u,
     invBrought: (n) => 'جبت ' + n + (n === 1 ? ' صاحب' : ' أصحاب'),
-    invMilestone: (n, of) => n + ' من ' + of,
-    invLeft: (n) => 'فاضل ' + n + ' للهدف', invDone: 'وصلت الهدف ✓',
     invTk: (n) => 'رصيدك ' + n + ' 🎟️',
     invTkNote: 'كل صاحب بيدخل كودك بيجيبلك تيكت واحد، بعد ما يأكد إيميله.',
     invEnterLbl: 'عندك كود دعوة؟', invEnterPh: 'اسم صاحبك', invEnterBtn: 'اربط',
@@ -19319,8 +19411,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     invCodeLbl: 'Your invite code', invCopy: 'Copy the code', invShare: 'Share',
     invShareText: (u) => 'Join me on Senny 👋\nMy invite code: @' + u,
     invBrought: (n) => (n === 1 ? '1 friend joined' : n + ' friends joined'),
-    invMilestone: (n, of) => n + ' of ' + of,
-    invLeft: (n) => n + ' to go', invDone: 'Goal reached ✓',
     invTk: (n) => 'You have ' + n + ' 🎟️',
     invTkNote: 'Each friend who enters your code brings you one ticket, once they verify their email.',
     invEnterLbl: 'Got an invite code?', invEnterPh: "Your friend's username", invEnterBtn: 'Link it',
@@ -19442,7 +19532,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   function invCard() {
     if (sharedData) return '';
     const tt = t();
-    const nm = myName(), brought = inv.brought, left = Math.max(0, GOAL - brought);
+    const nm = myName(), brought = inv.brought;
     let body = '';
     if (!canInvite()) {
       body = '<div class="sn6muted" style="margin-top:6px">' + esc(tt.invGuest) + '</div>';
@@ -19452,8 +19542,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     } else {
       body = '<div class="sn6muted" style="margin-top:4px">' + esc(tt.invCodeLbl) + '</div>' +
         '<div class="sn7big" dir="ltr">@' + esc(nm) + '</div>' +
-        '<div class="sn6row" style="margin-top:8px"><span class="sn6tiny">' + esc(tt.invBrought(brought)) + '</span><span class="sn6sp"></span><span class="sn6tag plain">' + esc(left ? tt.invLeft(left) : tt.invDone) + '</span></div>' +
-        bar7((brought / GOAL) * 100) +
+        '<div class="sn6row" style="margin-top:8px"><span class="sn6tiny">' + esc(tt.invBrought(brought)) + '</span><span class="sn6sp"></span><span class="sn6tiny">' + esc(tt.invTk(tkBal())) + '</span></div>' +
         '<button class="sn6btn wide" style="margin-top:6px" data-act="v7InvOpen">' + esc(tt.invOpen) + '</button>';
     }
     return '<div class="card sn6card"><div class="sn6row"><b class="sn6h3">🎟️ ' + esc(tt.invTitle) + '</b><span class="sn6sp"></span>' +
@@ -19464,7 +19553,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   function invSheetHtml() {
     if (!sheet) return '';
     const tt = t();
-    const nm = myName(), brought = inv.brought, left = Math.max(0, GOAL - brought);
+    const nm = myName(), brought = inv.brought;
     let inner = '<div class="sn6row">' + '<span class="sn6tag amber">🎟️ ' + esc(tt.invTitle) + '</span><span class="sn6sp"></span>' +
       '<button class="sn6link" data-act="v7InvClose">' + esc(tt.close) + '</button></div>';
     if (!canInvite()) {
@@ -19482,10 +19571,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     }
     inner += '</div>';
     inner += '<div class="sn6box2" style="margin-top:10px"><div class="sn6row"><b class="sn6h3">' + esc(tt.invBrought(brought)) + '</b>' +
-      '<span class="sn6sp"></span><span class="sn6tag plain">' + esc(left ? tt.invLeft(left) : tt.invDone) + '</span></div>' +
-      '<div class="sn6tiny" style="margin-top:3px">' + esc(tt.invMilestone(brought, GOAL)) + '</div>' + bar7((brought / GOAL) * 100) +
-      '<div class="sn6row" style="margin-top:8px"><span class="sn6tiny">' + esc(tt.invTk(tkBal())) + '</span></div>' +
-      '<div class="sn6tiny" style="margin-top:4px;line-height:1.6">' + esc(tt.invTkNote) + '</div></div>';
+      '<span class="sn6sp"></span><span class="sn6tag plain">' + esc(tt.invTk(tkBal())) + '</span></div>' +
+      '<div class="sn6tiny" style="margin-top:5px;line-height:1.6">' + esc(tt.invTkNote) + '</div></div>';
     inner += '<div class="sn6box2" style="margin-top:10px">';
     if (inv.mine) {
       inner += '<div class="sn6tiny">' + esc(tt.invFrom('@' + String(inv.mine.code || ''))) + '</div>';
@@ -19508,15 +19595,13 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   /* ---- the Store's ticket section (real, finished, nothing in it yet) ---- */
   window.snStoreTickets = function () {
     const tt = t();
-    const brought = inv.brought, left = Math.max(0, GOAL - brought);
     return '<div class="card sn6card"><div class="sn6row"><b class="sn6h3">🎟️ ' + esc(tt.tkTab) + '</b><span class="sn6sp"></span>' +
       '<span class="starchip">🎟️ ' + tkBal() + '</span></div>' +
-      '<div class="sn6muted" style="margin-top:8px">' + esc(tt.tkStoreEmpty) + '</div>' +
-      '<div class="sn6tiny" style="margin-top:4px">' + esc(tt.tkStoreSub) + '</div>' +
-      '<div class="sn6box2" style="margin-top:12px"><div class="sn6tiny">' + esc(tt.tkHow) + '</div>' +
-      '<div class="sn6row" style="margin-top:8px"><span class="sn6tiny">' + esc(tt.invBrought(brought)) + '</span><span class="sn6sp"></span>' +
-      '<span class="sn6tag plain">' + esc(left ? tt.invLeft(left) : tt.invDone) + '</span></div>' + bar7((brought / GOAL) * 100) +
-      '<button class="sn6btn wide" style="margin-top:12px" data-act="v7InvOpen">' + esc(tt.invOpen) + '</button></div></div>';
+      (window.sn87Shop && window.sn87Shop().length
+        ? '<div class="sn8shop">' + window.sn87Shop() + '</div>'
+        : ('<div class="sn6muted" style="margin-top:8px">' + esc(tt.tkStoreEmpty) + '</div>' +
+           '<div class="sn6tiny" style="margin-top:4px">' + esc(tt.tkStoreSub) + '</div>')) +
+      '<div class="sn6tiny" style="margin-top:10px">' + esc(tt.tkHow) + '</div></div>';
   };
   window.snTkTab = function () { return '🎟️ ' + t().tkTab; };
   window.snTkChip = function () { return '<span class="starchip" data-act="v7InvGoStore" style="margin-inline-start:6px">🎟️ ' + tkBal() + '</span>'; };
@@ -19572,7 +19657,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     };
   } catch (e) { /* a hook failed: the app still runs, only invites are off */ }
 
-  window.__v7 = { state: inv, pull: invPull, tickets: tkBal, goal: GOAL, per: PER };
+  window.__v7 = { state: inv, pull: invPull, tickets: tkBal, per: PER };
 
   /* keep the counts and the ticket balance fresh without a reload */
   setTimeout(function () { if (session && fbDb) invPull(true).then(function () { try { render(); } catch (e) {} }).catch(function () {}); }, 3500);
@@ -19581,6 +19666,137 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (tab !== 'friends' && !(tab === 'games' && g40.view === 'store')) return;
     invPull().then(function () { try { render(); } catch (e) {} }).catch(function () {});
   }, 60000);
+})();
+
+/* ============================================================================
+   v57.87 — the four-week reward theme, and the ticket shop's progress
+   A week counts when 5 of its 7 weekly challenges are done (the app's own rule,
+   v57.83). Four such weeks in a row open the theme, which is earned and can
+   never be bought: it sits in its own category beside the 1,000-star themes and
+   carries no price anywhere.
+   The ticket shop shows the total and the progress toward each item; the list
+   starts empty for Ahmed to fill.
+   ============================================================================ */
+(function () {
+  'use strict';
+  const LS = 'sn.v8.v1';
+  const THEME = 'fourwk';
+  const NEED_WEEKS = 4;   // four consecutive qualifying weeks
+  const PER_WEEK = 5;     // a qualifying week = 5 of the 7 weekly challenges (v6: CH_NEED)
+
+  /* Ahmed fills this with his offers: { id, em, ar, en, cost } - one line each, in ticket prices.
+     Nothing here is purchasable yet: the row only shows how far he is from it. */
+  const SHOP = [
+    // { id: 'v100', em: '🎟️', ar: 'فاوتشر 100 جنيه', en: 'A 100 EGP voucher', cost: 100 },
+    // { id: 'v1000', em: '🦷', ar: 'شنطة أدوات', en: 'A tool kit', cost: 1000 }
+  ];
+  /* while the shop is empty one clearly-marked example row shows the layout.
+     Set this to false (or delete the row) the moment real items are in SHOP. */
+  const SHOW_EXAMPLE = true;
+  const EXAMPLE = { id: 'ex', em: '🎁', ar: 'مثال: فاوتشر بـ100 تيكت', en: 'Example: a 100-ticket voucher', cost: 100 };
+
+  /* THE THEME'S NAME — change it here and nowhere else (Ahmed may swap it for المستمر or الثابت) */
+  const NAME = { ar: 'الملتزم', en: 'Committed' };
+
+  const V8 = (function () {
+    try { const o = JSON.parse(localStorage.getItem(LS) || 'null'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  })();
+  const saveV8 = () => { try { localStorage.setItem(LS, JSON.stringify(V8)); } catch (e) { /* ignore */ } };
+
+  const isEn = () => state.lang === 'en';
+  const AR = {
+    title: 'مكتسب — مش بتتشرى',
+    prog: (n, of) => n + ' من ' + of + ' أسابيع',
+    how: 'الأسبوع بيتحسب لما تخلص 5 من تحدياته السبعة. أربعة أسابيع ورا بعض = الثيم ده.',
+    gotLine: 'أربع أسابيع ورا بعض خلصوا، والثيم بقى بتاعك.',
+    equip: 'فعّل', on: 'مفعّل', preview: 'معاينة',
+    justGot: (nm) => 'أربع أسابيع ورا بعض 🎖️ ثيم «' + nm + '» اتفتح ليك.',
+    shopTitle: 'العروض', shopEmpty: 'مفيش عروض في المتجر دلوقتي.',
+    shopSub: 'لما تتنزل عروض هتلاقيها هنا، وبتتاشترى بالتيكت.',
+    have: (n, c) => n + ' من ' + c + ' 🎟️', left: (n) => 'فاضل ' + n, done: 'وصلت ✓', demo: 'مثال'
+  };
+  const EN = {
+    title: 'Earned - not for sale',
+    prog: (n, of) => n + ' of ' + of + ' weeks',
+    how: 'A week counts when 5 of its 7 challenges are done. Four weeks in a row opens this theme.',
+    gotLine: 'Four weeks in a row done, and the theme is yours.',
+    equip: 'Use it', on: 'In use', preview: 'Preview',
+    justGot: (nm) => 'Four weeks in a row 🎖️ the ' + nm + ' theme is yours.',
+    shopTitle: 'Offers', shopEmpty: 'Nothing in the ticket store right now.',
+    shopSub: 'Offers show up here once they are in, and they are paid for in tickets.',
+    have: (n, c) => n + ' of ' + c + ' 🎟️', left: (n) => n + ' to go', done: 'Reached ✓', demo: 'Example'
+  };
+  const t = () => (isEn() ? EN : AR);
+
+  /* the theme joins the picker as an earned one */
+  SKINS41[THEME] = { em: '🎖️', ar: NAME.ar, en: NAME.en, mode: 'dark', earn: true };
+
+  const weeksRun = () => {
+    try { return (window.__v6 && typeof window.__v6.weeks === 'function') ? Math.max(0, Number(window.__v6.weeks()) || 0) : 0; } catch (e) { return 0; }
+  };
+  const gotTheme = () => V8.got === 1;
+  function checkUnlock() {
+    if (gotTheme()) return false;
+    if (weeksRun() < NEED_WEEKS) return false;
+    V8.got = 1; V8.at = Date.now(); saveV8();
+    try { toast(t().justGot(isEn() ? NAME.en : NAME.ar)); } catch (e) { /* ignore */ }
+    return true;
+  }
+
+  /* the earned row, appended under the 1,000-star themes in both pickers */
+  window.sn87ThemeRow = function () {
+    const tt = t();
+    const run = weeksRun(), prog = Math.min(run, NEED_WEEKS), got = gotTheme(), on = state.skin === THEME;
+    const bar = '<div class="sn6bar" style="margin:7px 0 0"><i style="width:' + Math.round((prog / NEED_WEEKS) * 100) + '%"></i></div>';
+    let right;
+    if (on) right = '<span class="ownedpill">' + esc(tt.on) + '</span>';
+    else if (got) right = '<button class="btn ghost sm" data-act="v8Eq">' + esc(tt.equip) + '</button>';
+    else right = '<button class="btn ghost sm" data-act="thPrev" data-v="' + THEME + '">👁 ' + esc(tt.preview) + '</button>';
+    return '<div class="sn8earn"><div class="sn8earn-h">' + esc(tt.title) + '</div>' +
+      '<div class="row" style="margin-top:8px;align-items:center"><span style="font-size:22px">🎖️</span>' +
+      '<span class="grow"><b>' + esc(isEn() ? NAME.en : NAME.ar) + '</b></span>' + right + '</div>' +
+      (got
+        ? '<div class="muted sml" style="margin-top:6px">' + esc(tt.gotLine) + '</div>'
+        : '<div class="muted sml" style="margin-top:6px">' + esc(tt.prog(prog, NEED_WEEKS)) + '</div>' + bar +
+          '<div class="muted sml" style="margin-top:5px">' + esc(tt.how) + '</div>') +
+      '</div>';
+  };
+
+  /* the ticket shop rows: total is on the chip above, each row shows its own progress */
+  function itemRow(it, bal, tt, demo) {
+    const cost = Math.max(1, Number(it.cost) || 1);
+    const have = Math.min(bal, cost), left = Math.max(0, cost - bal);
+    const pct = Math.round((have / cost) * 100);
+    return '<div class="sn8item' + (demo ? ' demo' : '') + '">' +
+      '<div class="sn6row"><span class="sn8em">' + esc(it.em || '🎁') + '</span>' +
+      '<span class="grow"><b>' + esc(isEn() ? (it.en || it.ar || '') : (it.ar || it.en || '')) + '</b></span>' +
+      (demo ? '<span class="sn8tag">' + esc(tt.demo) + '</span>' : '') + '</div>' +
+      '<div class="sn6row" style="margin-top:7px"><span class="sn6tiny">' + esc(tt.have(have, cost)) + '</span><span class="sn6sp"></span>' +
+      (left ? '<span class="sn6tiny">' + esc(tt.left(left)) + '</span>' : '<span class="sn8got">' + esc(tt.done) + '</span>') + '</div>' +
+      '<div class="sn6bar" style="margin:6px 0 0"><i style="width:' + pct + '%"></i></div></div>';
+  }
+  window.sn87Shop = function () {
+    const tt = t();
+    const bal = (window.__v7 && typeof window.__v7.tickets === 'function') ? Math.max(0, Number(window.__v7.tickets()) || 0) : 0;
+    const list = SHOP.filter((x) => x && (x.cost > 0));
+    if (!list.length) return SHOW_EXAMPLE ? itemRow(EXAMPLE, bal, tt, true) : '';
+    return list.map((it) => itemRow(it, bal, tt, false)).join('');
+  };
+  window.sn87ShopCount = () => SHOP.filter((x) => x && (x.cost > 0)).length;
+
+  document.addEventListener('click', function (e) {
+    const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el || el.dataset.act !== 'v8Eq') return;
+    if (!gotTheme()) return;
+    state.skin = THEME;
+    try { applySkinMode(); } catch (er) { /* ignore */ }
+    try { save({ local: true }); } catch (er) { /* ignore */ }
+    render();
+  });
+
+  /* open the theme the first time the fourth week lands, and remember it */
+  setTimeout(function () { try { if (checkUnlock()) render(); } catch (e) { /* ignore */ } }, 5000);
+  window.__v8 = { theme: THEME, name: NAME, run: weeksRun, need: NEED_WEEKS, got: gotTheme, shop: () => SHOP, check: checkUnlock };
 })();
 
 })();
