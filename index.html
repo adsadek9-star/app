@@ -6613,6 +6613,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       focusAsk91: (got, len) => `التطبيق سجّل ${got} من ${len} دقيقة. الموبايل كان مقفول أو التطبيق في الخلفية. تحب نحسب الوقت اللي فات؟`,
       focusAskYes91: (n) => `احسب ${n} دقيقة`,
       focusAskNo91: 'سيبها',
+      focusAway91: (n) => `اتحسبت ${n} دقيقة من وقت ما كنت بره التطبيق`,
       authTitle: 'تسجيل الدخول',
       authSub: 'سجّل عشان تقدمك يتحفظ وتفتحه من أي جهاز',
       emailPh: 'الإيميل',
@@ -7291,6 +7292,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       focusAsk91: (got, len) => `The app counted ${got} of ${len} min. The phone was locked or the app was in the background. Count the time you were away?`,
       focusAskYes91: (n) => `Count ${n} min`,
       focusAskNo91: 'Leave it',
+      focusAway91: (n) => `Counted ${n} min from while you were away`,
       authTitle: 'Sign in',
       authSub: 'Sign in so your progress is saved and opens on any device',
       emailPh: 'Email',
@@ -7643,6 +7645,22 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (fr) {
       const parsed = JSON.parse(fr);
       if (parsed && parsed.taskId && parsed.subjectId && (parsed.customMin || Scheduler.FOCUS_PRESETS[parsed.preset])) focusRun = parsed;
+      // v57.93: a session left running by an older build carries no start stamp, but its end time was
+      // stored, so the start is endsAt minus the length. Derive it and let the wall clock credit the time
+      // that really passed (still capped by the session length), instead of the few visible minutes the
+      // old code kept. Only for a recent run, and never for a paused one.
+      if (focusRun && !focusRun.startedAt && focusRun.phase === 'focus' && !focusRun.paused && Number(focusRun.endsAt) > 0) {
+        const lenMs91 = (focusRun.customMin || (Scheduler.FOCUS_PRESETS[focusRun.preset] || Scheduler.FOCUS_PRESETS[0]).focusMin) * 60000;
+        const start91 = Number(focusRun.endsAt) - lenMs91;
+        if (start91 <= Date.now() && Date.now() - start91 < 24 * 3600000) {
+          focusRun.startedAt = start91;
+          focusRun.lastSeen = start91;
+          focusRun.creditedMin = 0;
+          focusRun.entryId = null;
+          const d91 = new Date(start91);
+          focusRun.date91 = d91.getFullYear() + '-' + String(d91.getMonth() + 1).padStart(2, '0') + '-' + String(d91.getDate()).padStart(2, '0');
+        }
+      }
     }
   } catch (e) {}
   // v20: a run is either one of the presets or a custom length (the 10-minute review)
@@ -11742,6 +11760,83 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return entry;
   }
 
+  /* v57.93: a session is a stretch of wall-clock time, not a set of visible ticks. The start stamp
+     rides in localStorage with the run, so closing the app (or leaving it for the tablet) no longer
+     loses the session: whatever really passed is credited when the app comes back. One entry per
+     session, its am raised as time is credited, so a second reconcile can never add the same minute
+     twice, and the cloud sees one write for the whole session instead of one per minute.
+     The session's own length is the cap: a 50-minute session credits at most 50 minutes however
+     long the app was away, then it finishes and stops. No new limit is introduced. */
+  function focusEntry91() {
+    return focusRun && focusRun.entryId ? (state.focusLog || []).filter((x) => x.id === focusRun.entryId)[0] : null;
+  }
+
+  function creditFocus(add) {
+    if (!focusRun || !(add > 0)) return;
+    const len = focusMinOf(focusRun);
+    const t = taskOf(focusRun.subjectId, focusRun.taskId);
+    if (t) { Scheduler.deductFromTask(t, add); if (Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400); }
+    let e = focusEntry91();
+    if (!e) {
+      e = { id: uid(), taskId: focusRun.taskId, subjectId: focusRun.subjectId, date: (focusRun.date91 || todayStr()), minutes: len, am: 0, at: Date.now(), src: 'focus', wall: 0 };
+      (state.focusLog = state.focusLog || []).push(e);
+      focusRun.entryId = e.id;
+    }
+    e.am = Math.min(len, (Number(e.am) || 0) + add);
+    e.wall = Math.round((Date.now() - Number(focusRun.startedAt || Date.now())) / 60000);
+    focusRun.creditedMin = Math.min(len, (Number(focusRun.creditedMin) || 0) + add);
+    saveLocal(); // local only: a session must not cost a cloud write per minute
+  }
+
+  // ends the session once and for all: the break shows and the timer stays stopped until he starts again
+  function focusFinish(close) {
+    const run = focusRun;
+    if (!run) return;
+    const len = focusMinOf(run);
+    const e = focusEntry91();
+    if (run.review) { (state.reviewLog = state.reviewLog || {})[run.taskId] = todayStr(); }
+    if (e) {
+      e.amFixed = 1; // the wall clock decided this session; nothing left to offer
+      try { ST40.earn(Number(e.am) || 0); } catch (e2) { /* stars are best effort */ }
+      if (Number(e.am) >= len) { try { if (len === 25 || len === 50) ST40.earn(len === 25 ? 5 : 10); } catch (e3) { /* ignore */ } }
+    }
+    save(); // one write for the whole session
+    focusAsk91 = null;
+    if (close) { focusRun = null; focusOpen = false; persistFocus(); render(); return; }
+    const p = Scheduler.FOCUS_PRESETS[run.preset] || Scheduler.FOCUS_PRESETS[0];
+    run.cycles = (run.cycles || 0) + 1;
+    run.phase = 'break';
+    run.endsAt = Date.now() + p.breakMin * 60000;
+    run.startedAt = 0; run.lastSeen = 0; run.creditedMin = 0; run.entryId = null;
+    beep();
+    persistFocus();
+    render();
+  }
+
+  // runs on every tick, when the app comes back to the front, and on reopen: credits what really passed
+  function reconcileFocus(why) {
+    try {
+      if (!focusRun || !focusRun.startedAt || focusRun.paused || focusRun.phase !== 'focus') return false;
+      const now = Date.now();
+            const len = focusMinOf(focusRun);
+      const last = Number(focusRun.lastSeen) || Number(focusRun.startedAt);
+      const awayMin = (now - last) / 60000;
+      focusRun.lastSeen = now;
+      // the countdown follows the same clock as the credit, even if the phone's time jumped
+      const endIdeal = Number(focusRun.startedAt) + focusMinOf(focusRun) * 60000;
+      if (focusRun.endsAt && Math.abs(Number(focusRun.endsAt) - endIdeal) > 5000) focusRun.endsAt = endIdeal;
+      const elapsed = Math.max(0, now - Number(focusRun.startedAt));
+      const due = Math.min(len, Math.floor(elapsed / 60000)); // the session length is the cap
+      const add = Math.max(0, due - (Number(focusRun.creditedMin) || 0));
+      if (add > 0) {
+        creditFocus(add);
+        if (awayMin >= 5) { try { toast(L().focusAway91(add)); } catch (e) { /* ignore */ } }
+      }
+      if (elapsed >= len * 60000) { focusFinish(false); return true; }
+      return add > 0;
+    } catch (e) { return false; }
+  }
+
   // v57.92: a finished session that measured much less than its length offers the rest, once.
   // The offer can never exceed the real minutes between start and finish, so a claim cannot
   // outrun the clock, and the entry carries amFixed so it can never be offered or added twice.
@@ -11897,7 +11992,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const clk = $('dayClock');
     if (clk) { const c = clockNow(); if (clk.textContent !== c) clk.textContent = c; }
     if (rollDay()) return; // v35
-    if (focusRun && !focusRun.paused && (focusRun.phase === 'focus' || focusRun.phase === 'break') && focusRun.endsAt && now >= focusRun.endsAt) {
+    // v57.93: the wall clock owns a running session, whether the app was on screen or not
+    if (focusRun && focusRun.startedAt && focusRun.phase === 'focus' && !focusRun.paused) { try { reconcileFocus('tick'); } catch (e) { /* ignore */ } }
+    if (focusRun && !focusRun.paused && focusRun.phase === 'break' && focusRun.endsAt && now >= focusRun.endsAt) {
+      focusRun.phase = 'ready'; focusRun.endsAt = 0; beep(); persistFocus(); render();
+    } else if (focusRun && !focusRun.paused && focusRun.phase === 'focus' && !focusRun.startedAt && focusRun.endsAt && now >= focusRun.endsAt) {
       const p = Scheduler.FOCUS_PRESETS[focusRun.preset] || Scheduler.FOCUS_PRESETS[0];
       if (focusRun.phase === 'focus') {
         askWall91(logFocus(focusRun.subjectId, focusRun.taskId, focusMinOf(focusRun), focusActiveMin(focusRun), focusRun.startedAt ? (Date.now() - focusRun.startedAt) / 60000 : null), focusRun);
@@ -13002,12 +13101,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickFPreset') { focusPreset = +t.dataset.i || 0; return render(); }
     if (a === 'focusBegin') {
       if (!focusSel || !taskOf(focusSel.s, focusSel.l)) return render();
-      focusRun = { subjectId: focusSel.s, taskId: focusSel.l, preset: focusPreset, phase: 'focus', endsAt: Date.now() + Scheduler.FOCUS_PRESETS[focusPreset].focusMin * 60000, startedAt: Date.now(), remainMs: 0, paused: false, cycles: 0, activeMs: 0 }; focusAsk91 = null;
+      focusRun = { subjectId: focusSel.s, taskId: focusSel.l, preset: focusPreset, phase: 'focus', endsAt: Date.now() + Scheduler.FOCUS_PRESETS[focusPreset].focusMin * 60000, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null, remainMs: 0, paused: false, cycles: 0, activeMs: 0 }; focusAsk91 = null;
       focusOpen = false; persistFocus(); beep(); return render();
     }
     if (a === 'focusNext') {
       if (!focusRun) return render();
-      focusRun.phase = 'focus'; focusRun.endsAt = Date.now() + focusMinOf(focusRun) * 60000; focusRun.paused = false; focusRun.activeMs = 0; focusRun.startedAt = Date.now(); focusAsk91 = null;
+      focusRun.phase = 'focus'; focusRun.endsAt = Date.now() + focusMinOf(focusRun) * 60000; focusRun.paused = false; focusRun.activeMs = 0; focusRun.startedAt = Date.now(); focusRun.lastSeen = Date.now(); focusRun.creditedMin = 0; focusRun.entryId = null; focusAsk91 = null;
       persistFocus(); return render();
     }
     if (a === 'focusAskYes' || a === 'focusAskNo') { // v57.92: count the rest of a session the phone missed
@@ -13023,14 +13122,22 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       }
       return render();
     }
-    if (a === 'focusPause') { if (focusRun && !focusRun.paused) { focusRun.remainMs = Math.max(0, focusRun.endsAt - Date.now()); focusRun.paused = true; persistFocus(); } return render(); }
-    if (a === 'focusResume') { if (focusRun && focusRun.paused) { focusRun.endsAt = Date.now() + focusRun.remainMs; focusRun.paused = false; persistFocus(); } return render(); }
+    if (a === 'focusPause') { if (focusRun && !focusRun.paused) { focusRun.remainMs = Math.max(0, focusRun.endsAt - Date.now()); focusRun.paused = true; focusRun.pausedAt = Date.now(); persistFocus(); } return render(); }
+    if (a === 'focusResume') { if (focusRun && focusRun.paused) { const waited = Math.max(0, Date.now() - Number(focusRun.pausedAt || Date.now())); focusRun.endsAt = Date.now() + focusRun.remainMs; focusRun.paused = false; if (focusRun.startedAt) { focusRun.startedAt += waited; focusRun.lastSeen = Date.now(); } delete focusRun.pausedAt; persistFocus(); } return render(); }
     if (a === 'focusStop') {
       const sidF = focusRun && focusRun.subjectId, tidF = focusRun && focusRun.taskId;
       if (focusRun && focusRun.phase === 'focus') {
-        const remain = focusRun.paused ? focusRun.remainMs : Math.max(0, focusRun.endsAt - Date.now());
-        const elapsed = Math.floor((focusMinOf(focusRun) * 60000 - remain) / 60000);
-        if (elapsed >= 1) logFocus(focusRun.subjectId, focusRun.taskId, elapsed, focusActiveMin(focusRun));
+        if (focusRun.startedAt) {
+          // v57.93: a manual stop credits the real time that passed, capped by the session length
+          const dueS = Math.min(focusMinOf(focusRun), Math.floor(Math.max(0, Date.now() - Number(focusRun.startedAt)) / 60000));
+          const addS = Math.max(0, dueS - (Number(focusRun.creditedMin) || 0));
+          if (addS > 0) creditFocus(addS);
+          if (focusEntry91()) focusFinish(true);
+        } else {
+          const remain = focusRun.paused ? focusRun.remainMs : Math.max(0, focusRun.endsAt - Date.now());
+          const elapsed = Math.floor((focusMinOf(focusRun) * 60000 - remain) / 60000);
+          if (elapsed >= 1) logFocus(focusRun.subjectId, focusRun.taskId, elapsed, focusActiveMin(focusRun));
+        }
       }
       focusRun = null; focusOpen = false; focusAsk91 = null; persistFocus();
       const tkF = sidF && taskOf(sidF, tidF); // v48: ask how much of the topic got done
@@ -13629,6 +13736,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { try { rollDay(); } catch (e) { /* ignore */ } } // v35
+    if (!document.hidden && focusRun) { try { reconcileFocus('visible'); } catch (e) { /* ignore */ } } // v57.93: back in front, credit what passed
     if (!document.hidden && needsVerify()) verifyCheck(true); // v38: back from the mail app
     if (!document.hidden && session && Date.now() - lastPull > 30000) loadCloud().then(render);
     if (!document.hidden && canSyncLectures() && Date.now() - (state.batchSync.lastSync || 0) > 30 * 60000) syncLecturesFile(false);
@@ -13636,6 +13744,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   window.addEventListener('focus', () => { try { rollDay(); } catch (e) { /* ignore */ } }); // v35
   window.addEventListener('online', () => { if (session && fbDb && canSync()) loadCloud().then(() => render()).catch(() => {}); }); // v57.92: back online -> pull and merge at once
   window.addEventListener('pageshow', () => { try { rollDay(); } catch (e) { /* ignore */ } }); // v35
+  window.addEventListener('pageshow', () => { if (focusRun) { try { reconcileFocus('pageshow'); } catch (e) { /* ignore */ } } }); // v57.93: a session survives a full close
 
   window.__planner = { get focusRun() { return focusRun; }, fr, todayStr, weekKey: Scheduler.weekKey, cairoToday: Scheduler.cairoToday, boardWeekKey: Scheduler.boardWeekKey, weekScore: (d) => Scheduler.weekScore(state, d || todayStr()), roomAcked, frPayload, mascotShow, mascotLeave, mascotTick, mascotFreq, setMascotFreq, mascotBlock, get mascotEl() { return mascotEl; }, set mascotLast(v) { mascotLast = v; }, get mascotLast() { return mascotLast; }, endTour: () => { tourClose(); render(); }, get state() { return state; }, loadCur, render, tick, loadCloud, pushCloud, save, get focusRun() { return focusRun; }, get session() { return session; }, batchIdle: () => batchPromise || Promise.resolve(), lbDemo: (rows) => { lbRows = rows; lbError = ''; const el = $('lbList'); if (el) el.innerHTML = lbListHtml(); } };
 
