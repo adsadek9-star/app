@@ -5426,10 +5426,24 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return m;
   };
 
-  function unionById(a, b) {
+  function unionById(a, b) { // v57.91: a study credit can never be dropped by a merge
     const m = {};
-    (a || []).forEach((x) => { if (x && x.id) m[x.id] = x; });
-    (b || []).forEach((x) => { if (x && x.id) m[x.id] = x; });
+    // An entry the app wrote carries its own id. An entry written by hand (a support credit
+    // typed straight into the database) has none - the old code skipped those and the very next
+    // merge erased them, then pushed the shortened log back. They are keyed by what they say now.
+    const keyOf = (x, i) => {
+      if (x.id) return 'i:' + x.id;
+      return 'h:' + [x.date || '', Number(x.minutes) || 0, (x.am == null ? '' : x.am), x.taskId || '', x.subjectId || '', x.src || ''].join('|')
+        + ':' + (x.at ? 'a' + x.at : 'n' + i);
+    };
+    [a, b].forEach((list) => {
+      (list || []).forEach((x, i) => {
+        if (!x || typeof x !== 'object') return;
+        const k = keyOf(x, i);
+        const prev = m[k];
+        if (!prev || (Number(x.minutes) || 0) >= (Number(prev.minutes) || 0)) m[k] = x;
+      });
+    });
     return Object.keys(m).map((k) => m[k]).sort((p, q) => ((p.at || 0) - (q.at || 0)));
   }
 
@@ -6595,6 +6609,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       syncing: 'بيترفع...',
       synced: 'متزامن',
       syncErr: 'في مشكلة في المزامنة',
+      syncOffline: 'محفوظ على الجهاز، هيتزامن لما النت يرجع',
+      focusAsk91: (got, len) => `التطبيق سجّل ${got} من ${len} دقيقة. الموبايل كان مقفول أو التطبيق في الخلفية. تحب نحسب الوقت اللي فات؟`,
+      focusAskYes91: (n) => `احسب ${n} دقيقة`,
+      focusAskNo91: 'سيبها',
       authTitle: 'تسجيل الدخول',
       authSub: 'سجّل عشان تقدمك يتحفظ وتفتحه من أي جهاز',
       emailPh: 'الإيميل',
@@ -7269,6 +7287,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       syncing: 'Syncing...',
       synced: 'Synced',
       syncErr: 'Sync problem',
+      syncOffline: 'Saved on this device, will sync when you are back online',
+      focusAsk91: (got, len) => `The app counted ${got} of ${len} min. The phone was locked or the app was in the background. Count the time you were away?`,
+      focusAskYes91: (n) => `Count ${n} min`,
+      focusAskNo91: 'Leave it',
       authTitle: 'Sign in',
       authSub: 'Sign in so your progress is saved and opens on any device',
       emailPh: 'Email',
@@ -7599,6 +7621,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // focus mode runtime (the running session is also persisted locally, not synced)
   const FKEY = KEY + '.focus';
   let focusOpen = false, focusSel = null, focusPreset = 0, focusRun = null, beepCtx = null, focusPctAsk = null, focusUnlockArmAt = 0, focusLeaveNote = false;
+  let focusAsk91 = null; // v57.92: a finished session that measured short may offer the missing minutes, once
   let dayViewDate = null, fabOpen = false, fabKind = 'lecture', noteOpen = null; // v19
   // v21: a shared-schedule link (#s=...) opens a read-only view; home-screen shortcuts open #today / #focus / #add
   let sharedData = null, linkOpen = false, outAsk = false; // v21.2: link an anonymous account to an email, sign-out confirm
@@ -7872,7 +7895,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // lands here in seconds instead of waiting for the next open/foreground pull.
   let cloudUnsub = null, lastPushAt = 0, snapPrimed = false, pendingRender = false;
   const cloudEnabled = () => !!(FIREBASE_CONFIG.apiKey && window.firebase && window.firebase.initializeApp);
-  const setSync = (s) => { syncState = s; const el = $('syncLbl'); if (el) { el.textContent = s ? ({ syncing: L().syncing, synced: L().synced, error: L().syncErr }[s]) : ''; el.className = 'sync ' + s; } };
+  const setSync = (s) => { syncState = s; const el = $('syncLbl'); if (el) { el.textContent = s ? ({ syncing: L().syncing, synced: L().synced, error: L().syncErr, offline: L().syncOffline }[s]) : ''; el.className = 'sync ' + s; } };
+  // v57.92: one place that says what the sync state means, including "saved here, uploads later"
+  function syncLbl(s) {
+    if (s === 'synced') return '☁️ ' + esc(L().synced);
+    if (s === 'syncing') return esc(L().syncing);
+    if (s === 'offline') return '📴 ' + esc(L().syncOffline);
+    if (s === 'error') return esc(L().syncErr);
+    return '';
+  }
 
   // v20: short, unambiguous invite code for a weekly challenge
   const CH_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -7930,11 +7961,34 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // and its leaderboard writes for good.
     if (!session || !fbDb || !canSync() || !state.profile.onboarded) return;
     const at = Date.now();
+    const ref = fbDb.collection('planner_states').doc(session.uid);
+    // v57.92: read, merge, write in one transaction. Two devices on one account used to replace
+    // each other's whole document: the last writer won, and the other device's sessions survived
+    // only if it happened to come back and push them again. Every write is now a union of what
+    // this device has and what the account holds at that moment.
+    let out = state, hadMore = false;
     try {
-      await fbDb.collection('planner_states').doc(session.uid).set({ state, updatedAt: at });
+      if (typeof fbDb.runTransaction === 'function' && typeof SyncMerge !== 'undefined' && SyncMerge.merge) {
+        await fbDb.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          const cur = snap && snap.exists ? ((snap.data() || {}).state || null) : null;
+          out = (cur && cur.version) ? SyncMerge.merge(state, cur) : state;
+          tx.set(ref, { state: out, updatedAt: at });
+        });
+      } else {
+        await ref.set({ state, updatedAt: at });
+      }
+      hadMore = ((out.focusLog || []).length > (state.focusLog || []).length);
       lastPushAt = at;
       setSync('synced');
-    } catch (e) { setSync('error'); }
+      if (hadMore) { // the account held sessions this device had not seen: keep them here too
+        state = Object.assign(empty(), out);
+        normalizeState();
+        if (typeof SyncMerge !== 'undefined') stateSnap = SyncMerge.snapshot(state);
+        saveLocal();
+        pendingRender = true;
+      }
+    } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error'); }
   }
 
   /* ---- v17/v20: weekly leaderboard (opt-in) + weekly challenge ---- */
@@ -8732,6 +8786,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
             saveLocal(); render();
           }
         } catch (eB) { /* ignore */ }
+        // v57.91: a copy written by hand (a support credit) can arrive with no version and still hold
+        // a real study log. Pushing this device's copy over it deleted that log for good.
+        if (data && data.state && Array.isArray(data.state.focusLog) && data.state.focusLog.length) {
+          applyCloud(Object.assign({}, data.state, { version: data.state.version || state.version }));
+          return;
+        }
         pushCloud(); return;
       }
       applyCloud(data.state);
@@ -11192,7 +11252,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="row" style="margin-top:10px;justify-content:space-between"><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button><button class="linklike" data-act="delOpen" style="color:#fb7185">${esc(L().delLink)}</button></div></div>`;
     else if (session) h += `<div class="row" style="margin-top:8px;align-items:flex-start"><span class="grow" style="min-width:0">
       <span dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(session.email || '')}</span>
-      <span class="muted" style="font-size:11px;opacity:.7"><span dir="ltr">#${esc(String(session.uid || '').slice(-4))}</span> <span class="sync ${syncState}">${syncState === 'synced' ? '☁️ ' + esc(L().synced) : syncState === 'syncing' ? esc(L().syncing) : syncState === 'error' ? esc(L().syncErr) : ''}</span></span>
+      <span class="muted" style="font-size:11px;opacity:.7"><span dir="ltr">#${esc(String(session.uid || '').slice(-4))}</span> <span class="sync ${syncState}">${syncLbl(syncState)}</span></span>
       </span><button class="btn ghost" data-act="logout">${esc(L().logoutBtn)}</button></div>`
       + `<div class="row" style="margin-top:10px;justify-content:space-between"><button class="linklike" data-act="privacyOpen">${esc(L().privacyLink)}</button><button class="linklike" data-act="delOpen" style="color:#fb7185">${esc(L().delLink)}</button></div>`
       + (needsVerify() ? `<div class="vfbanner"><b>⚠️ ${esc(L().vfBanner)}</b><div class="muted sml" style="margin-top:4px">${esc(L().vfBannerSub)}</div><button class="btn sm" style="margin-top:8px" data-act="verifyOpen">${esc(L().vfBtnOpen)}</button></div>` : `<div class="muted sml" style="margin-top:6px">✅ ${esc(L().vfOk)}</div>`);
@@ -11667,16 +11727,36 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* ---------------- focus mode (pomodoro) ---------------- */
 
-  function logFocus(sid, tid, minutes, am) {
+  function logFocus(sid, tid, minutes, am, wallMin) { // v57.92: wallMin = the real minutes from start to finish
     const t = taskOf(sid, tid);
     if (t) {
       Scheduler.deductFromTask(t, minutes);
       if (Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400);
     }
-    (state.focusLog = state.focusLog || []).push({ id: uid(), taskId: tid, subjectId: sid, date: todayStr(), minutes, am: (am == null ? minutes : Math.max(0, Math.min(minutes, am))), at: Date.now() });
+    const entry = { id: uid(), taskId: tid, subjectId: sid, date: todayStr(), minutes, am: (am == null ? minutes : Math.max(0, Math.min(minutes, am))), at: Date.now() };
+    if (wallMin != null) entry.wall = Math.max(0, Math.round(wallMin));
+    (state.focusLog = state.focusLog || []).push(entry);
     try { ST40.earn(typeof am === 'number' ? Math.max(0, Math.min(minutes, am)) : minutes); } catch (e) { /* stars are best effort */ }
     save();
     toast(L().focusLogged(minutes));
+    return entry;
+  }
+
+  // v57.92: a finished session that measured much less than its length offers the rest, once.
+  // The offer can never exceed the real minutes between start and finish, so a claim cannot
+  // outrun the clock, and the entry carries amFixed so it can never be offered or added twice.
+  function askWall91(entry, run) {
+    try {
+      focusAsk91 = null;
+      if (!entry || !run || !run.startedAt) return;
+      const len = Number(entry.minutes) || 0, got = Number(entry.am) || 0;
+      const wall = Math.floor((Date.now() - Number(run.startedAt)) / 60000);
+      const miss = len - got;
+      if (miss < 10) return;
+      const allow = Math.min(miss, wall);
+      if (allow < 5) return;
+      focusAsk91 = { id: entry.id, allow, len, got };
+    } catch (e) { /* never block the end of a session */ }
   }
 
   function beep() {
@@ -11807,6 +11887,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     tick.lastAct = now;
     try { frTick(); } catch (e) { /* ignored */ }
     if (!tick.lastRem || now - tick.lastRem > 30000) { tick.lastRem = now; try { checkReminder(); } catch (e) { /* ignored */ } }
+    // v57.92: a write that failed (offline) retries by itself, so a session finished in a dead spot
+    // lands without the student doing anything.
+    if (syncState && syncState !== 'synced' && syncState !== 'syncing' && session && fbDb && canSync() && document.visibilityState === 'visible' && now - (tick.lastRetry91 || 0) > 45000) {
+      tick.lastRetry91 = now;
+      loadCloud().then(() => render()).catch(() => {});
+    }
     // keep the My Day clock fresh and roll the app over to the new day at midnight
     const clk = $('dayClock');
     if (clk) { const c = clockNow(); if (clk.textContent !== c) clk.textContent = c; }
@@ -11814,7 +11900,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (focusRun && !focusRun.paused && (focusRun.phase === 'focus' || focusRun.phase === 'break') && focusRun.endsAt && now >= focusRun.endsAt) {
       const p = Scheduler.FOCUS_PRESETS[focusRun.preset] || Scheduler.FOCUS_PRESETS[0];
       if (focusRun.phase === 'focus') {
-        logFocus(focusRun.subjectId, focusRun.taskId, focusMinOf(focusRun), focusActiveMin(focusRun));
+        askWall91(logFocus(focusRun.subjectId, focusRun.taskId, focusMinOf(focusRun), focusActiveMin(focusRun), focusRun.startedAt ? (Date.now() - focusRun.startedAt) / 60000 : null), focusRun);
         try { const fm40 = focusMinOf(focusRun); if (fm40 === 25 || fm40 === 50) ST40.earn(fm40 === 25 ? 5 : 10); } catch (e) { /* ignore */ }
         if (focusRun.review) { (state.reviewLog = state.reviewLog || {})[focusRun.taskId] = todayStr(); save(); }
         focusRun.cycles = (focusRun.cycles || 0) + 1;
@@ -12510,6 +12596,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         else h += `<button class="btn ghost grow" data-act="focusPause">${esc(L().focusPause)}</button>`;
         h += `<button class="btn danger" data-act="focusStop">${esc(L().focusStop)}</button></div>
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn ghost grow" data-act="boardFocus">🖊 ${esc(L().boardBtn)}</button><button class="btn ghost grow" data-act="focusLock">${esc(L().focusLock)}</button></div>
+        ${focusAsk91 ? `<div class="card" style="margin-top:10px;text-align:start"><div class="sml">${esc(L().focusAsk91(focusAsk91.got, focusAsk91.len))}</div>
+          <div class="row" style="margin-top:8px;gap:8px"><button class="btn grow" data-act="focusAskYes">${esc(L().focusAskYes91(focusAsk91.allow))}</button><button class="btn ghost grow" data-act="focusAskNo">${esc(L().focusAskNo91)}</button></div></div>` : ''}
         <div class="muted sml" style="margin-top:6px">${esc(L().focusDnd)}</div></div></div>`;
       }
     } else if (focusOpen) {
@@ -12914,13 +13002,26 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickFPreset') { focusPreset = +t.dataset.i || 0; return render(); }
     if (a === 'focusBegin') {
       if (!focusSel || !taskOf(focusSel.s, focusSel.l)) return render();
-      focusRun = { subjectId: focusSel.s, taskId: focusSel.l, preset: focusPreset, phase: 'focus', endsAt: Date.now() + Scheduler.FOCUS_PRESETS[focusPreset].focusMin * 60000, remainMs: 0, paused: false, cycles: 0, activeMs: 0 };
+      focusRun = { subjectId: focusSel.s, taskId: focusSel.l, preset: focusPreset, phase: 'focus', endsAt: Date.now() + Scheduler.FOCUS_PRESETS[focusPreset].focusMin * 60000, startedAt: Date.now(), remainMs: 0, paused: false, cycles: 0, activeMs: 0 }; focusAsk91 = null;
       focusOpen = false; persistFocus(); beep(); return render();
     }
     if (a === 'focusNext') {
       if (!focusRun) return render();
-      focusRun.phase = 'focus'; focusRun.endsAt = Date.now() + focusMinOf(focusRun) * 60000; focusRun.paused = false; focusRun.activeMs = 0;
+      focusRun.phase = 'focus'; focusRun.endsAt = Date.now() + focusMinOf(focusRun) * 60000; focusRun.paused = false; focusRun.activeMs = 0; focusRun.startedAt = Date.now(); focusAsk91 = null;
       persistFocus(); return render();
+    }
+    if (a === 'focusAskYes' || a === 'focusAskNo') { // v57.92: count the rest of a session the phone missed
+      const ask = focusAsk91; focusAsk91 = null;
+      const e91 = ask && (state.focusLog || []).filter((x) => x.id === ask.id)[0];
+      if (e91 && !e91.amFixed) {
+        e91.amFixed = 1;
+        if (a === 'focusAskYes') {
+          const add = Math.max(0, Math.min(Number(ask.allow) || 0, (Number(e91.minutes) || 0) - (Number(e91.am) || 0)));
+          if (add > 0) { e91.am = (Number(e91.am) || 0) + add; e91.amBy = 'ask'; try { ST40.earn(add); } catch (eS) { /* stars are best effort */ } }
+        }
+        save();
+      }
+      return render();
     }
     if (a === 'focusPause') { if (focusRun && !focusRun.paused) { focusRun.remainMs = Math.max(0, focusRun.endsAt - Date.now()); focusRun.paused = true; persistFocus(); } return render(); }
     if (a === 'focusResume') { if (focusRun && focusRun.paused) { focusRun.endsAt = Date.now() + focusRun.remainMs; focusRun.paused = false; persistFocus(); } return render(); }
@@ -12931,7 +13032,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const elapsed = Math.floor((focusMinOf(focusRun) * 60000 - remain) / 60000);
         if (elapsed >= 1) logFocus(focusRun.subjectId, focusRun.taskId, elapsed, focusActiveMin(focusRun));
       }
-      focusRun = null; focusOpen = false; persistFocus();
+      focusRun = null; focusOpen = false; focusAsk91 = null; persistFocus();
       const tkF = sidF && taskOf(sidF, tidF); // v48: ask how much of the topic got done
       if (tkF && !tkF.done) focusPctAsk = { s: sidF, l: tidF };
       return render();
@@ -13533,6 +13634,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!document.hidden && canSyncLectures() && Date.now() - (state.batchSync.lastSync || 0) > 30 * 60000) syncLecturesFile(false);
   });
   window.addEventListener('focus', () => { try { rollDay(); } catch (e) { /* ignore */ } }); // v35
+  window.addEventListener('online', () => { if (session && fbDb && canSync()) loadCloud().then(() => render()).catch(() => {}); }); // v57.92: back online -> pull and merge at once
   window.addEventListener('pageshow', () => { try { rollDay(); } catch (e) { /* ignore */ } }); // v35
 
   window.__planner = { get focusRun() { return focusRun; }, fr, todayStr, weekKey: Scheduler.weekKey, cairoToday: Scheduler.cairoToday, boardWeekKey: Scheduler.boardWeekKey, weekScore: (d) => Scheduler.weekScore(state, d || todayStr()), roomAcked, frPayload, mascotShow, mascotLeave, mascotTick, mascotFreq, setMascotFreq, mascotBlock, get mascotEl() { return mascotEl; }, set mascotLast(v) { mascotLast = v; }, get mascotLast() { return mascotLast; }, endTour: () => { tourClose(); render(); }, get state() { return state; }, loadCur, render, tick, loadCloud, pushCloud, save, get focusRun() { return focusRun; }, get session() { return session; }, batchIdle: () => batchPromise || Promise.resolve(), lbDemo: (rows) => { lbRows = rows; lbError = ''; const el = $('lbList'); if (el) el.innerHTML = lbListHtml(); } };
@@ -18167,7 +18269,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         <b class="pmName">${esc(p.name || '')}</b>
         <div class="muted pmLine">${esc(uniName(uniId()))}${p.year ? ' · ' + esc(L().years[p.year - 1] || '') : ''}</div>
         ${email ? `<div class="pmMail" dir="ltr">${esc(email)}</div>` : ''}
-        <div class="pmSync"><span class="sync ${st}">${st === 'synced' ? '☁️ ' + esc(L().synced) : st === 'syncing' ? esc(L().syncing) : st === 'error' ? esc(L().syncErr) : ''}</span></div>
+        <div class="pmSync"><span class="sync ${st}">${syncLbl(st)}</span></div>
       </div>
     </div>`;
   }
