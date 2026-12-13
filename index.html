@@ -7994,7 +7994,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           tx.set(ref, { state: out, updatedAt: at });
         });
       } else {
-        await ref.set({ state, updatedAt: at });
+        // v57.94: no transaction available. Never write a blind copy: read the account's copy,
+        // merge it with this one, and only then write. Same union as the transaction path, without
+        // the atomicity.
+        const snap2 = await ref.get();
+        const cur2 = snap2 && snap2.exists ? ((snap2.data() || {}).state || null) : null;
+        out = (cur2 && cur2.version && typeof SyncMerge !== 'undefined' && SyncMerge.merge) ? SyncMerge.merge(state, cur2) : state;
+        await ref.set({ state: out, updatedAt: at });
       }
       hadMore = ((out.focusLog || []).length > (state.focusLog || []).length);
       lastPushAt = at;
