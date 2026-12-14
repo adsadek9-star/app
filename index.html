@@ -1,3 +1,11 @@
+<!-- v57.105: فريق سِنّي. Additive: one new row in Profile opens a public team page, a members-only
+     team room (announcements, my tasks, the content calendar, the ideas box, the social Drive folder
+     and the next meeting), an owner-only admin screen where he lists people and gives accounts the
+     team access, and the TEAM tag + golden ring (pure CSS, any avatar, dark and light). Ships with an
+     EMPTY roster: no names, no roles, nothing hard-coded. The room loads once when opened, with no
+     polling and no listeners: 2 documents for the page, those plus 4 one-shot queries for the room,
+     and 1 read once per session for the leaderboard tag. Points, challenges, focus credit, the noPts
+     rule, themes and every existing screen are untouched. -->
 <!-- v57.102: the Firestore bill. Nothing the student sees changes except that a finished or deleted
      room now leaves «تحدياتي» by itself. Five cost fixes, all on top of v57.99:
      1 the Friends loop pushed every room on every run and then re-read every room's top ten; now a room
@@ -3124,6 +3132,91 @@ html[data-th="fourwk"] #fab{
 }
 html[data-th="fourwk"] #tabs button.on{color:#1b1303;background:linear-gradient(135deg,#d4a017,#f59e0b 60%,#fbbf24)}
 html[data-th="fourwk"] #tabs button.on svg{stroke:#1b1303}
+</style>
+
+<style id="ts57css">
+/* v57.105 — فريق سِنّي. Tokens come from the app's own palette, so dark and light both work. */
+.tswrap{padding:0 0 6px}
+.tscard{background:var(--card,#0b1518);border:1px solid var(--line,rgba(255,255,255,.09));border-radius:var(--radius,18px);padding:13px;box-shadow:var(--shadow,0 10px 18px -14px rgba(0,0,0,.9));margin-top:10px}
+.tscard.tight{padding:11px}
+.tssect{display:flex;align-items:center;gap:7px;margin:14px 2px 2px}
+.tssect .t{font-size:12.5px;font-weight:800;color:var(--muted,#86999e)}
+.tssect .n{min-width:18px;height:18px;border-radius:999px;background:var(--soft,rgba(255,255,255,.05));color:var(--muted,#86999e);font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.tssect .ln{flex:1;height:1px;background:var(--line,rgba(255,255,255,.09))}
+.tshead{display:flex;align-items:center;gap:9px;margin:0 0 4px}
+.tshead .ttl{font-size:17px;font-weight:900;flex:1;min-width:0}
+.tshead .sub{font-size:10.5px;font-weight:700;color:var(--muted,#86999e);margin-top:1px}
+.tsgold{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:900;letter-spacing:.6px;padding:2px 8px;border-radius:999px;color:#f3cf5c;background:linear-gradient(120deg,rgba(243,207,92,.18),rgba(201,153,42,.09));border:1px solid rgba(243,207,92,.5);white-space:nowrap}
+[data-theme="light"] .tsgold{color:#8a6410;border-color:rgba(168,123,19,.42)}
+.tsgold.plain{color:var(--primary,#14b8a6);background:var(--soft,rgba(255,255,255,.05));border-color:var(--line,rgba(255,255,255,.09))}
+.tsringwrap{position:relative;display:grid;place-items:center;flex:none;width:var(--sz,64px);height:var(--sz,64px)}
+.tsringwrap .tsav{position:relative;z-index:1;border-radius:50%;overflow:hidden;width:calc(var(--sz,64px) - 2 * var(--rw,4px) - 2px);height:calc(var(--sz,64px) - 2 * var(--rw,4px) - 2px)}
+.tsringwrap .tsav svg{display:block;width:100%;height:100%}
+.tsringwrap .tsring{position:absolute;inset:0;border-radius:50%;z-index:0;background:conic-gradient(from 0deg,#6d4f0f,#fbeeb4 12%,#d9a92c 26%,#8a6a16 40%,#f3cf5c 58%,#6d4f0f 72%,#fbeeb4 86%,#6d4f0f 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--rw,4px)),#000 calc(100% - var(--rw,4px) + .7px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--rw,4px)),#000 calc(100% - var(--rw,4px) + .7px));animation:tsring 9s linear infinite}
+.tsringwrap .tsglow{position:absolute;inset:0;border-radius:50%;z-index:0;box-shadow:0 0 16px 1px rgba(243,207,92,.34),inset 0 0 10px rgba(243,207,92,.22)}
+@keyframes tsring{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.tsringwrap .tsring{animation:none}}
+.tshero{display:flex;align-items:center;gap:12px}
+.tshero .nm{font-size:17px;font-weight:900;line-height:1.3;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tshero .rl{font-size:12px;font-weight:800;color:#e8c37a;margin-top:2px;line-height:1.5}
+[data-theme="light"] .tshero .rl{color:#92600a}
+.tschips{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.tschip{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--soft,rgba(255,255,255,.05));border:1px solid var(--line,rgba(255,255,255,.09));border-radius:12px;padding:8px 6px;font-size:11.5px;font-weight:800;color:var(--ink,#eef7f6);text-align:center}
+.tsper{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line,rgba(255,255,255,.09))}
+.tsper:first-child{border-top:0;padding-top:2px}
+.tsper .nm{font-size:13.5px;font-weight:800;line-height:1.35}
+.tsper .rl{font-size:11.5px;color:var(--muted,#86999e);line-height:1.5;margin-top:1px}
+.tsper .ds{font-size:11px;color:var(--muted,#86999e);line-height:1.55;margin-top:2px}
+.tsper .grow{flex:1;min-width:0}
+.tsavmini{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;background:var(--soft,rgba(255,255,255,.05))}
+.tsavmini svg{display:block;width:100%;height:100%}
+.tsrow{display:flex;align-items:center;gap:9px}
+.tsfield{display:flex;align-items:center;gap:8px;background:var(--soft,rgba(255,255,255,.05));border:1.5px solid var(--line,rgba(255,255,255,.09));border-radius:13px;padding:10px 11px;margin-top:8px}
+.tsfield input,.tsfield textarea{border:0;background:transparent;color:var(--ink,#eef7f6);font:inherit;font-size:13px;flex:1;outline:none;resize:none;min-width:0}
+.tsfield textarea{min-height:34px}
+.tsbtn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;font-size:13px;color:#04211f;background:linear-gradient(120deg,var(--primary,#14b8a6),#5eead4);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tsbtn.gold{background:linear-gradient(120deg,#c9992a,#f3cf5c 55%,#fbeeb4);color:#3a2a00}
+.tsbtn.ghost{background:var(--soft,rgba(255,255,255,.05));color:var(--ink,#eef7f6);border:1px solid var(--line,rgba(255,255,255,.09))}
+.tsbtn.sm{padding:7px 12px;font-size:11.5px}
+.tsbtn:disabled{opacity:.55}
+.tsnote{display:flex;gap:7px;align-items:flex-start;padding:9px 11px;border-radius:13px;background:var(--soft,rgba(255,255,255,.05));border:1px solid var(--line,rgba(255,255,255,.09));font-size:11px;color:var(--muted,#86999e);line-height:1.6;margin-top:10px}
+.tsempty{font-size:12px;color:var(--muted,#86999e);line-height:1.7;padding:6px 2px}
+.tsann{padding:9px 0;border-top:1px solid var(--line,rgba(255,255,255,.09))}
+.tsann:first-child{border-top:0}
+.tsann .hd{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted,#86999e);font-weight:700;margin-bottom:4px}
+.tsann .pin{color:#fb7185;font-weight:900;font-size:10px;margin-inline-start:auto}
+.tsann .tx{font-size:13px;line-height:1.6}
+.tstask{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line,rgba(255,255,255,.09))}
+.tstask:first-child{border-top:0}
+.tstask .tt{font-size:12.8px;font-weight:800;line-height:1.4}
+.tstask .dd{font-size:10.5px;color:var(--muted,#86999e);margin-top:2px}
+.tstask .st{font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.tstask .st.new{background:var(--soft,rgba(255,255,255,.05));color:var(--muted,#86999e)}
+.tstask .st.doing{background:rgba(232,185,84,.16);color:#e8c37a}
+.tstask .st.done{background:rgba(20,184,166,.16);color:#5eead4}
+[data-theme="light"] .tstask .st.done{color:#0b6e62}
+.tscal{display:grid;grid-template-columns:1fr 62px 74px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.09));font-size:12px}
+.tscal.hd{border-top:0;padding:0 0 4px;font-size:10px;font-weight:800;color:var(--muted,#86999e)}
+.tscal .o{display:flex;align-items:center;gap:4px;color:var(--muted,#86999e);font-size:10.5px;font-weight:700}
+.tscal .d{color:var(--muted,#86999e);font-size:10.5px;font-weight:700;text-align:end}
+.tsidea{display:flex;gap:9px;align-items:center;padding:9px 0;border-top:1px solid var(--line,rgba(255,255,255,.09))}
+.tsidea:first-child{border-top:0}
+.tsidea .v{display:flex;flex-direction:column;align-items:center;gap:0;flex:none;width:36px;border-radius:11px;background:var(--soft,rgba(255,255,255,.05));padding:4px 0;border:1px solid var(--line,rgba(255,255,255,.09));color:var(--ink,#eef7f6);font:inherit}
+.tsidea .v b{font-size:12px}
+.tsidea .v span{font-size:8px;color:var(--muted,#86999e);font-weight:800}
+.tsidea .t{font-size:12.5px;font-weight:700;line-height:1.45}
+.tsidea .s{font-size:10.5px;color:var(--muted,#86999e);margin-top:2px}
+.tslbl{font-size:11.5px;font-weight:800;color:var(--muted,#86999e);margin:11px 2px 0}
+.tsseg{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.tsseg .sg{border:1.5px solid var(--line,rgba(255,255,255,.09));background:transparent;color:var(--ink,#eef7f6);border-radius:999px;padding:6px 11px;font:inherit;font-size:11.5px;font-weight:700}
+.tsseg .sg.on{border-color:var(--primary,#14b8a6);color:var(--primary,#14b8a6)}
+.tsseg .sg.del{color:#fb7185;border-color:rgba(251,113,133,.45)}
+.tsbadge{display:inline-flex;align-items:center;gap:3px;font-size:8.5px;font-weight:900;letter-spacing:.5px;padding:1px 5px;border-radius:999px;color:#f3cf5c;background:linear-gradient(120deg,rgba(243,207,92,.2),rgba(201,153,42,.1));border:1px solid rgba(243,207,92,.5);vertical-align:middle;line-height:1.5}
+[data-theme="light"] .tsbadge{color:#8a6410;border-color:rgba(168,123,19,.42)}
+.tsringmini{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;vertical-align:middle}
+.tsringmini .av{position:relative;z-index:1;width:23px;height:23px;border-radius:50%;overflow:hidden}
+.tsringmini .av svg{display:block;width:100%;height:100%}
+.tsringmini .rg{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#6d4f0f,#fbeeb4 12%,#d9a92c 26%,#8a6a16 40%,#f3cf5c 58%,#6d4f0f 72%,#fbeeb4 86%,#6d4f0f 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.6px),#000 calc(100% - 1.9px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.6px),#000 calc(100% - 1.9px));animation:tsring 9s linear infinite}
 </style>
 </head>
 <body>
@@ -8821,7 +8914,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   function lbRowHtml(r, i, me, pts) {
     const nm = r.name ? `<span class="lbname">${esc(r.name)}</span>` : `<span class="lbname muted">${esc(L().anonName)}</span>`;
-    return `<div class="row lbrow${me ? ' me' : ''}" style="margin-top:6px"><span class="lbrank">${i + 1}</span><span class="avchip">${avatarSvg(r.avatar)}</span><span class="grow">${nm}${me ? `<span class="muted"> · ${esc(L().lbYou)}</span>` : ''}</span><b>${r.score} ${esc(pts)}</b></div>`;
+    return `<div class="row lbrow${me ? ' me' : ''}" style="margin-top:6px"><span class="lbrank">${i + 1}</span><span class="avchip">${avatarSvg(r.avatar)}</span><span class="grow">${nm}${tsRowMark(r.id)}${me ? `<span class="muted"> · ${esc(L().lbYou)}</span>` : ''}</span><b>${r.score} ${esc(pts)}</b></div>`;
   }
 
   // v32: the public board (design A). The top three stand on a gold, silver and bronze
@@ -8847,7 +8940,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     [2, 1, 3].forEach((place) => {
       const r = top[place - 1];
       if (!r) { h += '<div class="lbp"></div>'; return; }
-      h += `<div class="lbp p${place}${isMe(r) ? ' me' : ''}"><span class="lbcrown">${place === 1 ? LB_CROWN : ''}</span><span class="lbpav">${avatarSvg(r.avatar)}</span><span class="lbpnm${r.name ? '' : ' muted'}">${esc(lbName(r))}${tag(r)}</span><span class="lbpsc">${r.score}</span>${pts2(r)}<span class="lbstair">${place}</span></div>`;
+      h += `<div class="lbp p${place}${isMe(r) ? ' me' : ''}"><span class="lbcrown">${place === 1 ? LB_CROWN : ''}</span><span class="lbpav">${avatarSvg(r.avatar)}</span><span class="lbpnm${r.name ? '' : ' muted'}">${esc(lbName(r))}${tsRowMark(r.id)}${tag(r)}</span><span class="lbpsc">${r.score}</span>${pts2(r)}<span class="lbstair">${place}</span></div>`;
     });
     h += '</div>';
     if (rest.length) {
@@ -9999,6 +10092,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 👥 «فريق سِنّي» بقى جوه التطبيق: صفحة الفريق وغرفة التيم — إعلانات، مهامك، جدول المحتوى بدل الشيت، وصندوق أفكار — وحلقة دهبية وشارة TEAM للفريق.',
         'جديد 🔋 التطبيق بقى بيستهلك بيانات أقل بكتير وهو سايب مفتوح: تاب الأصدقاء مابقاش يقرأ من السيرفر كل دقيقة، ومابقاش يقرأ خالص وهو في الخلفية.',
         'جديد 🏁 الغرفة اللي خلصت أو اتشالت بتتشال لوحدها من «تحدياتي»، والتطبيق مابقاش بيسأل عليها.',
         'جديد ✅ التاسك اللي بتعلّمه «خلصت قبل كده» مش بيتحسب في تحديات الألعاب ولا بيزوّد نقاط، وفضل ظاهر في تقدمك الشخصي زي ما هو.',
@@ -10221,6 +10315,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 👥 Team Senny is inside the app now: the team page and the team room — announcements, your tasks, the content calendar instead of the Sheet, and an ideas box — plus the golden ring and the TEAM tag for the team.',
         'New 🔋 much less data while the app is open: the Friends tab no longer reads every minute, and reads nothing at all in the background.',
         'New 🏁 a room that finished or was deleted now removes itself from My challenges, and the app stops asking about it.',
         'New ✅ a task you mark as «done before» no longer counts in Games challenges and adds no points; it still shows in your own progress as before.',
@@ -11454,6 +11549,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       return h;
     }
     let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">&#8592;</button><b class="grow" style="font-size:17px">${esc(L().profileTitle)}</b><button class="btn ghost sm" data-act="openSettings" aria-label="${esc(L().settingsTitle)}">\u2699\uFE0F ${esc(L().settingsTitle)}</button></div>`;
+    h += `<div class="card dashentry" data-act="tsTeam"><span class="de-ico">👥</span><span class="grow"><b>${esc(tsL().row)} ${tsMemberNow() ? tsTag() : ''}</b><br><span class="muted sml">${esc(tsL().rowSub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`;
     h += `<div class="card dashentry" data-act="openDash"><span class="de-ico">📈</span><span class="grow"><b>${esc(L().dashPgBtn)}</b><br><span class="muted sml">${esc(L().dashPgSub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`;
     if (isOwner57) h += `<div class="card dashentry" data-act="openStats57"><span class="de-ico">📊</span><span class="grow"><b>${esc(L().st57Btn)}</b><br><span class="muted sml">${esc(L().st57Sub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`; // v57.33: only the owner account sees this
     h += `<div class="secthead">${esc(L().secPersonal)}</div>`;
@@ -13146,6 +13242,507 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!sharedData && state.subjects.length) rolloverPlans(); // v26
   }
 
+
+  /* ============================================================================
+     v57.105 — فريق سِنّي (the team). Five pieces, all additive:
+     1 «فريق سِنّي» page, opened from a row in Profile, read by anyone signed in.
+     2 the team room (announcements, my tasks, content calendar, ideas box, the
+       social Drive folder and the next meeting), members only.
+     3 the owner-only admin screen: he lists people by hand (name, role, a line
+       about what they do) and, separately, gives a real account the team
+       access that carries the badge and the ring.
+     4 the golden ring and the TEAM tag (pure CSS, any avatar, dark and light).
+     5 the Firestore reads: the public page is 2 documents, the room is 2 + 4
+       one-shot queries, and nothing here polls or listens. A load is kept for
+       the session and re-read only when the student asks to refresh.
+     ============================================================================ */
+  const TS_T = {
+    ar: {
+      row: 'فريق سِنّي', rowSub: 'اللي بيبني سِنّي معايا',
+      title: 'فريق سِنّي', sub: (n) => (n === '1' ? 'عضو واحد · الفريق اللي بيبني سِنّي معايا' : (n ? n + ' أعضاء · الفريق اللي بيبني سِنّي معايا' : 'الفريق اللي بيبني سِنّي معايا')),
+      ownerChip: 'Owner', ownerRole: 'المؤسس والمتحدث الأساسي',
+      c1: 'بناء التطبيق', c2: 'التصميم والهوية', c3: 'إدارة الحسابات', c4: 'التحدث باسم سِنّي',
+      empty: 'لسه مفيش حد في الفريق. الأدمن بضيف الناس من «إدارة التيم»: اسم، دور، وسطر بيوصف شغله.',
+      emptyGuest: 'الفريق لسه بيتكوّن.',
+      teamBtn: 'إدارة التيم', roomBtn: 'غرفة التيم',
+      room: 'غرفة التيم', roomSub: (n) => 'للأعضاء بس · ' + n + ' عضو', priv: 'خاص',
+      ann: 'إعلانات', tasks: 'مهامي', cal: 'جدول المحتوى', ideas: 'صندوق الأفكار',
+      noAnn: 'مفيش إعلانات لسه.', noTasks: 'مفيش مهام عليك دلوقتي.', noCal: 'الجدول فاضي لسه.', noIdeas: 'مفيش أفكار لسه. اكتب أول واحدة.',
+      stNew: 'جديد', stDoing: 'شغال', stDone: 'خلص', stTap: 'دوس لتغيير الحالة',
+      drive: 'فولدر السوشيال على درايف', driveSub: 'التصاميم والأصول والفيديوهات',
+      meet: 'الاجتماع الجاي', meetSub: (t, n) => t + (n ? ' · ' + n : ''),
+      meetJoin: 'انضم', noMeet: 'مفيش اجتماع محدد.',
+      addIdea: 'اكتب فكرة…', send: 'ابعت', vote: 'صوّت', annPh: 'إعلان جديد…', taskPh: 'مهمة جديدة…',
+      admin: 'إدارة التيم', adminSub: 'شاشتك إنت بس',
+      addPerson: 'إضافة عضو للصفحة', namePh: 'الاسم', rolePh: 'الدور (مثال: سوشيال ميديا)', descPh: 'سطر عن شغله…', add: 'إضافة',
+      addAcc: 'إضافة حساب للتيم', accPh: 'اسم المستخدم في التطبيق', accAdd: 'أضف الحساب',
+      accNote: 'الحساب بياخد شارة TEAM والحلقة الدهبية ودخول الغرفة. اللي بتضيفه في الصفحة مش لازم يكون معاه حساب، والعكس.',
+      people: 'اللي في الصفحة', accounts: 'الحسابات اللي في التيم', none: 'مفيش حد لسه.',
+      del: 'شيل', saved: 'اتحفظ', err: 'مش عارف أحفظ دلوقتي. جرّب تاني.', needName: 'اكتب الاسم الأول.', noUser: 'مفيش username بالاسم ده.',
+      refresh: 'تحديث', back: 'رجوع', loading: 'بجيب البيانات…', ownerOnly: 'الشاشة دي لصاحب التطبيق بس.',
+      membersOnly: 'الغرفة دي للأعضاء بس.', ringNote: 'الحلقة الدهبية وشارة TEAM للفريق بس.',
+      syncNote: 'الغرفة بتتحمل مرة واحدة عند الفتح، من غير أي متابعة في الخلفية.',
+      copied: 'اتنسخ', fixRole: 'الدور', fixDesc: 'الوصف', edit: 'تعديل', cancel: 'إلغاء'
+    },
+    en: {
+      row: 'Team Senny', rowSub: 'the people building Senny with me',
+      title: 'Team Senny', sub: (n) => (n === '1' ? '1 member · the people building Senny with me' : (n ? n + ' members · the people building Senny with me' : 'the people building Senny with me')),
+      ownerChip: 'Owner', ownerRole: 'Founder & Lead Speaker',
+      c1: 'Building the app', c2: 'Design & identity', c3: 'Accounts', c4: 'Speaking for Senny',
+      empty: 'Nobody on the team page yet. The owner adds people from Team admin: a name, a role and a line about what they do.',
+      emptyGuest: 'The team is still forming.',
+      teamBtn: 'Team admin', roomBtn: 'Team room',
+      room: 'Team room', roomSub: (n) => 'members only · ' + n, priv: 'Private',
+      ann: 'Announcements', tasks: 'My tasks', cal: 'Content calendar', ideas: 'Ideas box',
+      noAnn: 'No announcements yet.', noTasks: 'Nothing on you right now.', noCal: 'The calendar is empty.', noIdeas: 'No ideas yet. Write the first one.',
+      stNew: 'New', stDoing: 'Doing', stDone: 'Done', stTap: 'Tap to change',
+      drive: 'The social Drive folder', driveSub: 'designs, assets and video',
+      meet: 'Next meeting', meetSub: (t, n) => t + (n ? ' · ' + n : ''),
+      meetJoin: 'Join', noMeet: 'No meeting set.',
+      addIdea: 'Write an idea…', send: 'Send', vote: 'Vote', annPh: 'New announcement…', taskPh: 'New task…',
+      admin: 'Team admin', adminSub: 'your screen only',
+      addPerson: 'Add someone to the page', namePh: 'Name', rolePh: 'Role (e.g. social media)', descPh: 'A line about what they do…', add: 'Add',
+      addAcc: 'Add an account to the team', accPh: 'their username in the app', accAdd: 'Add account',
+      accNote: 'The account gets the TEAM badge, the golden ring and the room. Someone on the page need not have an account, and the other way round.',
+      people: 'On the page', accounts: 'Accounts on the team', none: 'Nobody yet.',
+      del: 'Remove', saved: 'Saved', err: 'Could not save right now. Try again.', needName: 'Write the name first.', noUser: 'No username by that name.',
+      refresh: 'Refresh', back: 'Back', loading: 'Loading…', ownerOnly: 'This screen is for the app owner only.',
+      membersOnly: 'This room is for members only.', ringNote: 'The golden ring and the TEAM tag are for the team.',
+      syncNote: 'The room loads once when you open it, with no background polling.',
+      copied: 'Copied', fixRole: 'Role', fixDesc: 'About', edit: 'Edit', cancel: 'Cancel'
+    }
+  };
+  const tsL = () => TS_T[state.lang === 'en' ? 'en' : 'ar'];
+  const TS_DRIVE = 'https://drive.google.com/drive/folders/106Et8BIK3ly8_WsFQXHG1BicHv5CA8r0'; // the team's social folder, until he pastes another
+  const TS57 = { cfg: null, roster: null, ann: null, tasks: null, ideas: null, cal: null,
+    pubAt: 0, roomAt: 0, badgeAt: 0, busy: '', msg: '', msgErr: false, edit: '' };
+  const tsUid = () => (session && session.uid) || '';
+  const tsOn = () => !!(session && fbDb && session.email);
+  const tsDoc = (c, d) => fbDb.collection(c).doc(d);
+  function tsOwnerNow() {
+    if (isOwner57 === true) return true;
+    const u = tsUid();
+    return !!(u && TS57.roster && TS57.roster.owner === u);
+  }
+  function tsMemberNow() {
+    const u = tsUid();
+    if (!u) return false;
+    if (tsOwnerNow()) return true;
+    return !!(TS57.roster && Array.isArray(TS57.roster.uids) && TS57.roster.uids.indexOf(u) >= 0);
+  }
+  // used by the leaderboard: no session read, just the roster already in hand
+  function tsIsMember(uid) {
+    return !!uid && !!(TS57.roster && Array.isArray(TS57.roster.uids) && TS57.roster.uids.indexOf(uid) >= 0);
+  }
+  function tsRing(avHtml, sz, rw) {
+    return '<span class="tsringwrap" style="--sz:' + sz + 'px;--rw:' + rw + 'px"><span class="tsring"></span><span class="tsglow"></span><span class="tsav">' + avHtml + '</span></span>';
+  }
+  function tsMini(avHtml) { return '<span class="tsringmini"><span class="rg"></span><span class="av">' + avHtml + '</span></span>'; }
+  function tsTag() { return '<span class="tsbadge">TEAM</span>'; }
+  // the badge on a board row: a thin ring and the tag, only for team accounts
+  function tsRowMark(uid) {
+    if (!tsIsMember(uid)) return '';
+    return tsTag();
+  }
+  // one read, once per session, so the board can show who is on the team
+  async function tsBadgeLoad() {
+    if (!tsOn() || TS57.badgeAt) return;
+    TS57.badgeAt = Date.now();
+    try {
+      const d = await tsDoc('team', 'roster').get();
+      TS57.roster = d && d.exists ? (d.data() || {}) : null;
+      if (tab === 'friends') render();
+    } catch (e) { TS57.roster = null; }
+  }
+  async function tsLoadPublic(force) {
+    if (!tsOn()) return;
+    if (!force && TS57.pubAt && Date.now() - TS57.pubAt < 600000) return;
+    TS57.busy = 'pub'; TS57.msgErr = false;
+    try {
+      const [c, r] = await Promise.all([tsDoc('team', 'config').get(), tsDoc('team', 'roster').get()]);
+      TS57.cfg = c && c.exists ? (c.data() || {}) : null;
+      TS57.roster = r && r.exists ? (r.data() || {}) : null;
+      TS57.pubAt = Date.now(); TS57.badgeAt = TS57.badgeAt || Date.now();
+      try { tsOwnerSync(); } catch (e) { /* the card still shows his live name on this device */ }
+    } catch (e) { TS57.msg = tsL().err; TS57.msgErr = true; }
+    TS57.busy = '';
+    if (tab === 'team') render();
+  }
+  async function tsLoadRoom(force) {
+    if (!tsOn()) return;
+    await tsLoadPublic(force);
+    if (!tsMemberNow()) { render(); return; }
+    if (!force && TS57.roomAt && Date.now() - TS57.roomAt < 300000) return;
+    TS57.busy = 'room';
+    try {
+      const [an, tk, id, ca] = await Promise.all([
+        fbDb.collection('team_ann').orderBy('at', 'desc').limit(20).get(),
+        fbDb.collection('team_tasks').orderBy('at', 'asc').limit(30).get(),
+        fbDb.collection('team_ideas').orderBy('votes', 'desc').limit(20).get(),
+        fbDb.collection('team_cal').orderBy('date', 'asc').limit(30).get()
+      ]);
+      const rows = (snap) => (snap && snap.docs ? snap.docs.map((x) => Object.assign({ id: x.id }, x.data() || {})) : []);
+      TS57.ann = rows(an); TS57.tasks = rows(tk); TS57.ideas = rows(id); TS57.cal = rows(ca);
+      TS57.roomAt = Date.now();
+    } catch (e) { TS57.msg = tsL().err; TS57.msgErr = true; }
+    TS57.busy = '';
+    if (tab === 'team') render();
+  }
+  async function tsSavePublic(cfgPatch, rosterPatch) {
+    if (!tsOwnerNow() || !tsOn()) return false;
+    const now = Date.now();
+    const u = tsUid();
+    const cfg = Object.assign({ owner: u }, TS57.cfg || {}, cfgPatch || {}, { updatedAt: now });
+    const roster = Object.assign({ owner: u, people: [], uids: [], unames: {} }, TS57.roster || {}, rosterPatch || {}, { updatedAt: now });
+    try {
+      await tsDoc('team', 'config').set(cfg);
+      await tsDoc('team', 'roster').set(roster);
+      TS57.cfg = cfg; TS57.roster = roster; TS57.pubAt = now; TS57.badgeAt = TS57.badgeAt || now;
+      TS57.msg = tsL().saved; TS57.msgErr = false;
+      return true;
+    } catch (e) { TS57.msg = tsL().err; TS57.msgErr = true; return false; }
+  }
+  const tsVal = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+  const tsNum = (n) => (Number(n) || 0);
+  const tsDate = (ms) => { try { return new Date(Number(ms) || 0).toLocaleDateString(state.lang === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+  // the Profile row: one card, the same shape the app's other profile entries use
+  function tsTeamRow() {
+    const T = tsL();
+    return '<div class="card dashentry" data-act="tsTeam"><span class="de-ico">' + '\uD83D\uDC65' + '</span><span class="grow"><b>' + esc(T.row) + ' ' + (tsMemberNow() ? tsTag() : '') + '</b><br><span class="muted sml">' + esc(T.rowSub) + '</span></span><span class="de-chev">' + (state.lang === 'en' ? '&rsaquo;' : '&lsaquo;') + '</span></div>';
+  }
+  function tsHead(title, sub, extra) {
+    return '<div class="tshead"><button class="btn ghost backarrow" data-act="tsBack" title="' + esc(tsL().back) + '">&#8592;</button><span class="grow"><div class="ttl">' + esc(title) + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</span>' + (extra || '') + '</div>';
+  }
+  function tsMsgHtml() {
+    if (!TS57.msg) return '';
+    return '<div class="tsnote" style="' + (TS57.msgErr ? 'color:#fb7185' : '') + '">' + esc(TS57.msg) + '</div>';
+  }
+  function tsOwnerAvatar() {
+    const id = (TS57.cfg && TS57.cfg.ownerAvatar) || state.profile.avatar || 'av01';
+    return avatarSvg(id) || '';
+  }
+  // His name on the card: his own live profile name when he is the one looking, and the copy stored
+  // on the team document for everybody else (nobody can read another account's planner state).
+  function tsOwnerName() {
+    if (tsOwnerNow()) { const mine = String(state.profile.name || '').trim(); if (mine) return mine; }
+    const stored = (TS57.cfg && TS57.cfg.ownerName) || '';
+    return String(stored || state.profile.name || '').trim();
+  }
+  // keeps the copy other people see in step with his profile, once per name or avatar change
+  function tsOwnerSync() {
+    if (!tsOwnerNow() || !tsOn() || !TS57.cfg) return;
+    const nm = String(state.profile.name || '').trim();
+    const av = (avatarById(state.profile.avatar) || {}).id || 'av01';
+    if (!nm) return;
+    if (TS57.cfg.ownerName === nm && TS57.cfg.ownerAvatar === av) return;
+    tsSavePublic({ ownerName: nm, ownerAvatar: av }, null);
+  }
+  function tsPeople() {
+    const a = (TS57.roster && Array.isArray(TS57.roster.people)) ? TS57.roster.people : [];
+    return a.filter((p) => p && String(p.name || '').trim());
+  }
+  function tsAccounts() {
+    const uids = (TS57.roster && Array.isArray(TS57.roster.uids)) ? TS57.roster.uids : [];
+    const nm = (TS57.roster && TS57.roster.unames) || {};
+    return uids.map((u) => ({ uid: u, name: String(nm[u] || u).slice(0, 24) }));
+  }
+  function tsMembersCount() { const u = tsAccounts().map((x) => x.uid); let n = u.length; if (tsOwnerNow() && u.indexOf(tsUid()) < 0) n++; return String(n); }
+
+  // ---- the public page
+  function viewTeam() {
+    const T = tsL();
+    if (!tsOn()) return '<div class="tswrap">' + tsHead(T.title, '') + '<div class="tscard"><div class="tsempty">' + esc(T.emptyGuest) + '</div></div></div>';
+    if (!TS57.pubAt && !TS57.busy) { setTimeout(() => { try { tsLoadPublic(); } catch (e) {} }, 30); }
+    const people = tsPeople();
+    const ownerName = tsOwnerName() || (state.profile.name || '');
+    const mine = tsMemberNow();
+    let h = '<div class="tswrap">';
+    h += tsHead(T.title, T.sub(tsMembersCount()), '<span class="tsgold plain">TEAM</span>');
+    if (TS57.busy) h += '<div class="tscard"><div class="tsempty">' + esc(T.loading) + '</div></div>';
+    // the owner card
+    h += '<div class="tscard"><div class="tshero">' +
+      '<span class="grow"><span class="nm">' + esc(ownerName || '—') + ' <span class="tsgold plain">' + esc(T.ownerChip) + '</span></span>' +
+      '<span class="rl">' + esc(T.ownerRole) + '</span></span>' +
+      (mine ? tsRing(tsOwnerAvatar(), 66, 4) : '<span class="tsringwrap" style="--sz:66px;--rw:0px"><span class="tsav">' + tsOwnerAvatar() + '</span></span>') +
+      '</div><div class="tschips">' +
+      '<span class="tschip">\u2699\uFE0F ' + esc(T.c1) + '</span><span class="tschip">\uD83C\uDFA8 ' + esc(T.c2) + '</span>' +
+      '<span class="tschip">\uD83D\uDC65 ' + esc(T.c3) + '</span><span class="tschip">\uD83C\uDFA4 ' + esc(T.c4) + '</span></div>' +
+      '<div class="tsrow" style="margin-top:11px;gap:7px">' +
+      (tsOwnerNow() ? '<button class="tsbtn sm gold grow" data-act="tsAdmin">' + esc(T.teamBtn) + '</button>' : '') +
+      (mine ? '<button class="tsbtn sm ghost grow" data-act="tsRoom">' + esc(T.roomBtn) + '</button>' : '') +
+      '</div></div>';
+    // the people he added, in his order
+    if (people.length) {
+      h += '<div class="tssect"><span class="t">' + esc(T.people) + '</span><span class="n">' + people.length + '</span><span class="ln"></span></div><div class="tscard tight">';
+      people.forEach((p) => {
+        h += '<div class="tsper"><span class="grow"><span class="nm">' + esc(String(p.name || '')) + '</span>' +
+          (p.role ? '<div class="rl">' + esc(String(p.role)) + '</div>' : '') +
+          (p.desc ? '<div class="ds">' + esc(String(p.desc)) + '</div>' : '') + '</span>' +
+          '<span class="tsavmini">' + (avatarSvg(p.avatar || 'av01') || '') + '</span></div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div class="tscard"><div class="tsempty">' + esc(tsOwnerNow() ? T.empty : T.emptyGuest) + '</div></div>';
+    }
+    if (!TS57.pubAt) h += '<div class="tsnote">' + esc(T.loading) + '</div>';
+    h += tsMsgHtml() + '</div>';
+    return h;
+  }
+
+  // ---- the members-only room
+  function viewRoom() {
+    const T = tsL();
+    if (!tsOn()) return '<div class="tswrap">' + tsHead(T.room, '') + '<div class="tscard"><div class="tsempty">' + esc(T.membersOnly) + '</div></div></div>';
+    if (!TS57.pubAt && !TS57.busy) { setTimeout(() => { try { tsLoadRoom(); } catch (e) {} }, 30); }
+    if (!tsMemberNow()) {
+      return '<div class="tswrap">' + tsHead(T.room, T.priv) + '<div class="tscard"><div class="tsempty">' + esc(T.membersOnly) + '</div></div></div>';
+    }
+    if (!TS57.roomAt && !TS57.busy) { setTimeout(() => { try { tsLoadRoom(); } catch (e) {} }, 30); }
+    let h = '<div class="tswrap">';
+    h += tsHead(T.room, T.roomSub(tsMembersCount()), '<span class="tsgold plain">\uD83D\uDD12 ' + esc(T.priv) + '</span>');
+    if (TS57.busy) h += '<div class="tscard"><div class="tsempty">' + esc(T.loading) + '</div></div>';
+    // announcements
+    const ann = TS57.ann || [];
+    h += '<div class="tssect"><span class="t">' + esc(T.ann) + '</span><span class="n">' + ann.length + '</span><span class="ln"></span></div><div class="tscard tight">';
+    if (!ann.length) h += '<div class="tsempty">' + esc(T.noAnn) + '</div>';
+    ann.forEach((a) => {
+      h += '<div class="tsann"><div class="hd">' + esc(String(a.byName || '')) + ' · ' + esc(tsDate(a.at)) + (a.pinned ? '<span class="pin">\uD83D\uDCCC ' + (state.lang === 'en' ? 'PINNED' : 'مثبت') + '</span>' : '') + '</div><div class="tx">' + esc(String(a.text || '')) + '</div></div>';
+    });
+    if (tsOwnerNow()) {
+      h += '<div class="tsfield"><input id="tsAnnTx" placeholder="' + esc(T.annPh) + '"></div>' +
+        '<div class="tsrow" style="margin-top:7px;gap:6px"><button class="tsbtn sm grow" data-act="tsAnnAdd">' + esc(T.send) + '</button>' +
+        '<button class="tsbtn sm ghost" data-act="tsAnnPin">\uD83D\uDCCC</button></div>';
+    }
+    h += '</div>';
+    // my tasks
+    const me = tsUid();
+    const tasks = (TS57.tasks || []).filter((t) => !t.who || t.who === me || tsOwnerNow());
+    h += '<div class="tssect"><span class="t">' + esc(T.tasks) + '</span><span class="n">' + tasks.filter((t) => t.status !== 'done').length + '</span><span class="ln"></span></div><div class="tscard tight">';
+    if (!tasks.length) h += '<div class="tsempty">' + esc(T.noTasks) + '</div>';
+    tasks.forEach((t) => {
+      const st = t.status === 'done' ? 'done' : (t.status === 'doing' ? 'doing' : 'new');
+      const lbl = st === 'done' ? T.stDone : (st === 'doing' ? T.stDoing : T.stNew);
+      const mineTask = (t.who === me) || tsOwnerNow();
+      h += '<div class="tstask"><span class="grow"><div class="tt">' + esc(String(t.title || '')) + '</div>' +
+        (t.due || t.whoName ? '<div class="dd">' + esc([t.due, t.whoName].filter(Boolean).join(' · ')) + '</div>' : '') + '</span>' +
+        '<button class="st ' + st + '" data-act="tsTaskNext" data-id="' + esc(t.id) + '"' + (mineTask ? '' : ' disabled') + ' title="' + esc(T.stTap) + '">' + esc(lbl) + '</button></div>';
+    });
+    if (tsOwnerNow()) {
+      h += '<div class="tsfield"><input id="tsTaskTx" placeholder="' + esc(T.taskPh) + '"></div>' +
+        '<div class="tsrow" style="margin-top:7px"><button class="tsbtn sm grow" data-act="tsTaskAdd">' + esc(T.add) + '</button></div>';
+    }
+    h += '</div>';
+    // content calendar
+    const cal = TS57.cal || [];
+    h += '<div class="tssect"><span class="t">' + esc(T.cal) + '</span><span class="n">' + cal.length + '</span><span class="ln"></span></div><div class="tscard tight">';
+    if (!cal.length) h += '<div class="tsempty">' + esc(T.noCal) + '</div>';
+    else {
+      h += '<div class="tscal hd"><span>' + (state.lang === 'en' ? 'Post' : 'البوست') + '</span><span>' + (state.lang === 'en' ? 'Who' : 'مين عليه') + '</span><span class="d">' + (state.lang === 'en' ? 'Date' : 'التاريخ') + '</span></div>';
+      cal.forEach((c) => {
+        h += '<div class="tscal"><span>' + esc(String(c.post || '')) + '</span><span class="o">' + esc(String(c.whoName || '—')) + '</span><span class="d">' + esc(String(c.date || '')) + '</span></div>';
+      });
+    }
+    if (tsOwnerNow()) {
+      h += '<div class="tsfield"><input id="tsCalPost" placeholder="' + (state.lang === 'en' ? 'post…' : 'البوست…') + '"></div>' +
+        '<div class="tsfield"><input id="tsCalWho" placeholder="' + (state.lang === 'en' ? 'who…' : 'مين عليه…') + '"><input id="tsCalDate" placeholder="2026-12-20" dir="ltr" style="max-width:96px"></div>' +
+        '<div class="tsrow" style="margin-top:7px"><button class="tsbtn sm grow" data-act="tsCalAdd">' + esc(T.add) + '</button></div>';
+    }
+    h += '</div>';
+    // ideas
+    const ideas = TS57.ideas || [];
+    h += '<div class="tssect"><span class="t">' + esc(T.ideas) + '</span><span class="n">' + ideas.length + '</span><span class="ln"></span></div><div class="tscard tight">';
+    if (!ideas.length) h += '<div class="tsempty">' + esc(T.noIdeas) + '</div>';
+    ideas.forEach((i) => {
+      const voted = Array.isArray(i.voters) && i.voters.indexOf(me) >= 0;
+      h += '<div class="tsidea"><button class="v" data-act="tsIdeaVote" data-id="' + esc(i.id) + '"' + (voted ? ' disabled' : '') + '><b>' + tsNum(i.votes) + '</b><span>' + esc(T.vote) + '</span></button>' +
+        '<span class="grow"><div class="t">' + esc(String(i.text || '')) + '</div><div class="s">' + esc(String(i.byName || '')) + '</div></span></div>';
+    });
+    h += '<div class="tsfield"><input id="tsIdeaTx" placeholder="' + esc(T.addIdea) + '"></div>' +
+      '<div class="tsrow" style="margin-top:7px"><button class="tsbtn sm grow" data-act="tsIdeaAdd">' + esc(T.send) + '</button></div></div>';
+    // the folder and the meeting
+    const drive = (TS57.cfg && TS57.cfg.driveUrl) || TS_DRIVE;
+    if (drive) h += '<a class="tscard tight" href="' + esc(drive) + '" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit"><div class="tsrow"><span class="grow"><b style="font-size:13px">' + esc(T.drive) + '</b><div class="ds">' + esc(T.driveSub) + '</div></span><span style="font-size:18px">\uD83D\uDCC1</span></div></a>';
+    const meet = (TS57.cfg && TS57.cfg.meetAt) || '';
+    if (meet) h += '<div class="tscard tight"><div class="tsrow"><span class="grow"><b style="font-size:13px">' + esc(T.meet) + '</b><div class="ds">' + esc(T.meetSub(String(meet), String((TS57.cfg && TS57.cfg.meetNote) || ''))) + '</div></span>' + ((TS57.cfg && TS57.cfg.meetUrl) ? '<a class="tsbtn sm" href="' + esc(TS57.cfg.meetUrl) + '" target="_blank" rel="noopener">' + esc(T.meetJoin) + '</a>' : '') + '</div></div>';
+    h += '<div class="tsnote">\uD83D\uDD12 ' + esc(T.syncNote) + '</div>';
+    h += tsMsgHtml() + '</div>';
+    return h;
+  }
+
+  // ---- the owner-only admin screen
+  function viewTeamAdmin() {
+    const T = tsL();
+    if (!tsOn()) return '<div class="tswrap">' + tsHead(T.admin, T.adminSub) + '<div class="tscard"><div class="tsempty">' + esc(T.ownerOnly) + '</div></div></div>';
+    if (!TS57.pubAt && !TS57.busy) { setTimeout(() => { try { tsLoadPublic(); } catch (e) {} }, 30); }
+    if (!tsOwnerNow()) return '<div class="tswrap">' + tsHead(T.admin, T.adminSub) + '<div class="tscard"><div class="tsempty">' + esc(T.ownerOnly) + '</div></div></div>';
+    const people = tsPeople();
+    const accs = tsAccounts();
+    let h = '<div class="tswrap">';
+    h += tsHead(T.admin, T.adminSub, '<span class="tsgold">Owner</span>');
+    // add someone to the page
+    h += '<div class="tscard"><b style="font-size:13.5px">' + esc(T.addPerson) + '</b>' +
+      '<div class="tsfield"><input id="tsPName" placeholder="' + esc(T.namePh) + '"></div>' +
+      '<div class="tsfield"><input id="tsPRole" placeholder="' + esc(T.rolePh) + '"></div>' +
+      '<div class="tsfield"><textarea id="tsPDesc" placeholder="' + esc(T.descPh) + '"></textarea></div>' +
+      '<div class="tsrow" style="margin-top:8px"><button class="tsbtn gold grow" data-act="tsPersonAdd">+ ' + esc(T.add) + '</button></div>' +
+      '<div class="tslbl">' + esc(T.people) + ' · ' + people.length + '</div>';
+    if (!people.length) h += '<div class="tsempty">' + esc(T.none) + '</div>';
+    people.forEach((p) => {
+      h += '<div class="tsper"><span class="grow"><span class="nm">' + esc(String(p.name || '')) + '</span>' + (p.role ? '<div class="rl">' + esc(String(p.role)) + '</div>' : '') + (p.desc ? '<div class="ds">' + esc(String(p.desc)) + '</div>' : '') + '</span>' +
+        '<button class="tsbtn sm ghost" data-act="tsPersonDel" data-id="' + esc(p.id) + '">' + esc(T.del) + '</button></div>';
+    });
+    h += '</div>';
+    // add an account to the team
+    h += '<div class="tscard"><b style="font-size:13.5px">' + esc(T.addAcc) + '</b>' +
+      '<div class="tsfield"><input id="tsUname" placeholder="' + esc(T.accPh) + '" autocapitalize="off" autocorrect="off"></div>' +
+      '<div class="tsrow" style="margin-top:8px"><button class="tsbtn grow" data-act="tsAccAdd">' + esc(T.accAdd) + '</button></div>' +
+      '<div class="tslbl">' + esc(T.accounts) + ' · ' + accs.length + '</div>';
+    if (!accs.length) h += '<div class="tsempty">' + esc(T.none) + '</div>';
+    accs.forEach((a) => {
+      h += '<div class="tsper"><span class="grow"><span class="nm">@' + esc(a.name) + '</span>' + (a.uid === tsUid() ? '<div class="rl">' + esc(T.ownerChip) + '</div>' : '') + '</span>' +
+        '<button class="tsbtn sm ghost" data-act="tsAccDel" data-uid="' + esc(a.uid) + '">' + esc(T.del) + '</button></div>';
+    });
+    h += '<div class="tsnote">\uD83D\uDD10 ' + esc(T.accNote) + '</div></div>';
+    // the room's links: the folder and the next meeting
+    h += '<div class="tscard"><b style="font-size:13.5px">' + esc(T.drive) + '</b>' +
+      '<div class="tsfield"><input id="tsDrive" placeholder="https://drive.google.com/…" dir="ltr" value="' + esc((TS57.cfg && TS57.cfg.driveUrl) || '') + '"></div>' +
+      '<div class="tslbl">' + esc(T.meet) + '</div>' +
+      '<div class="tsfield"><input id="tsMeet" placeholder="' + (state.lang === 'en' ? 'Tuesday 8:30pm' : 'الثلاثاء ٨:٣٠ م') + '" value="' + esc((TS57.cfg && TS57.cfg.meetAt) || '') + '"></div>' +
+      '<div class="tsfield"><input id="tsMeetUrl" placeholder="https://meet.google.com/…" dir="ltr" value="' + esc((TS57.cfg && TS57.cfg.meetUrl) || '') + '"></div>' +
+      '<div class="tsrow" style="margin-top:8px"><button class="tsbtn gold grow" data-act="tsCfgSave">' + esc(T.saved) + '</button></div></div>';
+    h += tsMsgHtml() + '</div>';
+    return h;
+  }
+
+  // ---- actions
+  function tsGo(view) {
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+    TS57.msg = ''; TS57.msgErr = false;
+    if (view === 'team') { prevTab = tab === 'team' ? prevTab : tab; tab = 'team'; tsLoadPublic(); }
+    else if (view === 'room') { tab = 'team'; tsLoadRoom(); }
+    else if (view === 'admin') { tab = 'team'; tsLoadPublic(); }
+    TS57.view = view;
+    render();
+  }
+  async function tsAct(a, el) {
+    const T = tsL();
+    const me = tsUid();
+    const myName = String((state.profile.name || '').trim().split(/\s+/)[0] || '');
+    if (a === 'tsTeam') return tsGo('team');
+    if (a === 'tsRoom') return tsGo('room');
+    if (a === 'tsAdmin') return tsGo('admin');
+    if (a === 'tsBack') {
+      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      if (TS57.view === 'room' || TS57.view === 'admin') { TS57.view = 'team'; tsLoadPublic(); return render(); }
+      TS57.view = ''; tab = prevTab || 'profile'; return render();
+    }
+    if (a === 'tsRefresh') { tsLoadRoom(true); return render(); }
+    if (TS57.busy) return;
+    // -- the page
+    if (a === 'tsPersonAdd') {
+      const name = tsVal('tsPName'), role = tsVal('tsPRole'), desc = tsVal('tsPDesc');
+      if (!name) { TS57.msg = T.needName; TS57.msgErr = true; return render(); }
+      const people = tsPeople().concat([{ id: 'p' + Date.now().toString(36), name: name.slice(0, 40), role: role.slice(0, 60), desc: desc.slice(0, 160), avatar: (avatarById(state.profile.avatar) || {}).id || 'av01', at: Date.now() }]);
+      if (await tsSavePublic(null, { people: people })) { TS57.msg = T.saved; }
+      return render();
+    }
+    if (a === 'tsPersonDel') {
+      const id = el && el.dataset ? el.dataset.id : '';
+      const people = tsPeople().filter((p) => p.id !== id);
+      await tsSavePublic(null, { people: people });
+      return render();
+    }
+    if (a === 'tsAccAdd') {
+      const un = tsVal('tsUname').toLowerCase().replace(/^@/, '');
+      if (!un) return render();
+      TS57.busy = 'acc'; render();
+      let uid = '';
+      try { const d = await tsDoc('usernames', un).get(); uid = d && d.exists ? String((d.data() || {}).uid || '') : ''; } catch (e) { uid = ''; }
+      TS57.busy = '';
+      if (!uid) { TS57.msg = T.noUser; TS57.msgErr = true; return render(); }
+      const uids = ((TS57.roster && TS57.roster.uids) || []).slice();
+      if (uids.indexOf(uid) < 0) uids.push(uid);
+      const unames = Object.assign({}, (TS57.roster && TS57.roster.unames) || {});
+      unames[uid] = un;
+      await tsSavePublic(null, { uids: uids, unames: unames });
+      return render();
+    }
+    if (a === 'tsAccDel') {
+      const uid = el && el.dataset ? el.dataset.uid : '';
+      if (!uid) return render();
+      const uids = ((TS57.roster && TS57.roster.uids) || []).filter((x) => x !== uid);
+      const unames = Object.assign({}, (TS57.roster && TS57.roster.unames) || {});
+      delete unames[uid];
+      await tsSavePublic(null, { uids: uids, unames: unames });
+      return render();
+    }
+    if (a === 'tsCfgSave') {
+      await tsSavePublic({ driveUrl: tsVal('tsDrive'), meetAt: tsVal('tsMeet'), meetUrl: tsVal('tsMeetUrl'),
+        ownerName: tsOwnerName(), ownerAvatar: (avatarById(state.profile.avatar) || {}).id || 'av01' }, null);
+      return render();
+    }
+    // -- the room
+    if (a === 'tsAnnAdd') {
+      const text = tsVal('tsAnnTx');
+      if (!text) return render();
+      TS57.busy = 'w'; render();
+      try { await fbDb.collection('team_ann').add({ text: text.slice(0, 400), by: me, byName: myName, at: Date.now(), pinned: false }); TS57.msg = T.saved; TS57.msgErr = false; TS57.roomAt = 0; }
+      catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
+      TS57.busy = ''; tsLoadRoom(true); return render();
+    }
+    if (a === 'tsAnnPin') {
+      const first = (TS57.ann || [])[0];
+      if (!first) return render();
+      TS57.busy = 'w'; render();
+      try { await fbDb.collection('team_ann').doc(first.id).update({ pinned: !first.pinned }); TS57.msg = T.saved; TS57.roomAt = 0; }
+      catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
+      TS57.busy = ''; tsLoadRoom(true); return render();
+    }
+    if (a === 'tsTaskAdd') {
+      const title = tsVal('tsTaskTx');
+      if (!title) return render();
+      TS57.busy = 'w'; render();
+      try { await fbDb.collection('team_tasks').add({ title: title.slice(0, 120), who: me, whoName: myName, status: 'new', at: Date.now() }); TS57.msg = T.saved; TS57.roomAt = 0; }
+      catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
+      TS57.busy = ''; tsLoadRoom(true); return render();
+    }
+    if (a === 'tsTaskNext') {
+      const id = el && el.dataset ? el.dataset.id : '';
+      const t = (TS57.tasks || []).find((x) => x.id === id);
+      if (!t) return render();
+      const next = t.status === 'done' ? 'new' : (t.status === 'doing' ? 'done' : 'doing');
+      TS57.busy = 'w'; render();
+      try { await fbDb.collection('team_tasks').doc(id).update({ status: next }); TS57.roomAt = 0; }
+      catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
+      TS57.busy = ''; tsLoadRoom(true); return render();
+    }
+    if (a === 'tsCalAdd') {
+      const post = tsVal('tsCalPost'), who = tsVal('tsCalWho'), date = tsVal('tsCalDate');
+      if (!post) return render();
+      TS57.busy = 'w'; render();
+      try { await fbDb.collection('team_cal').add({ post: post.slice(0, 90), whoName: who.slice(0, 24), date: date.slice(0, 20), at: Date.now() }); TS57.msg = T.saved; TS57.roomAt = 0; }
+      catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
+      TS57.busy = ''; tsLoadRoom(true); return render();
+    }
+    if (a === 'tsIdeaAdd') {
+      const text = tsVal('tsIdeaTx');
+      if (!text) return render();
+      TS57.busy = 'w'; render();
+      try { await fbDb.collection('team_ideas').add({ text: text.slice(0, 200), by: me, byName: myName, votes: 0, voters: [], at: Date.now() }); TS57.msg = T.saved; TS57.roomAt = 0; }
+      catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
+      TS57.busy = ''; tsLoadRoom(true); return render();
+    }
+    if (a === 'tsIdeaVote') {
+      const id = el && el.dataset ? el.dataset.id : '';
+      const i = (TS57.ideas || []).find((x) => x.id === id);
+      if (!i || (Array.isArray(i.voters) && i.voters.indexOf(me) >= 0)) return render();
+      TS57.busy = 'w'; render();
+      try { await fbDb.collection('team_ideas').doc(id).update({ votes: tsNum(i.votes) + 1, voters: (Array.isArray(i.voters) ? i.voters : []).concat([me]) }); TS57.roomAt = 0; }
+      catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
+      TS57.busy = ''; tsLoadRoom(true); return render();
+    }
+  }
+
   function render() {
     runStateWork(); // v57.22: stampTasks + rolloverPlans, only when the data they look at changed
     if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped)) tourStep = 0; // v21 first-run tour
@@ -13161,7 +13758,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const prevScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
     const prevScrKey = prevScr ? (prevScr.classList.contains('wlpage') ? 'wlpage' : ((prevScr.querySelector('b') || {}).textContent || '')) : null;
     const prevScrTop = prevScr ? prevScr.scrollTop : 0;
-    paintView(sharedData ? sharedView() : { day: viewDay, schedule: viewSchedule, exams: viewExams, subjects: viewSubjects, profile: viewProfile, friends: viewFriends, games: viewGames }[tab]() + footerHtml()); // v57.22
+    paintView(sharedData ? sharedView() : { day: viewDay, schedule: viewSchedule, exams: viewExams, subjects: viewSubjects, profile: viewProfile, friends: viewFriends, games: viewGames, team: () => (TS57.view === 'admin' ? viewTeamAdmin() : (TS57.view === 'room' ? viewRoom() : viewTeam())) }[tab]() + footerHtml()); // v57.22
     paintOverlays(sharedData ? '' : overlays()); // v57.22: only when the overlay really changed
     if (tourStep != null) { tourPosTries = 0; requestAnimationFrame(positionTour); }
     const newScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
@@ -13178,6 +13775,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (Date.now() - lbFetchedAt > 300000) fetchLbTop(); // v21.1: was 60s; v32: always
       if (chCode() && Date.now() - chFetchedAt > 300000) fetchCh(); // v21.1: was 60s
       if (session && fbDb && Date.now() - chInviteAt > 120000) chLoadInvite(); // v34: a challenge invitation
+      if (session && fbDb) tsBadgeLoad(); // v57.105: one read of the team roster, so the board can show the TEAM tag
     }
   }
 
@@ -13316,6 +13914,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'closeSettings') { profSettings = false; return render(); }
     if (a === 'openDash') { profDash = true; profSettings = false; return render(); }
     if (a === 'closeDash') { profDash = false; return render(); }
+    if (a && a.indexOf('ts') === 0) { tsAct(a, (typeof el !== 'undefined' ? el : null)); return; }
     if (a === 'pnToggle') { return pushToggle57(); } // v57.34
     if (a === 'pnTest') { return pushTest57(); } // v57.75
     if (a === 'openStats57') { profStats57 = true; profSettings = false; profDash = false; stats57 = null; statsLoad57(); return render(); } // v57.33
@@ -18736,6 +19335,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     let h = '<div class="pmWrap">';
     h += `<div class="pmTop"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">←</button><b class="grow">${esc(L().profileTitle)}</b></div>`;
     h += pmHead();
+    h += tsTeamRow();
     h += pmTabs(i);
     h += pmTabBody(i);
     if (pmDirty) h += `<div class="pmSaveWrap"><button class="btn" data-act="pmSave">💾 ${esc(L().editSave || 'حفظ')}</button></div>`;
