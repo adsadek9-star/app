@@ -5059,7 +5059,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     days.forEach((d, i) => { idx[d.date] = i; });
     let todayMin = 0, weekMin = 0, sessions = 0;
     (log || []).forEach((e) => {
-      const m = Math.max(0, Math.round(Number(e && e.minutes) || 0));
+      const m = actualMin(e); // v57.99: the minutes that were counted, not the length that was planned
       if (!m || !e || typeof e.date !== 'string') return;
       sessions++;
       if (idx[e.date] != null) { days[idx[e.date]].minutes += m; weekMin += m; }
@@ -5112,6 +5112,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (len < MIN_SESSION) return 0;
     const m = (f.am != null && isFinite(Number(f.am))) ? Math.min(len, Math.max(0, Number(f.am))) : len;
     return m >= MIN_SESSION ? Math.floor(m) : 0;
+  }
+  /* v57.99: the minutes a session really counts. am is what the session measured; an entry with no
+     am (anything written before v57.92) falls back to its recorded length. Never more than the
+     recorded length, so a bad number in the log cannot invent time. */
+  function actualMin(f) {
+    if (!f) return 0;
+    const len = Math.max(0, Number(f.minutes) || 0);
+    const am = (f.am != null && isFinite(Number(f.am))) ? Number(f.am) : len;
+    return Math.max(0, Math.min(len, Math.floor(am)));
   }
   // valid minutes per day (after the daily cap), for one week key
   function dayTimeMap(state) {
@@ -5328,7 +5337,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     sleepBlock, blocksForWd, SLEEP_MIN, SLEEP_DEFAULT,
     BREAK_M, DAY_MIN,
     FOCUS_PRESETS, taskRemainingMin, deductFromTask, applyTaskProgress, focusStats, nextExam,
-    weekKey, boardWeekKey, cairoToday, weekScore, validMin, MIN_SESSION, DAY_TIME_CAP, DAY_TASK_CAP,
+    weekKey, boardWeekKey, cairoToday, weekScore, validMin, actualMin, MIN_SESSION, DAY_TIME_CAP, DAY_TASK_CAP,
     countdownParts, revisionPlan,
     WORKOUT_DEFAULT, workoutDays, isWorkoutDay, workoutDone, workoutWeek,
     subjectMinutes, subjectStats, autoPlan,
@@ -8114,7 +8123,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const chCode = () => String((state.challenge || {}).code || '').toUpperCase();
   const chRef = () => fbDb.collection('challenges').doc(chCode() || 'none');
   const chEntryRef = () => chRef().collection('entries').doc(session.uid);
-  let chDoc = null, chSetup = null, chInvite = null, chInviteAt = 0, chBusy = false, chInviteSeen = '';
+  let chDoc = null, chSetup = null, chInvite = null, chInviteAt = 0, chBusy = false, chInviteSeen = '', chBaseBusy = false;
 
   function chSetupStart(withUid) {
     chSetup = { type: 'study', target: 100, picks: withUid ? [withUid] : [] };
@@ -8145,6 +8154,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     lbPushKey = key; lbPushAt = Date.now();
     try { await lbEntryRef().set(payload); lbWriteErr = ''; }
     catch (e) { lbPushKey = ''; lbWriteErr = String((e && (e.code || e.message)) || e); }
+    /* v57.99: show the row we just published. Before this the list kept the score it was fetched
+       with, so a finished task looked like it counted nothing until the board was reopened. */
+    if (!lbWriteErr && lbRows) {
+      const mine = lbRows.find((x) => x.id === session.uid);
+      if (mine) { mine.score = payload.score; mine.study = payload.study; mine.task = payload.task; mine.name = payload.name; mine.avatar = payload.avatar; }
+      else if (payload.score > 0) { lbFetchedAt = 0; try { fetchLbTop(); } catch (e) { /* the next open fetches it */ } }
+    }
     const el = $('lbList'); if (el) el.innerHTML = lbListHtml();
   }
 
@@ -8342,6 +8358,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         chRows = snap.docs.map((x) => { const v = x.data() || {}; return { id: x.id, avatar: v.avatar, score: Number(v.score) || 0, study: Number(v.study) || 0, task: Number(v.task) || 0, name: String(v.name || '') }; });
       } else chRows = [];
       chErr = '';
+      /* v57.99: the first push records the baseline and pays nothing, so a challenge with no row yet
+         used to swallow the very task that created it. Give every active challenge its baseline row
+         as soon as the app sees it, so a finished task always has something to add to. */
+      if (chDoc && session && !(chRows || []).some((x) => x.id === session.uid) && !chBaseBusy) {
+        chBaseBusy = true;
+        try { await pushChScore(true); } catch (e) { /* the next open tries again */ }
+        chBaseBusy = false;
+      }
     } catch (e) { chErr = String((e && (e.code || e.message)) || e); }
     const el = $('chList');
     if (el) el.innerHTML = chListHtml(); else render(); // v36
@@ -9960,6 +9984,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد ✅ التاسك اللي بتعلّمه «خلصت قبل كده» مش بيتحسب في تحديات الألعاب ولا بيزوّد نقاط، وفضل ظاهر في تقدمك الشخصي زي ما هو.',
+        'جديد ⏱️ دقايق المذاكرة في التحديات وكارت يومي بقت الدقايق اللي اتحسبت فعلًا، مش طول الجلسة اللي خططتلها.',
+        'جديد ⚡ خلصت تاسك؟ نقاطه بتظهر على البورد وفي التحدي في نفس اللحظة، من غير ما تقفل وتفتح.',
         'جديد 🧾 أول دخول: لو جامعتك مش القاهرة، أول ما تختار جامعتك وسنتك بتظهرلك شاشة «جهّز موادك» فيها أسامي مواد سنتك زي القاهرة كلها معلّمة. شيل اللي مش عندك ودوس «ضيفهم لموادي». ولو انت القاهرة، بيظهرلك كارت «ظبط جدولك» تصوّر منه جدولك وجدول امتحاناتك.',
         'جديد ✍️ في نفس الشاشة: لو مادة اسمها مختلف عندك، «أو اكتب مادتك» بتضيفها بنفسك. والشاشة بتظهر مرة واحدة بس، ومواد القاهرة بتتضاف لوحدها زي ما هي.',
         'جديد 🎒 شنطة العملي وتدريب البيت لكل سكشن، ودورك في العيادة (هشتغل / أسيستنت)، و«نذاكر سوا» بلينك ومؤقت لكل واحد.',
@@ -10103,7 +10130,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "كل شغلك على المحاضرة في مكان واحد: تكتب وتحدد وترسم على ملفاتها.",
           fix: "البورد بيتحفظ على جهازك: مسح بيانات المتصفح بيمسحه. ولقطة الـ PDF محتاجة نت أول مرة." },
         { i: "⚑", t: "يلا نتحدى (تحديات النقط)",
-          steps: ["من تاب الأصدقاء دوس \"ابدأ التحدي\": اختار نوع النقط والهدف وصحابك، أو ابعت الكود لأي حد. أول واحد يوصل للهدف يكسب.", "التحدي الجديد بيبدأ من صفر: أي نقطة قبل بدايته مش بتحسب."],
+          steps: ["من تاب الأصدقاء دوس \"ابدأ التحدي\": اختار نوع النقط والهدف وصحابك، أو ابعت الكود لأي حد. أول واحد يوصل للهدف يكسب.", "التحدي الجديد بيبدأ من صفر: أي نقطة قبل بدايته مش بتحسب.", "النقط بتتحسب من دقايق المذاكرة اللي اتحسبت فعلًا ومن التاسكات اللي خلصتها (مش اللي معلّمها «خلصت قبل كده»)، وبتظهر في التحدي والبورد في نفس اللحظة."],
           why: "هدف واضح وصحابك بيذاكروا معاك.",
           fix: "التحديات محتاجة نت." },
         { i: "🦷", t: "الأفتار الصغير والأفتارات",
@@ -10177,6 +10204,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New ✅ a task you mark as «done before» no longer counts in Games challenges and adds no points; it still shows in your own progress as before.',
+        'New ⏱️ challenge and My Day minutes now use the minutes that were actually counted, not the length you planned.',
+        'New ⚡ finished a task? Its points show on the board and in the challenge the moment you tap, with no closing and reopening.',
         "New 🧾 first run: if your university is not Cairo, right after you pick your university and year you get «Set up your subjects» with your year's Cairo subject names, all ticked. Untick what you do not take and tap «Add them to my subjects». Cairo students get a «Set up your timetable» card to photograph their timetable and their exam schedule.",
         'New ✍️ on the same screen: if a subject has a different name at your university, «Or write your own» adds it yourself. The screen shows once, and Cairo subjects still add themselves as before.',
         'New 🎒 a kit list and home training for every section, your clinic role (working / assisting), and Study together with a link and a timer each.',
@@ -10320,7 +10350,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "All your work on a lecture in one place: write, highlight and draw over its files.",
           fix: "The board saves on your device: clearing browser data wipes it. The PDF viewer needs internet the first time." },
         { i: "⚑", t: "Let's Challenge (point duels)",
-          steps: ["In the Friends tab tap \"Start a challenge\": pick the point type, the target and your friends, or share the code with anyone. First to the target wins.", "A new challenge starts from zero: points earned before it began do not count."],
+          steps: ["In the Friends tab tap \"Start a challenge\": pick the point type, the target and your friends, or share the code with anyone. First to the target wins.", "A new challenge starts from zero: points earned before it began do not count.", "Points come from the study minutes that were actually counted and from tasks you finished (not ones marked done before), and they show in the challenge and on the board the moment you tap."],
           why: "A clear goal and friends studying with you.",
           fix: "Challenges need internet." },
         { i: "🦷", t: "The little mascot and avatars",
@@ -19203,18 +19233,18 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     (state.focusLog || []).forEach((f) => {
       const d = String((f && f.date) || '');
       if (!inWeek(d)) return;
-      days[d] = (days[d] || 0) + (+f.minutes || 0);
+      days[d] = (days[d] || 0) + Scheduler.actualMin(f); // v57.99: the minutes actually counted
     });
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
-      if (!(t && t.done && inWeek(t.doneAt))) return;
+      if (!(t && t.done && !t.noPts && inWeek(t.doneAt))) return; // v57.99: «done before» never counts
       done.push(t);
       const m = Math.round(((t.studyH || 0) + (t.solveH || 0) + (t.workH || 0)) * 60);
       if (m) days[t.doneAt] = (days[t.doneAt] || 0) + m;
     }));
     const fl = (state.focusLog || []).filter((f) => inWeek(String((f && f.date) || '')));
     const studyDays = Object.keys(days).filter((d) => days[d] > 0).length;
-    const f50 = fl.filter((f) => (+f.minutes || 0) >= 50).length;
-    const f10 = fl.filter((f) => (+f.minutes || 0) >= 10).length;
+    const f50 = fl.filter((f) => Scheduler.actualMin(f) >= 50).length; // v57.99
+    const f10 = fl.filter((f) => Scheduler.actualMin(f) >= 10).length; // v57.99
     const lec = done.filter((t) => t.kind === 'lecture').length;
     const taskDays = {};
     done.forEach((t) => { taskDays[t.doneAt] = 1; });
@@ -19239,9 +19269,9 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   }
   function chDailyData() {
     const today = todayStr();
-    const min = (state.focusLog || []).filter((f) => String((f && f.date) || '') === today).reduce((a, f) => a + (+f.minutes || 0), 0);
+    const min = (state.focusLog || []).filter((f) => String((f && f.date) || '') === today).reduce((a, f) => a + Scheduler.actualMin(f), 0); // v57.99
     let tasks = 0;
-    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && t.doneAt === today) tasks++; }));
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && !t.noPts && t.doneAt === today) tasks++; })); // v57.99
     return { min: Math.min(min, 25), ofMin: 25, tasks: Math.min(tasks, 1), ofTasks: 1 };
   }
   function chDailyAuto() {
@@ -19251,9 +19281,9 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     let n = 0;
     for (let i = 0; i < 90; i++) {
       const d = Scheduler.addDays(todayStr(), -i);
-      const min = (state.focusLog || []).filter((f) => String((f && f.date) || '') === d).reduce((a, f) => a + (+f.minutes || 0), 0);
+      const min = (state.focusLog || []).filter((f) => String((f && f.date) || '') === d).reduce((a, f) => a + Scheduler.actualMin(f), 0); // v57.99
       let tasks = 0;
-      (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && t.doneAt === d) tasks++; }));
+      (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && !t.noPts && t.doneAt === d) tasks++; })); // v57.99
       if (!(min >= 25 || tasks > 0)) break;
       n++;
     }
