@@ -1,3 +1,22 @@
+<!-- v57.98: one fix, nothing else. The focus session's «وقت المهمة خلص» toast fired every minute once a
+     task's remaining time reached zero, because reconcileFocus credits a minute on every tick and the
+     condition was only "remaining <= 0", which stays true forever after the crossing. creditFocus and
+     logFocus now read the remaining minutes before the deduction and fire the toast only when it was
+     above 0 and is now at or below 0 - once per task, the same 2400 ms delay and the same text. The
+     focus credit, the deduction, the reconcile timing, the session entry and the save path are unchanged. -->
+<!-- v57.97: the first-run setup he approved on Dec 14 2026, built on v57.94 (v57.95 and v57.96 are
+     themed carries, not this line). A student from a university other than Cairo gets «جهّز موادك»
+     right after the name / university / year step: the subject names Cairo students get for the same
+     year, all ticked, the year above folded away, and a field for a subject of their own. Only what
+     they leave ticked is added, as the same record addFromCur writes, so no existing subject, task,
+     exam, plan or board is touched. A Cairo student gets «ظبط جدولك»: one card with the two photo
+     imports the app already has (timetable and exam schedule); their year's subjects are added on the
+     previous step instead of the last one, so those imports have something to land on - the same
+     list and the same record as before. Both screens can be skipped with «بعدين», both show on a
+     first run only (state.profile.onboarded still gates them), and neither adds a storage key, a
+     Firestore path or a saved field: the picker's ticks live in memory for the few taps of that run.
+     The rest of the first run (pace, then days) is unchanged. Carries the guide entry and the
+     what's new lines. -->
 <!-- v57.83: the six features Ahmed approved (kit, home training, clinic role, study together,
      weekly/daily challenges, several challenge rooms). See the V6 block at the end of the script. -->
 <!-- v57.82: Google Analytics 4 (G-0HGYPV981T, property "dental-student-planner"). The standard
@@ -768,6 +787,22 @@ b.subj-head .sicon, .subj-head .sicon { width: 26px; height: 26px; font-size: 15
 .subj-actions .btn { padding: 11px 8px; font-weight: 800; }
 .subj-actions .btn.on { outline: 2px solid var(--primary); }
 .sheet.wide { max-height: 88vh; overflow: auto; }
+/* v57.97: first-run setup - the subject picker rows and the two photo actions on the Cairo card.
+   Theme variables only, so a light or premium theme paints them like the rest of the app. */
+.onbrow { display: flex; align-items: center; gap: 10px; padding: 6.5px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.onbrow:last-of-type { border-bottom: 0; }
+.onbrow .nm { flex: 1; min-width: 0; }
+.onbrow .nm b { font-size: 13.5px; display: block; }
+.onbrow.off .nm b { color: var(--muted); }
+.onbrow input[type="checkbox"] { accent-color: var(--primary); width: 18px; height: 18px; cursor: pointer; flex: none; }
+details.onbdet { border-radius: 14px; background: var(--input-bg); border: 1px solid var(--line); margin-top: 8px; overflow: hidden; }
+details.onbdet > summary { list-style: none; cursor: pointer; padding: 8px 12px; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+details.onbdet > summary::-webkit-details-marker { display: none; }
+details.onbdet > summary::after { content: '\2304'; margin-inline-start: auto; color: var(--muted); font-size: 13px; }
+details.onbdet[open] > summary::after { content: '\2303'; }
+.act { display: block; width: 100%; text-align: start; font: inherit; color: var(--ink); cursor: pointer; margin-top: 10px; padding: 12px; border-radius: 14px; border: 1.5px solid rgba(52, 211, 153, 0.33); background: linear-gradient(135deg, rgba(13, 148, 136, 0.16), rgba(99, 102, 241, 0.14)); }
+.act b { display: block; font-size: 14px; font-weight: 800; }
+.act span { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.65; color: var(--muted); }
 
 /* ---- v9: simple dashboard restyle (reference-inspired, our colors) ---- */
 .motiv {
@@ -6122,6 +6157,28 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       customSubjT: 'ضيف مادة بنفسك', customSubjPh: 'اسم المادة', customSubjBtn: 'إضافة',
       customSubjNeed: 'اكتب اسم المادة الأول', customSubjDone: 'اتضافت ✅',
       customSubjWhy: 'القوائم الجاهزة متوفرة لطب أسنان جامعة القاهرة بس لسه. ضيف موادك بنفسك من هنا، وبعدها حدد امتحاناتها ومهامها عادي.',
+      // v57.97: first-run setup - the subject picker (any university other than Cairo) and the Cairo card
+      onbSubjTitle: 'جهّز موادك',
+      onbSubjSub: (y) => 'دي أسامي مواد سنة ' + y + ' زي ما هي عند جامعة القاهرة. علّم على اللي بتاخدها في جامعتك وأنا هضيفها لموادك، وتقدر تغيّرها في أي وقت.',
+      onbSubjListLbl: (y) => 'مواد سنة ' + y,
+      onbSubjTag: 'زي القاهرة',
+      onbSubjNext: (y) => 'مواد سنة ' + y + ' (السنة اللي بعدها)',
+      onbSubjNextSub: 'لو بتاخد مواد من السنة اللي بعدها كمان، علّم عليها من هنا.',
+      onbSubjAdd: (n) => 'ضيفهم لموادي (' + n + ')',
+      onbSubjAdd0: 'ضيفهم لموادي',
+      onbSubjWrite: 'أو اكتب مادتك',
+      onbSubjWriteBtn: 'إضافة',
+      onbSubjNeed: 'اكتب اسم المادة الأول',
+      onbSubjAddedN: (n) => 'اتضافت ' + n + ' مادة لموادك ✅',
+      onbSubjNoList: 'مفيش قايمة جاهزة لسنة الامتياز، اكتب موادك تحت بالاسم اللي عندك.',
+      onbSubjSkip: 'بعدين',
+      onbBack: 'رجوع',
+      onbCairoTitle: 'ظبط جدولك',
+      onbCairoSub: 'مرة واحدة بس: صوّر جدولك وجدول امتحاناتك، والباقي التطبيق يظبطه لوحده.',
+      onbCairoTt: '📸 صوّر جدولك',
+      onbCairoTtSub: 'صورة جدول الكلية، والتطبيق يجهّزلك برومبت جاهز. تبعته للـ AI مع الصورة وتلزق رده، فينزل الجدول في أيامك.',
+      onbCairoEx: '📸 صوّر جدول امتحاناتك',
+      onbCairoExSub: 'نفس الطريقة: صورة جدول الامتحانات، وكل امتحان ينزل على تاريخه في تاب الامتحانات.',
       loadCurBtn: 'حمّل مواد فرقتك',
       curAllAdded: 'كل مواد فرقتك اتضافت ✅',
       topicsTitle: 'عناوين مقترحة من المنهج المعتاد (تقديري، مش رسمي):',
@@ -6801,6 +6858,28 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       customSubjT: 'Add your own subject', customSubjPh: 'Subject name', customSubjBtn: 'Add',
       customSubjNeed: 'Type the subject name first', customSubjDone: 'Added ✅',
       customSubjWhy: 'Ready-made lists are available for Cairo University Dentistry only for now. Add your subjects yourself here, then set their exams and tasks as usual.',
+      // v57.97: first-run setup - the subject picker (any university other than Cairo) and the Cairo card
+      onbSubjTitle: 'Set up your subjects',
+      onbSubjSub: (y) => 'These are the ' + y + '-year subject names exactly as Cairo University has them. Tick the ones you take at your university and I will add them to your subjects; you can change them anytime.',
+      onbSubjListLbl: (y) => 'Year ' + y + ' subjects',
+      onbSubjTag: 'Same as Cairo',
+      onbSubjNext: (y) => 'Year ' + y + ' subjects (the year above)',
+      onbSubjNextSub: 'If you also take subjects from the year above, tick them here.',
+      onbSubjAdd: (n) => 'Add them to my subjects (' + n + ')',
+      onbSubjAdd0: 'Add them to my subjects',
+      onbSubjWrite: 'Or write your own',
+      onbSubjWriteBtn: 'Add',
+      onbSubjNeed: 'Type the subject name first',
+      onbSubjAddedN: (n) => n + ' subjects added to yours ✅',
+      onbSubjNoList: 'There is no ready-made list for the internship year, so write your subjects below with the names you use.',
+      onbSubjSkip: 'Later',
+      onbBack: 'Back',
+      onbCairoTitle: 'Set up your timetable',
+      onbCairoSub: 'Just once: photograph your timetable and your exam schedule, and the app does the rest.',
+      onbCairoTt: '📸 Photograph your timetable',
+      onbCairoTtSub: 'A photo of your college timetable, and the app writes the prompt for you. Send it to an AI with the photo, paste the reply, and the timetable lands in your days.',
+      onbCairoEx: '📸 Photograph your exam schedule',
+      onbCairoExSub: 'Same way: a photo of the exam schedule, and every exam lands on its own date in the Exams tab.',
       loadCurBtn: 'Load my year subjects',
       curAllAdded: 'All your year subjects are added ✅',
       topicsTitle: 'Suggested topics from the standard syllabus (estimated, not official):',
@@ -7598,6 +7677,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   saveLocal(); // persist any migration / v13 year-lock reset right away
 
   let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = false, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 1, draftBusy = {};
+  // v57.97: the first-run setup screens. Device-only and in memory on purpose: they live for the
+  // few taps of one first run and are never written to localStorage or to the account.
+  let onbPick = {}, onbNextOpen = false, onbWriteOpen = false, onbPhoto = '';
   let lastTickDay = todayStr();
   // v35: one place that moves the app to the new day. Called from the 500ms tick, from a timer
   // armed for the next midnight, and when a hidden or frozen tab wakes (visibilitychange, focus,
@@ -9878,6 +9960,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🧾 أول دخول: لو جامعتك مش القاهرة، أول ما تختار جامعتك وسنتك بتظهرلك شاشة «جهّز موادك» فيها أسامي مواد سنتك زي القاهرة كلها معلّمة. شيل اللي مش عندك ودوس «ضيفهم لموادي». ولو انت القاهرة، بيظهرلك كارت «ظبط جدولك» تصوّر منه جدولك وجدول امتحاناتك.',
+        'جديد ✍️ في نفس الشاشة: لو مادة اسمها مختلف عندك، «أو اكتب مادتك» بتضيفها بنفسك. والشاشة بتظهر مرة واحدة بس، ومواد القاهرة بتتضاف لوحدها زي ما هي.',
         'جديد 🎒 شنطة العملي وتدريب البيت لكل سكشن، ودورك في العيادة (هشتغل / أسيستنت)، و«نذاكر سوا» بلينك ومؤقت لكل واحد.',
         'جديد 🏆 التحديات بقت بتتحسب لوحدها من مذاكرتك وتاسكاتك (٥ من ٧ أسبوعي + يومي)، و«تحدياتي» بغرف وكود لكل واحدة.',
         'جديد 🎟️ كود الدعوة من اسم المستخدم، وعملة «تيكت» وقسمها في المتجر، وثيم «الملتزم» بعد أربع أسابيع ورا بعض.',
@@ -9910,6 +9994,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🧾", t: "أول دخول: موادك وجدولك",
+          steps: ["أول مرة تفتح التطبيق وتختار اسمك وجامعتك وسنتك: لو جامعتك مش جامعة القاهرة بتظهرلك شاشة «جهّز موادك» فيها أسامي مواد سنتك زي ما هي عند القاهرة، معلّمة كلها. شيل اللي مش عندك وسيب اللي بتاخده.", "تحت الليستة سطر مطوي «مواد السنة اللي بعدها» لو بتاخد مواد منها كمان، وتحته «أو اكتب مادتك» لو مادة اسمها مختلف عندك.", "دوس «ضيفهم لموادي» والمواد بتنزل في تاب المواد على طول. ولو مش عايز دلوقتي، دوس «بعدين» وتضيفهم وقت ما تحب من تاب المواد.", "ولو انت من جامعة القاهرة: بعد ما تختار سنتك بيظهرلك كارت «ظبط جدولك» فيه «صوّر جدولك» و«صوّر جدول امتحاناتك» - نفس الطريقة اللي في حسابك: التطبيق يجهّزلك برومبت، تبعته للـ AI مع الصورة، وتلزق رده."],
+          why: "أول دقيقة في التطبيق تبقى مفيدة بدل ما تبقى فاضية، وموادك وجدولك يظبطوا من غير شغل زيادة.",
+          fix: "الشاشة دي بتظهر مرة واحدة بس أول دخول. بعدها تضيف موادك من تاب المواد زي العادي، وتغيّر جدولك من حسابك ثم جدولي. اللي مستخدم التطبيق من قبل مش هيشوفها خالص." },
         { i: "🖊", t: "كل البوردات في مكان واحد",
           steps: ["في «يومي» هتلاقي كارت «البوردات» فيه آخر ٥ بوردات فتحتهم أو عدّلتهم: دوس على واحد يفتح.", "دوس «كل البوردات» تشوف كل بوردات كل المواد، متقسمة حسب المادة، واسم المحاضرة على كل بورد.", "من «بورد حر» اختار المادة هتلاقي تحت البورد الدائم وبورد المحاضرة الجاية كل بوردات محاضراتها اللي فيها حاجة."],
           why: "توصل لأي بورد عملته في دوسة من غير ما تدوّر على المحاضرة.",
@@ -10089,6 +10177,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        "New 🧾 first run: if your university is not Cairo, right after you pick your university and year you get «Set up your subjects» with your year's Cairo subject names, all ticked. Untick what you do not take and tap «Add them to my subjects». Cairo students get a «Set up your timetable» card to photograph their timetable and their exam schedule.",
+        'New ✍️ on the same screen: if a subject has a different name at your university, «Or write your own» adds it yourself. The screen shows once, and Cairo subjects still add themselves as before.',
         'New 🎒 a kit list and home training for every section, your clinic role (working / assisting), and Study together with a link and a timer each.',
         'New 🏆 challenges now count themselves from your study and your tasks (5 of 7 weekly + daily), and My challenges gives you several rooms with a code each.',
         'New 🎟️ your username is your invite code, a ticket currency with its own Store section, and the «Committed» theme after four weeks in a row.',
@@ -10121,6 +10211,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🧾", t: "First run: your subjects and your timetable",
+          steps: ["The first time you open the app and pick your name, university and year: if your university is not Cairo you get «Set up your subjects» with your year's Cairo subject names, all ticked. Untick what you do not take and keep the rest.", "Under the list there is a folded row for the year above, in case you take subjects from it too, and under that «Or write your own» for a subject with a different name.", "Tap «Add them to my subjects» and they land in the Subjects tab right away. If you would rather not, tap «Later» and add them whenever you like from the Subjects tab.", "Cairo students: after picking your year you get a «Set up your timetable» card with «Photograph your timetable» and «Photograph your exam schedule» - the same way it works in your profile: the app writes the prompt, you send it to an AI with the photo and paste the reply."],
+          why: "Your first minute in the app is useful instead of empty, and your subjects and timetable set themselves up.",
+          fix: "This screen shows once, on a first run only. After that you add subjects from the Subjects tab as usual and change your timetable from your profile, then My week. Anyone already using the app never sees it." },
         { i: "🖊", t: "All your boards in one place",
           steps: ["On Today you will find a Boards card with the last 5 boards you opened or edited: tap one to open it.", "Tap All boards to see every board of every subject, grouped by subject, with the lecture name on each.", "From Free board, pick a subject: under the permanent board and the next-lecture board you will see all of that subject's lecture boards that have something on them."],
           why: "You reach any board you made in one tap, without hunting for the lecture.",
@@ -11129,6 +11223,72 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return h + '</div>';
   }
 
+  /* ---- v57.97: first run ---------------------------------------------------------------
+     Screen 1 «جهّز موادك» for any university other than Cairo: the subject names Cairo
+     students get for the same year, all ticked, the year above folded away, and a field for
+     a subject of their own. Nothing is written until the button is pressed, and what it
+     writes is the same record addFromCur writes.
+     Screen 2 «ظبط جدولك» for Cairo: one card with the two photo imports the app already has.
+     Both are skippable and only ever render while state.profile.onboarded is false. */
+  const onbYearList = (y) => (y >= 1 && y <= 5 ? Curriculum.subjectsForYear(y) : []);
+  const onbYearWord = (y) => L().years[y - 1] || String(y);
+  const onbOn = (code, y) => (onbPick[code] !== undefined ? onbPick[code] : y === yearNum()); // own year starts ticked, the year above starts empty
+  const onbNextYear = () => (yearNum() >= 1 && yearNum() < 5 ? yearNum() + 1 : 0);
+  const onbTint = (str) => { let h = 0; for (let i = 0; i < String(str).length; i++) h = (h * 31 + String(str).charCodeAt(i)) % 360; return 'hsl(' + h + ' 45% 22%)'; };
+  function onbCount() {
+    let n = 0;
+    onbYearList(yearNum()).forEach((c) => { if (onbOn(c.code, yearNum())) n++; });
+    const nx = onbNextYear();
+    if (nx) onbYearList(nx).forEach((c) => { if (onbOn(c.code, nx)) n++; });
+    return n;
+  }
+  function onbRowHtml(c, y) {
+    const on = onbOn(c.code, y);
+    return `<label class="onbrow${on ? '' : ' off'}"><input type="checkbox" data-act="onbSubjPick" data-c="${esc(c.code)}"${on ? ' checked' : ''}>
+      <span class="sicon" style="background:${onbTint(c.code || curName(c))}">${esc(c.icon || '\uD83D\uDCD8')}</span>
+      <span class="nm"><b>${esc(curName(c))}</b></span></label>`;
+  }
+  function onbSubjectsHtml() {
+    const y = yearNum(), list = onbYearList(y), nx = onbNextYear(), nxList = nx ? onbYearList(nx) : [], n = onbCount();
+    let h = `<div class="overlay"><div class="sheet wide">
+      <b style="font-size:17px">${esc(L().onbSubjTitle)}</b>
+      <p class="muted" style="margin-top:6px;line-height:1.65">${esc(L().onbSubjSub(onbYearWord(y)))}</p>`;
+    if (list.length) {
+      h += `<div class="card"><div class="row" style="margin-bottom:2px"><b class="grow" style="font-size:13.5px">${esc(L().onbSubjListLbl(onbYearWord(y)))}</b><span class="tag">${esc(L().onbSubjTag)}</span></div>
+        ${list.map((c) => onbRowHtml(c, y)).join('')}`;
+      if (nxList.length) {
+        h += `<details class="onbdet" id="onbNext"${onbNextOpen ? ' open' : ''}><summary>\u2795 ${esc(L().onbSubjNext(onbYearWord(nx)))}</summary>
+          <div style="padding:0 12px 6px"><div class="muted sml" style="margin:2px 0 6px;line-height:1.6">${esc(L().onbSubjNextSub)}</div>
+          ${nxList.map((c) => onbRowHtml(c, nx)).join('')}</div></details>`;
+      }
+      h += '</div>';
+    } else {
+      h += `<div class="card"><div class="muted sml" style="line-height:1.65">${esc(L().onbSubjNoList)}</div></div>`;
+    }
+    h += `<div style="margin-top:10px"><button class="btn" data-act="onbSubjAdd" id="onbAddBtn" style="width:100%"${n ? '' : ' disabled'}>${esc(n ? L().onbSubjAdd(n) : L().onbSubjAdd0)}</button></div>
+      <div style="margin-top:8px"><button class="btn ghost" data-act="onbSubjWriteToggle" style="width:100%">${esc(L().onbSubjWrite)}</button></div>
+      <div style="margin-top:10px${onbWriteOpen ? '' : ';display:none'}"><input id="onbWriteName" placeholder="${esc(L().customSubjPh)}" maxlength="60">
+        <div class="row" style="margin-top:8px;gap:8px"><button class="btn sm" data-act="onbSubjWriteAdd">${esc(L().onbSubjWriteBtn)}</button><span class="muted sml" id="onbWriteMsg"></span></div></div>
+      <div style="text-align:center;margin-top:10px"><button class="linklike" data-act="onbSetupSkip">${esc(L().onbSubjSkip)}</button></div></div></div>`;
+    return h;
+  }
+  function onbCairoHtml() {
+    let h = '<div class="overlay"><div class="sheet">';
+    if (onbPhoto === 'tt' || onbPhoto === 'ex') {
+      h += `<div class="row" style="margin-bottom:6px"><button class="btn ghost backarrow" data-act="onbPhotoBack" title="${esc(L().onbBack)}">&#8592;</button>
+        <b class="grow" style="font-size:16px">${esc(onbPhoto === 'tt' ? L().aiTtTitle : L().aiExTitle)}</b></div>`;
+      h += onbPhoto === 'tt' ? aiTtBoxHtml() : aiExBoxHtml();
+      h += `<div style="text-align:center;margin-top:10px"><button class="linklike" data-act="onbPhotoBack">${esc(L().onbBack)}</button></div>`;
+    } else {
+      h += `<b style="font-size:16px">${esc(L().onbCairoTitle)}</b>
+        <p class="muted" style="margin-top:6px;line-height:1.7">${esc(L().onbCairoSub)}</p>
+        <button class="act" data-act="onbPhotoTt"><b>${esc(L().onbCairoTt)}</b><span>${esc(L().onbCairoTtSub)}</span></button>
+        <button class="act" data-act="onbPhotoEx"><b>${esc(L().onbCairoEx)}</b><span>${esc(L().onbCairoExSub)}</span></button>
+        <div style="text-align:center;margin-top:12px"><button class="linklike" data-act="onbSetupSkip">${esc(L().onbSubjSkip)}</button></div>`;
+    }
+    return h + '</div></div>';
+  }
+
   function daysEditorHTML() {
     const today = todayStr();
     const wdToday = Scheduler.weekday(today);
@@ -11754,8 +11914,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   function logFocus(sid, tid, minutes, am, wallMin) { // v57.92: wallMin = the real minutes from start to finish
     const t = taskOf(sid, tid);
     if (t) {
+      const rem98 = Scheduler.taskRemainingMin(t); // v57.98: the crossing, not every tick after it
       Scheduler.deductFromTask(t, minutes);
-      if (Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400);
+      if (rem98 > 0 && Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400);
     }
     const entry = { id: uid(), taskId: tid, subjectId: sid, date: todayStr(), minutes, am: (am == null ? minutes : Math.max(0, Math.min(minutes, am))), at: Date.now() };
     if (wallMin != null) entry.wall = Math.max(0, Math.round(wallMin));
@@ -11781,7 +11942,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!focusRun || !(add > 0)) return;
     const len = focusMinOf(focusRun);
     const t = taskOf(focusRun.subjectId, focusRun.taskId);
-    if (t) { Scheduler.deductFromTask(t, add); if (Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400); }
+    if (t) { const rem98 = Scheduler.taskRemainingMin(t); Scheduler.deductFromTask(t, add); if (rem98 > 0 && Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400); } // v57.98: only on the crossing
     let e = focusEntry91();
     if (!e) {
       e = { id: uid(), taskId: focusRun.taskId, subjectId: focusRun.subjectId, date: (focusRun.date91 || todayStr()), minutes: len, am: 0, at: Date.now(), src: 'focus', wall: 0 };
@@ -12640,13 +12801,17 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <button class="btn ghost" data-act="fabClose">${esc(L().closeBtn)}</button></div></div></div>`;
     }
     if (!state.profile.onboarded) {
-      if (onboardStep === 3) {
+      // v57.97: the step right after the name / university / year picker. Any university other
+      // than Cairo picks its year's subjects; Cairo gets the two photo imports. Skippable, and
+      // nothing but the subjects the student asked for is written.
+      if (onboardStep === 2) return uniId() === 'cu' ? onbCairoHtml() : onbSubjectsHtml();
+      if (onboardStep === 4) {
         return `<div class="overlay"><div class="sheet wide"><b style="font-size:17px">${esc(L().onboardDaysTitle)}</b>
           <p class="muted">${esc(L().onboardDaysSub)}</p>` + aiTtBoxHtml() + daysEditorHTML() +
           `<div style="margin-top:12px"><button class="btn" data-act="onboardDaysDone" style="width:100%">${esc(L().onboardDaysBtn)}</button></div>
           <div style="text-align:center;margin-top:8px"><button class="linklike" data-act="onboardDaysDone">${esc(L().onboardDaysSkip)}</button></div></div></div>`;
       }
-      if (onboardStep === 2) {
+      if (onboardStep === 3) {
         return `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().onboardPaceTitle)}</b>
           <p class="muted">${esc(L().onboardPaceSub)}</p>` + paceChipsHTML() +
           `<div style="margin-top:12px"><button class="btn" data-act="paceDone" style="width:100%">${esc(L().paceBtn)}</button></div>
@@ -13015,6 +13180,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const t = e.target, a = t.dataset && t.dataset.act;
     const mSl = /^sl(\d)(H|M)$/.exec(t.id || '');
     if (mSl) { commitSleep(+mSl[1]); return; }
+    if (a === 'onbSubjPick') { // v57.97: first-run picker - count the tick, redraw nothing else
+      onbPick[t.dataset.c] = !!t.checked;
+      const row = t.closest('.onbrow');
+      if (row) row.classList.toggle('off', !t.checked);
+      const b = $('onbAddBtn'), n = onbCount();
+      if (b) { b.disabled = !n; b.textContent = n ? L().onbSubjAdd(n) : L().onbSubjAdd0; }
+      return;
+    }
     if (a === 'attFile') { const fl = Array.from(t.files || []); t.value = ''; if (fl.length) attAdd(t.dataset.l, t.dataset.s, fl).catch(() => toast(L().attFull)); return; }
     // v57.18: the timetable / exam-schedule photo. Nothing is uploaded anywhere: the
     // picture stays on the phone and only its name and a local preview are kept.
@@ -13298,12 +13471,49 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const name = ($('oName') || {}).value || '';
       if (!name.trim() || !state.profile.year || !state.profile.uni) return alert(L().needProfile); // v41: university too
       state.profile.name = name.trim();
+      // v57.97: a Cairo student's year subjects are added here instead of at the end of the first
+      // run, so the timetable and exam photos on the next step have subjects to land on. Same list,
+      // same record as addFromCur writes; the end of the first run still checks for an empty list.
+      if (uniId() === 'cu' && !state.subjects.length) {
+        curMissing().forEach((c) => {
+          state.subjects.push({ id: uid(), name: curName(c), code: c.code, icon: c.icon || '', exam: null, tasks: [] });
+        });
+      }
       onboardStep = 2; timeDay = null;
       save(); return render();
     }
+    // v57.97: the first-run setup screens
+    if (a === 'onbSubjWriteToggle') { onbWriteOpen = !onbWriteOpen; return render(); }
+    if (a === 'onbSubjWriteAdd') {
+      const el = $('onbWriteName'), nm = el ? el.value.trim() : '', msg = $('onbWriteMsg');
+      if (!nm) { if (msg) msg.textContent = L().onbSubjNeed; return; }
+      state.subjects.push({ id: uid(), name: nm, code: '', icon: '', exam: null, tasks: [] });
+      save(); toast(L().customSubjDone); return render();
+    }
+    if (a === 'onbSubjAdd') {
+      let n = 0;
+      const put = (c) => {
+        if (!c || !c.code) return;
+        if (state.subjects.some((x) => (x.code && x.code === c.code) || Curriculum.norm(x.name) === Curriculum.norm(curName(c)))) return;
+        state.subjects.push({ id: uid(), name: curName(c), code: c.code, icon: c.icon || '', exam: null, tasks: [] });
+        n++;
+      };
+      onbYearList(yearNum()).forEach((c) => { if (onbOn(c.code, yearNum())) put(c); });
+      const nx = onbNextYear();
+      if (nx) onbYearList(nx).forEach((c) => { if (onbOn(c.code, nx)) put(c); });
+      onbPick = {}; onbNextOpen = false; onbWriteOpen = false;
+      onboardStep = 3;
+      save(); render();
+      if (n) toast(L().onbSubjAddedN(n));
+      return;
+    }
+    if (a === 'onbSetupSkip') { onbPick = {}; onbNextOpen = false; onbWriteOpen = false; onbPhoto = ''; onboardStep = 3; return render(); }
+    if (a === 'onbPhotoTt') { onbPhoto = 'tt'; return render(); }
+    if (a === 'onbPhotoEx') { onbPhoto = 'ex'; return render(); }
+    if (a === 'onbPhotoBack') { onbPhoto = ''; return render(); }
     if (a === 'paceStudy') { state.pace.study = +t.dataset.v; save(); return render(); }
     if (a === 'paceSolve') { state.pace.solve = +t.dataset.v; save(); return render(); }
-    if (a === 'paceDone') { onboardStep = 3; return render(); }
+    if (a === 'paceDone') { onboardStep = 4; return render(); } // v57.97: the setup screen took the old step 2
     if (a === 'onboardDaysDone') {
       // commit any staged blocks, then finish: official year subjects load themselves
       Object.keys(draftBusy).forEach((i) => { if (draftBusy[i].length) state.busy[i] = (state.busy[i] || []).concat(draftBusy[i]); });
@@ -13523,6 +13733,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         n += by[wd].length;
       });
       aiTT = aiResetBox(aiTT);
+      if (!state.profile.onboarded) onbPhoto = ''; // v57.97: back to the first-run card
       save(); render();
       toast(L().aiTtDone(n));
       return;
@@ -13549,6 +13760,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       });
       aiEX = aiResetBox(aiEX);
       aiExSheetOpen = false;
+      if (!state.profile.onboarded) onbPhoto = ''; // v57.97: back to the first-run card
       save(); render();
       if (n) toast(L().aiExDone(n));
       if (miss) alert(L().aiExUnmatched(miss));
