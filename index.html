@@ -1,3 +1,18 @@
+<!-- v57.102: the Firestore bill. Nothing the student sees changes except that a finished or deleted
+     room now leaves «تحدياتي» by itself. Five cost fixes, all on top of v57.99:
+     1 the Friends loop pushed every room on every run and then re-read every room's top ten; now a room
+       is written only when its own score moved (roomPush keeps the last week|study|taskPts sent) and the
+       entries query runs only while the Friends card is on screen, so off the tab one document read per
+       room is the whole cost.
+     2 that loop and the invite pull no longer run in a hidden tab, they run once when the tab becomes
+       visible again, and their cadence went from 45 s / 60 s to 5 minutes.
+     3 a room code whose document is gone, or whose status is done, is dropped from state.challenges
+       instead of being polled forever.
+     4 the prize check stores the week it looked at even when it found no prize card, so a week with
+       nothing in it is not re-checked on every open.
+     5 the top-ten refetch after a score write happens only while the Friends board is on screen; the
+       row is still patched in place, so the new score shows either way.
+     Points rules, challenge scoring, focus credit, the noPts rule and the themes are untouched. -->
 <!-- v57.98: one fix, nothing else. The focus session's «وقت المهمة خلص» toast fired every minute once a
      task's remaining time reached zero, because reconcileFocus credits a minute on every tick and the
      condition was only "remaining <= 0", which stays true forever after the crossing. creditFocus and
@@ -8159,7 +8174,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!lbWriteErr && lbRows) {
       const mine = lbRows.find((x) => x.id === session.uid);
       if (mine) { mine.score = payload.score; mine.study = payload.study; mine.task = payload.task; mine.name = payload.name; mine.avatar = payload.avatar; }
-      else if (payload.score > 0) { lbFetchedAt = 0; try { fetchLbTop(); } catch (e) { /* the next open fetches it */ } }
+      else if (payload.score > 0 && tab === 'friends') { lbFetchedAt = 0; try { fetchLbTop(); } catch (e) { /* the next open fetches it */ } } // v57.102: only read the top ten when the board is on screen
     }
     const el = $('lbList'); if (el) el.innerHTML = lbListHtml();
   }
@@ -9984,6 +9999,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🔋 التطبيق بقى بيستهلك بيانات أقل بكتير وهو سايب مفتوح: تاب الأصدقاء مابقاش يقرأ من السيرفر كل دقيقة، ومابقاش يقرأ خالص وهو في الخلفية.',
+        'جديد 🏁 الغرفة اللي خلصت أو اتشالت بتتشال لوحدها من «تحدياتي»، والتطبيق مابقاش بيسأل عليها.',
         'جديد ✅ التاسك اللي بتعلّمه «خلصت قبل كده» مش بيتحسب في تحديات الألعاب ولا بيزوّد نقاط، وفضل ظاهر في تقدمك الشخصي زي ما هو.',
         'جديد ⏱️ دقايق المذاكرة في التحديات وكارت يومي بقت الدقايق اللي اتحسبت فعلًا، مش طول الجلسة اللي خططتلها.',
         'جديد ⚡ خلصت تاسك؟ نقاطه بتظهر على البورد وفي التحدي في نفس اللحظة، من غير ما تقفل وتفتح.',
@@ -10130,7 +10147,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "كل شغلك على المحاضرة في مكان واحد: تكتب وتحدد وترسم على ملفاتها.",
           fix: "البورد بيتحفظ على جهازك: مسح بيانات المتصفح بيمسحه. ولقطة الـ PDF محتاجة نت أول مرة." },
         { i: "⚑", t: "يلا نتحدى (تحديات النقط)",
-          steps: ["من تاب الأصدقاء دوس \"ابدأ التحدي\": اختار نوع النقط والهدف وصحابك، أو ابعت الكود لأي حد. أول واحد يوصل للهدف يكسب.", "التحدي الجديد بيبدأ من صفر: أي نقطة قبل بدايته مش بتحسب.", "النقط بتتحسب من دقايق المذاكرة اللي اتحسبت فعلًا ومن التاسكات اللي خلصتها (مش اللي معلّمها «خلصت قبل كده»)، وبتظهر في التحدي والبورد في نفس اللحظة."],
+          steps: ["من تاب الأصدقاء دوس \"ابدأ التحدي\": اختار نوع النقط والهدف وصحابك، أو ابعت الكود لأي حد. أول واحد يوصل للهدف يكسب.", "التحدي الجديد بيبدأ من صفر: أي نقطة قبل بدايته مش بتحسب.", "النقط بتتحسب من دقايق المذاكرة اللي اتحسبت فعلًا ومن التاسكات اللي خلصتها (مش اللي معلّمها «خلصت قبل كده»)، وبتظهر في التحدي والبورد في نفس اللحظة.", "نتايج الغرفة بتتحدث كل شوية وانت في تاب الأصدقاء، وأول ما تفتح التاب بتتحدث على طول."],
           why: "هدف واضح وصحابك بيذاكروا معاك.",
           fix: "التحديات محتاجة نت." },
         { i: "🦷", t: "الأفتار الصغير والأفتارات",
@@ -10204,6 +10221,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🔋 much less data while the app is open: the Friends tab no longer reads every minute, and reads nothing at all in the background.',
+        'New 🏁 a room that finished or was deleted now removes itself from My challenges, and the app stops asking about it.',
         'New ✅ a task you mark as «done before» no longer counts in Games challenges and adds no points; it still shows in your own progress as before.',
         'New ⏱️ challenge and My Day minutes now use the minutes that were actually counted, not the length you planned.',
         'New ⚡ finished a task? Its points show on the board and in the challenge the moment you tap, with no closing and reopening.',
@@ -10350,7 +10369,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "All your work on a lecture in one place: write, highlight and draw over its files.",
           fix: "The board saves on your device: clearing browser data wipes it. The PDF viewer needs internet the first time." },
         { i: "⚑", t: "Let's Challenge (point duels)",
-          steps: ["In the Friends tab tap \"Start a challenge\": pick the point type, the target and your friends, or share the code with anyone. First to the target wins.", "A new challenge starts from zero: points earned before it began do not count.", "Points come from the study minutes that were actually counted and from tasks you finished (not ones marked done before), and they show in the challenge and on the board the moment you tap."],
+          steps: ["In the Friends tab tap \"Start a challenge\": pick the point type, the target and your friends, or share the code with anyone. First to the target wins.", "A new challenge starts from zero: points earned before it began do not count.", "Points come from the study minutes that were actually counted and from tasks you finished (not ones marked done before), and they show in the challenge and on the board the moment you tap.", "Room results refresh every few minutes while you are on the Friends tab, and the moment you open it."],
           why: "A clear goal and friends studying with you.",
           fix: "Challenges need internet." },
         { i: "🦷", t: "The little mascot and avatars",
@@ -17644,7 +17663,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
             if (i >= 0 && amt && rows[i].score > 0) cards.push({ week: week, rank: rank, amt: amt });
           }
         }
-        save({ uid: session.uid, checked: cards.length ? wk : '', mode: MODE, cards: cards }); // v57.24: only remember the week when a card was actually found
+        // v57.102: remember the week whether or not a card was found. Before this an empty result was
+        // never remembered, so every open re-ran the whole check for nothing.
+        save({ uid: session.uid, checked: wk, mode: MODE, cards: cards });
         if (cards.length || notes.length) { const ae = document.activeElement; if (!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) render(); if (notes.length) setTimeout(() => { notes = []; }, 9000); }
       } catch (e) { /* no card, no error */ }
       finally { checking = false; }
@@ -19396,6 +19417,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     save();
   };
   const rooms = {};       // code -> { doc, rows }
+  const roomPush = {};    // v57.102: the score we last sent per room, so an unchanged score costs nothing
   let roomsAt = 0, roomsBusy = false, roomSetup = null, roomJoinCode = '';
   const canCloud = () => !!(session && session.uid && fbDb);
 
@@ -19405,18 +19427,24 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (!codes.length) return;
     if (!force && Date.now() - roomsAt < 4000) return;
     roomsAt = Date.now();
+    // v57.102: the rows are drawn on the Friends card only, so the entries query runs only when that
+    // card is on screen. Off the tab one document read per room is enough to know the room is alive.
+    const wantRows = (tab === 'friends' && !sharedData);
     for (let i = 0; i < codes.length; i++) {
       const code = codes[i];
       try {
         const ref = fbDb.collection('challenges').doc(code);
         const d = await ref.get();
-        if (!d.exists) { rooms[code] = null; continue; }
+        if (!d.exists) { rooms[code] = null; chDel(code); continue; } // v57.102: a dead code is dropped, not polled
         const doc = d.data() || {};
-        let rows = [];
-        try {
-          const snap = await ref.collection('entries').orderBy('score', 'desc').limit(10).get();
-          rows = snap.docs.map((x) => { const v = x.data() || {}; return { id: x.id, avatar: v.avatar, score: Number(v.score) || 0, name: String(v.name || '') }; });
-        } catch (e) { rows = []; }
+        if (doc.status === 'done') { rooms[code] = null; chDel(code); continue; } // v57.102: a finished challenge is not polled
+        let rows = (rooms[code] && rooms[code].rows) || [];
+        if (wantRows) {
+          try {
+            const snap = await ref.collection('entries').orderBy('score', 'desc').limit(10).get();
+            rows = snap.docs.map((x) => { const v = x.data() || {}; return { id: x.id, avatar: v.avatar, score: Number(v.score) || 0, name: String(v.name || '') }; });
+          } catch (e) { rows = []; }
+        }
         rooms[code] = { doc: doc, rows: rows };
       } catch (e) { rooms[code] = rooms[code] || null; }
     }
@@ -19427,6 +19455,9 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const r = rooms[code];
     if (!r || !r.doc || !canCloud()) return;
     const ws = Scheduler.weekScore(state, todayStr()), wk = ws.week;
+    // v57.102: one write only when this room's score actually moved since the last push
+    const sig = wk + '|' + ws.study + '|' + ws.taskPts;
+    if (roomPush[code] === sig) return;
     const ref = fbDb.collection('challenges').doc(code).collection('entries').doc(session.uid);
     try {
       await fbDb.runTransaction(async (tx) => {
@@ -19446,6 +19477,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
           joinedAt: (cur && cur.joinedAt) || Date.now(), updatedAt: Date.now()
         });
       });
+      roomPush[code] = sig;
     } catch (e) { /* offline or rules: nothing changes */ }
   }
   async function pushRooms() {
@@ -19456,7 +19488,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       for (let i = 0; i < codes.length; i++) await pushRoom(codes[i]);
     } catch (e) { /* ignore */ }
     roomsBusy = false;
-    await fetchRooms(true);
+    if (tab === 'friends' && !sharedData) await fetchRooms(true); // v57.102: nothing reads rows off the card
   }
 
   async function roomCreate(setup) {
@@ -19855,14 +19887,26 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   window.addEventListener('hashchange', hashCheck);
 
   // keep the rooms and the session states fresh while the Friends tab is open
-  setInterval(function () {
+  /* v57.102: this loop used to run every 45 s even in a background tab, and each run re-read every
+     room. Now a hidden tab costs nothing, the cadence is five minutes, and coming back to the tab
+     runs it once straight away so the screen is never stale. */
+  function friendsLoop() {
+    if (document.hidden) return;
     if (tab !== 'friends' || sharedData) return;
     // v57.88: never repaint over a field the student is typing in (the invite code, a friend's name)
     const ae = document.activeElement;
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '')) return;
-    if (Date.now() - roomsAt > 60000) { try { pushRooms(); } catch (e) {} }
+    if (Date.now() - roomsAt > 240000) { try { pushRooms(); } catch (e) {} }
     try { s4Refresh(); } catch (e) {}
-  }, 45000);
+  }
+  setInterval(friendsLoop, 300000);
+  let frVisAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    if (Date.now() - frVisAt < 5000) return;
+    frVisAt = Date.now();
+    try { friendsLoop(); } catch (e) { /* ignore */ }
+  });
 })();
 
 /* ============================================================================
@@ -20164,10 +20208,11 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   /* keep the counts and the ticket balance fresh without a reload */
   setTimeout(function () { if (session && fbDb) invPull(true).then(function () { try { render(); } catch (e) {} }).catch(function () {}); }, 3500);
   setInterval(function () {
+    if (document.hidden) return; // v57.102: a background tab does not poll
     if (sharedData || sheet || !session || !fbDb) return;
     if (tab !== 'friends' && !(tab === 'games' && g40.view === 'store')) return;
     invPull().then(function () { try { render(); } catch (e) {} }).catch(function () {});
-  }, 60000);
+  }, 300000); // v57.102: was 60 s
 })();
 
 /* ============================================================================
