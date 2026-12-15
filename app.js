@@ -1,3 +1,13 @@
+/* v57.113 — the two screens he reported, nothing else.
+   TEAM ADMIN. (1) Remove did nothing: the click dispatcher handed tsAct a null element, so
+   tsPersonDel and tsAccDel read an empty id and wrote the same list back. The element is passed now.
+   (2) A person he adds can carry that account's username. The row keeps the name he typed and stores
+   the uid; the avatar comes from the account, published by the member on the roster (with the current
+   week's public board row as the first fallback and av01 until the member opens the app). The form
+   no longer stamps his own avatar on every row.
+   LEADERBOARD PODIUM. The shared avatar frame was 1.9 x 10.6 units off inside its 96 box, so the
+   tooth sat low and slightly left in its ring; the frame is centred on the tooth, the podium box
+   centres its ring, and the TEAM badge is smaller. */
 /* v57.112 — six fixes on top of the v57.111 split (challenge card states, retry, bounded baseline
    push, team bootstrap, ring error surface, busy flags that expire). Nothing else changed. */
 /* Senny — the whole app script, exactly as it used to sit at the end of index.html, with the
@@ -541,7 +551,7 @@ const AVATARS = (function () {
   const TOOTH = 'M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z';
   const INK = '#0b4a45', OUT = '#0f766e';
   // same frame and same tooth as before: one white body, one outline, for every avatar
-  const open = () => `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><g transform="translate(48 48) scale(1.3) translate(-63 -46)"><g transform="translate(27 20) scale(0.135)"><path d="${TOOTH}" fill="#ffffff" stroke="${OUT}" stroke-width="9" stroke-linejoin="round"/></g><path d="M45 38 q-1.5 7 0.5 14" stroke="#d9efec" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  const open = () => `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><g transform="translate(48 48) scale(1.3) translate(-61.56 -54.14)"><g transform="translate(27 20) scale(0.135)"><path d="${TOOTH}" fill="#ffffff" stroke="${OUT}" stroke-width="9" stroke-linejoin="round"/></g><path d="M45 38 q-1.5 7 0.5 14" stroke="#d9efec" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
   const close = '</g></svg>';
   const EX = [55.6, 67.5], EY = 49.2;
   const dot = (x, r) => `<circle cx="${x}" cy="${EY}" r="${r || 2.9}" fill="${INK}"/><circle cx="${x + 0.9}" cy="${EY - 1}" r="0.95" fill="#fff"/>`;
@@ -10050,11 +10060,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       ringTitle: 'حلقة الفريق الدهبية', ringSub: 'حلقة بتلف حوالين أفاتارك في البورد وصفحة الفريق. اختيارك انت، ومش بتتعرض لحد برّه الفريق.',
       ringOn: 'مفعّلة — اقفلها', ringOff: 'مقفولة — شغّلها', ringErr: 'مش عارف أحفظ الاختيار دلوقتي.', ringMine: 'اختيارك',
       admin: 'إدارة التيم', adminSub: 'شاشتك إنت بس',
-      addPerson: 'إضافة عضو للصفحة', namePh: 'الاسم', rolePh: 'الدور (مثال: سوشيال ميديا)', descPh: 'سطر عن شغله…', add: 'إضافة',
+      addPerson: 'إضافة عضو للصفحة', namePh: 'الاسم', rolePh: 'الدور (مثال: سوشيال ميديا)', descPh: 'سطر عن شغله…', unPh: 'اليوزرنيم بتاعه (اختياري)', add: 'إضافة',
       addAcc: 'إضافة حساب للتيم', accPh: 'اسم المستخدم في التطبيق', accAdd: 'أضف الحساب',
       accNote: 'الحساب بياخد شارة TEAM والحلقة الدهبية ودخول الغرفة. اللي بتضيفه في الصفحة مش لازم يكون معاه حساب، والعكس.',
       people: 'اللي في الصفحة', accounts: 'الحسابات اللي في التيم', none: 'مفيش حد لسه.',
-      del: 'شيل', saved: 'اتحفظ', err: 'مش عارف أحفظ دلوقتي. جرّب تاني.', needName: 'اكتب الاسم الأول.', noUser: 'مفيش username بالاسم ده.',
+      del: 'شيل', saved: 'اتحفظ', err: 'مش عارف أحفظ دلوقتي. جرّب تاني.', needName: 'اكتب الاسم الأول.', noUser: 'مفيش username بالاسم ده.', unBad: 'مفيش حساب باليوزرنيم ده. شيل اليوزرنيم أو صحّحه.', member: 'عضو تيم',
       refresh: 'تحديث', back: 'رجوع', loading: 'بجيب البيانات…', ownerOnly: 'الشاشة دي لصاحب التطبيق بس.',
       membersOnly: 'الغرفة دي للأعضاء بس.', ringNote: 'الحلقة الدهبية وشارة TEAM للفريق بس.',
       syncNote: 'الغرفة بتتحمل مرة واحدة عند الفتح، من غير أي متابعة في الخلفية.',
@@ -10079,11 +10089,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       ringTitle: 'The team golden ring', ringSub: 'A ring that turns around your avatar on the board and the team page. Your choice, and it is not offered to anyone outside the team.',
       ringOn: 'On — turn off', ringOff: 'Off — turn on', ringErr: 'Could not save the choice right now.', ringMine: 'your choice',
       admin: 'Team admin', adminSub: 'your screen only',
-      addPerson: 'Add someone to the page', namePh: 'Name', rolePh: 'Role (e.g. social media)', descPh: 'A line about what they do…', add: 'Add',
+      addPerson: 'Add someone to the page', namePh: 'Name', rolePh: 'Role (e.g. social media)', descPh: 'A line about what they do…', unPh: 'their username (optional)', add: 'Add',
       addAcc: 'Add an account to the team', accPh: 'their username in the app', accAdd: 'Add account',
       accNote: 'The account gets the TEAM badge, the golden ring and the room. Someone on the page need not have an account, and the other way round.',
       people: 'On the page', accounts: 'Accounts on the team', none: 'Nobody yet.',
-      del: 'Remove', saved: 'Saved', err: 'Could not save right now. Try again.', needName: 'Write the name first.', noUser: 'No username by that name.',
+      del: 'Remove', saved: 'Saved', err: 'Could not save right now. Try again.', needName: 'Write the name first.', noUser: 'No username by that name.', unBad: 'No account has that username. Clear it or fix it.', member: 'Team member',
       refresh: 'Refresh', back: 'Back', loading: 'Loading…', ownerOnly: 'This screen is for the app owner only.',
       membersOnly: 'This room is for members only.', ringNote: 'The golden ring and the TEAM tag are for the team.',
       syncNote: 'The room loads once when you open it, with no background polling.',
@@ -10093,7 +10103,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   const tsL = () => TS_T[state.lang === 'en' ? 'en' : 'ar'];
   const TS_DRIVE = 'https://drive.google.com/drive/folders/106Et8BIK3ly8_WsFQXHG1BicHv5CA8r0'; // the team's social folder, until he pastes another
   const TS57 = { cfg: null, roster: null, ann: null, tasks: null, ideas: null, cal: null,
-    pubAt: 0, roomAt: 0, badgeAt: 0, busy: '', busyT: 0, boot: false, msg: '', msgErr: false, edit: '' };
+    pubAt: 0, roomAt: 0, badgeAt: 0, busy: '', busyT: 0, boot: false, msg: '', msgErr: false, edit: '', meAt: 0 };
   // v57.112: one stuck action must never freeze the screen, so every busy flag clears itself.
   function tsBusySet(v) {
     clearTimeout(TS57.busyT);
@@ -10290,6 +10300,88 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
   function tsMembersCount() { const u = tsAccounts().map((x) => x.uid); let n = u.length; if (tsOwnerNow() && u.indexOf(tsUid()) < 0) n++; return String(n); }
 
+  /* ---- v57.113: whose avatar is whose
+     The owner cannot read another account's profile (friend_stats is friends only), so every member
+     publishes their own avatar id and first name on the roster under their own key - the same shape
+     the golden ring already uses. The owner writes the roster as a whole, as he always did. */
+  const tsNorm = (v) => String(v == null ? '' : v).toLowerCase().replace(/[@\s._-]+/g, '');
+  function tsAvOf(uid) { const m = (TS57.roster && TS57.roster.avatars) || {}; return (uid && m[uid]) ? String(m[uid]) : ''; }
+  function tsNmOf(uid) { const m = (TS57.roster && TS57.roster.mnames) || {}; return (uid && m[uid]) ? String(m[uid]) : ''; }
+  // a person row is the same person as a linked account when the uid is stored on it, or when the
+  // name he typed is that account's username or first name (rows added before this version)
+  function tsPersonUid(p) {
+    if (!p) return '';
+    if (p.uid) return String(p.uid);
+    const n = tsNorm(p.name);
+    if (!n) return '';
+    const accs = tsAccounts();
+    for (let i = 0; i < accs.length; i++) {
+      if (n === tsNorm(accs[i].name) || n === tsNorm(tsNmOf(accs[i].uid))) return accs[i].uid;
+    }
+    return '';
+  }
+  /* v57.113: one box for a member's avatar, used by the team page, the admin rows and the accounts
+     list. A linked account that turned the golden ring on gets the same ring component the board
+     uses (tsringmini), so the avatar sits centred in it on every screen. */
+  function tsAvBox(uid, avId) {
+    const svg = avatarSvg(avId || 'av01') || '';
+    if (uid && tsRingOn(uid)) return '<span class="tsringmini" style="--s:38px"><span class="rg"></span><span class="av">' + svg + '</span></span>';
+    return '<span class="tsavmini">' + svg + '</span>';
+  }
+  function tsPersonAvatar(p) {
+    const uid = tsPersonUid(p);
+    return tsAvBox(uid, (uid && tsAvOf(uid)) || p.avatar || 'av01');
+  }
+  // linked accounts no person row already shows
+  function tsLinkedExtra() {
+    const used = {};
+    tsPeople().forEach((p) => { const u = tsPersonUid(p); if (u) used[u] = 1; });
+    return tsAccounts().filter((a) => a.uid && !used[a.uid] && a.uid !== tsUid());
+  }
+  // one read per account per ten minutes: the public board row already carries the avatar id
+  async function tsFetchAvatar(uid) {
+    if (!uid || !tsOn() || !tsOwnerNow() || tsAvOf(uid)) return '';
+    TS57.avT = TS57.avT || {};
+    if (TS57.avT[uid] && Date.now() - TS57.avT[uid] < 600000) return '';
+    TS57.avT[uid] = Date.now();
+    let av = '';
+    try {
+      const d = await tsDoc('leaderboard_weeks', Scheduler.boardWeekKey()).collection('entries').doc(uid).get();
+      av = d && d.exists ? String((d.data() || {}).avatar || '') : '';
+    } catch (e) { av = ''; }
+    if (!av || !/^[A-Za-z0-9]{1,12}$/.test(av)) return '';
+    const avs = Object.assign({}, (TS57.roster && TS57.roster.avatars) || {});
+    if (avs[uid] === av) return av;
+    avs[uid] = av;
+    const next = Object.assign({}, TS57.roster, { avatars: avs, updatedAt: Date.now() });
+    try { await tsDoc('team', 'roster').set(next); TS57.roster = next; if (tab === 'team') render(); } catch (e) { /* ignore */ }
+    return av;
+  }
+  // my own avatar and first name, once per change, so the list can draw me too
+  async function tsPublishMe() {
+    if (!tsOn() || !TS57.roster) return;
+    const u = tsUid();
+    if (!u || !tsMemberNow()) return;
+    if (TS57.meAt && Date.now() - TS57.meAt < 60000) return;
+    const av = (avatarById(state.profile.avatar) || {}).id || 'av01';
+    const nm = String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24);
+    const avs = Object.assign({}, TS57.roster.avatars || {});
+    const nms = Object.assign({}, TS57.roster.mnames || {});
+    if (avs[u] === av && nms[u] === nm) return;
+    TS57.meAt = Date.now();
+    avs[u] = av; nms[u] = nm;
+    if (tsOwnerNow()) {
+      const next = Object.assign({}, TS57.roster, { avatars: avs, mnames: nms, updatedAt: Date.now() });
+      try { await tsDoc('team', 'roster').set(next); TS57.roster = next; if (tab === 'team') render(); } catch (e) { TS57.meAt = 0; }
+      return;
+    }
+    try {
+      await tsDoc('team', 'roster').update({ avatars: avs, mnames: nms });
+      TS57.roster = Object.assign({}, TS57.roster, { avatars: avs, mnames: nms });
+      if (tab === 'team') render();
+    } catch (e) { TS57.meAt = 0; /* rules not published yet: the row keeps a default avatar */ }
+  }
+
   // ---- the public page
   function viewTeam() {
     const T = tsL();
@@ -10297,6 +10389,13 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!TS57.pubAt && !TS57.busy) { setTimeout(() => { try { tsLoadPublic(); } catch (e) {} }, 30); }
     const people = tsPeople();
     const ownerName = tsOwnerName() || (state.profile.name || '');
+    /* v57.113: put my own avatar on the roster, and ask the public board once for any linked account
+       that has none yet (someone added before this version, or someone who has not opened the app
+       since). Bounded: one write per change, one read per account per ten minutes. */
+    if (TS57.pubAt) setTimeout(() => {
+      try { tsPublishMe(); } catch (e) { /* ignore */ }
+      try { tsAccounts().forEach((a) => { if (a.uid !== tsUid() && !tsAvOf(a.uid)) tsFetchAvatar(a.uid); }); } catch (e) { /* ignore */ }
+    }, 80);
     const mine = tsMemberNow();
     let h = '<div class="tswrap">';
     h += tsHead(T.title, T.sub(tsMembersCount()), '<span class="tsgold plain">TEAM</span>');
@@ -10320,11 +10419,22 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         h += '<div class="tsper"><span class="grow"><span class="nm">' + esc(String(p.name || '')) + '</span>' +
           (p.role ? '<div class="rl">' + esc(String(p.role)) + '</div>' : '') +
           (p.desc ? '<div class="ds">' + esc(String(p.desc)) + '</div>' : '') + '</span>' +
-          '<span class="tsavmini">' + (avatarSvg(p.avatar || 'av01') || '') + '</span></div>';
+          '<span class="tsavmini">' + tsPersonAvatar(p) + '</span></div>';
       });
       h += '</div>';
     } else {
       h += '<div class="tscard"><div class="tsempty">' + esc(tsOwnerNow() ? T.empty : T.emptyGuest) + '</div></div>';
+    }
+    // v57.113: an account linked by username shows up here with the avatar that account published
+    const extra = tsLinkedExtra();
+    if (extra.length) {
+      h += '<div class="tscard tight">';
+      extra.forEach((a) => {
+        h += '<div class="tsper">' + tsAvBox(a.uid, tsAvOf(a.uid) || 'av01') +
+          '<span class="grow"><span class="nm">' + esc(tsNmOf(a.uid) || a.name) + '</span><div class="rl">@' + esc(a.name) + '</div>' +
+          '<div class="ds">' + esc(T.member) + '</div></span></div>';
+      });
+      h += '</div>';
     }
     if (!TS57.pubAt) h += '<div class="tsnote">' + esc(T.loading) + '</div>';
     h += tsMsgHtml() + '</div>';
@@ -10419,18 +10529,25 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!tsOwnerNow()) return '<div class="tswrap">' + tsHead(T.admin, T.adminSub) + '<div class="tscard"><div class="tsempty">' + esc(T.ownerOnly) + '</div></div></div>';
     const people = tsPeople();
     const accs = tsAccounts();
+    /* v57.113: opening the admin screen also fills in a missing avatar for any linked account (one
+       read each, ten-minute guard), so a member added before this version stops wearing a default. */
+    if (TS57.pubAt) setTimeout(() => {
+      try { accs.forEach((a) => { if (a.uid !== tsUid() && !tsAvOf(a.uid)) tsFetchAvatar(a.uid); }); } catch (e) { /* ignore */ }
+    }, 80);
     let h = '<div class="tswrap">';
     h += tsHead(T.admin, T.adminSub, '<span class="tsgold">Owner</span>');
     // add someone to the page
     h += '<div class="tscard"><b style="font-size:13.5px">' + esc(T.addPerson) + '</b>' +
       '<div class="tsfield"><input id="tsPName" placeholder="' + esc(T.namePh) + '"></div>' +
       '<div class="tsfield"><input id="tsPRole" placeholder="' + esc(T.rolePh) + '"></div>' +
+      '<div class="tsfield"><input id="tsPUn" placeholder="' + esc(T.unPh) + '" autocapitalize="off" autocorrect="off"></div>' +
       '<div class="tsfield"><textarea id="tsPDesc" placeholder="' + esc(T.descPh) + '"></textarea></div>' +
       '<div class="tsrow" style="margin-top:8px"><button class="tsbtn gold grow" data-act="tsPersonAdd">+ ' + esc(T.add) + '</button></div>' +
       '<div class="tslbl">' + esc(T.people) + ' · ' + people.length + '</div>';
     if (!people.length) h += '<div class="tsempty">' + esc(T.none) + '</div>';
     people.forEach((p) => {
       h += '<div class="tsper"><span class="grow"><span class="nm">' + esc(String(p.name || '')) + '</span>' + (p.role ? '<div class="rl">' + esc(String(p.role)) + '</div>' : '') + (p.desc ? '<div class="ds">' + esc(String(p.desc)) + '</div>' : '') + '</span>' +
+        tsPersonAvatar(p) +
         '<button class="tsbtn sm ghost" data-act="tsPersonDel" data-id="' + esc(p.id) + '">' + esc(T.del) + '</button></div>';
     });
     h += '</div>';
@@ -10441,7 +10558,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       '<div class="tslbl">' + esc(T.accounts) + ' · ' + accs.length + '</div>';
     if (!accs.length) h += '<div class="tsempty">' + esc(T.none) + '</div>';
     accs.forEach((a) => {
-      h += '<div class="tsper"><span class="grow"><span class="nm">@' + esc(a.name) + '</span>' + (a.uid === tsUid() ? '<div class="rl">' + esc(T.ownerChip) + '</div>' : '') + '</span>' +
+      h += '<div class="tsper">' + tsAvBox(a.uid, tsAvOf(a.uid) || 'av01') + '<span class="grow"><span class="nm">@' + esc(a.name) + '</span>' + (a.uid === tsUid() ? '<div class="rl">' + esc(T.ownerChip) + '</div>' : '') + '</span>' +
         '<button class="tsbtn sm ghost" data-act="tsAccDel" data-uid="' + esc(a.uid) + '">' + esc(T.del) + '</button></div>';
     });
     h += '<div class="tsnote">\uD83D\uDD10 ' + esc(T.accNote) + '</div></div>';
@@ -10490,9 +10607,31 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     // -- the page
     if (a === 'tsPersonAdd') {
       const name = tsVal('tsPName'), role = tsVal('tsPRole'), desc = tsVal('tsPDesc');
+      const un = tsVal('tsPUn').toLowerCase().replace(/^@+/, '');
       if (!name) { TS57.msg = T.needName; TS57.msgErr = true; return render(); }
-      const people = tsPeople().concat([{ id: 'p' + Date.now().toString(36), name: name.slice(0, 40), role: role.slice(0, 60), desc: desc.slice(0, 160), avatar: (avatarById(state.profile.avatar) || {}).id || 'av01', at: Date.now() }]);
-      if (await tsSavePublic(null, { people: people })) { TS57.msg = T.saved; }
+      let uid = '';
+      /* v57.113: the row can be tied to the member's account by her username. The name he types stays
+         exactly as typed; only the avatar comes from the account. */
+      if (un) {
+        tsBusySet('acc'); render();
+        try { const d = await tsDoc('usernames', un).get(); uid = d && d.exists ? String((d.data() || {}).uid || '') : ''; } catch (e) { uid = ''; }
+        tsBusySet('');
+        if (!uid) { TS57.msg = T.unBad; TS57.msgErr = true; return render(); }
+      }
+      const row = { id: 'p' + Date.now().toString(36), name: name.slice(0, 40), role: role.slice(0, 60), desc: desc.slice(0, 160), avatar: '', un: un, uid: uid, at: Date.now() };
+      const people = tsPeople().concat([row]);
+      const patch = { people: people };
+      if (uid) {
+        const uids = ((TS57.roster && TS57.roster.uids) || []).slice();
+        if (uids.indexOf(uid) < 0) uids.push(uid);
+        const unames = Object.assign({}, (TS57.roster && TS57.roster.unames) || {});
+        unames[uid] = un;
+        patch.uids = uids; patch.unames = unames;
+      }
+      if (await tsSavePublic(null, patch)) {
+        TS57.msg = T.saved; TS57.msgErr = false;
+        if (uid) { try { tsFetchAvatar(uid); } catch (e) { /* the member's own publish covers it */ } }
+      }
       return render();
     }
     if (a === 'tsPersonDel') {
@@ -10763,7 +10902,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'closeSettings') { profSettings = false; return render(); }
     if (a === 'openDash') { profDash = true; profSettings = false; return render(); }
     if (a === 'closeDash') { profDash = false; return render(); }
-    if (a && a.indexOf('ts') === 0) { tsAct(a, (typeof el !== 'undefined' ? el : null)); return; }
+    if (a && a.indexOf('ts') === 0) { tsAct(a, t); return; } // v57.113: the element carries data-id / data-uid; it was never passed before
     if (a === 'pnToggle') { return pushToggle57(); } // v57.34
     if (a === 'pnTest') { return pushTest57(); } // v57.75
     if (a === 'openStats57') { profStats57 = true; profSettings = false; profDash = false; stats57 = null; statsLoad57(); return render(); } // v57.33
