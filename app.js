@@ -1,3 +1,5 @@
+/* v57.112 — six fixes on top of the v57.111 split (challenge card states, retry, bounded baseline
+   push, team bootstrap, ring error surface, busy flags that expire). Nothing else changed. */
 /* Senny — the whole app script, exactly as it used to sit at the end of index.html, with the
    service-worker registration that used to precede it. Nothing was edited: the two inline
    scripts are concatenated in their original order, so everything still runs after the DOM
@@ -4974,7 +4976,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* ---- v17/v20: weekly leaderboard (opt-in) + weekly challenge ---- */
   let lbTimer = null, chTimer = null, lbRows = null, lbReadErr = '', lbWriteErr = '', lbFetchedAt = 0;
-  let chRows = null, chErr = '', chFetchedAt = 0;
+  let chRows = null, chErr = '', chFetchedAt = 0, chTryAt = 0; // v57.112: chTryAt guards double taps, chFetchedAt means a real answer
   const lbWeekRef = () => fbDb.collection('leaderboard_weeks').doc(Scheduler.boardWeekKey());
   const lbEntryRef = () => lbWeekRef().collection('entries').doc(session.uid);
   /* ---- v34: "يلا نتحدى" (Let's Challenge). Replaces the v20 weekly room.
@@ -5207,8 +5209,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   async function fetchCh() {
     if (!fbDb || !chCode()) return;
-    if (Date.now() - chFetchedAt < 3000) return;
-    chFetchedAt = Date.now();
+    if (Date.now() - chTryAt < 3000) return;
+    chTryAt = Date.now();
+    let chOk = false;
     try {
       const d = await chRef().get();
       chDoc = d.exists ? (d.data() || {}) : null;
@@ -5224,15 +5227,27 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         chRows = snap.docs.map((x) => { const v = x.data() || {}; return { id: x.id, avatar: v.avatar, score: Number(v.score) || 0, study: Number(v.study) || 0, task: Number(v.task) || 0, name: String(v.name || '') }; });
       } else chRows = [];
       chErr = '';
+      chOk = true;
       /* v57.99: the first push records the baseline and pays nothing, so a challenge with no row yet
          used to swallow the very task that created it. Give every active challenge its baseline row
          as soon as the app sees it, so a finished task always has something to add to. */
       if (chDoc && session && !(chRows || []).some((x) => x.id === session.uid) && !chBaseBusy) {
         chBaseBusy = true;
-        try { await pushChScore(true); } catch (e) { /* the next open tries again */ }
+        /* v57.112: a queued write used to hold this await forever, so the card never finished loading
+           and chBaseBusy stayed true for the session. Four seconds, then let the card draw. */
+        try {
+          await Promise.race([
+            pushChScore(true).catch(function () {}),
+            new Promise(function (r) { setTimeout(r, 4000); })
+          ]);
+        } catch (e) { /* the next open tries again */ }
         chBaseBusy = false;
       }
     } catch (e) { chErr = String((e && (e.code || e.message)) || e); }
+    /* v57.112: only a complete answer counts as loaded. A failed or empty attempt clears the stamp, so
+       the next render tries again instead of freezing the card for five minutes. The 3 s guard above
+       still stops a double tap from firing twice. */
+    chFetchedAt = (chOk && chRows && chRows.length) ? Date.now() : 0;
     const el = $('chList');
     if (el) el.innerHTML = chListHtml(); else render(); // v36
   }
@@ -5729,7 +5744,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!chRows) return `<div class="muted">${esc(L().chWait)}</div>`;
     const t = Math.max(1, Number(chDoc.target) || 1);
     const uid0 = session && session.uid;
-    if (!chRows.length) return `<div class="muted">${esc(L().chWait)}</div>`;
+    // v57.112: an empty list is not a loading list. The document is here, nobody has a row yet.
+    if (!chRows.length) return `<div class="muted">${esc(L().chEmpty)}</div>`;
     return chRows.map((r) => {
       const pct = Math.max(0, Math.min(100, Math.round((r.score / t) * 100)));
       return `<div class="chrow${r.id === uid0 ? ' me' : ''}"><span class="avchip">${avatarSvg(r.avatar)}</span><span class="grow"><span class="chnm">${esc(r.name || L().anonName)}${r.id === uid0 ? ` · ${esc(L().lbYou)}` : ''}</span><span class="chbar"><i style="width:${pct}%"></i></span></span><b class="chsc">${r.score} / ${t}</b></div>`;
@@ -10077,7 +10093,20 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   const tsL = () => TS_T[state.lang === 'en' ? 'en' : 'ar'];
   const TS_DRIVE = 'https://drive.google.com/drive/folders/106Et8BIK3ly8_WsFQXHG1BicHv5CA8r0'; // the team's social folder, until he pastes another
   const TS57 = { cfg: null, roster: null, ann: null, tasks: null, ideas: null, cal: null,
-    pubAt: 0, roomAt: 0, badgeAt: 0, busy: '', msg: '', msgErr: false, edit: '' };
+    pubAt: 0, roomAt: 0, badgeAt: 0, busy: '', busyT: 0, boot: false, msg: '', msgErr: false, edit: '' };
+  // v57.112: one stuck action must never freeze the screen, so every busy flag clears itself.
+  function tsBusySet(v) {
+    clearTimeout(TS57.busyT);
+    TS57.busy = v;
+    if (v) TS57.busyT = setTimeout(function () {
+      tsBusySet('');
+      try { if (tab === 'team' || tab === 'profile') render(); } catch (e) { /* ignore */ }
+    }, 8000);
+  }
+  function tsErrHtml() {
+    if (!TS57.msgErr || !TS57.msg) return '';
+    return '<div class="tsnote" style="color:#fb7185;margin-top:8px">' + esc(TS57.msg) + '</div>';
+  }
   const tsUid = () => (session && session.uid) || '';
   const tsOn = () => !!(session && fbDb && session.email);
   const tsDoc = (c, d) => fbDb.collection(c).doc(d);
@@ -10111,7 +10140,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     return '<span class="tsringmini" style="--s:' + (size || 26) + 'px"><span class="rg"></span><span class="av">' + avHtml + '</span></span>';
   }
   async function tsSaveRings(on) {
-    if (!tsOn() || !tsMemberNow() || !TS57.roster) return false;
+    if (!tsOn() || !tsMemberNow()) return false;
+    if (!TS57.roster) { await tsTeamBoot(); if (!TS57.roster) return false; } // v57.112: first tap creates it
     const u = tsUid();
     const rings = Object.assign({}, TS57.roster.rings || {});
     if (on) rings[u] = 1; else delete rings[u];
@@ -10132,7 +10162,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       '<div class="muted" style="margin-top:4px">' + esc(T.ringSub) + '</div>' +
       '<div class="row" style="margin-top:10px;gap:10px;align-items:center">' +
       tsRing(avatarSvg(state.profile.avatar), 54, 3) +
-      '<button class="btn ' + (on ? '' : 'ghost') + ' grow" data-act="tsRingToggle">' + esc(on ? T.ringOn : T.ringOff) + '</button></div></div>';
+      '<button class="btn ' + (on ? '' : 'ghost') + ' grow" data-act="tsRingToggle">' + esc(on ? T.ringOn : T.ringOff) + '</button></div>' + tsErrHtml() + '</div>';
   }
   function tsRing(avHtml, sz, rw) {
     return '<span class="tsringwrap" style="--sz:' + sz + 'px;--rw:' + rw + 'px"><span class="tsring"></span><span class="tsglow"></span><span class="tsav">' + avHtml + '</span></span>';
@@ -10157,15 +10187,16 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   async function tsLoadPublic(force) {
     if (!tsOn()) return;
     if (!force && TS57.pubAt && Date.now() - TS57.pubAt < 600000) return;
-    TS57.busy = 'pub'; TS57.msgErr = false;
+    tsBusySet('pub'); TS57.msgErr = false;
     try {
       const [c, r] = await Promise.all([tsDoc('team', 'config').get(), tsDoc('team', 'roster').get()]);
       TS57.cfg = c && c.exists ? (c.data() || {}) : null;
       TS57.roster = r && r.exists ? (r.data() || {}) : null;
       TS57.pubAt = Date.now(); TS57.badgeAt = TS57.badgeAt || Date.now();
+      if (tsOwnerNow() && (!TS57.cfg || !TS57.roster)) { try { await tsTeamBoot(); } catch (e) { /* the message shows on the page */ } }
       try { tsOwnerSync(); } catch (e) { /* the card still shows his live name on this device */ }
     } catch (e) { TS57.msg = tsL().err; TS57.msgErr = true; }
-    TS57.busy = '';
+    tsBusySet('');
     if (tab === 'team') render();
   }
   async function tsLoadRoom(force) {
@@ -10173,7 +10204,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     await tsLoadPublic(force);
     if (!tsMemberNow()) { render(); return; }
     if (!force && TS57.roomAt && Date.now() - TS57.roomAt < 300000) return;
-    TS57.busy = 'room';
+    tsBusySet('room');
     try {
       const [an, tk, id, ca] = await Promise.all([
         fbDb.collection('team_ann').orderBy('at', 'desc').limit(20).get(),
@@ -10185,7 +10216,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       TS57.ann = rows(an); TS57.tasks = rows(tk); TS57.ideas = rows(id); TS57.cal = rows(ca);
       TS57.roomAt = Date.now();
     } catch (e) { TS57.msg = tsL().err; TS57.msgErr = true; }
-    TS57.busy = '';
+    tsBusySet('');
     if (tab === 'team') render();
   }
   async function tsSavePublic(cfgPatch, rosterPatch) {
@@ -10201,6 +10232,17 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       TS57.msg = tsL().saved; TS57.msgErr = false;
       return true;
     } catch (e) { TS57.msg = tsL().err; TS57.msgErr = true; return false; }
+  }
+  /* v57.112: the two team documents are created by him, on his own device, the first time he needs
+     them. Before this the page and the ring sat in an empty state nothing could ever leave. */
+  async function tsTeamBoot() {
+    if (!tsOn() || !tsOwnerNow()) return false;
+    if (TS57.cfg && TS57.roster) return true;
+    if (TS57.boot) return false;
+    TS57.boot = true;
+    const ok = await tsSavePublic(null, null);
+    TS57.boot = false;
+    return ok;
   }
   const tsVal = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
   const tsNum = (n) => (Number(n) || 0);
@@ -10439,9 +10481,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'tsRefresh') { tsLoadRoom(true); return render(); }
     if (a === 'tsRingToggle') {
       const on = tsRingOn(tsUid());
-      TS57.busy = 'ring'; render();
+      TS57.msg = ''; TS57.msgErr = false; // v57.112: never show last time's message
+      tsBusySet('ring'); render();
       await tsSaveRings(!on);
-      TS57.busy = ''; return render();
+      tsBusySet(''); return render();
     }
     if (TS57.busy) return;
     // -- the page
@@ -10461,10 +10504,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'tsAccAdd') {
       const un = tsVal('tsUname').toLowerCase().replace(/^@/, '');
       if (!un) return render();
-      TS57.busy = 'acc'; render();
+      tsBusySet('acc'); render();
       let uid = '';
       try { const d = await tsDoc('usernames', un).get(); uid = d && d.exists ? String((d.data() || {}).uid || '') : ''; } catch (e) { uid = ''; }
-      TS57.busy = '';
+      tsBusySet('');
       if (!uid) { TS57.msg = T.noUser; TS57.msgErr = true; return render(); }
       const uids = ((TS57.roster && TS57.roster.uids) || []).slice();
       if (uids.indexOf(uid) < 0) uids.push(uid);
@@ -10491,61 +10534,61 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'tsAnnAdd') {
       const text = tsVal('tsAnnTx');
       if (!text) return render();
-      TS57.busy = 'w'; render();
+      tsBusySet('w'); render();
       try { await fbDb.collection('team_ann').add({ text: text.slice(0, 400), by: me, byName: myName, at: Date.now(), pinned: false }); TS57.msg = T.saved; TS57.msgErr = false; TS57.roomAt = 0; }
       catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
-      TS57.busy = ''; tsLoadRoom(true); return render();
+      tsBusySet(''); tsLoadRoom(true); return render();
     }
     if (a === 'tsAnnPin') {
       const first = (TS57.ann || [])[0];
       if (!first) return render();
-      TS57.busy = 'w'; render();
+      tsBusySet('w'); render();
       try { await fbDb.collection('team_ann').doc(first.id).update({ pinned: !first.pinned }); TS57.msg = T.saved; TS57.roomAt = 0; }
       catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
-      TS57.busy = ''; tsLoadRoom(true); return render();
+      tsBusySet(''); tsLoadRoom(true); return render();
     }
     if (a === 'tsTaskAdd') {
       const title = tsVal('tsTaskTx');
       if (!title) return render();
-      TS57.busy = 'w'; render();
+      tsBusySet('w'); render();
       try { await fbDb.collection('team_tasks').add({ title: title.slice(0, 120), who: me, whoName: myName, status: 'new', at: Date.now() }); TS57.msg = T.saved; TS57.roomAt = 0; }
       catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
-      TS57.busy = ''; tsLoadRoom(true); return render();
+      tsBusySet(''); tsLoadRoom(true); return render();
     }
     if (a === 'tsTaskNext') {
       const id = el && el.dataset ? el.dataset.id : '';
       const t = (TS57.tasks || []).find((x) => x.id === id);
       if (!t) return render();
       const next = t.status === 'done' ? 'new' : (t.status === 'doing' ? 'done' : 'doing');
-      TS57.busy = 'w'; render();
+      tsBusySet('w'); render();
       try { await fbDb.collection('team_tasks').doc(id).update({ status: next }); TS57.roomAt = 0; }
       catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
-      TS57.busy = ''; tsLoadRoom(true); return render();
+      tsBusySet(''); tsLoadRoom(true); return render();
     }
     if (a === 'tsCalAdd') {
       const post = tsVal('tsCalPost'), who = tsVal('tsCalWho'), date = tsVal('tsCalDate');
       if (!post) return render();
-      TS57.busy = 'w'; render();
+      tsBusySet('w'); render();
       try { await fbDb.collection('team_cal').add({ post: post.slice(0, 90), whoName: who.slice(0, 24), date: date.slice(0, 20), at: Date.now() }); TS57.msg = T.saved; TS57.roomAt = 0; }
       catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
-      TS57.busy = ''; tsLoadRoom(true); return render();
+      tsBusySet(''); tsLoadRoom(true); return render();
     }
     if (a === 'tsIdeaAdd') {
       const text = tsVal('tsIdeaTx');
       if (!text) return render();
-      TS57.busy = 'w'; render();
+      tsBusySet('w'); render();
       try { await fbDb.collection('team_ideas').add({ text: text.slice(0, 200), by: me, byName: myName, votes: 0, voters: [], at: Date.now() }); TS57.msg = T.saved; TS57.roomAt = 0; }
       catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
-      TS57.busy = ''; tsLoadRoom(true); return render();
+      tsBusySet(''); tsLoadRoom(true); return render();
     }
     if (a === 'tsIdeaVote') {
       const id = el && el.dataset ? el.dataset.id : '';
       const i = (TS57.ideas || []).find((x) => x.id === id);
       if (!i || (Array.isArray(i.voters) && i.voters.indexOf(me) >= 0)) return render();
-      TS57.busy = 'w'; render();
+      tsBusySet('w'); render();
       try { await fbDb.collection('team_ideas').doc(id).update({ votes: tsNum(i.votes) + 1, voters: (Array.isArray(i.voters) ? i.voters : []).concat([me]) }); TS57.roomAt = 0; }
       catch (e) { TS57.msg = T.err; TS57.msgErr = true; }
-      TS57.busy = ''; tsLoadRoom(true); return render();
+      tsBusySet(''); tsLoadRoom(true); return render();
     }
   }
 
@@ -16294,7 +16337,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       rmNeedCode: 'اكتب الكود الأول', rmCopied: 'الكود اتنسخ ✓', rmLeave: 'اخرج', rmTypeStudy: 'مذاكرة', rmTypeTask: 'مهام',
       rmTarget: 'نقطة', rmMembers: (n) => n + ' من 10', rmSub: 'تحدياتي — كل تحدي ليه كوده، وتقدر تكون في كذا واحد في نفس الوقت',
       rmNone: 'مفيش تحدي شغال. اعمل واحد أو اكتب كود وصلك.', rmNeedAcc: 'محتاج حساب (إيميل) عشان التحديات.',
-      rmWait: 'بيحمّل...', rmCreate: 'اعمل التحدي', rmCreating: 'ثانية...', rmErr: 'مقدرناش نعمل ده دلوقتي، جرّب تاني.',
+      rmWait: 'بيحمّل...', rmNoPts: 'لسه محدش له نقط', rmCreate: 'اعمل التحدي', rmCreating: 'ثانية...', rmErr: 'مقدرناش نعمل ده دلوقتي، جرّب تاني.',
       rmTypeLbl: 'نوع التحدي', rmTargetLbl: 'الهدف', rmFriendsLbl: 'ابعت دعوة لمين؟ (اختياري)',
       rmNewTitle: 'تحدي جديد', rmJoined: (n) => 'دخلت تحدي ' + n, rmOut: 'خرجت من التحدي', rmWho: 'معاك:', rmNobody: 'لسه محدش دخل',
       rmPointsWord: 'نقطة', close: '✕'
@@ -16353,7 +16396,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       rmNeedCode: 'Type the code first', rmCopied: 'Code copied ✓', rmLeave: 'Leave', rmTypeStudy: 'Study', rmTypeTask: 'Tasks',
       rmTarget: 'points', rmMembers: (n) => n + ' of 10', rmSub: 'My challenges - every one has its own code, and you can be in several at once',
       rmNone: 'No challenge running. Make one or type a code you got.', rmNeedAcc: 'You need an email account for challenges.',
-      rmWait: 'Loading...', rmCreate: 'Create it', rmCreating: 'One moment...', rmErr: 'Could not do that right now, try again.',
+      rmWait: 'Loading...', rmNoPts: 'No points yet', rmCreate: 'Create it', rmCreating: 'One moment...', rmErr: 'Could not do that right now, try again.',
       rmTypeLbl: 'Challenge type', rmTargetLbl: 'Target', rmFriendsLbl: 'Invite who? (optional)',
       rmNewTitle: 'New challenge', rmJoined: (n) => 'Joined ' + n + "'s challenge", rmOut: 'Left the challenge', rmWho: 'In it:', rmNobody: 'nobody yet',
       rmPointsWord: 'points', close: '✕'
@@ -16857,6 +16900,17 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     }
     if (tab === 'friends') render();
   }
+  /* v57.112: the Friends card drew every challenge row as «بيحمّل...» and nothing asked the server for
+     it - the rows only arrived after a save or the five-minute loop, so a code he already had sat on
+     loading with no progress. The card now asks as soon as it renders, once per open: the call is
+     skipped entirely when every code already has its room, and fetchRooms' own 4 s guard stops a
+     burst of renders from reading twice. One document read per challenge, plus one entries query. */
+  function roomsNeed() {
+    if (!canCloud()) return false;
+    const codes = chCodes();
+    for (let i = 0; i < codes.length; i++) if (!rooms[codes[i]]) return true;
+    return false;
+  }
 
   async function pushRoom(code) {
     const r = rooms[code];
@@ -16969,6 +17023,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   }
 
   function roomsCard() {
+    if (roomsNeed()) { try { fetchRooms(false); } catch (e) { /* ignore */ } }
     const tt = t();
     let h = '<div class="card chcard sn6card"><div class="sn6row"><b class="sn6sub grow">' + esc6(tt.rmTitle) + '</b>' +
       (chCodes().length ? tag(tt.rmWorking(chCodes().length), '') : '') + '</div>' +
@@ -16997,7 +17052,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         '<button class="sn6code" data-act="v6RoomCopy" data-c="' + esc6(code) + '">' + esc6(code) + '</button></div>' +
         bar(((Number(me.score) || 0) / target) * 100) +
         '<div class="sn6tiny" style="margin-top:6px">' + esc6(tt.rmWho + ' ' + ((rows.length ? rows.map((x) => (x.name || L().anonName) + (x.id === session.uid ? ' (' + L().lbYou + ')' : '')).join(' · ') : tt.rmNobody))) + '</div>' +
-        '<div class="sn6row" style="margin-top:4px"><span class="sn6tiny">' + esc6(top ? tt.rmLead + (top.name || L().anonName) + ' · ' + top.score : tt.rmWait) + '</span><span class="sn6sp"></span>' +
+        /* v57.112: an empty room is not a loading room - «بيحمّل...» here read as stuck forever */
+        '<div class="sn6row" style="margin-top:4px"><span class="sn6tiny">' + esc6(top ? tt.rmLead + (top.name || L().anonName) + ' · ' + top.score : tt.rmNoPts) + '</span><span class="sn6sp"></span>' +
         '<button class="sn6link" data-act="v6RoomLeave" data-c="' + esc6(code) + '">' + esc6(tt.rmLeave) + '</button></div></div>';
     });
     if (roomSetup) {
