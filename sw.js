@@ -3,7 +3,7 @@
    All paths are relative so nothing depends on the domain or subpath.
 
    Two caches, on purpose:
-   - VERSION  (dsp-v57-105) holds index.html and the small app files. It changes
+   - VERSION  (dsp-v57-111) holds index.html and the small app files. It changes
      with every release, so a new version re-downloads only these.
    - LIB_CACHE (senny-lib-v1) holds pdf.js, tesseract.js, its worker, the wasm
      core and the English language data. Its name never changes with a release,
@@ -25,12 +25,12 @@
    fights over the scope.
 
    To release: change VERSION below. Nothing else needs touching. */
-const VERSION = 'dsp-v57-105';
+const VERSION = 'dsp-v57-111';
 const LIB_CACHE = 'senny-lib-v1';
 
-// index.html is not precached here on purpose: every navigation already stores it,
-// and precaching it would download the same megabyte twice on a first visit
-const SHELL = ['manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+// v57.111: the app is three files now, so all three are precached here. A navigation still stores
+// index.html as well, which keeps the offline fallback below working.
+const SHELL = ['index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 const LIB = [
   './lib/pdf.min.js',
   './lib/pdf.worker.min.js',

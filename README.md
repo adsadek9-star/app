@@ -7,7 +7,7 @@
 - Question bank: https://adsadek9-star.github.io/senny.qbank/
 - Instagram: [@senny.app](https://instagram.com/senny.app)
 - Contact: sennyapp.eg@gmail.com
-- Current release: **v57.71** (`VERSION = 'dsp-v57-71'` in `sw.js`)
+- Current release: **v57.111** (`VERSION = 'dsp-v57-111'` in `sw.js`)
 
 > سِنّي is an independent student project. It is not an official site of any university or faculty, and it is not connected to Cairo University or any other institution.
 
@@ -75,7 +75,7 @@ If a step that must succeed fails, the account is kept and the app names exactly
 
 ## How it is built
 
-- **One file.** `index.html` is the whole app: markup, styles, and plain JavaScript. No framework, no bundler, no build step. A change is a change to that file.
+- **Four files, no build step.** `index.html` is the markup and the external tags, `styles.css` is all the CSS, `app.js` is all the app JavaScript, and `sw.js` is the service worker. No framework, no bundler. A change is a change to one of those files.
 - **Firebase** (compat SDK 10.14.1, loaded from gstatic): Authentication for email/password, Google sign-in and anonymous guests; Firestore for sync, friends, leaderboards, challenges, stars and presence; Cloud Messaging for the daily notification. Project id `dental-student-planner`.
 - **A service worker** (`sw.js`) for offline and install, with two caches: the app shell, whose name changes with every release, and a library cache (pdf.js, tesseract.js and its language data) that never re-downloads.
 - **Google Sheets** for lecture and exam data: one sheet per academic year, shared as "anyone with the link can view", read as CSV.
@@ -88,7 +88,9 @@ If a step that must succeed fails, the account is kept and the app names exactly
 
 ```
 app/
-├── index.html                  the whole app
+├── index.html                  markup and the external tags only
+├── styles.css                  all the app CSS
+├── app.js                      all the app JavaScript
 ├── sw.js                       service worker (offline + push)
 ├── manifest.webmanifest        install metadata
 ├── sheets.json                 links to the five year sheets
@@ -144,7 +146,7 @@ python3 -m http.server 8000
 
 Two things worth knowing before you do:
 
-1. **A local copy talks to the live project.** The Firebase config in `index.html` points at the real `dental-student-planner` project, and `sheets.json` points at the real sheets. Anything you create locally is real data, and a delete you press locally deletes a real account. To experiment safely, use a throwaway account, or copy the file, swap `FIREBASE_CONFIG` for your own Firebase project, and point `sheets.json` at your own sheet.
+1. **A local copy talks to the live project.** The Firebase config in `app.js` points at the real `dental-student-planner` project, and `sheets.json` points at the real sheets. Anything you create locally is real data, and a delete you press locally deletes a real account. To experiment safely, use a throwaway account, or copy the file, swap `FIREBASE_CONFIG` for your own Firebase project, and point `sheets.json` at your own sheet.
 2. **The service worker only runs on http or https**, never from `file://`. While working, keep devtools open and use "Update on reload" or unregister the worker, otherwise you will keep seeing an old build.
 
 
