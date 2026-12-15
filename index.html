@@ -1,3 +1,18 @@
+<!-- v57.112: seven fixes on top of the split, nothing else.
+     1 the challenge card no longer shows «بنجيب التحدي...» for an empty list: with the document in
+       hand and no rows yet it says «لسه محدش غيرك» instead.
+     2 a failed or empty challenge fetch clears its stamp, so the next render retries; only a real
+       answer holds the card for five minutes, and the 3 s guard still blocks a double tap.
+     3 the challenge baseline push is bounded to four seconds, so a queued write can no longer keep
+       the card loading and leave chBaseBusy stuck.
+     4 the team's two documents are created by the owner the first time he needs them, with the same
+       defaults the admin screen writes, so the team page and the ring never sit in a dead empty state.
+     5 the ring card shows «مش عارف أحفظ الاختيار دلوقتي» when the save is refused, like the team page.
+     6 every busy flag clears itself after eight seconds, so one stuck action cannot freeze the screen.
+     7 the Friends challenge card asks for its rooms as soon as it draws, so a row can no longer sit
+       on «بيحمّل...» with no progress until a save or the five-minute loop happens to run.
+     8 a room where nobody has a score yet says «لسه محدش له نقط» instead of the loading text.
+     No Firestore rules change. -->
 <!-- v57.111: the single file is split into three, as he asked. Structure only: no visual change, no
      behaviour change, no data change, and the Firestore rules are exactly the v57.108 ones.
      - styles.css: every <style> block that used to sit in this file, in the same order, concatenated.
