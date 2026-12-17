@@ -3244,9 +3244,7 @@ html[data-th="fourwk"] #tabs button.on svg{stroke:#1b1303}
 @media (prefers-reduced-motion: reduce){.w7Sway,.w7Float,.w7Tw,.w7Sand,.w7Drift,.w7Glow,.w7Rot,.w7Rise,.w7Draw,.w7Fade,.w7Splash,.w7Body,.w7Tilt,.w7Blink,.w7Mouth,.w7Head,.w7Lag,.w7Lag2,.w7Kilt,.w7Weight,.w7Arm,.w7Slow,.w7Feather,.w7Drip,.w7Fall,.w7Puff,.w7FlapL,.w7FlapR,.w7Breath,.w7Hat,.w7Shoot,.w7Fly,.w7Bounce,.w7Pop,.w7Plane,.w7Prop,.w7Glint{animation:none !important}}
 
 
-/* v57.120: a grid card keeps the artwork identical but pauses every layer except the avatar's
-   signature element, which runs on a longer, calmer cycle. */
-.w7Still *{animation:none !important}
-.w7Grid *{animation-play-state:paused !important; filter:none !important; animation-delay:-4.5s !important}
-.w7Grid .w7Hero{animation-play-state:running !important; animation-duration:9s !important}
-.w7Grid .khP{opacity:.55 !important}
+/* v57.121: full animation is back in the store and the profile, exactly as it was. The only thing
+   left is a marker class for the off-screen observer: an avatar scrolled out of view stops animating
+   (nobody can see it), and starts again the moment it is back. Nothing on screen changes. */
+.w7Off *{animation-play-state:paused !important}
