@@ -2306,7 +2306,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     f['cm'] = Scheduler.commuteMin(state); // v57.47: commute minutes as a plain number, synced like every other field
     f['tr'] = (state && state.trophies) || {}; // v57.89: earned trophies ride in the account
     f['wk'] = (Array.isArray(state && state.weeks) ? state.weeks : []).slice().sort(); // v57.90: the weeks behind the four-week run
+    f['bw'] = (Array.isArray(state && state.boardWeeks) ? state.boardWeeks : []).slice().sort(); // v57.120: weeks with a board drawn
     f['ch'] = (Array.isArray(state.challenges) ? state.challenges : []).map(function (x) { return String(x || '').toUpperCase(); }).filter(Boolean); // v57.83: the challenge rooms
+    f['sk'] = String((state && state.skin) || 'senny'); // v57.120: the equipped theme (it was local-only)
     return f;
   }
 
@@ -2434,7 +2436,20 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         const a = tc[tid], b = tl[tid];
         if (!a) return clone(b);
         if (!b) return clone(a);
-        return clone((Number(b.m) || 0) >= (Number(a.m) || 0) ? b : a);
+        const win = clone((Number(b.m) || 0) >= (Number(a.m) || 0) ? b : a);
+        /* v57.120: finishing a task is progress, and progress merges by MAX. If either device has it
+           done, it stays done, and it keeps the EARLIER completion date so the weekly counter is the
+           same on both devices. An explicit un-tick (undoneAt) newer than that completion still wins,
+           so taking a tick back on one device is not resurrected by the other. */
+        const dA = a.done ? String(a.doneAt || '') : '', dB = b.done ? String(b.doneAt || '') : '';
+        if (dA || dB) {
+          const doneAt = (dA && dB) ? (dA < dB ? dA : dB) : (dA || dB);
+          const undone = String((a.done ? '' : a.undoneAt) || '') > String((b.done ? '' : b.undoneAt) || '')
+            ? String(a.undoneAt || '') : String(b.undoneAt || '');
+          if (undone && undone >= doneAt) { win.done = false; delete win.doneAt; win.undoneAt = undone; }
+          else { win.done = true; win.doneAt = doneAt; delete win.undoneAt; }
+        }
+        return win;
       });
       out.exams = unionExams(sc.exams || [], sl.exams || [], goneUnion(sc.examsGone, sl.examsGone));
       out.examsGone = goneUnion(sc.examsGone, sl.examsGone);
@@ -2502,7 +2517,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         (Array.isArray(cv) ? cv : []).forEach((w) => { if (w) u[w] = 1; });
         out.weeks = Object.keys(u).sort();
       }
+      else if (k === 'bw') { // v57.120: united like the weeks - a board drawn on either device counts
+        const u = {};
+        (Array.isArray(lv) ? lv : []).forEach((w) => { if (w) u[w] = 1; });
+        (Array.isArray(cv) ? cv : []).forEach((w) => { if (w) u[w] = 1; });
+        out.boardWeeks = Object.keys(u).sort();
+      }
       else if (k === 'ch') out.challenges = Array.isArray(val) ? val : [];
+      else if (k === 'sk') out.skin = String(val || 'senny'); // v57.120: the equipped theme, same rule as every other field
       else if (k === 'cm') out.commute = { min: Scheduler.commuteMin({ commute: val }) }; // v57.47: number or {min:n} both land here; without this branch the merge dropped the field
 
     });
@@ -4379,7 +4401,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Math.random().toString(36).slice(2, 9);
-  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  /* v57.120: the day is Cairo's day on every device. The week key already ran on Cairo time, but the
+     date stamped on a finished task used the phone's own clock - so a device set to another timezone,
+     or one sitting near midnight, could put the same task in a different week and show a different
+     weekly-challenge count. One clock for the day and the week keeps both devices on the same reset. */
+  const todayStr = () => { try { return Scheduler.cairoToday(); } catch (e) { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } };
   const $ = (id) => document.getElementById(id);
 
   const empty = () => ({
@@ -4391,7 +4417,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     studyCap: {},    // v28: most study minutes per weekday 0..6 (0 or missing = no limit)
     plans: {},       // v24: the student's own plan per date; missing date = the app's plan
     blocked: [],     // dates switched fully off (day off): no study is planned
-    weekOff: [],     // v45: weekdays (0=Sun) switched off every week
+    weekOff: [],
+    boardWeeks: [], // v57.120: weeks with a board drawn on any device (the board challenge counter)     // v45: weekdays (0=Sun) switched off every week
     subjects: [], savedAt: 0,
     focusLog: [],    // [{id, taskId, subjectId, date:'YYYY-MM-DD', minutes, at}]
     theme: 'dark',   // 'dark' (default) or 'light'
@@ -4459,7 +4486,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     callig:   { em: '🖋️', ar: 'الخط العربي (دارك)', en: 'Arabic Calligraphy (Dark)', mode: 'dark', lang: 'ar' },
   };
   const SKIN41_PRICE = 1000;
-  /* v57.119: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
+  /* v57.120: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
      two sells at 1000 instead of 2000. The old price stays on screen, struck through, next to the new
      one. Nothing else in the store is discounted, nothing is time-limited, and no stored item is added,
      removed or rewritten: a purchase pushes exactly the same wallet ids it always did, so an account
@@ -9968,6 +9995,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (!t) return false;
     const wasDone = !!t.done;
     t.done = true;
+    delete t.undoneAt; // v57.120
     t.doneAt = todayStr();
     delete t.noPts;
     if (!t.ptsAt) t.ptsAt = todayStr();
@@ -10888,7 +10916,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       return;
     }
     if (!a) return;
-    if (a === 'check') { const x = taskOf(t.dataset.s, t.dataset.l); x.done = t.checked; if (t.checked) { creditTaskDone(x); mascotDoneAt = Date.now(); creditPushNow(); } else { x.confidence = 0; delete x.doneAt; } }
+    if (a === 'check') { const x = taskOf(t.dataset.s, t.dataset.l); x.done = t.checked; if (t.checked) { delete x.undoneAt; creditTaskDone(x); mascotDoneAt = Date.now(); creditPushNow(); } else { x.confidence = 0; delete x.doneAt; x.undoneAt = todayStr(); } } // v57.120: an un-tick is stamped so the merge can tell it from an untouched copy
     else if (a === 'conf') taskOf(t.dataset.s, t.dataset.l).confidence = +t.value;
     else if (a === 'tdiff') { /* difficulty select re-renders chip */ const el = $('est-' + t.dataset.s); if (el) el.textContent = estChipText(t.dataset.s); return; }
     else if (a === 'note') { const tk = taskOf(t.dataset.s, t.dataset.l); if (tk) tk.note = t.value; }
@@ -10917,7 +10945,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
       if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
-        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.119: the theme's own price
+        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.120: the theme's own price
         g40.view = 'store'; g40.storeTab = 't'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
       }
       if (a === 'thPrev') { const v = t.dataset.v; if (SKINS41[v] && !SKINS41[v].free) pvShow(v); return; } // v41.6: view-only preview
@@ -10929,7 +10957,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         return;
       }
       if (a === 'thBuyNo') { g40.pendingTh = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
-      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.119
+      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.120
       if (a === 'gBuyBundleNo') { g40.pendingB = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
       if (a === 'gBuyBundleYes') {
         const bid = g40.pendingB; g40.pendingB = null;
@@ -10937,7 +10965,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (bid && ST40.buyBundle(bid)) {
           const bb = S40_BUNDLES.filter((x) => x.id === bid)[0];
-          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.119: a bought theme is worn, like the single theme purchase
+          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.120: a bought theme is worn, like the single theme purchase
           toast(TT.done);
         }
         return render();
@@ -10947,7 +10975,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const b = $('buy40'); if (b) b.innerHTML = '';
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (v && ST40.buyTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); toast(TT.done); }
-        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.119: the theme's own price
+        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.120: the theme's own price
         return render();
       }
     if (a === 'openProfile') { profSettings = false; profDash = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
@@ -11266,14 +11294,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickShopAv') {
       const cid = t.dataset.v;
       if (ST40.ownsChar(cid)) { state.profile.avatar = cid; save(); return render(); }
-      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.119: the avatar's own price
+      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.120: the avatar's own price
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
     if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ch') ? v40v : 'sudoku'; return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
-    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.119: bundles tab
+    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.120: bundles tab
     if (a === 'gSudoku') { SD40.open(false); return; }
     if (a === 'gSudokuHow') { SD40.open(true); return; }
     if (a === 'gBuyChar') { g40.pending = t.dataset.v; $('buy40') && ($('buy40').innerHTML = buySheetHtml()); if (!$('buy40')) { g40.view = 'store'; } return render(); }
@@ -11284,7 +11312,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (cid && ST40.buyChar(cid)) { toast(T40[state.lang === 'en' ? 'en' : 'ar'].done); }
       return render();
     }
-    if (a === 'gUseBundle') { // v57.119: use every item in the bundle at once
+    if (a === 'gUseBundle') { // v57.120: use every item in the bundle at once
       const bid2 = t.dataset.v, bb2 = S40_BUNDLES.filter((x) => x.id === bid2)[0];
       if (bb2 && ST40.ownsTheme(bb2.theme) && ST40.ownsChar(bb2.char)) {
         state.skin = bb2.theme; applySkinMode(); state.profile.avatar = bb2.char; save();
@@ -11646,7 +11674,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'delTask') { attDeleteMany((m) => m.taskId === l); boardDel56(l); const sj = subj(s); sj.tasks = sj.tasks.filter((x) => x.id !== l); save(); return render(); }
     if (a === 'done') { const x = taskOf(s, l); if (x) { if (t.dataset.c === '0') { x.done = true; x.doneAt = todayStr(); x.noPts = 1; } else { creditTaskDone(x); creditPushNow(); } mascotDoneAt = Date.now(); } save(); return render(); }
-    if (a === 'undone') { const x = taskOf(s, l); if (x) { x.done = false; delete x.doneAt; delete x.confidence; } save(); return render(); }
+    if (a === 'undone') { const x = taskOf(s, l); if (x) { x.done = false; delete x.doneAt; delete x.confidence; x.undoneAt = todayStr(); } save(); return render(); } // v57.120
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -12587,6 +12615,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const db = await boardOpenDB56();
       doc56.updatedAt = Date.now();
       await idbReq(db.transaction('boards', 'readwrite').objectStore('boards').put(doc56, key56));
+      try { markBoardWeek57(); } catch (e2) { /* the week flag is best effort */ } // v57.120: so the board challenge matches on the other device
     } catch (e) { /* storage unavailable */ }
   }
   // v56.9: ONE shared history for every board action (ink, text, pages and images, mind maps), used by Ctrl+Z / Ctrl+Y
@@ -15516,11 +15545,23 @@ function khLite() {
 }
 var KHArt = { one: function () { return khArt(); }, lite: function () { return khLite(); } };
 function art(id,size){if(id==='classic')return classic(size);return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 512 512">'+NEW[id]()+'</g></svg>'}
-var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,500],CAP=300,LB={1:500,2:250,3:125,4:50}; /* LB confirmed by Ahmed: top 3 keep 500/250/125, ranks 4 to 10 get 50 */    function art(id, size, mode) {
+var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,500],CAP=300,LB={1:500,2:250,3:125,4:50}; /* LB confirmed by Ahmed: top 3 keep 500/250/125, ranks 4 to 10 get 50 */    // v57.120: 'grid' keeps the artwork exactly as it is but lets only the avatar's signature
+    // element keep moving (slower); every other layer is paused by CSS. 'still' freezes everything.
+    var W7_HERO = /class="(w7FlapL|w7Bounce|w7Prop|w7Draw|w7Feather|w7Shoot|w7Hat|w7Pop|w7Weight|w7Splash|w7Puff|w7Glint|w7Sand|khShift)"/;
+    function gridify(inner) {
+      var m = W7_HERO.exec(inner);
+      if (!m) m = /class="(w7[A-Za-z0-9_]+)"/.exec(inner); // no signature layer: the first moving layer
+      return m ? inner.replace(m[0], 'class="' + m[1] + ' w7Hero"') : inner;
+    }
+    function art(id, size, mode) {
       var sz = size ? ' width="' + size + '" height="' + size + '"' : '';
-      if (id === 'khattat' && typeof KHArt !== 'undefined') return '<svg' + sz + ' viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + (mode === 'lite' ? KHArt.lite() : KHArt.one()) + '</svg>';
-      if (PREM[id]) return '<svg' + sz + ' viewBox="-30 -30 572 700" xmlns="http://www.w3.org/2000/svg">' + DEFS() + PREM[id]() + '</svg>';
-      return NEW[id] ? '<svg' + sz + ' viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + NEW[id]() + '</g></svg>' : '';
+      var cls = mode === 'grid' ? ' class="w7Grid"' : (mode === 'still' ? ' class="w7Still"' : '');
+      if (id === 'khattat' && typeof KHArt !== 'undefined') { var kh = (mode === 'lite' ? KHArt.lite() : KHArt.one()); if (mode === 'grid') kh = gridify(kh); return '<svg' + sz + cls + ' viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + kh + '</svg>'; }
+      var inner = PREM[id] ? PREM[id]() : (NEW[id] ? NEW[id]() : '');
+      if (!inner) return '';
+      if (mode === 'grid') inner = gridify(inner);
+      if (PREM[id]) return '<svg' + sz + cls + ' viewBox="-30 -30 572 700" xmlns="http://www.w3.org/2000/svg">' + DEFS() + inner + '</svg>';
+      return '<svg' + sz + cls + ' viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + inner + '</g></svg>';
     }
     return { art: art, has: function (id) { return !!NEW[id] || !!PREM[id]; } };
   })();
@@ -15561,12 +15602,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   ];
   const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || S40_PREM.find((c) => c.id === id) || null;
   const shopPriceOf = (id) => S40_PREM.some((c) => c.id === id) ? S40_PRICE_PREM : S40_PRICE_CHAR;
-  /* v57.119: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
+  /* v57.120: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
      struck through, the item is still the same wallet id, and nothing is time-limited. */
   const CHAR41_SALE = { khattat: { was: 1000, now: 500 } };
   const charPriceOf = (id) => (CHAR41_SALE[id] ? CHAR41_SALE[id].now : shopPriceOf(id));
   const charPriceTag = (id) => priceStrike(CHAR41_SALE[id] && CHAR41_SALE[id].was, charPriceOf(id));
-  /* v57.119: the bundles section. A bundle is just its two items bought together, so it pushes the same
+  /* v57.120: the bundles section. A bundle is just its two items bought together, so it pushes the same
      two wallet ids a separate purchase would and the cloud catch-up prices it identically. now = the two
      current prices added; was = what the two cost before the offer. Nothing else is discounted. */
   const S40_BUNDLES = [
@@ -15694,16 +15735,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const ownsChar = (id) => S.owned.indexOf('char_' + id) >= 0;
     function buyChar(id) {
       roll(); if (ownsChar(id)) return true;
-      if (!spend(charPriceOf(id))) return false; // v57.119: the avatar's own price
+      if (!spend(charPriceOf(id))) return false; // v57.120: the avatar's own price
       S.owned.push('char_' + id); persist(); return true;
     }
     const ownsTheme = (id) => S.owned.indexOf('theme_' + id) >= 0; // v41.5
     function buyTheme(id) { // v41.5: 1000 stars, same protections as characters
       roll(); if (!SKINS41[id] || SKINS41[id].free || ownsTheme(id)) return true;
-      if (!spend(skinPriceOf(id))) return false; // v57.119: the sale price
+      if (!spend(skinPriceOf(id))) return false; // v57.120: the sale price
       S.owned.push('theme_' + id); persist(); return true;
     }
-    function buyBundle(bid) { // v57.119: theme + avatar together, at the bundle price
+    function buyBundle(bid) { // v57.120: theme + avatar together, at the bundle price
       roll();
       const b = S40_BUNDLES.filter((x) => x.id === bid)[0];
       if (!b) return false;
@@ -15730,7 +15771,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     }
     /* ---- cloud sync ---- */
     let pushT = null, pullDone = false, pushBusy = false, pushAgain = false;
-    let lastCloudOwned = null; // v57.119: the owned list the server last confirmed
+    let lastCloudOwned = null; // v57.120: the owned list the server last confirmed
+    let lastWrite = null;      // v57.120: {ok, err, at} for the hidden ?debug=1 panel
     let syncFails = 0, needsCatchUp = false; // v41.7
     const canCloud = () => !!(session && fbDb && session.email);
     function schedulePush() { if (!canCloud()) return; clearTimeout(pushT); pushT = setTimeout(push, 1500); }
@@ -15751,7 +15793,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const ref = fbDb.collection('stars').doc(session.uid);
       const today = cday();
       const co = Array.isArray(cloud.owned) ? cloud.owned : [];
-      // v57.119: merge by membership, never by order (an order mismatch used to wedge this forever)
+      // v57.120: merge by membership, never by order (an order mismatch used to wedge this forever)
       co.forEach((v) => { if (S.owned.indexOf(v) < 0) S.owned.push(v); });
       const cur = { earned: +cloud.earned || 0, bonus: +cloud.bonus || 0, spent: +cloud.spent || 0,
         owned: co.slice(), claims: cloud.claims || {}, day: +cloud.day || 0,
@@ -15770,7 +15812,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
       while (cur.owned.length < S.owned.length) {
         const item = S.owned[cur.owned.length];
-        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.119: per-item price
+        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.120: per-item price
         if (cur.earned + cur.bonus < cur.spent + price) break; // payable once earnings catch up; retried on the next change
         await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
       }
@@ -15791,14 +15833,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       pushBusy = true;
       try {
         if (needsCatchUp) throw { cu: 1 }; // v41.7: skip the full write we know is rejected
-        // v57.119: a bundle adds two items at once and the rules allow ONE per write, so a jump of
+        // v57.120: a bundle adds two items at once and the rules allow ONE per write, so a jump of
         // more than one goes through the one-item-at-a-time path instead of being refused.
         if (lastCloudOwned && S.owned.length > lastCloudOwned.length + 1) { needsCatchUp = true; throw { cu: 1 }; }
         await fbDb.collection('stars').doc(session.uid).set(doc());
         lastCloudOwned = S.owned.slice();
+        lastWrite = { ok: true, err: '', at: Date.now(), n: S.owned.length };
         syncFails = 0;
       }
       catch (e) {
+        lastWrite = { ok: false, err: (e && (e.code || e.message)) || 'unknown', at: Date.now() };
         // v41.2: a refused FIRST write means the wallet carries history the rules will not
         // seed (the create rule allows at most today's earnings). Forfeit that history once
         // so syncing starts from now on, instead of retrying a write that can never pass.
@@ -15808,7 +15852,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           if (!snap.exists && (S.earned > Math.min(S.dayEarned, S40_CAP) || S.bonus > 0 || S.spent > 0 || S.owned.length || S.hintsUsed > 0)) {
             const capEarn = Math.min(S.dayEarned, S40_CAP);
             S.dayEarned = capEarn; S.earned = Math.min(S.earned, capEarn);
-            S.bonus = 0; S.spent = 0; S.owned = []; S.claims = {}; S.hintsUsed = 0;
+            S.bonus = 0; S.spent = 0; S.hintsUsed = 0;
+            // v57.120: owned and claims are never cleared — a refused first write must not delete purchases
+            if (S.owned.length) { try { reconcile(); } catch (e5) { /* retried on the next open */ } }
             try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e2) { /* ignore */ }
             pushAgain = true; // retry right away with the syncable wallet
           } else if (snap.exists) {
@@ -15832,6 +15878,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     async function pull() { // once per sign-in: merge local and cloud, cloud wins ties
       if (!canCloud() || (pullDone && pulledFor === session.uid)) return; pullDone = true; pulledFor = session.uid;
       try {
+        await reconcile(); // v57.120: anything owned on this device goes up first, even to an empty server
         const snap = await fbDb.collection('stars').doc(session.uid).get();
         if (snap.exists) {
           const d = snap.data() || {};
@@ -15844,9 +15891,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           S.claims = Object.assign({}, d.claims || {}, S.claims);
           if (+d.day === cday()) { S.dayEarned = Math.max(S.dayEarned, +d.dayEarned || 0); S.hintsUsed = Math.max(S.hintsUsed, +d.hintsUsed || 0); }
           try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
-          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.119
+          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.120
         }
-        await reconcile(); // v57.119: local-only ownership goes up before anything else
         push();
       } catch (e) { /* offline or rules: stay local */ }
     }
@@ -15857,11 +15903,19 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     async function reconcile() {
       if (!canCloud()) return false;
       try {
+        const ref0 = fbDb.collection('stars').doc(session.uid);
+        let first = await ref0.get();
+        if (!first.exists) {
+          // v57.120: the create rule refuses history, so seed an EMPTY wallet first and let the
+          // one-item-per-write loop below carry the local ownership up. Nothing is forfeited.
+          await ref0.set({ earned: 0, bonus: 0, spent: 0, owned: [], claims: {},
+            day: cday(), dayEarned: 0, hintsUsed: 0, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        }
         let guard = 0;
         while (guard++ < 25) {
           const ref = fbDb.collection('stars').doc(session.uid);
           const snap = await ref.get();
-          if (!snap.exists) return false;                 // the first write seeds it; push() handles that
+          if (!snap.exists) return false;
           const c = snap.data() || {};
           const co = Array.isArray(c.owned) ? c.owned.slice() : [];
           const missing = S.owned.filter((v) => co.indexOf(v) < 0);
@@ -15877,10 +15931,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           d.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
           await ref.set(d);
           lastCloudOwned = d.owned.slice();
+          lastWrite = { ok: true, err: '', at: Date.now(), n: d.owned.length };
           syncFails = 0;
         }
         return false;
-      } catch (e) { syncFails++; return false; }
+      } catch (e) { syncFails++; lastWrite = { ok: false, err: (e && (e.code || e.message)) || 'unknown', at: Date.now() }; return false; }
     }
 
     // v41.1: sign-out leaves the device like a fresh install, wallet included. flush pushes
@@ -15983,9 +16038,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       return paid;
     }
 
-    return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, buyBundle, useHint, hintsFreeLeft, nextHintCost, reconcile,
+    return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, buyBundle, useHint, hintsFreeLeft, nextHintCost, reconcile, debug: function () { return { local: S.owned.slice(), cloud: lastCloudOwned ? lastCloudOwned.slice() : null, write: lastWrite, uid: (session && session.uid) || '', email: (session && session.email) || '', cloudOk: canCloud(), pending: needsCatchUp }; },
       peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S, bankBonus };
   })();
+
+
   /* ---- v57.17: automatic weekly prize (no server) ----
      MODE (one edit): 'frozen' = Ahmed creates prizes/<week>_<uid> {amount, rank} in the console and the app pays
      only those; 'board' = the app reads last week's leaderboard top 10 itself (a student with a dev console can
@@ -16189,7 +16246,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   })();
 
   /* v40: games tab sub-state ('hub' or 'store') and the store's pending purchase. */
-  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.119: pendingB
+  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.120: pendingB
 
   const starChip = () => `<span class="starchip" data-act="gStore">⭐ ${ST40.bal()}</span>`;
 
@@ -16243,7 +16300,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
     h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button><button class="btn ${g40.storeTab === 'b' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="b">🎁 ${esc(T.bundlesT)}</button><button class="btn ${g40.storeTab === 'k' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="k">${esc(window.snTkTab ? window.snTkTab() : '🎟️')}</button></div>`;
     if (g40.storeTab === 'k') { h += (window.snStoreTickets ? window.snStoreTickets() : ''); return h; }
-    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.119: bundles
+    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.120: bundles
     if (g40.storeTab === 't') {
       h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml('store')}</div>`;
       return h;
@@ -16251,9 +16308,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const tileHtml = (c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
       const nm = state.lang === 'en' ? c.en : c.ar;
-      const pr = charPriceOf(c.id); // v57.119
+      const pr = charPriceOf(c.id); // v57.120
       return `<div class="charcard${on ? ' on' : ''}">
-        <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id)}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
+        <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id, undefined, 'grid')}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
         <b>${esc(nm)}</b>
         ${on ? `<span class="ownedpill">${esc(T.equipped)}</span>`
           : owned ? `<button class="btn ghost sm" data-act="gEquipChar" data-v="${c.id}">${esc(T.equip)}</button>`
@@ -16288,7 +16345,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   function shopAvGridHtml() {
     return S40_PREM.concat(S40_CHARS).map((c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
-      return `<button class="avpick shop${on ? ' on' : ''}" data-act="pickShopAv" data-v="${c.id}" title="${c.id}">${ShopArt.art(c.id, undefined, 'lite')}${owned ? '' : '<span class="avlock">🔒</span>'}</button>`;
+      return `<button class="avpick shop${on ? ' on' : ''}" data-act="pickShopAv" data-v="${c.id}" title="${c.id}">${ShopArt.art(c.id, undefined, 'grid')}${owned ? '' : '<span class="avlock">🔒</span>'}</button>`;
     }).join('');
   }
   function themeRowsHtml(ctx) { // v41.5/v41.6: theme picker rows. ctx 'profile': locked tap goes to the Store (like characters); ctx 'store': buy asks for confirmation first
@@ -16320,17 +16377,17 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     </div></div>`;
   }
   function bundleName(b) { return state.lang === 'en' ? (b.en || 'Bundle') : (b.ar || 'حزمة'); }
-  function bundleRowsHtml() { // v57.119: the bundles section of the store
+  function bundleRowsHtml() { // v57.120: the bundles section of the store
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
     return `<div class="card"><b>🎁 ${esc(T.bundlesT)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.bundleNote)}</div>` +
       S40_BUNDLES.map((b) => {
-        const ownsT = ST40.ownsTheme(b.theme), ownsC = ST40.ownsChar(b.char);
+        const ownsT = ST40.ownsTheme(b.theme) || state.skin === b.theme, ownsC = ST40.ownsChar(b.char);
         const now = bundlePrice(b), was = bundleWas(b);
-        // v57.119: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
+        // v57.120: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
         const eqT = state.skin === b.theme, eqC = state.profile.avatar === b.char;
         let art = '';
-        try { art = ShopArt.art(b.char, undefined, 'lite'); } catch (e) { art = ''; }
+        try { art = ShopArt.art(b.char, undefined, 'grid'); } catch (e) { art = ''; }
         const btn = (ownsT && ownsC) ? ((eqT && eqC) ? `<span class="ownedpill">${esc(T.equipped)}</span>`
             : `<button class="btn sm" data-act="gUseBundle" data-v="${b.id}">${esc(T.equip)}</button>`)
           : (ownsT || ownsC) ? `<span class="muted sml">${esc(T.bundlePartly)}</span>`
@@ -16339,7 +16396,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           + `<span class="grow"><b>${esc(bundleName(b))}</b><br><span class="muted sml">${esc(skinName(b.theme))}</span></span>${btn}</div>`;
       }).join('') + `</div>`;
   }
-  function bundleSheetHtml() { // v57.119: confirm before spending on a bundle
+  function bundleSheetHtml() { // v57.120: confirm before spending on a bundle
     const b = g40.pendingB && S40_BUNDLES.filter((x) => x.id === g40.pendingB)[0];
     if (!b) return '';
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
@@ -17687,11 +17744,28 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   const weekStart = () => weekKeyNow();
   const inWeek = (d) => { const a = weekStart(), b = Scheduler.addDays(a, 7); return !!d && d >= a && d < b; };
   const weekStartMs = () => { try { return new Date(weekStart() + 'T00:00:00').getTime(); } catch (e) { return 0; } };
+  /* v57.120: the boards themselves live in this device's IndexedDB, so the board challenge used to be
+     true on the device that drew and false on the other one. The week is recorded in the account as
+     well (state.boardWeeks), so the counter reads the same on both devices. */
+  function markBoardWeek57() {
+    try {
+      const wk = weekKeyNow();
+      if (!Array.isArray(state.boardWeeks)) state.boardWeeks = [];
+      if (state.boardWeeks.indexOf(wk) < 0) {
+        state.boardWeeks.push(wk);
+        if (state.boardWeeks.length > 60) state.boardWeeks = state.boardWeeks.slice(-60);
+        try { save(); } catch (e2) { /* ignore */ }
+      }
+    } catch (e) { /* ignore */ }
+  }
   function boardsThisWeek() {
+    try { if (Array.isArray(state.boardWeeks) && state.boardWeeks.indexOf(weekKeyNow()) >= 0) return true; } catch (e) { /* ignore */ }
     try {
       if (typeof boardIdx57 === 'undefined' || !boardIdx57) return false;
       const from = weekStartMs();
-      return Object.keys(boardIdx57).some((k) => { const e = boardIdx57[k]; return e && e.u && e.u >= from; });
+      const hit = Object.keys(boardIdx57).some((k) => { const e = boardIdx57[k]; return e && e.u && e.u >= from; });
+      if (hit) markBoardWeek57();
+      return hit;
     } catch (e) { return false; }
   }
   function chalCreatedThisWeek() {
