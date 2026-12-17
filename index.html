@@ -1,3 +1,16 @@
+<!-- v57.118: the calligraphy build carried up to the v57.116 base, on the split four-file shape
+     (index.html + styles.css + app.js + sw.js). Carries the v57.116 Firestore read cuts unchanged -
+     save() no longer re-fetches the challenge rooms, the repeat guard is 60 s, the entries query asks
+     for 5 rows - and the v57.113 team-admin and podium work before it. Everything the theme adds is
+     unchanged: the ink ground and gold, the calligrapher character, the Arabic-only language lock,
+     the question-bank work, the shared light/dark mode, the break entry and the prize/board/glossary
+     work. The theme's CSS lives in styles.css, its strings, avatars and logic in app.js, and
+     index.html carries only the Amiri font link and the letterform ground.
+     The store: «الخط العربي» sells at 500 and its avatar «سنّ الخطاط» at 500, both with the old 1000
+     struck through in front of them, and a new bundles section sells the two together at 1000 instead
+     of 2000 (the winter bundle sits there too, at its unchanged price). Nothing else is discounted, the
+     offer is permanent, and a purchase pushes exactly the same wallet ids it always did - nothing is
+     added, removed or rewritten. Built on v57.116. -->
 <!-- v57.112: seven fixes on top of the split, nothing else.
      1 the challenge card no longer shows «بنجيب التحدي...» for an empty list: with the document in
        hand and no rows yet it says «لسه محدش غيرك» instead.
@@ -230,7 +243,7 @@
 <meta name="apple-mobile-web-app-title" content="Senny">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -277,6 +290,7 @@
 <div id="overlays"></div>
 <div id="toast"></div>
 <div id="skinfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="khatfx" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="khatPat" width="300" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><text x="18" y="106" font-family="Amiri,serif" font-size="106" fill="#c9a24a" opacity=".55">ض</text><text x="158" y="88" font-family="Amiri,serif" font-size="78" fill="#c9a24a" opacity=".34">ع</text><text x="44" y="242" font-family="Amiri,serif" font-size="84" fill="#c9a24a" opacity=".30">م</text><text x="178" y="254" font-family="Amiri,serif" font-size="66" fill="#c9a24a" opacity=".44">ه</text><text x="250" y="170" font-family="Amiri,serif" font-size="58" fill="#c9a24a" opacity=".24">ن</text></pattern></defs><rect width="100%" height="100%" fill="url(#khatPat)"/></svg></div>
 <script src="app.js"></script>
 
 </body>

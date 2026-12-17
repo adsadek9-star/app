@@ -4459,7 +4459,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     callig:   { em: '🖋️', ar: 'الخط العربي (دارك)', en: 'Arabic Calligraphy (Dark)', mode: 'dark', lang: 'ar' },
   };
   const SKIN41_PRICE = 1000;
-  /* v57.117: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
+  /* v57.118: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
      two sells at 1000 instead of 2000. The old price stays on screen, struck through, next to the new
      one. Nothing else in the store is discounted, nothing is time-limited, and no stored item is added,
      removed or rewritten: a purchase pushes exactly the same wallet ids it always did, so an account
@@ -10917,7 +10917,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
       if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
-        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.117: the theme's own price
+        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.118: the theme's own price
         g40.view = 'store'; g40.storeTab = 't'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
       }
       if (a === 'thPrev') { const v = t.dataset.v; if (SKINS41[v] && !SKINS41[v].free) pvShow(v); return; } // v41.6: view-only preview
@@ -10929,7 +10929,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         return;
       }
       if (a === 'thBuyNo') { g40.pendingTh = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
-      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.117
+      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.118
       if (a === 'gBuyBundleNo') { g40.pendingB = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
       if (a === 'gBuyBundleYes') {
         const bid = g40.pendingB; g40.pendingB = null;
@@ -10937,7 +10937,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (bid && ST40.buyBundle(bid)) {
           const bb = S40_BUNDLES.filter((x) => x.id === bid)[0];
-          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.117: a bought theme is worn, like the single theme purchase
+          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.118: a bought theme is worn, like the single theme purchase
           toast(TT.done);
         }
         return render();
@@ -10947,7 +10947,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const b = $('buy40'); if (b) b.innerHTML = '';
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (v && ST40.buyTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); toast(TT.done); }
-        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.117: the theme's own price
+        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.118: the theme's own price
         return render();
       }
     if (a === 'openProfile') { profSettings = false; profDash = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
@@ -11266,14 +11266,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickShopAv') {
       const cid = t.dataset.v;
       if (ST40.ownsChar(cid)) { state.profile.avatar = cid; save(); return render(); }
-      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.117: the avatar's own price
+      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.118: the avatar's own price
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
     if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ch') ? v40v : 'sudoku'; return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
-    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.117: bundles tab
+    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.118: bundles tab
     if (a === 'gSudoku') { SD40.open(false); return; }
     if (a === 'gSudokuHow') { SD40.open(true); return; }
     if (a === 'gBuyChar') { g40.pending = t.dataset.v; $('buy40') && ($('buy40').innerHTML = buySheetHtml()); if (!$('buy40')) { g40.view = 'store'; } return render(); }
@@ -11282,6 +11282,13 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const cid = g40.pending; g40.pending = null;
       const b = $('buy40'); if (b) b.innerHTML = '';
       if (cid && ST40.buyChar(cid)) { toast(T40[state.lang === 'en' ? 'en' : 'ar'].done); }
+      return render();
+    }
+    if (a === 'gUseBundle') { // v57.118: use every item in the bundle at once
+      const bid2 = t.dataset.v, bb2 = S40_BUNDLES.filter((x) => x.id === bid2)[0];
+      if (bb2 && ST40.ownsTheme(bb2.theme) && ST40.ownsChar(bb2.char)) {
+        state.skin = bb2.theme; applySkinMode(); state.profile.avatar = bb2.char; save();
+      }
       return render();
     }
     if (a === 'gEquipChar') { const cid = t.dataset.v; if (ST40.ownsChar(cid)) { state.profile.avatar = cid; save(); } return render(); }
@@ -14549,6 +14556,26 @@ function DEFS(){return '<defs>'
 +'<radialGradient id="gGemI" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></radialGradient>'
 +'<radialGradient id="gFire" cx=".4" cy=".75" r=".9"><stop offset="0" stop-color="#fff7cc"/><stop offset=".45" stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></radialGradient>'
 +'</defs>'}
+/* v57.119: world helpers. Every avatar gets a world around it: a faint pattern of its own, a glow,
+   sparkles, and a signature word. Static avatars use only static shapes; animated ones add motion. */
+var _wG=0;
+function wGlow(cx,cy,r,c,op){_wG++;var id='wg'+_wG;op=(op==null?0.5:op);
+ return '<defs><radialGradient id="'+id+'"><stop offset="0" stop-color="'+c+'" stop-opacity="'+(0.34*op/0.5).toFixed(2)+'"/><stop offset=".5" stop-color="'+c+'" stop-opacity="'+(0.13*op/0.5).toFixed(2)+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#'+id+')"/>'}
+function wSpk(x,y,r,c,op){var q=+(r*0.24).toFixed(1);return '<path d="M'+x+' '+(y-r)+'L'+(x+q)+' '+(y-q)+'L'+(x+r)+' '+y+'L'+(x+q)+' '+(y+q)+'L'+x+' '+(y+r)+'L'+(x-q)+' '+(y+q)+'L'+(x-r)+' '+y+'L'+(x-q)+' '+(y-q)+'Z" fill="'+c+'" opacity="'+op+'"/>'}
+function wDot(x,y,r,c,op){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+op+'"/>'}
+function wWord(x,y,size,txt,c,op,cls,fam){return '<text'+(cls?' class="'+cls+'"':'')+' x="'+x+'" y="'+y+'" text-anchor="middle" font-family="'+(fam||'Amiri,Georgia,serif')+'" font-size="'+size+'" font-weight="700" fill="'+c+'" opacity="'+op+'">'+txt+'</text>'}
+function wPat(id,w,h,inner){return '<pattern id="'+id+'" width="'+w+'" height="'+h+'" patternUnits="userSpaceOnUse">'+inner+'</pattern>'}
+function wMask(id){return '<defs><radialGradient id="'+id+'f" cx="50%" cy="50%" r="54%"><stop offset="0" stop-color="#fff"/><stop offset=".58" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="'+id+'m"><rect x="-60" y="-60" width="632" height="632" fill="url(#'+id+'f)"/></mask></defs>'}
+
+function wShine(id){return '<clipPath id="'+id+'s"><path d="'+TOOTH+'"/></clipPath><g clip-path="url(#'+id+'s)"><path d="M170 108Q198 250 178 424" stroke="#fff" stroke-width="24" opacity=".15" fill="none" stroke-linecap="round"/></g>'}
+function wFlake(x,y,r,op,c){c=c||'#e0f2fe';op=(op==null?.6:op);
+  var o='<g stroke="'+c+'" stroke-width="'+(r*0.11).toFixed(1)+'" opacity="'+op+'" fill="none" stroke-linecap="round">';
+  for(var i=0;i<6;i++){var a=i*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a);
+    o+='<path d="M'+(x+ca*r).toFixed(1)+' '+(y+sa*r).toFixed(1)+'L'+(x-ca*r).toFixed(1)+' '+(y-sa*r).toFixed(1)+'"/>';
+    for(var j=0;j<2;j++){var t=(j?0.55:0.78),bx=x+ca*r*t,by=y+sa*r*t,b=r*0.26;
+      var a2=a+(j?-.9:.9);
+      o+='<path d="M'+bx.toFixed(1)+' '+by.toFixed(1)+'L'+(bx+Math.cos(a2)*b).toFixed(1)+' '+(by+Math.sin(a2)*b).toFixed(1)+'"/>';}}
+  return o+'</g>'}
 var PREM={
 hijabi:function(){
  var pre='<path d="M256 40Q108 44 98 196Q92 270 112 344Q150 366 256 360Q362 366 400 344Q420 270 414 196Q404 44 256 40z" fill="#8b6fd6" stroke="#4c3a9a" stroke-width="6" stroke-linejoin="round"/>';
@@ -14559,11 +14586,28 @@ hijabi:function(){
  var mirror='<path d="M412 384L446 300" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/><circle cx="456" cy="262" r="38" fill="#e0f2fe" stroke="#64748b" stroke-width="9"/><path d="M434 250q10-18 30-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>'+spkA(478,242,15,'#fff',1,'pzGlint')+'<circle cx="410" cy="388" r="22" fill="#fff" stroke="#bfe3de" stroke-width="5"/>';
  return plP(pre,frame+blush+worn+steth+mirror,eyesG(),mS())},
 captain:function(){
+ var wf=wMask('wv25');
+ var w='';
+ w+='<defs>'+wPat('wv25p',44,26,'<g stroke="#4ade80" stroke-width="1.2" fill="none" opacity=".22"><path d="M0 20h44"/></g>')+'</defs>';
+ w+='<rect x="-40" y="-40" width="592" height="592" fill="url(#wv25p)" opacity=".35"/>';
+ w+='<g opacity=".4"><path d="M-40 500Q60 476 140 494Q240 516 330 490Q420 466 592 498V592H-40Z" fill="#166534"/></g>';
+ w+='<g opacity=".8" stroke="#e2e8f0" stroke-width="5" fill="none"><path d="M-30 470v-86h74v86M330 470v-86h74v86M-30 384h74M330 384h74"/></g>';
+ w+='<g transform="translate(430 148)" opacity=".7"><rect x="-30" y="-8" width="60" height="16" rx="4" fill="#e2e8f0"/><path d="M-30 -8l-10-14h80l-10 14z" fill="#cbd5e1"/><circle class="w7Glow" cx="0" cy="0" r="10" fill="#fef08a"/></g>';
+ w+='<g class="w7Float" transform="translate(84 156)"><circle r="22" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/><path d="M0 -22l11 8-4 13h-14l-4-13z" fill="#0f172a"/><path d="M-8 -6h16" stroke="#0f172a" stroke-width="3"/></g>';
+ w+='<g class="w7Bounce" transform="translate(404 424)"><circle r="16" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/><path d="M0 -16l8 6-3 9h-10l-3-9z" fill="#0f172a"/></g>';
+ w+='<g fill="#fde68a" opacity=".85"><path d="M150 92l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M330 74l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" opacity=".7"/></g>';
+ w+='<g fill="#a3e635" opacity=".5"><rect x="-40" y="470" width="592" height="14"/></g>';
+ w+=wGlow(256,320,156,'#22c55e',.45);
+ w+=wSpk(140,296,11,'#bbf7d0',.85)+wSpk(380,282,9,'#fff',.7)+wSpk(112,206,8,'#bbf7d0',.5);
+ w+=wShine('wv25');
  var worn=kit('<path d="M60 318Q256 286 452 318V480H60z" fill="#dc2626"/><path d="M60 318Q256 286 452 318" stroke="#7f1d1d" stroke-width="6" fill="none"/><path d="M214 306L256 340L298 306" stroke="#fff" stroke-width="14" fill="none" stroke-linejoin="round"/><path d="M214 306L256 340L298 306" stroke="#7f1d1d" stroke-width="3" fill="none" stroke-linejoin="round" opacity=".5"/><text x="256" y="386" text-anchor="middle" font-size="48" font-weight="900" fill="#fff" font-family="Arial,Helvetica,sans-serif">10</text><path d="M104 322L150 316L154 346L108 352z" fill="#facc15" stroke="#a16207" stroke-width="4" stroke-linejoin="round"/><text x="130" y="344" text-anchor="middle" font-size="24" font-weight="900" fill="#1e293b" font-family="Arial,Helvetica,sans-serif">C</text>','cp');
  var hair='<g class="pzSway"><path d="M118 168L124 104L156 134L172 72L204 122L230 58L258 116L292 62L312 124L348 78L360 134L394 102L396 170Q256 124 118 168z" fill="#4a2c17" stroke="#2a160a" stroke-width="5" stroke-linejoin="round"/></g>';
  var brow='<path d="M182 190l52-12M278 178l52 12" stroke="#2a160a" stroke-width="12" stroke-linecap="round"/>';
  var ballg='<ellipse class="pzBallSh" cx="442" cy="470" rx="38" ry="8" fill="#042f2e" opacity=".25"/><g class="pzBounce"><circle cx="442" cy="428" r="38" fill="#fff" stroke="#111827" stroke-width="5"/><polygon points="'+star(442,428,19,19,5)+'" fill="#111827"/><path d="M442 409V392M458 422l17-6M451 443l10 15M433 443l-10 15M426 422l-17-6" stroke="#111827" stroke-width="4" stroke-linecap="round"/></g>';
- return plP('',worn+hair+brow+ballg,eyesN(),mSmirk())},
+ 
+ var _o='<g class="w7Tilt"><g class="w7Body">'+plP('',worn+hair+ballg,'<g class="w7Blink">'+eyesN()+'</g>','<g class="w7Mouth">'+mS()+'</g>')+'</g></g>';
+ return '<g>'+wf+'<g mask="url(#wv25m)">'+w+'</g>'+_o+'</g>';
+},
 artist:function(){
  var pre='<path d="M130 160Q66 250 94 360Q132 346 142 300z" fill="#3b2314" stroke="#24150b" stroke-width="5" stroke-linejoin="round"/><path d="M382 160Q446 250 418 360Q380 346 370 300z" fill="#3b2314" stroke="#24150b" stroke-width="5" stroke-linejoin="round"/>';
  var worn=kit('<path d="M60 318Q256 286 452 318V480H60z" fill="#fde68a"/><path d="M60 318Q256 286 452 318" stroke="#b45309" stroke-width="6" fill="none"/><path d="M210 306L256 352L302 306" stroke="#b45309" stroke-width="9" fill="none" stroke-linejoin="round"/><circle cx="150" cy="372" r="13" fill="#ef4444"/><circle cx="196" cy="428" r="10" fill="#3b82f6"/><circle cx="330" cy="404" r="12" fill="#22c55e"/><circle cx="370" cy="360" r="9" fill="#a855f7"/><circle cx="130" cy="430" r="8" fill="#f97316"/>','ar');
@@ -15044,12 +15088,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   ];
   const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || S40_PREM.find((c) => c.id === id) || null;
   const shopPriceOf = (id) => S40_PREM.some((c) => c.id === id) ? S40_PRICE_PREM : S40_PRICE_CHAR;
-  /* v57.117: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
+  /* v57.118: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
      struck through, the item is still the same wallet id, and nothing is time-limited. */
   const CHAR41_SALE = { khattat: { was: 1000, now: 500 } };
   const charPriceOf = (id) => (CHAR41_SALE[id] ? CHAR41_SALE[id].now : shopPriceOf(id));
   const charPriceTag = (id) => priceStrike(CHAR41_SALE[id] && CHAR41_SALE[id].was, charPriceOf(id));
-  /* v57.117: the bundles section. A bundle is just its two items bought together, so it pushes the same
+  /* v57.118: the bundles section. A bundle is just its two items bought together, so it pushes the same
      two wallet ids a separate purchase would and the cloud catch-up prices it identically. now = the two
      current prices added; was = what the two cost before the offer. Nothing else is discounted. */
   const S40_BUNDLES = [
@@ -15177,16 +15221,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const ownsChar = (id) => S.owned.indexOf('char_' + id) >= 0;
     function buyChar(id) {
       roll(); if (ownsChar(id)) return true;
-      if (!spend(charPriceOf(id))) return false; // v57.117: the avatar's own price
+      if (!spend(charPriceOf(id))) return false; // v57.118: the avatar's own price
       S.owned.push('char_' + id); persist(); return true;
     }
     const ownsTheme = (id) => S.owned.indexOf('theme_' + id) >= 0; // v41.5
     function buyTheme(id) { // v41.5: 1000 stars, same protections as characters
       roll(); if (!SKINS41[id] || SKINS41[id].free || ownsTheme(id)) return true;
-      if (!spend(skinPriceOf(id))) return false; // v57.117: the sale price
+      if (!spend(skinPriceOf(id))) return false; // v57.118: the sale price
       S.owned.push('theme_' + id); persist(); return true;
     }
-    function buyBundle(bid) { // v57.117: theme + avatar together, at the bundle price
+    function buyBundle(bid) { // v57.118: theme + avatar together, at the bundle price
       roll();
       const b = S40_BUNDLES.filter((x) => x.id === bid)[0];
       if (!b) return false;
@@ -15213,6 +15257,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     }
     /* ---- cloud sync ---- */
     let pushT = null, pullDone = false, pushBusy = false, pushAgain = false;
+    let lastCloudOwned = null; // v57.118: the owned list the server last confirmed
     let syncFails = 0, needsCatchUp = false; // v41.7
     const canCloud = () => !!(session && fbDb && session.email);
     function schedulePush() { if (!canCloud()) return; clearTimeout(pushT); pushT = setTimeout(push, 1500); }
@@ -15233,7 +15278,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const ref = fbDb.collection('stars').doc(session.uid);
       const today = cday();
       const co = Array.isArray(cloud.owned) ? cloud.owned : [];
-      if (co.length > S.owned.length || !co.every((v, i) => S.owned[i] === v)) return false;
+      // v57.118: merge by membership, never by order (an order mismatch used to wedge this forever)
+      co.forEach((v) => { if (S.owned.indexOf(v) < 0) S.owned.push(v); });
       const cur = { earned: +cloud.earned || 0, bonus: +cloud.bonus || 0, spent: +cloud.spent || 0,
         owned: co.slice(), claims: cloud.claims || {}, day: +cloud.day || 0,
         dayEarned: (+cloud.day === today) ? (+cloud.dayEarned || 0) : 0, hintsUsed: +cloud.hintsUsed || 0 };
@@ -15251,7 +15297,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
       while (cur.owned.length < S.owned.length) {
         const item = S.owned[cur.owned.length];
-        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.117: per-item price
+        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.118: per-item price
         if (cur.earned + cur.bonus < cur.spent + price) break; // payable once earnings catch up; retried on the next change
         await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
       }
@@ -15272,7 +15318,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       pushBusy = true;
       try {
         if (needsCatchUp) throw { cu: 1 }; // v41.7: skip the full write we know is rejected
+        // v57.118: a bundle adds two items at once and the rules allow ONE per write, so a jump of
+        // more than one goes through the one-item-at-a-time path instead of being refused.
+        if (lastCloudOwned && S.owned.length > lastCloudOwned.length + 1) { needsCatchUp = true; throw { cu: 1 }; }
         await fbDb.collection('stars').doc(session.uid).set(doc());
+        lastCloudOwned = S.owned.slice();
         syncFails = 0;
       }
       catch (e) {
@@ -15292,7 +15342,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
             needsCatchUp = true; // v41.7
             const okUp = await catchUp(snap.data() || {});
             if (okUp) {
-              try { await fbDb.collection('stars').doc(session.uid).set(doc()); needsCatchUp = false; } catch (e4) { /* still converging under the daily earnings cap; stays in catch-up mode */ }
+              try { await fbDb.collection('stars').doc(session.uid).set(doc()); needsCatchUp = false; lastCloudOwned = S.owned.slice(); } catch (e4) { /* still converging under the daily earnings cap; stays in catch-up mode */ }
               syncFails = 0;
             } else { syncFails++; }
           }
@@ -15317,9 +15367,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           S.bonus = Math.max(S.bonus, +d.bonus || 0);
           S.spent = Math.max(S.spent, +d.spent || 0);
           S.owned = Array.from(new Set([].concat(S.owned, Array.isArray(d.owned) ? d.owned : []))).slice(0, 200);
+
           S.claims = Object.assign({}, d.claims || {}, S.claims);
           if (+d.day === cday()) { S.dayEarned = Math.max(S.dayEarned, +d.dayEarned || 0); S.hintsUsed = Math.max(S.hintsUsed, +d.hintsUsed || 0); }
           try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.118
         }
         push();
       } catch (e) { /* offline or rules: stay local */ }
@@ -15630,7 +15682,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   })();
 
   /* v40: games tab sub-state ('hub' or 'store') and the store's pending purchase. */
-  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.117: pendingB
+  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.118: pendingB
 
   const starChip = () => `<span class="starchip" data-act="gStore">⭐ ${ST40.bal()}</span>`;
 
@@ -15684,7 +15736,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
     h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button><button class="btn ${g40.storeTab === 'b' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="b">🎁 ${esc(T.bundlesT)}</button><button class="btn ${g40.storeTab === 'k' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="k">${esc(window.snTkTab ? window.snTkTab() : '🎟️')}</button></div>`;
     if (g40.storeTab === 'k') { h += (window.snStoreTickets ? window.snStoreTickets() : ''); return h; }
-    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.117: bundles
+    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.118: bundles
     if (g40.storeTab === 't') {
       h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml('store')}</div>`;
       return h;
@@ -15692,7 +15744,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const tileHtml = (c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
       const nm = state.lang === 'en' ? c.en : c.ar;
-      const pr = charPriceOf(c.id); // v57.117
+      const pr = charPriceOf(c.id); // v57.118
       return `<div class="charcard${on ? ' on' : ''}">
         <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id)}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
         <b>${esc(nm)}</b>
@@ -15761,23 +15813,26 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     </div></div>`;
   }
   function bundleName(b) { return state.lang === 'en' ? (b.en || 'Bundle') : (b.ar || 'حزمة'); }
-  function bundleRowsHtml() { // v57.117: the bundles section of the store
+  function bundleRowsHtml() { // v57.118: the bundles section of the store
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
     return `<div class="card"><b>🎁 ${esc(T.bundlesT)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.bundleNote)}</div>` +
       S40_BUNDLES.map((b) => {
         const ownsT = ST40.ownsTheme(b.theme), ownsC = ST40.ownsChar(b.char);
         const now = bundlePrice(b), was = bundleWas(b);
+        // v57.118: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
+        const eqT = state.skin === b.theme, eqC = state.profile.avatar === b.char;
         let art = '';
         try { art = ShopArt.art(b.char, undefined, 'lite'); } catch (e) { art = ''; }
-        const btn = (ownsT && ownsC) ? `<span class="ownedpill">${esc(T.equipped)}</span>`
+        const btn = (ownsT && ownsC) ? ((eqT && eqC) ? `<span class="ownedpill">${esc(T.equipped)}</span>`
+            : `<button class="btn sm" data-act="gUseBundle" data-v="${b.id}">${esc(T.equip)}</button>`)
           : (ownsT || ownsC) ? `<span class="muted sml">${esc(T.bundlePartly)}</span>`
           : `<button class="btn sm" data-act="gBuyBundle" data-v="${b.id}">${bal >= now ? esc(T.unlock) + ' · ' + priceStrike(was, now) : esc(T.lack(now - bal))}</button>`;
         return `<div class="row" style="margin-top:10px;align-items:center;gap:10px"><span style="width:46px;height:46px;flex:none;overflow:hidden;border-radius:12px">${art}</span>`
           + `<span class="grow"><b>${esc(bundleName(b))}</b><br><span class="muted sml">${esc(skinName(b.theme))}</span></span>${btn}</div>`;
       }).join('') + `</div>`;
   }
-  function bundleSheetHtml() { // v57.117: confirm before spending on a bundle
+  function bundleSheetHtml() { // v57.118: confirm before spending on a bundle
     const b = g40.pendingB && S40_BUNDLES.filter((x) => x.id === g40.pendingB)[0];
     if (!b) return '';
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
