@@ -1,3 +1,15 @@
+/* v57.116 — Firestore read cuts only. No visual change, no behaviour change except the room scores
+   below, and no rules change.
+   1 save() no longer re-fetches the challenge rooms six seconds later. That hook ran on every one of
+     the app's 96 save points: 11 reads per stored room, on any tab. The 5-minute Friends loop and the
+     task-done push still send a room's score, so a finished task still shows up straight away; only
+     minutes from a focus session wait for the next loop or the next finished task.
+   2 fetchRooms' repeat guard is 60 s instead of 4 s, so a redraw no longer re-reads the rooms.
+   3 the room's entries query asks for 5 rows instead of 10.
+   4 the Friends tab's refreshers moved from 5 to 15 minutes (the waiting-invitation check 2 -> 10),
+     and coming back to the app refreshes it at most once a minute instead of once every 5 s.
+   5 the online-counter heartbeat is 30 minutes instead of 10.
+   Together these are the reads that were costing ~3,000 per active user per day. */
 /* v57.113 — the two screens he reported, nothing else.
    TEAM ADMIN. (1) Remove did nothing: the click dispatcher handed tsAct a null element, so
    tsPersonDel and tsAccDel read an empty id and wrote the same list back. The element is passed now.
@@ -5408,7 +5420,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!fr.on || !session || !fbDb) return;
     const ids = fr.list.filter((f) => f.status === 'accepted').map((f) => f.other).sort();
     const key = ids.join(',');
-    if (!force && key === fr.statsKey && Date.now() - fr.statsAt < 300000) return;
+    if (!force && key === fr.statsKey && Date.now() - fr.statsAt < 900000) return;
     fr.statsKey = key; fr.statsAt = Date.now();
     await Promise.all(ids.map((u) => fbDb.collection('friend_stats').doc(u).get().then((d) => { fr.stats[u] = d.exists ? d.data() : null; }).catch(() => { /* keep the old one */ })));
     frRefreshUI();
@@ -10760,9 +10772,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (tab === 'friends' && fbDb) {
       if (session && !fr.loaded && !fr.loading) frLoad();
       if (fr.on) { frAttach(); frFetchStats(); if (fr.cheers.length) { frClearCheers(); } }
-      if (Date.now() - lbFetchedAt > 300000) fetchLbTop(); // v21.1: was 60s; v32: always
-      if (chCode() && Date.now() - chFetchedAt > 300000) fetchCh(); // v21.1: was 60s
-      if (session && fbDb && Date.now() - chInviteAt > 120000) chLoadInvite(); // v34: a challenge invitation
+      if (Date.now() - lbFetchedAt > 900000) fetchLbTop(); // v21.1: was 60s; v32: always
+      if (chCode() && Date.now() - chFetchedAt > 900000) fetchCh(); // v21.1: was 60s
+      if (session && fbDb && Date.now() - chInviteAt > 600000) chLoadInvite(); // v34: a challenge invitation
       if (session && fbDb) tsBadgeLoad(); // v57.105: one read of the team roster, so the board can show the TEAM tag
     }
   }
@@ -11895,7 +11907,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   // Guests write nothing and see nothing. The record is deleted with the account.
   const ONLINE_WIN56 = 25 * 60000;     // a ping counts as online for 25 minutes
   const ONLINE_STALE56 = 10 * 60000;   // counter older than this gets one recompute
-  const PING_EVERY56 = 10 * 60000;     // presence heartbeat while the app is open
+  const PING_EVERY56 = 30 * 60000;     // presence heartbeat while the app is open
   const RECOMPUTE_CAP56 = 60;          // max recounts per day (60 x up to 301 reads = ~18k, under the 50k/day free read limit)
   let onlineNow56 = null, onlineT56 = 0;
   const onlineDay56 = () => new Date().toISOString().slice(0, 10);
@@ -17014,7 +17026,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (!canCloud()) return;
     const codes = chCodes();
     if (!codes.length) return;
-    if (!force && Date.now() - roomsAt < 4000) return;
+    if (!force && Date.now() - roomsAt < 60000) return;
     roomsAt = Date.now();
     // v57.102: the rows are drawn on the Friends card only, so the entries query runs only when that
     // card is on screen. Off the tab one document read per room is enough to know the room is alive.
@@ -17030,7 +17042,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         let rows = (rooms[code] && rooms[code].rows) || [];
         if (wantRows) {
           try {
-            const snap = await ref.collection('entries').orderBy('score', 'desc').limit(10).get();
+            const snap = await ref.collection('entries').orderBy('score', 'desc').limit(5).get();
             rows = snap.docs.map((x) => { const v = x.data() || {}; return { id: x.id, avatar: v.avatar, score: Number(v.score) || 0, name: String(v.name || '') }; });
           } catch (e) { rows = []; }
         }
@@ -17467,9 +17479,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     };
     const __cpn = creditPushNow;
     creditPushNow = function () { const r = __cpn.apply(this, arguments); try { pushRooms(); } catch (e) { /* ignore */ } return r; };
-    const __save = save;
-    let pushT6 = null;
-    save = function (o) { const r = __save.apply(this, arguments); try { clearTimeout(pushT6); pushT6 = setTimeout(() => { try { pushRooms(); } catch (e) {} }, 6000); } catch (e) {} return r; };
   } catch (e) { /* a hook failed: the app still runs, only that feature is off */ }
 
   // the games tab asks for the challenges screen
@@ -17501,11 +17510,11 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (Date.now() - roomsAt > 240000) { try { pushRooms(); } catch (e) {} }
     try { s4Refresh(); } catch (e) {}
   }
-  setInterval(friendsLoop, 300000);
+  setInterval(friendsLoop, 900000);
   let frVisAt = 0;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
-    if (Date.now() - frVisAt < 5000) return;
+    if (Date.now() - frVisAt < 60000) return;
     frVisAt = Date.now();
     try { friendsLoop(); } catch (e) { /* ignore */ }
   });
