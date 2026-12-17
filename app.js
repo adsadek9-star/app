@@ -4374,7 +4374,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   };
 
   // v17: the student's tooth avatar (one of the 15 in avatars.js)
-  const avatarById = (id) => { let av = (typeof AVATARS !== 'undefined' && AVATARS.find((a) => a.id === id)) || null; if (!av) { try { if (shopCharById(id)) av = { id: id, svg: ShopArt.art(id) }; } catch (e) { /* v40 module not ready yet */ } } return av || (typeof AVATARS !== 'undefined' ? AVATARS[0] : null); };
+  const avatarById = (id) => { let av = (typeof AVATARS !== 'undefined' && AVATARS.find((a) => a.id === id)) || null; if (!av) { try { if (shopCharById(id)) av = { id: id, svg: ShopArt.art(id, undefined, 'lite') }; } catch (e) { /* v40 module not ready yet */ } } return av || (typeof AVATARS !== 'undefined' ? AVATARS[0] : null); };
   const avatarSvg = (id) => { const a = avatarById(id); return a ? (window.sn89svg ? window.sn89svg(a.svg) : a.svg) : ''; }; // v57.89: ids unique per instance
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -4456,9 +4456,21 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     paper:    { em: '📝', ar: 'ورقة وقلم (لايت)', en: 'Paper (Light)', mode: 'light' },
     glitch:   { em: '👾', ar: 'جليتش (دارك)', en: 'Glitch (Dark)', mode: 'dark' },
     rosegold: { em: '🌹', ar: 'روز جولد (دارك)', en: 'Rose Gold (Dark)', mode: 'dark' },
+    callig:   { em: '🖋️', ar: 'الخط العربي (دارك)', en: 'Arabic Calligraphy (Dark)', mode: 'dark', lang: 'ar' },
   };
   const SKIN41_PRICE = 1000;
+  /* v57.117: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
+     two sells at 1000 instead of 2000. The old price stays on screen, struck through, next to the new
+     one. Nothing else in the store is discounted, nothing is time-limited, and no stored item is added,
+     removed or rewritten: a purchase pushes exactly the same wallet ids it always did, so an account
+     that already owns something keeps it and the cloud catch-up prices it the same way. */
+  const SKIN41_SALE = { callig: { was: 1000, now: 500 } };
+  const skinPriceOf = (id) => (SKIN41_SALE[id] ? SKIN41_SALE[id].now : SKIN41_PRICE);
+  // was/now, with the old price struck through when there is one
+  const priceStrike = (was, now) => ((was && was > now) ? '<s class="saleWas">' + was + '</s> ' : '') + now + ' ⭐';
+  const priceTag = (id) => priceStrike(SKIN41_SALE[id] && SKIN41_SALE[id].was, skinPriceOf(id));
   const skinLockMode = (id) => (SKINS41[id] && SKINS41[id].mode) || null;
+  const skinLockLang = (id) => (SKINS41[id] && SKINS41[id].lang) || null; // v57.29: a theme can lock the language
   function applySkinMode() { // v41.6: premium skin forces its mode; back on senny the saved default mode returns
     const lock = skinLockMode(state.skin);
     if (lock) {
@@ -4469,6 +4481,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     } else if (state.skinPrevTheme === 'dark' || state.skinPrevTheme === 'light') {
       state.theme = state.skinPrevTheme;
       delete state.skinPrevTheme;
+    }
+    // v57.29: the calligraphy theme is Arabic only. It switches the app to Arabic and hides EN;
+    // picking another theme gives back the language the student had before.
+    const ll = skinLockLang(state.skin);
+    if (ll) {
+      if (state.lang !== ll) {
+        if (state.skinPrevLang !== 'ar' && state.skinPrevLang !== 'en') state.skinPrevLang = state.lang === 'en' ? 'en' : 'ar';
+        state.lang = ll;
+      }
+    } else if (state.skinPrevLang === 'ar' || state.skinPrevLang === 'en') {
+      state.lang = state.skinPrevLang;
+      delete state.skinPrevLang;
     }
   }
   const skinName = (id) => SKINS41[id][state.lang === 'en' ? 'en' : 'ar'];
@@ -6888,6 +6912,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🖋️ ثيم «الخط العربي» في المتجر بـ ١٠٠٠ نجمة: خلفية حبر غامق، دهب، وحروف عربية مرسومة ورا التطبيق، والعناوين بخط عربي قديم. الثيم ده عربي بس: أول ما تفعّله التطبيق بيتحول لعربي وزرار EN بيختفي، وأول ما ترجع لثيم تاني بيرجع زي ما كان.',
+        'جديد 🎭 شخصية سنّ الخطاط في المتجر بـ ١٠٠٠ نجمة: عمامة بتتهز وحروف عربية دهبية بتطفو حواليه، وجبة كحلي وشال وحزام أحمر ونجمة دهب. الشخصيات اللي عندك زي ما هي.',
         'جديد 👥 «فريق سِنّي» بقى جوه التطبيق: صفحة الفريق وغرفة التيم — إعلانات، مهامك، جدول المحتوى بدل الشيت، وصندوق أفكار — وحلقة دهبية اختيارية وشارة TEAM للفريق.',
         'جديد 🔋 التطبيق بقى بيستهلك بيانات أقل بكتير وهو سايب مفتوح: تاب الأصدقاء مابقاش يقرأ من السيرفر كل دقيقة، ومابقاش يقرأ خالص وهو في الخلفية.',
         'جديد 🏁 الغرفة اللي خلصت أو اتشالت بتتشال لوحدها من «تحدياتي»، والتطبيق مابقاش بيسأل عليها.',
@@ -7111,6 +7137,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🖋️ "Arabic Calligraphy" theme in the Store, 1000 stars: a deep ink ground, gold, Arabic letterforms drawn behind the app, and an old Arabic face for headings. The theme is Arabic only: equipping it switches the app to Arabic and hides the EN button, and picking another theme gives your language back.',
+        'New 🎭 the Calligrapher Tooth in the Store, 1000 stars: a turban that sways and gold Arabic letters drifting around him, with a navy jubba, a shawl, a red sash and a gold star. The characters you own are unchanged.',
         'New 👥 Team Senny is inside the app now: the team page and the team room — announcements, your tasks, the content calendar instead of the Sheet, and an ideas box — plus an optional golden ring and the TEAM tag for the team.',
         'New 🔋 much less data while the app is open: the Friends tab no longer reads every minute, and reads nothing at all in the background.',
         'New 🏁 a room that finished or was deleted now removes itself from My challenges, and the app stops asking about it.',
@@ -9882,6 +9910,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     $('langBtn').textContent = l.langBtn;
     $('themeBtn').textContent = state.theme === 'light' ? '☾' : '☀';
     $('themeBtn').style.display = skinLockMode(state.skin) ? 'none' : ''; // v41.6
+    $('langBtn').style.display = skinLockLang(state.skin) ? 'none' : ''; // v57.29: an Arabic-only theme hides EN
     const TAB_ICON = {
       day: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/></svg>',
       schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -10883,12 +10912,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (t.dataset.tab) { if (t.dataset.tab === 'subjects') openSubject = null; if (tourStep != null) tourClose(); tab = t.dataset.tab; window.scrollTo(0, 0); return render(); } // v57.47: a nav tap always wins over the first-run tour
     const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
 
-    if (a === 'lang') { state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); }
+    if (a === 'lang') { if (skinLockLang(state.skin)) return render(); state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); } // v57.29
       if (a === 'theme') { if (skinLockMode(state.skin)) return render(); state.theme = state.theme === 'light' ? 'dark' : 'light'; state.uiMode = { v: state.theme, at: Date.now() }; save(); return render(); } // v41.6: premium skins lock the mode
       if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
       if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
-        toast(TT.thLockedGo(SKIN41_PRICE));
+        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.117: the theme's own price
         g40.view = 'store'; g40.storeTab = 't'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
       }
       if (a === 'thPrev') { const v = t.dataset.v; if (SKINS41[v] && !SKINS41[v].free) pvShow(v); return; } // v41.6: view-only preview
@@ -10900,12 +10929,25 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         return;
       }
       if (a === 'thBuyNo') { g40.pendingTh = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
+      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.117
+      if (a === 'gBuyBundleNo') { g40.pendingB = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
+      if (a === 'gBuyBundleYes') {
+        const bid = g40.pendingB; g40.pendingB = null;
+        const b = $('buy40'); if (b) b.innerHTML = '';
+        const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
+        if (bid && ST40.buyBundle(bid)) {
+          const bb = S40_BUNDLES.filter((x) => x.id === bid)[0];
+          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.117: a bought theme is worn, like the single theme purchase
+          toast(TT.done);
+        }
+        return render();
+      }
       if (a === 'thBuyYes') {
         const v = g40.pendingTh; g40.pendingTh = null;
         const b = $('buy40'); if (b) b.innerHTML = '';
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (v && ST40.buyTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); toast(TT.done); }
-        else toast(TT.thLockedGo(SKIN41_PRICE));
+        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.117: the theme's own price
         return render();
       }
     if (a === 'openProfile') { profSettings = false; profDash = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
@@ -11224,14 +11266,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickShopAv') {
       const cid = t.dataset.v;
       if (ST40.ownsChar(cid)) { state.profile.avatar = cid; save(); return render(); }
-      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(shopPriceOf(cid)));
+      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.117: the avatar's own price
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
     if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ch') ? v40v : 'sudoku'; return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
-    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k') ? sv : 'c'; return render(); }
+    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.117: bundles tab
     if (a === 'gSudoku') { SD40.open(false); return; }
     if (a === 'gSudokuHow') { SD40.open(true); return; }
     if (a === 'gBuyChar') { g40.pending = t.dataset.v; $('buy40') && ($('buy40').innerHTML = buySheetHtml()); if (!$('buy40')) { g40.view = 'store'; } return render(); }
@@ -14684,6 +14726,8 @@ snowman:function(){
  var body=arms+tb()+face+scarf+hat+breath+shade('snS');
  return '<g>'+snow+'<g class="pzShiver">'+body+'</g>'+pile+flake(150,540,12,'#bae6fd','.9')+flake(370,536,11,'#bae6fd','.9')+'</g>';
 }
+,
+khattat:function(){ return (typeof KHArt!=='undefined')?KHArt.one():''; }
 };
 var NEW={
 frost:function(){
@@ -14770,9 +14814,194 @@ wizard:function(){
  return pl('',post,eyesN(),'<ellipse cx="256" cy="274" rx="16" ry="12" fill="'+TC+'"/>')}
 };
 
+/* ============ v57.119 "The Calligrapher Tooth" — layered scene, Ahmed's own spec ====
+   A classical Arab scholar of the golden age of calligraphy. The tooth silhouette is the body: the
+   turban is fitted to its crown and the black bisht drapes over its sides, both clipped to the tooth
+   so nothing is pasted on. Deep ink black, warm ivory, gold #C9A227 and small deep-teal touches.
+   A small arm and hand hold a reed qalam that writes «الضاد» in the air.
+   Motion is CSS only: the letters are drawn on with stroke-dashoffset, then shimmer, float up and
+   fade; the eyes blink every 3s; the character breathes 1 to 1.02; the bisht hems sway slightly.
+   The shipped SVG has no background: the arabesque exists only in the preview render. */
+var KH_GOLD = '#C9A227', KH_GOLD2 = '#e6c657', KH_GOLD3 = '#8f6f18', KH_IVORY = '#f4efe1',
+    KH_IVD = '#e2d8c0', KH_INK = '#14161c', KH_INK2 = '#232733', KH_INK3 = '#2f3542', KH_TEAL = '#0f766e';
+
+function khSpark(x, y, r, op) {
+  var q = r * 0.26;
+  return '<path d="M' + x + ' ' + (y - r) + 'L' + (x + q) + ' ' + (y - q) + 'L' + (x + r) + ' ' + y
+    + 'L' + (x + q) + ' ' + (y + q) + 'L' + x + ' ' + (y + r) + 'L' + (x - q) + ' ' + (y + q)
+    + 'L' + (x - r) + ' ' + y + 'L' + (x - q) + ' ' + (y - q) + 'Z" fill="' + KH_GOLD + '" opacity="' + (op || 1) + '"/>';
+}
+function khClip(inner) {
+  return '<clipPath id="kc_kh"><path d="' + TOOTH + '"/></clipPath>'
+    + '<g clip-path="url(#kc_kh)">' + inner + '</g>';
+}
+function khTooth() {
+  return '<defs>'
+    + '<linearGradient id="khBisht" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#1b1f29"/><stop offset="1" stop-color="#0e1016"/></linearGradient>'
+    + '<linearGradient id="khIvory" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#faf6ea"/><stop offset="1" stop-color="#e8dfc9"/></linearGradient>'
+    + '<linearGradient id="khTurban" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#fdfaf0"/><stop offset="1" stop-color="#e6dcc4"/></linearGradient>'
+    + '<radialGradient id="khGlow" cx=".5" cy=".5" r=".5">'
+    + '<stop offset="0" stop-color="#C9A227" stop-opacity=".30"/><stop offset=".55" stop-color="#C9A227" stop-opacity=".10"/>'
+    + '<stop offset="1" stop-color="#C9A227" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="khSweep" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".5"/>'
+    + '<stop offset=".55" stop-color="#fdf3cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    + '<pattern id="khArb" width="96" height="96" patternUnits="userSpaceOnUse">'
+    + '<g fill="none" stroke="' + KH_GOLD + '" stroke-width="1.1" opacity=".16">'
+    + '<path d="M48 8L88 48L48 88L8 48Z"/><path d="M48 22L74 48L48 74L22 48Z"/><circle cx="48" cy="48" r="9"/>'
+    + '<path d="M0 0L96 96M96 0L0 96"/></g>'
+    + '<g fill="' + KH_GOLD + '" opacity=".10"><circle cx="48" cy="48" r="3.4"/><circle cx="0" cy="0" r="2.4"/>'
+    + '<circle cx="96" cy="96" r="2.4"/><circle cx="96" cy="0" r="2.4"/><circle cx="0" cy="96" r="2.4"/></g></pattern>'
+    + '<radialGradient id="khSh" cx=".5" cy=".5" r=".5">'
+    + '<stop offset="0" stop-color="#0f172a" stop-opacity=".26"/><stop offset=".62" stop-color="#0f172a" stop-opacity=".12"/>'
+    + '<stop offset="1" stop-color="#0f172a" stop-opacity="0"/></radialGradient>'
+    + '</defs>'
+    + '<path d="' + TOOTH + '" fill="#fff" stroke="#eef6f3" stroke-width="2" stroke-linejoin="round"/>'
+    + khClip('<path d="M96 386Q256 352 416 386L416 500L96 500Z" fill="#0d3f3b" opacity=".45"/>');
+}
+function khTurban() {
+  /* Rule 4: a real piece of cloth with volume, sitting on top of the crown and reaching past the
+     tooth's top silhouette, covering the head line. No contact shadow under any piece (rule 4). */
+  var mass = 'M128 182Q120 56 256 44Q392 56 384 182Q320 148 256 150Q192 148 128 182Z';
+  var wrap = '';
+  var arcs = [[140, 178, 196, 132, 240, 60], [162, 186, 220, 138, 262, 56], [188, 190, 244, 142, 284, 54],
+              [216, 190, 268, 144, 306, 56], [246, 188, 292, 142, 328, 60], [276, 184, 316, 136, 350, 68]];
+  for (var i = 0; i < arcs.length; i++) {
+    wrap += '<path d="M' + arcs[i][0] + ' ' + arcs[i][1] + 'Q' + arcs[i][2] + ' ' + arcs[i][3] + ' ' + arcs[i][4] + ' ' + arcs[i][5]
+      + '" stroke="' + KH_IVD + '" stroke-width="2.8" fill="none" opacity=".8"/>';
+  }
+  wrap += '<path d="M148 196Q196 168 246 92" stroke="' + KH_IVD + '" stroke-width="2" fill="none" opacity=".45"/>'
+    + '<path d="M300 192Q330 150 352 104" stroke="' + KH_IVD + '" stroke-width="2" fill="none" opacity=".45"/>';
+  return '<g class="khTail"><path d="M382 184Q414 196 420 226Q424 252 412 270Q403 258 408 230Q404 200 374 190Z" fill="url(#khTurban)"'
+    + ' stroke="' + KH_IVD + '" stroke-width="1.6" stroke-linejoin="round"/>'
+    + '<path d="M388 196Q412 210 416 238" stroke="' + KH_IVD + '" stroke-width="1.4" fill="none" opacity=".65"/></g>'
+    + '<path d="' + mass + '" fill="url(#khTurban)"/>'
+    + '<clipPath id="kc_khT"><path d="' + mass + '"/></clipPath><g clip-path="url(#kc_khT)">' + wrap + '</g>'
+    + '<path d="M132 176Q256 144 380 176" stroke="' + KH_GOLD + '" stroke-width="9" stroke-linecap="round" fill="none"/>'
+    + '<path d="M136 172Q256 142 376 172" stroke="' + KH_GOLD2 + '" stroke-width="2.4" fill="none" opacity=".7"/>'
+    + '<path d="M380 180L390 188L378 194Z" fill="' + KH_GOLD + '" stroke="' + KH_GOLD3 + '" stroke-width="1.2" stroke-linejoin="round"/>';
+}
+function khBisht() {
+  var black = '<path d="M104 292Q256 266 408 292L408 500L104 500Z" fill="url(#khBisht)"/>'
+    + '<path d="M104 292Q256 266 408 292" stroke="' + KH_GOLD + '" stroke-width="2.8" fill="none"/>'
+    + '<path d="M112 296Q256 270 400 296" stroke="' + KH_GOLD2 + '" stroke-width="1.1" fill="none" opacity=".5" stroke-dasharray="2 5"/>';
+  var vOpen = 'M256 290Q236 318 214 346Q202 402 196 500M256 290Q276 318 298 346Q310 402 316 500';
+  var thobe = '<path d="M256 290Q236 318 214 346Q202 402 196 500L316 500Q310 402 298 346Q276 318 256 290Z" fill="url(#khIvory)"/>'
+    + '<path d="M256 300V452" stroke="' + KH_GOLD + '" stroke-width="2.2" opacity=".8"/>'
+    + '<path d="M212 356Q256 348 300 356L300 372Q256 364 212 372Z" fill="' + KH_TEAL + '" opacity=".92"/>'
+    + '<path d="M212 358Q256 350 300 358" stroke="#0b5b55" stroke-width="1.5" fill="none" opacity=".7"/>'
+    + '<circle cx="256" cy="364" r="4.2" fill="' + KH_GOLD + '"/>'
+    + '<path d="M220 380Q226 430 224 490" stroke="#ffffff" stroke-width="6" fill="none" opacity=".25"/>';
+  var trim = '<path d="' + vOpen + '" stroke="' + KH_GOLD + '" stroke-width="3.4" fill="none" stroke-linejoin="round"/>'
+    + '<path d="M252 294Q232 320 210 348Q198 404 192 498M260 294Q280 320 302 348Q314 404 318 498" stroke="' + KH_GOLD2 + '" stroke-width="1.1" fill="none" opacity=".8" stroke-dasharray="2 5"/>'
+    + '<path d="' + vOpen + '" stroke="#000" stroke-width="4" fill="none" opacity=".12"/>';
+  var folds = '<path d="M130 316Q156 372 150 470" stroke="' + KH_INK3 + '" stroke-width="2.6" fill="none" opacity=".7"/>'
+    + '<path d="M164 330Q178 386 172 486" stroke="' + KH_INK3 + '" stroke-width="1.8" fill="none" opacity=".5"/>'
+    + '<path d="M382 316Q356 372 362 470" stroke="' + KH_INK3 + '" stroke-width="2.6" fill="none" opacity=".7"/>'
+    + '<path d="M348 330Q334 386 340 486" stroke="' + KH_INK3 + '" stroke-width="1.8" fill="none" opacity=".5"/>'
+    + '<path d="M108 296Q160 302 196 336" stroke="' + KH_INK3 + '" stroke-width="2" fill="none" opacity=".55"/>'
+    + '<path d="M404 296Q352 302 316 336" stroke="' + KH_INK3 + '" stroke-width="2" fill="none" opacity=".55"/>';
+  return khClip('<g class="khCloth">' + black + thobe + trim + folds + '</g>');
+}
+function khFace() {
+  /* Rule 2: the exact original face — two solid round dark-teal dots and the thick rounded smile.
+     Nothing else. The blink squashes the dots in the same flat style. */
+  var eyeL = '<g class="khEyeL"><circle cx="212" cy="198" r="15" fill="' + TC + '"/></g>';
+  var eyeR = '<g class="khEyeR"><circle cx="300" cy="198" r="15" fill="' + TC + '"/></g>';
+  var mouth = '<path d="M220 236q36 40 72 0" stroke="' + TC + '" stroke-width="19" fill="none" stroke-linecap="round"/>';
+  return eyeL + eyeR + mouth;
+}
+function khArm() {
+  var sleeve = '<path d="M366 344Q392 336 404 314L420 324Q410 350 380 360Z" fill="' + KH_INK + '"/>'
+    + '<path d="M366 344Q392 336 404 314" stroke="' + KH_INK3 + '" stroke-width="2" fill="none"/>'
+    + '<path d="M372 352Q396 344 408 324" stroke="' + KH_GOLD + '" stroke-width="2.2" fill="none" opacity=".8"/>'
+    + '<path d="M410 318L420 324" stroke="' + KH_GOLD + '" stroke-width="2.4" fill="none"/>';
+  var hand = '<path d="M410 314Q420 306 427 313Q432 320 426 327Q419 333 411 328Q406 321 410 314Z" fill="' + KH_IVORY + '" stroke="' + KH_IVD + '" stroke-width="1.8" stroke-linejoin="round"/>'
+    + '<path d="M416 318Q421 323 419 329" stroke="' + KH_IVD + '" stroke-width="1.6" fill="none"/>';
+  var qalam = '<g transform="rotate(32 424 318)">'
+    + '<path d="M420 344L429 344L426 250L423 250Z" fill="#d8b078" stroke="#a8814a" stroke-width="1.8" stroke-linejoin="round"/>'
+    + '<path d="M423 254L426 254L424.5 238Z" fill="#8a6a3a"/>'
+    + '<path d="M424.5 252V240" stroke="#5b3f1d" stroke-width="1.6"/>'
+    + '<path d="M419 300h11" stroke="' + KH_GOLD + '" stroke-width="2.6"/>'
+    + '</g>';
+  return '<g class="khArm">' + sleeve + qalam + hand + '</g>';
+}
+function khWord() {
+  return '<g class="khWordG">'
+    + '<text class="khWord" x="462" y="282" text-anchor="end" font-family="Amiri,serif" font-size="40"'
+    + ' fill="' + KH_GOLD + '" stroke="' + KH_GOLD + '" stroke-width="1.6" stroke-linejoin="round"'
+    + ' stroke-dasharray="1100" stroke-dashoffset="1100">\u0627\u0644\u0636\u0627\u062f</text>'
+    + '</g>';
+}
+/* ---- layer 1: background — arabesque drifting, breathing glow, slow gradient shift ---- */
+function khBg() {
+  /* v57.119: the background melts away at the edges — a soft radial fade to transparent, no square frame. */
+  return '<g class="khBg">'
+    + '<defs><radialGradient id="khFade" cx="50%" cy="50%" r="42%"><stop offset="0" stop-color="#fff"/><stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+    + '<mask id="khBgMask"><rect x="-160" y="-160" width="832" height="832" fill="url(#khFade)"/></mask></defs>'
+    + '<g mask="url(#khBgMask)">'
+    + '<g class="khArbG"><rect x="-140" y="-140" width="792" height="792" fill="url(#khArb)"/></g>'
+    + '<ellipse class="khGlow" cx="256" cy="250" rx="228" ry="228" fill="url(#khGlow)"/>'
+    + '<rect class="khShift" x="0" y="0" width="512" height="512" fill="url(#khGlow)"/>'
+    + '</g></g>';
+}
+/* ---- layer 2: mid — floating letters, gold dust, twinkles, all on periods that divide 7s ---- */
+function khMid() {
+  var L = [[64, 150, 46, .15, 7, 0, '\u0636'], [430, 120, 38, .12, 3.5, -1.2, '\u0646'], [44, 330, 34, .10, 2.3333, 2, '\u0642'],
+           [466, 330, 44, .13, 7, -2.6, '\u0645'], [150, 452, 30, .09, 3.5, 1.4, '\u0647'], [352, 466, 26, .08, 2.3333, -.8, '\u0644']];
+  var out = '';
+  for (var i = 0; i < L.length; i++) {
+    out += '<text class="khLt khLt' + (i % 3) + '" x="' + L[i][0] + '" y="' + L[i][1] + '" font-family="Amiri,serif" font-size="'
+      + L[i][2] + '" fill="' + KH_GOLD + '" opacity="' + L[i][3] + '" text-anchor="middle" style="animation-duration:'
+      + L[i][4] + 's;animation-delay:-' + (L[i][5] < 0 ? -L[i][5] : L[i][5]) + 's">ض</text>';
+  }
+  var D = [[86, 402, 2.6, .55], [126, 268, 1.8, .4], [402, 236, 2.2, .45], [438, 402, 2.8, .5],
+           [178, 96, 1.6, .35], [320, 88, 2.0, .4], [58, 214, 1.4, .3], [472, 210, 1.6, .3]];
+  for (var j = 0; j < D.length; j++) {
+    out += '<circle class="khD khD' + (j % 3) + '" cx="' + D[j][0] + '" cy="' + D[j][1] + '" r="' + D[j][2]
+      + '" fill="' + KH_GOLD2 + '" opacity="' + D[j][3] + '"/>';
+  }
+  var S = [[104, 344, 9], [414, 300, 7], [150, 206, 6], [372, 168, 8], [92, 122, 6], [452, 432, 7]];
+  for (var k = 0; k < S.length; k++) {
+    out += '<g class="khTw khTw' + (k % 3) + '">' + khSpark(S[k][0], S[k][1], S[k][2], .85) + '</g>';
+  }
+  return '<g class="khMid">' + out + '</g>';
+}
+/* ---- layer 3: the tooth in its outfit, with the gold light sweep ---- */
+function khBody() {
+  return '<g class="khBody">' + khTooth() + khArm() + khBisht() + khTurban()
+    + '<g clip-path="url(#kc_kh)"><rect class="khSweep" x="0" y="0" width="150" height="512" fill="url(#khSweep)"/></g>'
+    + khFace() + '</g>';
+}
+/* ---- layer 4: foreground — the word, its dissolve, particles ---- */
+function khPuff() {
+  var P = [[398, 262, 3.0, 'a'], [430, 240, 2.2, 'b'], [458, 268, 2.6, 'c'], [412, 224, 1.8, 'd'],
+           [446, 300, 2.0, 'b'], [470, 244, 1.6, 'a'], [386, 292, 1.9, 'd'], [428, 286, 2.4, 'c']];
+  var out = '';
+  for (var i = 0; i < P.length; i++) {
+    out += '<circle class="khP khP' + P[i][3] + '" cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + P[i][2]
+      + '" fill="' + (i % 3 ? KH_GOLD2 : KH_GOLD) + '"/>';
+  }
+  return '<g class="khPuffs">' + out + '</g>';
+}
+function khFg() { return '<g class="khFg">' + khWord() + khPuff() + '</g>'; }
+function khArt() { return '<g class="khScene">' + khBg() + khMid() + khBody() + khFg() + '</g>'; }
+/* light mode for lists: the tooth with its own animation plus one simple element, no background */
+function khLite() {
+  return '<g class="khScene khSceneLite"><g class="khMid">'
+    + '<g class="khTw khTw0">' + khSpark(112, 168, 8, .8) + '</g>'
+    + '<g class="khTw khTw1">' + khSpark(408, 300, 7, .7) + '</g>'
+    + '<circle class="khD khD1" cx="132" cy="352" r="2.2" fill="' + KH_GOLD2 + '" opacity=".5"/>'
+    + '</g>' + khBody() + khFg() + '</g>';
+}
+var KHArt = { one: function () { return khArt(); }, lite: function () { return khLite(); } };
 function art(id,size){if(id==='classic')return classic(size);return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 512 512">'+NEW[id]()+'</g></svg>'}
-var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,500],CAP=300,LB={1:500,2:250,3:125,4:50}; /* LB confirmed by Ahmed: top 3 keep 500/250/125, ranks 4 to 10 get 50 */    function art(id, size) {
+var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,500],CAP=300,LB={1:500,2:250,3:125,4:50}; /* LB confirmed by Ahmed: top 3 keep 500/250/125, ranks 4 to 10 get 50 */    function art(id, size, mode) {
       var sz = size ? ' width="' + size + '" height="' + size + '"' : '';
+      if (id === 'khattat' && typeof KHArt !== 'undefined') return '<svg' + sz + ' viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + (mode === 'lite' ? KHArt.lite() : KHArt.one()) + '</svg>';
       if (PREM[id]) return '<svg' + sz + ' viewBox="-30 -30 572 700" xmlns="http://www.w3.org/2000/svg">' + DEFS() + PREM[id]() + '</svg>';
       return NEW[id] ? '<svg' + sz + ' viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + NEW[id]() + '</g></svg>' : '';
     }
@@ -14805,6 +15034,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     { id: 'dragon', ar: 'التنين', en: 'Dragon', dar: 'جناحات بتخفق وعيون شرسة ونار بتطلع من بقه وشرار بيطير. أقوى سنان المتجر.', den: 'Flapping wings, fierce eyes, real fire breath and flying embers. The strongest tooth in the store.' },
     { id: 'anubis', ar: 'أنوبيس', en: 'Anubis', dar: 'إله مصري قديم: ودان ابن آوى وياقة دهب وعين حورس بتنبض وجزيئات دهب بتطلع.', den: 'An ancient Egyptian god: jackal ears, a gold collar, a pulsing Eye of Horus and rising gold particles.' },
     { id: 'astro', ar: 'رائد الفضاء', en: 'Astronaut', dar: 'خوذة فضاء وبدلة كاملة بشاشة وأزرار وشنطة أكسجين. بيطفو والنجوم بتلف حواليه.', den: 'A space helmet, a full suit with a screen and buttons, and an oxygen pack. Floating with stars orbiting him.' },
+    { id: 'khattat', ar: 'سنّ الخطاط', en: 'Calligrapher Tooth', dar: 'عمامة كريمية وشال وحزام أحمر ونجمة دهب على جبة كحلي، وحروف عربية دهبية بتطفو حواليه بهدوء. واقف ثابت ووشه هادي وابتسامة خفيفة.', den: 'A cream turban, a shawl, a red sash and a gold star on a navy jubba, with gold Arabic letters drifting around him. Still and calm, with a quiet smile.' },
     { id: 'ice', ar: 'ملكة التلج', en: 'Ice Queen', dar: 'تاج تلج وشعر طويل متجمد وعباية شفافة. التلج بينزل حواليها ونَفَسها بارد.', den: 'An ice crown, long frozen hair and a sheer cape. Snow falls around her and her breath is cold.' },
     { id: 'butterfly', ar: 'ملكة الفراشات', en: 'Butterfly Queen', dar: 'جناحات فراشة كبيرة بترفرف وتاج دهب وخصلات على خدودها ولمعة.', den: 'Big fluttering butterfly wings, a gold crown, cheek curls and sparkle.' },
     { id: 'hijabi', ar: 'دكتورة الأسنان المحجبة', en: 'Hijabi Dentist', dar: 'ايشارب لافندر ومعطف أبيض وسماعة حوالين الرقبة بتتهز، ومراية الأسنان في إيدها بتلمع. دكتورة المستقبل.', den: 'A lavender hijab, a white coat, a stethoscope around the neck that sways, and a dental mirror in hand that glints. The doctor of the future.' },
@@ -14814,6 +15044,20 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   ];
   const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || S40_PREM.find((c) => c.id === id) || null;
   const shopPriceOf = (id) => S40_PREM.some((c) => c.id === id) ? S40_PRICE_PREM : S40_PRICE_CHAR;
+  /* v57.117: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
+     struck through, the item is still the same wallet id, and nothing is time-limited. */
+  const CHAR41_SALE = { khattat: { was: 1000, now: 500 } };
+  const charPriceOf = (id) => (CHAR41_SALE[id] ? CHAR41_SALE[id].now : shopPriceOf(id));
+  const charPriceTag = (id) => priceStrike(CHAR41_SALE[id] && CHAR41_SALE[id].was, charPriceOf(id));
+  /* v57.117: the bundles section. A bundle is just its two items bought together, so it pushes the same
+     two wallet ids a separate purchase would and the cloud catch-up prices it identically. now = the two
+     current prices added; was = what the two cost before the offer. Nothing else is discounted. */
+  const S40_BUNDLES = [
+    { id: 'arabicday', theme: 'callig', char: 'khattat', was: 2000, ar: 'الخط العربي + سنّ الخطاط', en: 'Arabic Calligraphy + Calligrapher' },
+    { id: 'winter', theme: 'winter', char: 'snowman', was: 2000, ar: 'شتا سِنّي + راجل التلج', en: 'Senny Winter + Snowman' },
+  ];
+  const bundlePrice = (b) => skinPriceOf(b.theme) + charPriceOf(b.char);
+  const bundleWas = (b) => (b.was || (skinPriceOf(b.theme) + charPriceOf(b.char)));
   /* v40 texts (Arabic). */
   const T40 = {
     ar: {
@@ -14828,7 +15072,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       ecoT: 'إزاي تكسب وتصرف نجوم؟',
       eco: [['فوكس (مذاكرة)', '1 نجمة / دقيقة'], ['جلسة كاملة 25 / 50 د', '+5 / +10'], ['الحد اليومي للفوكس والبونص', '300 نجمة'], ['ليدربورد أسبوعي 1/2/3', '500 / 250 / 125'], ['ليدربورد من 4 لـ 10', '50'], ['أول حل لكل مستوى سودوكو', '25 / 50 / 125 / 250 / 500'], ['نظرة سريعة في السودوكو', 'مجانية مرة في اليوم، بعدين 50'], ['تلميحات السودوكو', '3 مجانية، بعدين 25 / 50 / 100 / 200 / 400'], ['كل شخصية', '500 نجمة'], ['شخصيات بريميوم المتحركة', '1000 نجمة'], ['كل سمة من سمات التطبيق', '1000 نجمة']],
       lbNote: 'جوايز الليدربورد الأسبوعية بتتضاف بعد إقفال الأسبوع.',
-      storeT: '🛍️ متجر النجوم', charsT: 'الشخصيات', themesT: 'الثيمات',
+      storeT: '🛍️ متجر النجوم', charsT: 'الشخصيات', themesT: 'الثيمات', bundlesT: 'الحزم', bundleNote: 'الثيم وشخصيته مع بعض بسعر واحد. نفس العنصرين بالظبط، بس أوفر.', bundlePartly: 'عندك جزء من الحزمة',
       classicFree: 'شخصيات سِنّي الحالية (25) ببلاش زي ما هي من البروفايل.',
       premT: 'شخصيات بريميوم متحركة',
       themeCur: 'سِنّي (دارك / لايت)', themeCurD: 'الثيم الحالي بتاعك. دارك ولايت من زرار ☀️/☾ فوق. ثيمات جديدة هتنزل واحدة واحدة.',
@@ -14872,7 +15116,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     ecoT: 'How do you earn and spend stars?',
     eco: [['Focus (studying)', '1 star / minute'], ['Full 25 / 50 min session', '+5 / +10'], ['Daily focus + bonus limit', '300 stars'], ['Weekly leaderboard 1st/2nd/3rd', '500 / 250 / 125'], ['Leaderboard ranks 4 to 10', '50'], ['First finish per Sudoku level', '25 / 50 / 125 / 250 / 500'], ['Sudoku quick peek', '1 free a day, then 50'], ['Sudoku hints', '3 free, then 25 / 50 / 100 / 200 / 400'], ['Each character', '500 stars'], ['Animated premium characters', '1000 stars'], ['Each app theme', '1000 stars']],
     lbNote: 'Weekly leaderboard prizes are added after the week closes.',
-    storeT: '🛍️ Stars store', charsT: 'Characters', themesT: 'Themes',
+    storeT: '🛍️ Stars store', charsT: 'Characters', themesT: 'Themes', bundlesT: 'Bundles', bundleNote: 'The theme and its character together at one price. Exactly the same two items, just cheaper.', bundlePartly: 'You already own part of this bundle',
     classicFree: 'The current 25 Senny characters stay free, from your profile.',
     premT: 'Animated premium characters',
     themeCur: 'Senny (Dark / Light)', themeCurD: 'Your current theme. Switch dark/light with the ☀️/☾ button above. New themes land one by one.',
@@ -14933,14 +15177,23 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const ownsChar = (id) => S.owned.indexOf('char_' + id) >= 0;
     function buyChar(id) {
       roll(); if (ownsChar(id)) return true;
-      if (!spend(shopPriceOf(id))) return false;
+      if (!spend(charPriceOf(id))) return false; // v57.117: the avatar's own price
       S.owned.push('char_' + id); persist(); return true;
     }
     const ownsTheme = (id) => S.owned.indexOf('theme_' + id) >= 0; // v41.5
     function buyTheme(id) { // v41.5: 1000 stars, same protections as characters
       roll(); if (!SKINS41[id] || SKINS41[id].free || ownsTheme(id)) return true;
-      if (!spend(SKIN41_PRICE)) return false;
+      if (!spend(skinPriceOf(id))) return false; // v57.117: the sale price
       S.owned.push('theme_' + id); persist(); return true;
+    }
+    function buyBundle(bid) { // v57.117: theme + avatar together, at the bundle price
+      roll();
+      const b = S40_BUNDLES.filter((x) => x.id === bid)[0];
+      if (!b) return false;
+      if (ownsTheme(b.theme) && ownsChar(b.char)) return true;
+      if (!spend(bundlePrice(b))) return false;
+      S.owned.push('theme_' + b.theme); S.owned.push('char_' + b.char);
+      persist(); return true;
     }
     const hintCost = (n) => n <= 3 ? 0 : S40_HINT_PAID[Math.min(n - 4, 4)];
     function useHint() { // one hint; free for the first 3 of the day, then priced
@@ -14998,7 +15251,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
       while (cur.owned.length < S.owned.length) {
         const item = S.owned[cur.owned.length];
-        const price = item.indexOf('theme_') === 0 ? SKIN41_PRICE : shopPriceOf(item.slice(5));
+        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.117: per-item price
         if (cur.earned + cur.bonus < cur.spent + price) break; // payable once earnings catch up; retried on the next change
         await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
       }
@@ -15171,7 +15424,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       return paid;
     }
 
-    return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, useHint, hintsFreeLeft, nextHintCost,
+    return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, buyBundle, useHint, hintsFreeLeft, nextHintCost,
       peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S, bankBonus };
   })();
   /* ---- v57.17: automatic weekly prize (no server) ----
@@ -15377,7 +15630,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   })();
 
   /* v40: games tab sub-state ('hub' or 'store') and the store's pending purchase. */
-  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null };
+  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.117: pendingB
 
   const starChip = () => `<span class="starchip" data-act="gStore">⭐ ${ST40.bal()}</span>`;
 
@@ -15429,8 +15682,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const bal = ST40.bal();
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
-    h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button><button class="btn ${g40.storeTab === 'k' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="k">${esc(window.snTkTab ? window.snTkTab() : '🎟️')}</button></div>`;
+    h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button><button class="btn ${g40.storeTab === 'b' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="b">🎁 ${esc(T.bundlesT)}</button><button class="btn ${g40.storeTab === 'k' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="k">${esc(window.snTkTab ? window.snTkTab() : '🎟️')}</button></div>`;
     if (g40.storeTab === 'k') { h += (window.snStoreTickets ? window.snStoreTickets() : ''); return h; }
+    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.117: bundles
     if (g40.storeTab === 't') {
       h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml('store')}</div>`;
       return h;
@@ -15438,16 +15692,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const tileHtml = (c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
       const nm = state.lang === 'en' ? c.en : c.ar;
-      const pr = shopPriceOf(c.id);
+      const pr = charPriceOf(c.id); // v57.117
       return `<div class="charcard${on ? ' on' : ''}">
         <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id)}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
         <b>${esc(nm)}</b>
         ${on ? `<span class="ownedpill">${esc(T.equipped)}</span>`
           : owned ? `<button class="btn ghost sm" data-act="gEquipChar" data-v="${c.id}">${esc(T.equip)}</button>`
-          : `<button class="btn sm" data-act="gBuyChar" data-v="${c.id}">${bal >= pr ? esc(T.unlock) + ' · ' + pr + ' ⭐' : esc(T.lack(pr - bal))}</button>`}
+          : `<button class="btn sm" data-act="gBuyChar" data-v="${c.id}">${bal >= pr ? esc(T.unlock) + ' · ' + charPriceTag(c.id) : esc(T.lack(pr - bal))}</button>`}
       </div>`;
     };
-    h += `<div class="prem40h">✨ ${esc(T.premT)} · 1000 ⭐</div>`;
+    h += `<div class="prem40h">✨ ${esc(T.premT)}</div>`;
     h += `<div class="chargrid">` + S40_PREM.map(tileHtml).join('') + `</div>`;
     h += `<div class="muted sml" style="margin:10px 0 8px">${esc(T.classicFree)}</div>`;
     h += `<div class="chargrid">` + S40_CHARS.map(tileHtml).join('') + `</div>`;
@@ -15463,11 +15717,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       <div class="big40">${ShopArt.art(c.id)}</div>
       <b style="font-size:17px">${esc(state.lang === 'en' ? c.en : c.ar)}</b>
       <p class="muted sml">${esc(state.lang === 'en' ? c.den : c.dar)}</p>
-      <div class="alw"><div><span>${esc(T.cp)}</span><b>${shopPriceOf(c.id)} ⭐</b></div>
+      <div class="alw"><div><span>${esc(T.cp)}</span><b>${charPriceTag(c.id)}</b></div>
       <div><span>${esc(T.cb)}</span><b>${bal} ⭐</b></div>
-      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - shopPriceOf(c.id)} ⭐</b></div></div>
+      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - charPriceOf(c.id)} ⭐</b></div></div>
       <div class="row" style="margin-top:14px"><button class="btn ghost grow" data-act="gBuyNo">${esc(T.no)}</button>
-      <button class="btn grow" data-act="gBuyYes"${bal < shopPriceOf(c.id) ? ' disabled' : ''}>${esc(T.yes)}</button></div>
+      <button class="btn grow" data-act="gBuyYes"${bal < charPriceOf(c.id) ? ' disabled' : ''}>${esc(T.yes)}</button></div>
     </div></div>`;
   }
 
@@ -15475,7 +15729,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   function shopAvGridHtml() {
     return S40_PREM.concat(S40_CHARS).map((c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
-      return `<button class="avpick shop${on ? ' on' : ''}" data-act="pickShopAv" data-v="${c.id}" title="${c.id}">${ShopArt.art(c.id)}${owned ? '' : '<span class="avlock">🔒</span>'}</button>`;
+      return `<button class="avpick shop${on ? ' on' : ''}" data-act="pickShopAv" data-v="${c.id}" title="${c.id}">${ShopArt.art(c.id, undefined, 'lite')}${owned ? '' : '<span class="avlock">🔒</span>'}</button>`;
     }).join('');
   }
   function themeRowsHtml(ctx) { // v41.5/v41.6: theme picker rows. ctx 'profile': locked tap goes to the Store (like characters); ctx 'store': buy asks for confirmation first
@@ -15487,8 +15741,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const prev = k.free ? '' : `<button class="btn ghost sm" data-act="thPrev" data-v="${id}" style="margin-inline-end:6px">👁 ${esc(T.preview)}</button>`;
       const right = on ? `<span class="ownedpill">${esc(T.equipped)}</span>`
         : owned ? `<button class="btn ghost sm" data-act="thEq" data-v="${id}">${esc(T.equip)}</button>`
-        : ctx === 'profile' ? `<button class="btn ghost sm" data-act="thGo" data-v="${id}">🔒 ${SKIN41_PRICE} ⭐</button>`
-        : `<button class="btn ghost sm" data-act="thBuy" data-v="${id}">🔒 ${SKIN41_PRICE} ⭐</button>`;
+        : ctx === 'profile' ? `<button class="btn ghost sm" data-act="thGo" data-v="${id}">🔒 ${priceTag(id)}</button>`
+        : `<button class="btn ghost sm" data-act="thBuy" data-v="${id}">🔒 ${priceTag(id)}</button>`;
       return `<div class="row" style="margin-top:8px;align-items:center"><span style="font-size:22px">${k.em}</span><span class="grow"><b>${esc(skinName(id))}</b></span>${prev}${right}</div>`;
     }).join('') + (window.sn87ThemeRow ? window.sn87ThemeRow(ctx) : '');
   }
@@ -15499,11 +15753,43 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     return `<div class="overlay on" id="ovBuy"><div class="sheet40">
       <div class="big40" style="font-size:44px">${k.em}</div>
       <b style="font-size:17px">${esc(skinName(id))}</b>
-      <div class="alw"><div><span>${esc(T.cp)}</span><b>${SKIN41_PRICE} ⭐</b></div>
+      <div class="alw"><div><span>${esc(T.cp)}</span><b>${priceTag(id)}</b></div>
       <div><span>${esc(T.cb)}</span><b>${bal} ⭐</b></div>
-      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - SKIN41_PRICE} ⭐</b></div></div>
+      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - skinPriceOf(id)} ⭐</b></div></div>
       <div class="row" style="margin-top:14px"><button class="btn ghost grow" data-act="thBuyNo">${esc(T.no)}</button>
-      <button class="btn grow" data-act="thBuyYes"${bal < SKIN41_PRICE ? ' disabled' : ''}>${esc(T.yes)}</button></div>
+      <button class="btn grow" data-act="thBuyYes"${bal < skinPriceOf(id) ? ' disabled' : ''}>${esc(T.yes)}</button></div>
+    </div></div>`;
+  }
+  function bundleName(b) { return state.lang === 'en' ? (b.en || 'Bundle') : (b.ar || 'حزمة'); }
+  function bundleRowsHtml() { // v57.117: the bundles section of the store
+    const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
+    return `<div class="card"><b>🎁 ${esc(T.bundlesT)}</b>
+      <div class="muted" style="margin-top:4px">${esc(T.bundleNote)}</div>` +
+      S40_BUNDLES.map((b) => {
+        const ownsT = ST40.ownsTheme(b.theme), ownsC = ST40.ownsChar(b.char);
+        const now = bundlePrice(b), was = bundleWas(b);
+        let art = '';
+        try { art = ShopArt.art(b.char, undefined, 'lite'); } catch (e) { art = ''; }
+        const btn = (ownsT && ownsC) ? `<span class="ownedpill">${esc(T.equipped)}</span>`
+          : (ownsT || ownsC) ? `<span class="muted sml">${esc(T.bundlePartly)}</span>`
+          : `<button class="btn sm" data-act="gBuyBundle" data-v="${b.id}">${bal >= now ? esc(T.unlock) + ' · ' + priceStrike(was, now) : esc(T.lack(now - bal))}</button>`;
+        return `<div class="row" style="margin-top:10px;align-items:center;gap:10px"><span style="width:46px;height:46px;flex:none;overflow:hidden;border-radius:12px">${art}</span>`
+          + `<span class="grow"><b>${esc(bundleName(b))}</b><br><span class="muted sml">${esc(skinName(b.theme))}</span></span>${btn}</div>`;
+      }).join('') + `</div>`;
+  }
+  function bundleSheetHtml() { // v57.117: confirm before spending on a bundle
+    const b = g40.pendingB && S40_BUNDLES.filter((x) => x.id === g40.pendingB)[0];
+    if (!b) return '';
+    const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
+    const now = bundlePrice(b), was = bundleWas(b);
+    return `<div class="overlay on" id="ovBuy"><div class="sheet40">
+      <div class="big40" style="font-size:44px">🎁</div>
+      <b style="font-size:17px">${esc(bundleName(b))}</b>
+      <div class="alw"><div><span>${esc(T.cp)}</span><b>${priceStrike(was, now)}</b></div>
+      <div><span>${esc(T.cb)}</span><b>${bal} ⭐</b></div>
+      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - now} ⭐</b></div></div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost grow" data-act="gBuyBundleNo">${esc(T.no)}</button>
+      <button class="btn grow" data-act="gBuyBundleYes"${bal < now ? ' disabled' : ''}>${esc(T.yes)}</button></div>
     </div></div>`;
   }
   function profileThemesHtml() {
