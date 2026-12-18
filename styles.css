@@ -107,7 +107,7 @@ h1 { display: flex; align-items: center; gap: 9px; }
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-#langBtn, #themeBtn, #profileBtn {
+#langBtn, #themeBtn, #profileBtn, #fsBtn {
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #fff;
@@ -119,7 +119,7 @@ h1 { display: flex; align-items: center; gap: 9px; }
   cursor: pointer;
   transition: background 0.15s;
 }
-#langBtn:hover, #themeBtn:hover, #profileBtn:hover { background: rgba(255, 255, 255, 0.28); }
+#langBtn:hover, #themeBtn:hover, #profileBtn:hover, #fsBtn:hover { background: rgba(255, 255, 255, 0.28); }
 #themeBtn { padding: 5px 10px; }
 nav {
   display: flex;
@@ -1146,12 +1146,12 @@ header {
   -webkit-text-fill-color: transparent; color: transparent;
 }
 .tagline { color: #6d8b8e; opacity: 1; letter-spacing: 0.9px; }
-#langBtn, #themeBtn, #profileBtn {
+#langBtn, #themeBtn, #profileBtn, #fsBtn {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--ink);
 }
-#langBtn:hover, #themeBtn:hover, #profileBtn:hover { background: rgba(94, 234, 212, 0.14); }
+#langBtn:hover, #themeBtn:hover, #profileBtn:hover, #fsBtn:hover { background: rgba(94, 234, 212, 0.14); }
 #todayLbl {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1265,7 +1265,8 @@ nav button.on {
 }
 [data-theme="light"] #langBtn,
 [data-theme="light"] #themeBtn,
-[data-theme="light"] #profileBtn {
+[data-theme="light"] #profileBtn,
+[data-theme="light"] #fsBtn {
   background: #ffffff;
   border-color: rgba(10, 40, 44, 0.12);
   color: #10282b;
@@ -1651,7 +1652,7 @@ html[data-th="winter"] .btn.ghost{border-color:rgba(186,230,253,.38);box-shadow:
 html[data-th="winter"] #fab{box-shadow:0 16px 32px -12px rgba(56,189,248,.8), inset 0 2px 0 rgba(255,255,255,.55), 0 0 0 1px rgba(255,255,255,.2) inset}
 html[data-th="winter"] nav{overflow:visible;border-top:1.5px solid rgba(240,249,255,.45)}
 /* staged: winter snow caps on the bottom bar removed (they read as stray white dots) */
-html[data-th="winter"] #profileBtn,html[data-th="winter"] #themeBtn,html[data-th="winter"] #langBtn{box-shadow:0 0 0 1.5px rgba(186,230,253,.45), inset 0 1px 0 rgba(255,255,255,.3)}
+html[data-th="winter"] #profileBtn,html[data-th="winter"] #themeBtn,html[data-th="winter"] #langBtn,html[data-th="winter"] #fsBtn{box-shadow:0 0 0 1.5px rgba(186,230,253,.45), inset 0 1px 0 rgba(255,255,255,.3)}
 html[data-th="winter"] #todayLbl{box-shadow:0 0 0 1px rgba(186,230,253,.35), inset 0 1px 0 rgba(255,255,255,.14)}
 html[data-th="winter"] input,html[data-th="winter"] select,html[data-th="winter"] textarea{border-color:rgba(186,230,253,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 html[data-th="winter"] .wkcell,html[data-th="winter"] .chip,html[data-th="winter"] .daysqbtn{border-color:rgba(186,230,253,.3)}
@@ -3279,3 +3280,12 @@ html[data-th="fourwk"] #tabs button.on svg{stroke:#1b1303}
 /* v57.126: when a ring is on the avatar it IS the circle - no second teal border around a smaller ring */
 .pmAv:has(.tsringwrap),.pmAv:has(.pmRing){border-color:transparent;background:transparent}
 .pmAv .tsringwrap,.pmAv .pmRing{display:grid;place-items:center}
+
+/* v57.128: the fullscreen control. It exists only on a desktop-class pointer: hidden
+   by default, and app.js adds .on-desk after checking the same 720px breakpoint the
+   laptop shell uses plus (pointer:fine) and (hover:hover) plus document.fullscreenEnabled.
+   Phones and touch tablets never get it, and the phone layout is untouched. */
+#fsBtn { display: none; padding: 5px 9px; }
+#fsBtn.on-desk { display: inline-flex; align-items: center; justify-content: center; }
+#fsBtn svg { display: block; width: 15px; height: 15px; }
+#fsBtn.is-fs { color: #14b8a6; border-color: rgba(20, 184, 166, .6); background: rgba(20, 184, 166, .14); }

@@ -7075,6 +7075,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🖥️ على اللابتوب: زرار ⛶ في الهيدر بيفتح التطبيق على الشاشة كلها، ودوسة تانية عليه (أو Esc) بترجّعه. الموبايل زي ما هو بالظبط، مفيش زرار جديد عليه.',
         'جديد 🏆 «الانجازات»: ٣٦ انجاز في ٦ فئات، كل واحد بيديك تاجه ونجومه، والفئة لما تكمل بتاخد تاجها وحلقتها و٥٠٠ نجمة. هتلاقيها في تاب الألعاب، وتاقك وحلقتك بيظهروا في بروفايلك وفي لوحة الشطار. وكل اللي عملته قبل التحديث بيتحسب ويتدفع مرة واحدة.',
         'جديد 🔁 التطبيق بقى يفتكر الشاشة اللي كنت فيها: لو عملت ريفريش هترجع لنفس المكان.',
         'جديد 🖋️ ثيم «الخط العربي» في المتجر بـ ١٠٠٠ نجمة: خلفية حبر غامق، دهب، وحروف عربية مرسومة ورا التطبيق، والعناوين بخط عربي قديم. الثيم ده عربي بس: أول ما تفعّله التطبيق بيتحول لعربي وزرار EN بيختفي، وأول ما ترجع لثيم تاني بيرجع زي ما كان.',
@@ -7119,6 +7120,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🖥", t: "الشاشة كلها على اللابتوب",
+          steps: ["افتح التطبيق من اللابتوب أو أي شاشة ٧٢٠ بكسل أو أوسع بماوس.", "دوس الزرار ⛶ اللي في الهيدر جنب ☀ و EN: الصفحة بتفتح على الشاشة كلها من غير شريط المتصفح ولا شريط المهام.", "عشان ترجع زي الأول: دوس على نفس الزرار (بيقى ⤡) أو دوس Esc."],
+          why: "مساحة أكبر للمذاكرة والبورد، ومن غير شريط المتصفح اللي بياخد من الشاشة.",
+          fix: "الزرار بيظهر على اللابتوب بس: لو إنت على موبايل أو تابلت باللمس مش هتلاقيه، وده المقصود. ولو المتصفح رفض يفتح ملء الشاشة، دوس في أي حاجة في الصفحة وبعدين دوس ⛶ تاني — المتصفح بيطلب دوسة حقيقية منك.", },
         { i: "🧾", t: "أول دخول: موادك وجدولك",
           steps: ["أول مرة تفتح التطبيق وتختار اسمك وجامعتك وسنتك: لو جامعتك مش جامعة القاهرة بتظهرلك شاشة «جهّز موادك» فيها أسامي مواد سنتك زي ما هي عند القاهرة، معلّمة كلها. شيل اللي مش عندك وسيب اللي بتاخده.", "تحت الليستة سطر مطوي «مواد السنة اللي بعدها» لو بتاخد مواد منها كمان، وتحته «أو اكتب مادتك» لو مادة اسمها مختلف عندك.", "دوس «ضيفهم لموادي» والمواد بتنزل في تاب المواد على طول. ولو مش عايز دلوقتي، دوس «بعدين» وتضيفهم وقت ما تحب من تاب المواد.", "ولو انت من جامعة القاهرة: بعد ما تختار سنتك بيظهرلك كارت «ظبط جدولك» فيه «صوّر جدولك» و«صوّر جدول امتحاناتك» - نفس الطريقة اللي في حسابك: التطبيق يجهّزلك برومبت، تبعته للـ AI مع الصورة، وتلزق رده."],
           why: "أول دقيقة في التطبيق تبقى مفيدة بدل ما تبقى فاضية، وموادك وجدولك يظبطوا من غير شغل زيادة.",
@@ -7302,6 +7307,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🖥️ on a laptop: the ⛶ button in the header opens the app on the whole screen, and a second tap on it (or Esc) brings it back. The phone is unchanged - there is no new button there.',
+
         'New 🏆 Achievements: 36 of them in 6 categories, each giving its own tag and stars, and a completed category pays its set tag, its ring and 500 stars. They live in the Games tab, and your tag and ring show on your profile and on the leaderboard. Everything you did before this update counts and pays once.',
         'New 🔁 the app remembers the screen you were on: a refresh puts you back there.',
         'New 🖋️ "Arabic Calligraphy" theme in the Store, 1000 stars: a deep ink ground, gold, Arabic letterforms drawn behind the app, and an old Arabic face for headings. The theme is Arabic only: equipping it switches the app to Arabic and hides the EN button, and picking another theme gives your language back.',
@@ -7346,6 +7353,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🖥", t: "The whole screen on a laptop",
+          steps: ["Open the app on a laptop, or any screen 720px or wider with a mouse.", "Tap the ⛶ button in the header next to ☀ and EN: the page opens on the whole screen, with no browser bar and no taskbar.", "To go back: tap the same button (it turns into ⤡) or press Esc."],
+          why: "More room for studying and for the board, without the browser bar eating the screen.",
+          fix: "The button only shows up on a laptop: on a phone or a touch tablet it is not there, by design. If the browser refuses to go fullscreen, click anywhere on the page and tap ⛶ again - browsers require a real click from you.", },
         { i: "🧾", t: "First run: your subjects and your timetable",
           steps: ["The first time you open the app and pick your name, university and year: if your university is not Cairo you get «Set up your subjects» with your year's Cairo subject names, all ticked. Untick what you do not take and keep the rest.", "Under the list there is a folded row for the year above, in case you take subjects from it too, and under that «Or write your own» for a subject with a different name.", "Tap «Add them to my subjects» and they land in the Subjects tab right away. If you would rather not, tap «Later» and add them whenever you like from the Subjects tab.", "Cairo students: after picking your year you get a «Set up your timetable» card with «Photograph your timetable» and «Photograph your exam schedule» - the same way it works in your profile: the app writes the prompt, you send it to an AI with the photo and paste the reply."],
           why: "Your first minute in the app is useful instead of empty, and your subjects and timetable set themselves up.",
@@ -19455,6 +19466,73 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       .replace(/href="#([A-Za-z0-9_-]+)"/g, (m, id) => 'href="#' + k + id + '"');
   };
 })();
+
+  /* ============================================================================
+     v57.128 — fullscreen on the laptop only.
+     The manifest is one file for every platform, so its display mode is not touched:
+     mobile stays exactly as it was. This is an in-app control that only appears on a
+     desktop-class pointer - 720px or wider (the same breakpoint the laptop shell uses),
+     a fine pointer, hover, and a browser that has the Fullscreen API. Phones and touch
+     tablets never get it: the button is display:none until this turns it on, and the
+     click handler re-checks the gate.
+     Esc exits fullscreen on its own; fullscreenchange repaints the button so the icon
+     and the state can never disagree.
+     ============================================================================ */
+  (function () {
+    'use strict';
+    var FS_T = { ar: { on: 'ملء الشاشة', off: 'خروج من ملء الشاشة' }, en: { on: 'Fullscreen', off: 'Exit fullscreen' } };
+    function mq(q) { try { return window.matchMedia(q).matches; } catch (e) { return false; } }
+    function canFs() {
+      try {
+        if (!document.fullscreenEnabled) return false;
+        if (typeof deskWide === 'function' && !deskWide()) return false;
+        return mq('(pointer: fine)') && mq('(hover: hover)');
+      } catch (e) { return false; }
+    }
+    function isFs() { try { return !!(document.fullscreenElement || document.webkitFullscreenElement); } catch (e) { return false; } }
+    function lang() { try { return (state && state.lang === 'en') ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
+    function paint() {
+      var b = document.getElementById('fsBtn');
+      if (!b) return;
+      var ok = canFs(), on = isFs(), tt = FS_T[lang()];
+      b.classList.toggle('on-desk', ok);
+      b.classList.toggle('is-fs', on);
+      // inline svg: the corner brackets read the same in every font and every theme
+      b.innerHTML = on
+        ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4"/></svg>'
+        : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>';
+      b.setAttribute('aria-label', on ? tt.off : tt.on);
+      b.setAttribute('title', on ? tt.off : tt.on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    function go() {
+      if (!canFs()) return;
+      try {
+        if (isFs()) {
+          var p = (document.exitFullscreen || document.webkitExitFullscreen || function () { }).call(document);
+          if (p && p.catch) p.catch(function () { });
+        } else {
+          var el = document.documentElement;
+          var q = (el.requestFullscreen || el.webkitRequestFullscreen || function () { }).call(el);
+          if (q && q.catch) q.catch(function () { });
+        }
+      } catch (e) { /* the browser refused: stay as we are */ }
+    }
+    document.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-act="fsToggle"]') : null;
+      if (!el) { setTimeout(paint, 0); return; } // any other click may have changed the language
+      e.preventDefault();
+      go();
+    });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, paint); });
+    window.addEventListener('resize', paint);
+    try {
+      var mp = window.matchMedia('(pointer: fine)');
+      if (mp.addEventListener) mp.addEventListener('change', paint);
+    } catch (e) { /* ignore */ }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+    window.__fs128 = { paint: paint, on: canFs };
+  })();
 
   /* v57.127: the first paint can no longer be the end of the app. If render throws, or if a
      stale cached file leaves the screen empty, the student gets a card with one button

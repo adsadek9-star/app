@@ -3,7 +3,7 @@
    All paths are relative so nothing depends on the domain or subpath.
 
    Two caches, on purpose:
-   - VERSION  (dsp-v57-127) holds index.html and the small app files. It changes
+   - VERSION  (dsp-v57-128) holds index.html and the small app files. It changes
      with every release, so a new version re-downloads only these.
    - LIB_CACHE (senny-lib-v1) holds pdf.js, tesseract.js, its worker, the wasm
      core and the English language data. Its name never changes with a release,
@@ -39,13 +39,13 @@
 
    To release: change VERSION below and the ?v= on the two files in index.html.
    Nothing else needs touching. */
-const VERSION = 'dsp-v57-127';
+const VERSION = 'dsp-v57-128';
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores
 // index.html as well, which keeps the offline fallback below working.
 // v57.127: the two big files carry the release in their URL, exactly as index.html asks for them.
-const SHELL = ['index.html', 'styles.css?v=57.127', 'app.js?v=57.127', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+const SHELL = ['index.html', 'styles.css?v=57.128', 'app.js?v=57.128', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 const LIB = [
   './lib/pdf.min.js',
   './lib/pdf.worker.min.js',
