@@ -62,6 +62,14 @@ th{background:var(--soft);color:#cfeeea;font-weight:700}
 tr:nth-child(even) td{background:rgba(255,255,255,.02)}
 .langbar{display:flex;align-items:center;gap:12px;margin:26px 0 14px;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.6px}
 .langbar::before,.langbar::after{content:"";height:1px;background:var(--line);flex:1}
+/* v2.2: one language button instead of two versions stacked on the page */
+.hgroup{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.langbtn{border:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:.3px;color:#fff;background:rgba(255,255,255,.16)}
+.langbtn:hover{background:rgba(255,255,255,.3)}
+.langbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body[data-lang="ar"] #en{display:none}
+body[data-lang="en"] #ar{display:none}
+body[data-lang] #langSep{display:none}
 .btn{
   display:inline-block;background:linear-gradient(120deg,var(--primary),var(--primary-2));
   color:#fff;text-decoration:none;padding:11px 20px;border-radius:999px;font-weight:700;
@@ -95,7 +103,7 @@ tr:nth-child(even) td{background:rgba(255,255,255,.02)}
 </style>
 </head>
 <body>
-<header><h1><span class="brand"><svg class="bsv" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bgh)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#042f2e" opacity=".25" transform="translate(0 14)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#ffffff"/><circle cx="212" cy="216" r="15" fill="#0f766e"/><circle cx="300" cy="216" r="15" fill="#0f766e"/><path d="M220 262q36 40 72 0" stroke="#0f766e" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/></svg></span><span>سِنّي · Senny</span></h1><span class="hsub">شروط الاستخدام</span></header>
+<header><h1><span class="brand"><svg class="bsv" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bgh)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#042f2e" opacity=".25" transform="translate(0 14)"/><path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#ffffff"/><circle cx="212" cy="216" r="15" fill="#0f766e"/><circle cx="300" cy="216" r="15" fill="#0f766e"/><path d="M220 262q36 40 72 0" stroke="#0f766e" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5eead4"/></svg></span><span>سِنّي · Senny</span></h1><div class="hgroup"><span class="hsub" id="secName">شروط الاستخدام</span><button id="langBtn" class="hsub langbtn" type="button" aria-label="English" lang="en">EN</button></div></header>
 <main>
 <section class="sheet" id="ar">
 <h1 class="doc">شروط الاستخدام · سِنّي</h1>
@@ -142,7 +150,7 @@ tr:nth-child(even) td{background:rgba(255,255,255,.02)}
 <h2>١٩) التواصل</h2>
 <p>أي سؤال أو شكوى أو طلب: <b><a href="mailto:sennyapp.eg@gmail.com">sennyapp.eg@gmail.com</a></b>، أو زرار الاقتراحات والمشاكل جوه التطبيق. بنرد في مدة معقولة، وغالبًا في خلال أيام.</p>
 </section>
-<div class="langbar">English</div>
+<div class="langbar" id="langSep">English</div>
 <section class="sheet en" id="en">
 <h1 class="doc">Terms of Use · Senny</h1>
 <p class="meta">Last updated: 8 December 2026 · Version 2.0</p>
@@ -190,5 +198,43 @@ tr:nth-child(even) td{background:rgba(255,255,255,.02)}
 </section>
 </main>
 <div class="pagefoot"><a href="privacy.html">الخصوصية</a> · <a href="delete-account.html">مسح الحساب</a> · <a href="index.html">سِنّي</a></div>
+<script>
+/* v2.2: one language button instead of two versions of the page. The Arabic and English
+   blocks both stay in the file, so nothing was rewritten and the page still works with
+   JavaScript off (both show, as before). With it on, one shows at a time and the button
+   flips between them. The choice is remembered on the device; ?lang=en or ?lang=ar in a
+   link wins over it, so a shared link can point at either language. No data is touched. */
+(function () {
+  var KEY = 'senny.doc.lang';
+  var T = { arTitle: "شروط الاستخدام · سِنّي", enTitle: "Terms of Use · Senny", arName: "شروط الاستخدام", enName: "Terms" };
+  var btn = document.getElementById('langBtn');
+  var sep = document.getElementById('langSep');
+  var nm = document.getElementById('secName');
+  function saved() { try { var v = localStorage.getItem(KEY); return (v === 'en' || v === 'ar') ? v : ''; } catch (e) { return ''; } }
+  function fromQuery() {
+    try { return (location.search.match(/[?&]lang=(en|ar)(&|$)/) || [])[1] || ''; } catch (e) { return ''; }
+  }
+  function apply(lang, remember) {
+    var en = lang === 'en';
+    document.documentElement.lang = en ? 'en' : 'ar';
+    document.documentElement.dir = en ? 'ltr' : 'rtl';
+    document.body.setAttribute('data-lang', en ? 'en' : 'ar');
+    document.title = en ? T.enTitle : T.arTitle;
+    if (nm) nm.textContent = en ? T.enName : T.arName;
+    if (btn) {
+      btn.textContent = en ? '\u0639' : 'EN';
+      btn.setAttribute('lang', en ? 'ar' : 'en');
+      btn.setAttribute('aria-label', en ? '\u0627\u0644\u0639\u0631\u0628\u064a\u0629' : 'English');
+    }
+    if (sep) sep.style.display = 'none';
+    if (remember) { try { localStorage.setItem(KEY, en ? 'en' : 'ar'); } catch (e) { /* private mode */ } }
+  }
+  var start = fromQuery() || saved() || 'ar';
+  apply(start, false);
+  if (btn) btn.addEventListener('click', function () {
+    apply(document.body.getAttribute('data-lang') === 'en' ? 'ar' : 'en', true);
+  });
+})();
+</script>
 </body>
 </html>
