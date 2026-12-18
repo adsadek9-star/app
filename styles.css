@@ -3264,3 +3264,14 @@ html[data-th="fourwk"] #tabs button.on svg{stroke:#1b1303}
 .achrow.off .achic{opacity:.5}
 .achrow.off .n{color:#a9bec2}
 @media (prefers-reduced-motion: reduce){.ringspin,.tagshine{animation:none}}
+
+/* v57.126: the profile panels must never end under the fixed bottom nav (it hides the last card on a laptop) */
+.pmWrap{padding-bottom:calc(150px + env(safe-area-inset-bottom, 0px))}
+@media (min-width:900px){.pmWrap{padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))}}
+
+/* v57.126: each tag / ring row keeps its own button on the far side (at desktop the old .row stacked them) */
+.tgRow{display:flex;align-items:center;gap:10px;margin-top:8px;width:100%;flex-wrap:nowrap}
+.tgRow>.grow{flex:1 1 auto;min-width:0}
+.tgRow>button{flex:0 0 auto}
+/* v57.126: each row reads as one unit - chip on one side, its button on the other */
+.tgRow{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:8px 10px}

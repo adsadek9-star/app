@@ -4501,7 +4501,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     callig:   { em: '🖋️', ar: 'الخط العربي (دارك)', en: 'Arabic Calligraphy (Dark)', mode: 'dark', lang: 'ar' },
   };
   const SKIN41_PRICE = 1000;
-  /* v57.123: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
+  /* v57.126: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
      two sells at 1000 instead of 2000. The old price stays on screen, struck through, next to the new
      one. Nothing else in the store is discounted, nothing is time-limited, and no stored item is added,
      removed or rewritten: a purchase pushes exactly the same wallet ids it always did, so an account
@@ -5849,6 +5849,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try {
       const A = window.AchUI;
       if (!A || !r || !r.achRing) return inner;
+      if (r.achRing === 'team') { try { return tsRing(inner, size || 34, 3); } catch (e) { return inner; } }
       const col = A.ringOf(r.achRing);
       const s2 = size || 34, pad = Math.round(s2 * 0.13);
       return '<span style="position:relative;display:inline-block;width:' + s2 + 'px;height:' + s2 + 'px">' + A.ringSvg(s2, col) +
@@ -5859,6 +5860,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try {
       const A = window.AchUI;
       if (!A || !r || !r.achTag) return '';
+      if (r.achTag === 'team') { try { return '<div style="margin-top:3px">' + tsTag() + '</div>'; } catch (e) { return ''; } }
       const catName = A.catName(r.achTag);
       if (catName) return '<div style="margin-top:3px">' + A.tagSetHtml(catName, A.ringOf(r.achTag), 'trophy', 10) + '</div>';
       const a = A.byId(r.achTag);
@@ -11063,7 +11065,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
       if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
-        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.123: the theme's own price
+        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.126: the theme's own price
         g40.view = 'store'; g40.storeTab = 't'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
       }
       if (a === 'thPrev') { const v = t.dataset.v; if (SKINS41[v] && !SKINS41[v].free) pvShow(v); return; } // v41.6: view-only preview
@@ -11075,7 +11077,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         return;
       }
       if (a === 'thBuyNo') { g40.pendingTh = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
-      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.123
+      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.126
       if (a === 'gBuyBundleNo') { g40.pendingB = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
       if (a === 'gBuyBundleYes') {
         const bid = g40.pendingB; g40.pendingB = null;
@@ -11083,7 +11085,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (bid && ST40.buyBundle(bid)) {
           const bb = S40_BUNDLES.filter((x) => x.id === bid)[0];
-          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.123: a bought theme is worn, like the single theme purchase
+          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.126: a bought theme is worn, like the single theme purchase
           toast(TT.done);
         }
         return render();
@@ -11093,7 +11095,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const b = $('buy40'); if (b) b.innerHTML = '';
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (v && ST40.buyTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); toast(TT.done); }
-        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.123: the theme's own price
+        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.126: the theme's own price
         return render();
       }
     if (a === 'openProfile') { profSettings = false; profDash = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
@@ -11412,21 +11414,22 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickShopAv') {
       const cid = t.dataset.v;
       if (ST40.ownsChar(cid)) { state.profile.avatar = cid; save(); return render(); }
-      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.123: the avatar's own price
+      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.126: the avatar's own price
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
-    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ach' || (v40v === 'ch' && SHOW_CHAL)) ? v40v : 'sudoku'; return render(); } // v57.122
+    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ach' || v40v === 'ch') ? v40v : 'sudoku'; return render(); } // v57.122
     /* v57.122: the achievements screens live in this dispatcher (the one that already handles gView) */
+    if (a === 'achOpen') { ACH_VIEW.cat = ''; g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); } // v57.126: the prizes card in the profile
     if (a === 'achCat') { window.AchUI.view.look = false; window.AchUI.view.cat = String(t.dataset.v || ''); g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); }
     if (a === 'achBack') { window.AchUI.view.cat = ''; window.AchUI.view.look = false; return render(); }
-    if (a === 'achLook') { window.AchUI.view.look = true; window.AchUI.view.tab = String(t.dataset.v || 'th'); g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); }
+    if (a === 'achLook') { window.AchUI.view.tab = String(t.dataset.v || 'th'); if (tab === 'profile') return render(); /* v57.126: inside the profile the three tabs switch in place */ window.AchUI.view.look = true; g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); }
     if (a === 'achRing') { state.profile.ring = String(t.dataset.v || ''); save(); return render(); }
     if (a === 'achTag') { state.profile.tag = String(t.dataset.v || ''); save(); return render(); }
     if (a === 'achSet') { state.profile.setTag = String(t.dataset.v || ''); save(); return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
-    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.123: bundles tab
+    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.126: bundles tab
     if (a === 'gSudoku') { SD40.open(false); return; }
     if (a === 'gSudokuHow') { SD40.open(true); return; }
     if (a === 'gBuyChar') { g40.pending = t.dataset.v; $('buy40') && ($('buy40').innerHTML = buySheetHtml()); if (!$('buy40')) { g40.view = 'store'; } return render(); }
@@ -11437,7 +11440,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (cid && ST40.buyChar(cid)) { toast(T40[state.lang === 'en' ? 'en' : 'ar'].done); }
       return render();
     }
-    if (a === 'gUseBundle') { // v57.123: use every item in the bundle at once
+    if (a === 'gUseBundle') { // v57.126: use every item in the bundle at once
       const bid2 = t.dataset.v, bb2 = S40_BUNDLES.filter((x) => x.id === bid2)[0];
       if (bb2 && ST40.ownsTheme(bb2.theme) && ST40.ownsChar(bb2.char)) {
         state.skin = bb2.theme; applySkinMode(); state.profile.avatar = bb2.char; save();
@@ -15745,12 +15748,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   ];
   const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || S40_PREM.find((c) => c.id === id) || null;
   const shopPriceOf = (id) => S40_PREM.some((c) => c.id === id) ? S40_PRICE_PREM : S40_PRICE_CHAR;
-  /* v57.123: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
+  /* v57.126: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
      struck through, the item is still the same wallet id, and nothing is time-limited. */
   const CHAR41_SALE = { khattat: { was: 1000, now: 500 } };
   const charPriceOf = (id) => (CHAR41_SALE[id] ? CHAR41_SALE[id].now : shopPriceOf(id));
   const charPriceTag = (id) => priceStrike(CHAR41_SALE[id] && CHAR41_SALE[id].was, charPriceOf(id));
-  /* v57.123: the bundles section. A bundle is just its two items bought together, so it pushes the same
+  /* v57.126: the bundles section. A bundle is just its two items bought together, so it pushes the same
      two wallet ids a separate purchase would and the cloud catch-up prices it identically. now = the two
      current prices added; was = what the two cost before the offer. Nothing else is discounted. */
   const S40_BUNDLES = [
@@ -15878,16 +15881,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const ownsChar = (id) => S.owned.indexOf('char_' + id) >= 0;
     function buyChar(id) {
       roll(); if (ownsChar(id)) return true;
-      if (!spend(charPriceOf(id))) return false; // v57.123: the avatar's own price
+      if (!spend(charPriceOf(id))) return false; // v57.126: the avatar's own price
       S.owned.push('char_' + id); persist(); return true;
     }
     const ownsTheme = (id) => S.owned.indexOf('theme_' + id) >= 0; // v41.5
     function buyTheme(id) { // v41.5: 1000 stars, same protections as characters
       roll(); if (!SKINS41[id] || SKINS41[id].free || ownsTheme(id)) return true;
-      if (!spend(skinPriceOf(id))) return false; // v57.123: the sale price
+      if (!spend(skinPriceOf(id))) return false; // v57.126: the sale price
       S.owned.push('theme_' + id); persist(); return true;
     }
-    function buyBundle(bid) { // v57.123: theme + avatar together, at the bundle price
+    function buyBundle(bid) { // v57.126: theme + avatar together, at the bundle price
       roll();
       const b = S40_BUNDLES.filter((x) => x.id === bid)[0];
       if (!b) return false;
@@ -15914,7 +15917,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     }
     /* ---- cloud sync ---- */
     let pushT = null, pullDone = false, pushBusy = false, pushAgain = false;
-    let lastCloudOwned = null; // v57.123: the owned list the server last confirmed
+    let lastCloudOwned = null; // v57.126: the owned list the server last confirmed
     let lastWrite = null;      // v57.120: {ok, err, at} for the hidden ?debug=1 panel
     let syncFails = 0, needsCatchUp = false; // v41.7
     const canCloud = () => !!(session && fbDb && session.email);
@@ -15936,7 +15939,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const ref = fbDb.collection('stars').doc(session.uid);
       const today = cday();
       const co = Array.isArray(cloud.owned) ? cloud.owned : [];
-      // v57.123: merge by membership, never by order (an order mismatch used to wedge this forever)
+      // v57.126: merge by membership, never by order (an order mismatch used to wedge this forever)
       co.forEach((v) => { if (S.owned.indexOf(v) < 0) S.owned.push(v); });
       const cur = { earned: +cloud.earned || 0, bonus: +cloud.bonus || 0, spent: +cloud.spent || 0,
         owned: co.slice(), claims: cloud.claims || {}, day: +cloud.day || 0,
@@ -15955,7 +15958,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
       while (cur.owned.length < S.owned.length) {
         const item = S.owned[cur.owned.length];
-        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.123: per-item price
+        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.126: per-item price
         if (cur.earned + cur.bonus < cur.spent + price) break; // payable once earnings catch up; retried on the next change
         await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
       }
@@ -15976,7 +15979,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       pushBusy = true;
       try {
         if (needsCatchUp) throw { cu: 1 }; // v41.7: skip the full write we know is rejected
-        // v57.123: a bundle adds two items at once and the rules allow ONE per write, so a jump of
+        // v57.126: a bundle adds two items at once and the rules allow ONE per write, so a jump of
         // more than one goes through the one-item-at-a-time path instead of being refused.
         if (lastCloudOwned && S.owned.length > lastCloudOwned.length + 1) { needsCatchUp = true; throw { cu: 1 }; }
         await fbDb.collection('stars').doc(session.uid).set(doc());
@@ -16034,7 +16037,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           S.claims = Object.assign({}, d.claims || {}, S.claims);
           if (+d.day === cday()) { S.dayEarned = Math.max(S.dayEarned, +d.dayEarned || 0); S.hintsUsed = Math.max(S.hintsUsed, +d.hintsUsed || 0); }
           try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
-          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.123
+          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.126
         }
         push();
       } catch (e) { /* offline or rules: stay local */ }
@@ -16181,7 +16184,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       return paid;
     }
 
-    return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, buyBundle, useHint, hintsFreeLeft, nextHintCost, reconcile, debug: function () { return { local: S.owned.slice(), cloud: lastCloudOwned ? lastCloudOwned.slice() : null, write: lastWrite, uid: (session && session.uid) || '', email: (session && session.email) || '', cloudOk: canCloud(), pending: needsCatchUp }; },
+    return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, buyBundle, useHint, hintsFreeLeft, nextHintCost, reconcile, flush, debug: function () { return { local: S.owned.slice(), cloud: lastCloudOwned ? lastCloudOwned.slice() : null, write: lastWrite, uid: (session && session.uid) || '', email: (session && session.email) || '', cloudOk: canCloud(), pending: needsCatchUp }; },
       peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S, bankBonus };
   })();
 
@@ -16389,13 +16392,24 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   }
   /* Pays everything the history proves, once. claimOnce writes the claim key and the bonus in one wallet
      write, so a second run - on this device or another - pays nothing. */
-  function achSettle() {
+  /* v57.126: the wallet rules allow ONE new claim key per write, so a payout is written one key at a time -
+     claim, flush, next - exactly like a bought item. Everything is recomputed from the history on every open,
+     so a write that fails or waits is simply retried next time and nothing is ever lost. */
+  async function achSettle() {
     if (typeof ST40 === 'undefined' || !ST40.claimOnce) return 0;
-    let paid = 0;
+    const items = [];
     achCatState().forEach((cat) => {
-      cat.rows.forEach((r) => { if (r.done) { try { paid += ST40.claimOnce('ach_' + r.a.k, r.a.s) || 0; } catch (e) { /* ignore */ } } });
-      if (cat.full) { try { paid += ST40.claimOnce('ach_set_' + cat.c.k, ACH_SET_STARS) || 0; } catch (e) { /* ignore */ } }
+      cat.rows.forEach((r) => { if (r.done) items.push({ k: 'ach_' + r.a.k, s: r.a.s }); });
+      if (cat.full) items.push({ k: 'ach_set_' + cat.c.k, s: ACH_SET_STARS });
     });
+    let paid = 0;
+    for (let i = 0; i < items.length; i++) {
+      let got = 0;
+      try { got = ST40.claimOnce(items[i].k, items[i].s) || 0; } catch (e) { got = 0; }
+      if (!got) continue; // already claimed, or nothing to pay
+      paid += got;
+      try { if (ST40.flush) await ST40.flush(); } catch (e) { /* the next open writes it */ }
+    }
     return paid;
   }
   const achHas = (k) => { try { return !!(ST40.hasClaim && ST40.hasClaim('ach_' + k)); } catch (e) { return false; } };
@@ -16484,8 +16498,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     : { t: 'الانجازات', sub: 'اللي عملته فعلاً، محسوب. كل انجاز بيديك تاجه ونجومه.', of: 'من', set: 'الفئة كاملة', setSub: 'تاج الفئة والحلقة و500 نجمة', look: 'المظهر', th: 'الثيمات', rg: 'الحلقات', tg: 'التاجات', none: 'مفيش حاجة متفعّلة', equip: 'فعّل', eq: 'مفعّل', unq: 'شيل', back: 'رجوع', need: 'لسه', stars: 'نجمة', done: 'تم' });
   function achListHtml() {
     const T = achT(), cats = achCatState();
-    let h = '<div class="card"><div class="row" style="align-items:center"><b class="grow">🏆 ' + esc(T.t) + '</b>' +
-      '<button class="btn ghost sm" data-act="achLook" data-v="th">' + esc(T.look) + '</button></div>' +
+    let h = '<div class="card"><b>🏆 ' + esc(T.t) + '</b>' +
       '<div class="muted" style="margin-top:4px">' + esc(T.sub) + '</div></div>';
     cats.forEach((cat) => {
       const col = achRingOf(cat.c.k);
@@ -16528,45 +16541,73 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const T = achT(), tab = ACH_VIEW.tab || 'th';
     const tabBtn = (k, lbl) => '<button class="btn ' + (tab === k ? '' : 'ghost') + ' sm grow" data-act="achLook" data-v="' + k + '">' + esc(lbl) + '</button>';
     let h = '<div class="card"><b>' + esc(T.look) + '</b><div class="row" style="gap:6px;margin-top:10px">' + tabBtn('th', T.th) + tabBtn('rg', T.rg) + tabBtn('tg', T.tg) + '</div></div>';
+    const isTeam = (function () { try { return !!(typeof tsMemberNow === 'function' && tsMemberNow()); } catch (e) { return false; } })();
+    if (tab === 'rg' || tab === 'tg') { /* the team entries are drawn below, each inside its own try/catch */ }
     if (tab === 'rg') {
       const owned = achCatState().filter((c) => c.full).map((c) => c.c.k);
       h += '<div class="card">';
-      h += '<div class="row" style="align-items:center;gap:10px"><span style="width:56px;height:56px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted)">—</span>' +
-        '<span class="grow"><b>' + esc(T.none) + '</b></span><button class="btn ghost sm" data-act="achRing" data-v="">' + esc(T.unq) + '</button></div>';
+      const eqR = achEquippedRing();
+      const eqName = eqR === 'team' ? (state.lang === 'en' ? 'Team ring' : 'حلقة الفريق')
+        : (eqR ? (state.lang === 'en' ? (achCatObj(eqR) || {}).en : (achCatObj(eqR) || {}).ar) : '');
+      h += '<div class="tgRow">' + (eqR ? (eqR === 'team'
+          ? '<span class="tsringwrap" style="--sz:56px;--rw:3px"><span class="tsring"></span><span class="tsglow"></span><span class="tsav" style="width:56px;height:56px;display:block"></span></span>'
+          : ringSvg(56, achRingOf(eqR)))
+          : '<span style="width:56px;height:56px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted)">—</span>') +
+        '<span class="grow"><b>' + esc(eqR ? eqName : T.none) + '</b></span>' +
+        (eqR ? '<button class="btn ghost sm" data-act="achRing" data-v="">' + esc(T.unq) + '</button>' : '') + '</div>';
       owned.forEach((k) => {
         const col = achRingOf(k), on = achEquippedRing() === k;
         h += '<div class="row" style="align-items:center;gap:10px;margin-top:10px">' + ringSvg(56, col) +
           '<span class="grow"><b>' + esc(state.lang === 'en' ? (achCatObj(k) || {}).en : (achCatObj(k) || {}).ar) + '</b></span>' +
           (on ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achRing" data-v="' + esc(k) + '">' + esc(T.equip) + '</button>') + '</div>';
       });
+      if (isTeam) { try { // v57.126: the team ring is a choice too, next to the earned ones
+        const on = achEquippedRing() === 'team';
+        h += '<div class="tgRow"><span class="tsringwrap" style="--sz:56px;--rw:3px"><span class="tsring"></span><span class="tsglow"></span><span class="tsav" style="width:56px;height:56px;display:block"></span></span>' +
+          '<span class="grow"><b>' + (state.lang === 'en' ? 'Team ring' : 'حلقة الفريق') + '</b></span>' +
+          (on ? '<span class="muted sml">' + esc(T.eq || 'مستخدم') + '</span>' : '<button class="btn sm" data-act="achRing" data-v="team">' + esc(T.equip || 'استخدم') + '</button>') + '</div>';
+      } catch (e) { /* the ring list still renders */ } }
       if (!owned.length) h += '<div class="muted sml" style="margin-top:8px">' + esc(T.setSub) + '</div>';
       h += '</div>';
     } else if (tab === 'tg') {
       const done = achState().filter((r) => r.done);
-      h += '<div class="card"><div class="row" style="align-items:center;gap:10px">' +
-        '<span style="padding:6px 12px;border-radius:10px;border:2px dashed var(--line);color:var(--muted)">—</span>' +
-        '<span class="grow"><b>' + esc(T.none) + '</b></span><button class="btn ghost sm" data-act="achTag" data-v="">' + esc(T.unq) + '</button></div>';
+      const eqT = achEquippedTag();
+      const eqTRow = eqT === 'team' ? null : done.filter((r) => r.a.k === eqT)[0];
+      const eqTName = eqT === 'team' ? (state.lang === 'en' ? 'Team tag' : 'تاج الفريق')
+        : (eqTRow ? (state.lang === 'en' ? eqTRow.a.te : eqTRow.a.ta) : '');
+      h += '<div class="card"><div class="tgRow">' +
+        (eqT === 'team' ? '<span class="tsbadge">TEAM</span>'
+          : eqTRow ? tagNormalHtml(eqTName, eqTRow.a.c || achRingOf(eqTRow.a.g), eqTRow.a.ic, 10.5)
+          : '<span style="padding:6px 12px;border-radius:10px;border:2px dashed var(--line);color:var(--muted)">—</span>') +
+        '<span class="grow"><b>' + esc(eqT ? eqTName : T.none) + '</b></span>' +
+        (eqT ? '<button class="btn ghost sm" data-act="achTag" data-v="">' + esc(T.unq) + '</button>' : '') + '</div>';
       done.forEach((r) => {
         const c = r.a.c || achRingOf(r.a.g), name = state.lang === 'en' ? r.a.te : r.a.ta;
         const on = achEquippedTag() === r.a.k;
-        h += '<div class="row" style="align-items:center;gap:10px;margin-top:8px">' + tagNormalHtml(name, c, r.a.ic, 10.5) +
+        h += '<div class="tgRow">' + tagNormalHtml(name, c, r.a.ic, 10.5) +
           '<span class="grow"></span>' + (on ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achTag" data-v="' + esc(r.a.k) + '">' + esc(T.equip) + '</button>') + '</div>';
       });
+      if (isTeam) { try {
+        const onT = achEquippedTag() === 'team';
+        h += '<div class="tgRow"><span class="tsbadge">TEAM</span>' +
+          '<span class="grow"><b>' + (state.lang === 'en' ? 'Team tag' : 'تاج الفريق') + '</b></span>' +
+          (onT ? '<span class="muted sml">' + esc(T.eq || 'مستخدم') + '</span>' : '<button class="btn sm" data-act="achTag" data-v="team">' + esc(T.equip || 'استخدم') + '</button>') + '</div>';
+      } catch (e) { /* the tag list still renders */ } }
       achCatState().filter((c) => c.full).forEach((c) => {
         const col = achRingOf(c.c.k), on = achEquippedSet() === c.c.k;
-        h += '<div class="row" style="align-items:center;gap:10px;margin-top:10px">' + tagSetHtml(state.lang === 'en' ? c.c.en : c.c.ar, col, 'trophy', 11) +
+        h += '<div class="tgRow">' + tagSetHtml(state.lang === 'en' ? c.c.en : c.c.ar, col, 'trophy', 11) +
           '<span class="grow"></span>' + (on ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achSet" data-v="' + esc(c.c.k) + '">' + esc(T.equip) + '</button>') + '</div>';
       });
       h += '</div>';
     } else {
-      h += '<div class="card"><div class="muted sml">' + esc(state.lang === 'en' ? 'Themes live in the Store, Characters tab.' : 'الثيمات في المتجر، تاب الشخصيات.') + '</div>' +
-        '<div class="row" style="margin-top:8px"><button class="btn sm grow" data-act="gStore">🛍️ ' + esc(state.lang === 'en' ? 'Open the store' : 'افتح المتجر') + '</button></div></div>';
+      let th = '';
+      try { th = profileThemesHtml() || ''; } catch (e) { th = ''; }
+      h += th || '<div class="card"><div class="muted sml">' + esc(state.lang === 'en' ? 'No themes yet.' : 'مفيش ثيمات.') + '</div></div>';
     }
     return h;
   }
   const ACH_VIEW = { cat: '', look: false, tab: 'th' }; // v57.122: the screen state, reachable from every scope
-  function achScreenHtml() {
-    if (ACH_VIEW.look) return achLookHtml();
+  function achScreenHtml() { // v57.126: the Games screen holds the categories only - looks live in Profile > المظهر
     if (ACH_VIEW.cat) return achCatHtml(ACH_VIEW.cat);
     return achListHtml();
   }
@@ -16782,7 +16823,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   })();
 
   /* v40: games tab sub-state ('hub' or 'store') and the store's pending purchase. */
-  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.123: pendingB
+  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.126: pendingB
 
   const starChip = () => `<span class="starchip" data-act="gStore">⭐ ${ST40.bal()}</span>`;
 
@@ -16817,7 +16858,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   }
   function viewGames() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || (g40.view === 'ch' && SHOW_CHAL)) ? g40.view : 'sudoku'; // v57.122
+    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || g40.view === 'ch') ? g40.view : 'sudoku'; // v57.122
     let h = `<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:18px">🎮 ${esc(L().tabs.games)}</b>${starChip()}${window.snTkChip ? window.snTkChip() : ''}</div>`;
     h += `<div class="gtabs">
       <button class="gtab${v === 'sudoku' ? ' on' : ''}" data-act="gView" data-v="sudoku">🔢 ${esc(T.tabSud)}</button>
@@ -16826,7 +16867,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     </div>`;
     if (v === 'store') return h + storeHtml();
     if (v === 'ach') return h + achScreenHtml(); // v57.122: الانجازات
-    if (v === 'ch') return SHOW_CHAL ? h + (window.__v6 ? window.__v6.ch() : '') : h; // v57.122
+    if (v === 'ch') return h + (window.__v6 ? window.__v6.ch() : ''); // v57.126: reachable from My Day
     if (v === 'subj') return h + `<div class="card" style="text-align:center;padding:36px 16px"><div style="font-size:46px">📚</div><b style="font-size:19px">${esc(T.subjSoon)}</b><div class="muted" style="margin:10px 0 4px"><span class="soonpill" style="font-size:14px">${esc(T.soon)}</span></div><div class="muted sml" style="margin-top:8px">${esc(T.soonSub)}</div></div>`;
     return h + gamesHubHtml();
   }
@@ -16837,7 +16878,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
     h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button><button class="btn ${g40.storeTab === 'b' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="b">🎁 ${esc(T.bundlesT)}</button><button class="btn ${g40.storeTab === 'k' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="k">${esc(window.snTkTab ? window.snTkTab() : '🎟️')}</button></div>`;
     if (g40.storeTab === 'k') { h += (window.snStoreTickets ? window.snStoreTickets() : ''); return h; }
-    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.123: bundles
+    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.126: bundles
     if (g40.storeTab === 't') {
       h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml('store')}</div>`;
       return h;
@@ -16845,7 +16886,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const tileHtml = (c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
       const nm = state.lang === 'en' ? c.en : c.ar;
-      const pr = charPriceOf(c.id); // v57.123
+      const pr = charPriceOf(c.id); // v57.126
       return `<div class="charcard${on ? ' on' : ''}">
         <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id, undefined, 'grid')}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
         <b>${esc(nm)}</b>
@@ -16914,14 +16955,14 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     </div></div>`;
   }
   function bundleName(b) { return state.lang === 'en' ? (b.en || 'Bundle') : (b.ar || 'حزمة'); }
-  function bundleRowsHtml() { // v57.123: the bundles section of the store
+  function bundleRowsHtml() { // v57.126: the bundles section of the store
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
     return `<div class="card"><b>🎁 ${esc(T.bundlesT)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.bundleNote)}</div>` +
       S40_BUNDLES.map((b) => {
         const ownsT = ST40.ownsTheme(b.theme) || state.skin === b.theme, ownsC = ST40.ownsChar(b.char);
         const now = bundlePrice(b), was = bundleWas(b);
-        // v57.123: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
+        // v57.126: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
         const eqT = state.skin === b.theme, eqC = state.profile.avatar === b.char;
         let art = '';
         try { art = ShopArt.art(b.char, undefined, 'grid'); } catch (e) { art = ''; }
@@ -16933,7 +16974,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           + `<span class="grow"><b>${esc(bundleName(b))}</b><br><span class="muted sml">${esc(skinName(b.theme))}</span></span>${btn}</div>`;
       }).join('') + `</div>`;
   }
-  function bundleSheetHtml() { // v57.123: confirm before spending on a bundle
+  function bundleSheetHtml() { // v57.126: confirm before spending on a bundle
     const b = g40.pendingB && S40_BUNDLES.filter((x) => x.id === g40.pendingB)[0];
     if (!b) return '';
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
@@ -17520,7 +17561,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
 
   const PM_TABS = [
     ['👤', 'بياناتي', 'Profile'],
-    ['🏆', 'الانجازات', 'Achievements'],
     ['🎨', 'المظهر', 'Theme'],
     ['📅', 'جدولي', 'Schedule'],
     ['🔐', 'الحساب', 'Account'],
@@ -17539,6 +17579,18 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     return s.length;
   }
 
+  /* v57.126: pmSlice cuts a card out of the old profile page by looking for the next card. The cut could end
+     in the middle of a nested card, leaving unbalanced <div>s - the browser then nests the next panel inside it
+     and the panels pile up on top of each other (that was the laptop breakage). Close what the slice leaves open. */
+  function pmBalance(frag) {
+    let open = 0;
+    const re = /<div\b|>\s*<\/div>/g;
+    let m;
+    while ((m = re.exec(frag))) { if (m[0].charAt(0) === '<') open++; else open--; }
+    let out = frag;
+    while (open-- > 0) out += '</div>';
+    return out;
+  }
   function pmSlice(html, marker) {
     const i = html.indexOf(marker);
     if (i < 0) return '';
@@ -17549,7 +17601,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       const k = html.indexOf(m, start + 14);
       if (k > 0 && k < next) next = k;
     });
-    return html.slice(start, next);
+    return pmBalance(html.slice(start, next));
   }
 
   function pmTline(label, id, val) {
@@ -17682,6 +17734,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       const A = window.AchUI; if (!A) return inner;
       const k = A.ring() || A.set();
       if (!k) return inner;
+      if (k === 'team') { try { return tsRing(inner, 60, 3); } catch (e) { return inner; } }
       const col = A.ringOf(k);
       return '<span style="position:relative;display:block;width:60px;height:60px">' + A.ringSvg(60, col) +
         '<span style="position:absolute;inset:8px;border-radius:50%;overflow:hidden">' + inner + '</span></span>';
@@ -17691,6 +17744,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     try {
       const A = window.AchUI; if (!A) return '';
       const sk = A.set(), tk = A.tag();
+      if (tk === 'team') { try { return '<div style="margin-top:5px">' + tsTag() + '</div>'; } catch (e) { /* ignore */ } }
       if (sk) return '<div style="margin-top:5px">' + A.tagSetHtml(A.catName(sk), A.ringOf(sk), 'trophy', 11) + '</div>';
       const a = tk ? A.byId(tk) : null;
       if (!a) return '';
@@ -17742,31 +17796,47 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     return h;
   }
 
+  /* v57.126: one body per tab, in the order of PM_TABS:
+     0 بياناتي · 1 المظهر (الثيمات/الحلقات/التاجات) · 2 جدولي · 3 الحساب · 4 تتبع الأداء · 5 الإعدادات.
+     Everything is the same cards, only placed in the tab he approved them for. */
   function pmTabBody(i) {
     const orig = pmOrigHtml();
-    if (i === 0) {
+    const set = pmSettingsHtml(); // the old settings screen, sliced per card below
+    if (i === 0) { // بياناتي: the profile card, the email and the sync state, and the way into the prizes
       let b = pmSlice(orig, 'id="pName"');
       if (!b) b = '<div class="card">لا توجد بيانات</div>';
+      let mail = '';
+      try { mail = (typeof session !== 'undefined' && session && session.email) ? session.email : ''; } catch (e) { mail = ''; }
+      const st = (typeof syncState !== 'undefined') ? syncState : '';
+      b += '<div class="card"><b>' + esc(L().profileTitle) + '</b>' +
+        '<div class="muted" style="margin-top:6px" dir="ltr">' + esc(mail || '—') + '</div>' +
+        '<div class="muted" style="margin-top:4px"><span class="sync ' + st + '">' + syncLbl(st) + '</span></div></div>';
+      try { b += achListHtml(); } catch (e) { /* the profile still renders */ }
       return b;
     }
-    if (i === 1) {
-      let t = '';
-      try { t = profileThemesHtml() || ''; } catch (e) { t = ''; }
-      return t || '<div class="card">لا توجد ثيمات</div>';
+    if (i === 1) { // المظهر: الثيمات / الحلقات / التاجات
+      try { return achLookHtml(); } catch (e) { return '<div class="card">لا توجد ثيمات</div>'; }
     }
-    if (i === 2) {
+    if (i === 2) { // جدولي: photo import, the week editor, the workout days
       let b = '';
-      try { b = aiTtBoxHtml() || ''; } catch (e) { b = ''; }
-      b += pmWeekEditor();
-      b += pmWorkoutDaysCard();
-      return b;
+      try {
+        const bt = (L().batchTitle || 'محاضرات الدفعة');
+        const parts = set.split('<div class="card');
+        b = parts.filter((c, i) => i > 0 && c.indexOf(bt) >= 0).map((c) => '<div class="card' + c).join('');
+        b = b ? pmBalance(b) : '';
+      } catch (e) { b = ''; }
+      try { b += aiTtBoxHtml() || ''; } catch (e) { /* ignore */ }
+      try { b += pmWeekEditor(); } catch (e) { /* ignore */ }
+      try { b += pmWorkoutDaysCard(); } catch (e) { /* ignore */ }
+      return b || '<div class="card">لا يوجد جدول</div>';
     }
-    if (i === 3) {
+    if (i === 3) { // الحساب: the account card and the danger zone
       let acc = pmSlice(orig, 'data-act="logout"') || pmSlice(orig, 'data-act="showAuth"') || pmSlice(orig, 'data-act="privacyOpen"');
       if (acc) acc = acc.replace('class="card"', 'class="card pmDanger"');
       return acc || '<div class="card">لا يوجد حساب</div>';
     }
-    if (i === 4) {
+    if (i === 4) { // تتبع الأداء: the numbers card, then the dashboard and the recap
+      let nums = pmSlice(orig, 'data-act="openStats57"') || '';
       let d = '';
       try { d = viewDash() || ''; } catch (e) { d = ''; }
       if (d.indexOf('<div class="row" style="margin-bottom:10px"') === 0) {
@@ -17775,10 +17845,22 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       }
       let w = '';
       try { w = wrappedCard53() || ''; } catch (e) { w = ''; }
-      return w + d;
+      return nums + w + d;
     }
-    const nums = pmSlice(orig, 'data-act="openStats57"');
-    return (nums ? nums : '') + pmSettingsHtml();
+    // الإعدادات: the reminder, the daily notification, the mascot, the effects and the guide - nothing else
+    /* v57.126: the old settings screen is one long list of cards. Take every card except the two that belong
+       elsewhere (the profile card -> بياناتي, the batch import -> جدولي). Splitting on the card boundary is
+       sturdier than slicing by marker, which dropped adjacent cards. */
+    let h = '';
+    try {
+      const parts = set.split('<div class="card');
+      const bt = (L().batchTitle || 'محاضرات الدفعة');
+      h = parts.filter((c, i) => i > 0 && c.indexOf('id="pName"') < 0 && c.indexOf(bt) < 0 && c.indexOf('batchTitle') < 0)
+        .map((c) => '<div class="card' + c).join('');
+      h = pmBalance(h);
+    } catch (e) { h = ''; }
+    if (h.indexOf('guideOpen') < 0) { try { h += '<div style="margin:0 0 12px"><button class="btn ghost" data-act="guideOpen" style="width:100%">❓ ' + esc(L().tourBtn) + '</button></div>'; } catch (e) { /* ignore */ } } // v57.126: no duplicate guide button
+    return h || '<div class="card">لا توجد إعدادات</div>';
   }
 
   function pmAvatarSheet() {
@@ -17798,7 +17880,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   }
 
   function pmBuild() {
-    const i = Math.max(0, Math.min(5, pmTabIdx));
+    const i = Math.max(0, Math.min(PM_TABS.length - 1, pmTabIdx)); // v57.126: was clamped to 5, so «الإعدادات» could never open
     let h = '<div class="pmWrap">';
     h += `<div class="pmTop"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">←</button><b class="grow">${esc(L().profileTitle)}</b></div>`;
     h += pmHead();
@@ -17928,8 +18010,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       chDayDone: '✓ خلصت تحدي النهارده — شوفك بكرة', chDayNot: 'لسه ما خلصتش',
       chDayReset: 'بتتصفّر نص الليل، وبتفتح من جديد الصبح.', chStreak: (n) => n + ' أيام ورا بعض',
       chDoneTag: 'المكتملة', chLast: 'آخر 4', chMonth: 'نجوم من التحديات الشهر ده', chNoDone: 'لسه مفيش حاجة خلصت.',
-      chCardTag: '🏆 التحديات', chCardN: (n) => n + ' من 7 خلصت',
-      chCardLeft: (n) => 'كمّل ' + n + ' كمان وتاخد جايزة الأسبوع', chOpen: 'افتح التحديات',
+      chCardTag: '🏆 التحديات', chCardN: (n) => n + ' من 6 خلصت', // v57.126: six rows
+      chCardLeft: (n) => 'خلّص ' + n + ' وتاخد جايزة الأسبوع', chOpen: 'افتح التحديات',
       chStarsIn: (n) => '+' + n + ' نجمة نزلت محفظتك ⭐',
       chItems: ['ذاكر 5 أيام في الأسبوع', '3 جلسات تركيز 50 دقيقة', 'خلّص محاضرتين متأخرين', 'افتح البورد وارسم ملخص لمحاضرة', 'راجع 10 دقايق لمحاضرة قديمة', 'متفوّتش يوم من غير مهمة واحدة'],
       /* 6 — rooms */
@@ -17974,8 +18056,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       chDayDone: '✓ Done for today - see you tomorrow', chDayNot: 'Not done yet',
       chDayReset: 'Resets at midnight and opens again in the morning.', chStreak: (n) => n + ' days in a row',
       chDoneTag: 'Completed', chLast: 'last 4', chMonth: 'Stars from challenges this month', chNoDone: 'Nothing completed yet.',
-      chCardTag: '🏆 Challenges', chCardN: (n) => n + ' of 7 done',
-      chCardLeft: (n) => n + ' more and you take the week\'s prize', chOpen: 'Open challenges',
+      chCardTag: '🏆 Challenges', chCardN: (n) => n + ' of 6 done', // v57.126
+      chCardLeft: (n) => 'Finish ' + n + ' and you take the week\'s prize', chOpen: 'Open challenges',
       chStarsIn: (n) => '+' + n + ' stars added to your balance ⭐',
       chItems: ['Study 5 days this week', '3 focus sessions of 50 minutes', 'Finish two late lectures', 'Open a board and draw a lecture summary', 'Review 10 minutes of an old lecture', 'A day with at least one task'],
       rmTitle: 'My challenges', rmWorking: (n) => n + ' running', rmCode: 'Got a code?', rmTry: 'try',
@@ -18396,13 +18478,15 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     return h;
   }
   function chMyDayCard() {
-    if (!SHOW_CHAL) return ''; // v57.122: «يلا نتحدي» is off
-    if (sharedData || !state.subjects.length) return '';
+    if (sharedData || !state.subjects.length) return ''; // v57.126: the card is the only route into challenges
     chAuto(); chDailyAuto();
     const tt = t(), n = chDoneCount(), left = Math.max(0, CH_NEED - n);
+    let wks = 0;
+    try { wks = cleanWeeks(); } catch (e) { wks = 0; }
     return '<div class="card sn6card tight"><div class="sn6row">' + tag(tt.chCardTag, 'amber') + '<span class="sn6sp"></span><span class="sn6stars">⭐ <span class="sn6num">' + CH_BONUS + '</span></span></div>' +
       '<div class="sn6sub" style="margin-top:6px">' + esc6(tt.chCardN(n)) + '</div>' + bar((n / CH_NEED) * 100) +
       '<div class="sn6tiny">' + esc6(left ? tt.chCardLeft(left) : tt.chGot) + '</div>' +
+      '<div class="sn6tiny" style="margin-top:4px">' + esc6(state.lang === 'en' ? ('Committed theme: ' + wks + ' / 4 weeks') : ('ثيم «الملتزم»: ' + wks + ' / 4 أسابيع')) + '</div>' +
       '<button class="sn6btn sm ghost wide" style="margin-top:9px" data-act="v6OpenCh">' + esc6(tt.chOpen) + '</button></div>';
   }
 
@@ -18675,7 +18759,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       case 'v6Prep': { const p = prepOf(el.dataset.k); p[roleOf(el.dataset.k, 'work') + i] = !p[roleOf(el.dataset.k, 'work') + i]; saveV(); return openSheet({ kind: 'clinic', key: el.dataset.k, subj: (sheet || {}).subj || '', when: (sheet || {}).when || '', d: (sheet || {}).d || '' }); }
       case 'v6ChSub': chSub = el.dataset.v; return render();
       case 'v6ChRefresh': return render();
-      case 'v6OpenCh': if (!SHOW_CHAL) return; g40.view = 'ch'; tab = 'games'; window.scrollTo(0, 0); return render(); // v57.122
+      case 'v6OpenCh': g40.view = 'ch'; tab = 'games'; window.scrollTo(0, 0); return render(); // v57.126: the My Day card opens challenges
       /* v57.122: the achievements screens */
       case 'achCat': window.AchUI.view.look = false; window.AchUI.view.cat = String(el.dataset.v || ''); g40.view = 'ach'; tab = 'games'; window.scrollTo(0, 0); return render();
       case 'achBack': window.AchUI.view.cat = ''; window.AchUI.view.look = false; return render();
