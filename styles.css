@@ -3248,3 +3248,19 @@ html[data-th="fourwk"] #tabs button.on svg{stroke:#1b1303}
    left is a marker class for the off-screen observer: an avatar scrolled out of view stops animating
    (nobody can see it), and starts again the moment it is back. Nothing on screen changes. */
 .w7Off *{animation-play-state:paused !important}
+
+/* v57.122 · الانجازات: the ring shimmer, the set-tag shine and the row bits (from the approved preview) */
+@keyframes ringspin{to{transform:rotate(360deg)}}
+.ringspin{animation:ringspin 9s linear infinite}
+@keyframes tagshine{0%{transform:translateX(-160%) rotate(14deg)}55%,100%{transform:translateX(280%) rotate(14deg)}}
+.tagshine{position:absolute;top:-60%;inset-inline-start:0;width:42%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:tagshine 3.8s ease-in-out infinite;pointer-events:none}
+.achrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.achrow:last-child{border-bottom:0}
+.achic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.achic svg{width:18px;height:18px}
+.achrow .t{flex:1;min-width:0}
+.achrow .n{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.achrow .s{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
+.achrow.off .achic{opacity:.5}
+.achrow.off .n{color:#a9bec2}
+@media (prefers-reduced-motion: reduce){.ringspin,.tagshine{animation:none}}

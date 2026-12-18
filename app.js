@@ -34,6 +34,9 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
 
 // v13: the encouragement pool shown on My Day (one random line a day).
 // Egyptian Arabic, warm and varied. The English set lives in app.js.
+/* v57.122: one switch for «يلا نتحدي». false = hidden everywhere in the UI, code untouched. */
+var SHOW_CHAL = false;
+
 const MOTIV_AR = [
   // صباح وبداية يوم جديد
   'صباح الفل، يوم جديد وفرصة جديدة تثبت فيها لنفسك إنك تقدر',
@@ -4498,7 +4501,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     callig:   { em: '🖋️', ar: 'الخط العربي (دارك)', en: 'Arabic Calligraphy (Dark)', mode: 'dark', lang: 'ar' },
   };
   const SKIN41_PRICE = 1000;
-  /* v57.121: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
+  /* v57.123: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
      two sells at 1000 instead of 2000. The old price stays on screen, struck through, next to the new
      one. Nothing else in the store is discounted, nothing is time-limited, and no stored item is added,
      removed or rewritten: a purchase pushes exactly the same wallet ids it always did, so an account
@@ -4637,6 +4640,42 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   normalizeState();
   const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(state));
   saveLocal(); // persist any migration / v13 year-lock reset right away
+
+  /* v57.122: come back to the screen you were on. A refresh used to drop the student on «يومي» whatever
+     they were reading. The tab, the subject page and the games view are remembered in localStorage and
+     put back on load. A deep link always wins: any location.hash (#s=, #focus, #add, #today) leaves the
+     restore off, so sharing and shortcuts behave exactly as before. Nothing here touches Firestore. */
+  const SCR_KEY = KEY + '.screen';
+  let openSubjectPending = null;
+  function saveScreen() {
+    try {
+      const g = (typeof g40 !== 'undefined' && g40) ? g40 : null; // declared further down: never touch it before it exists
+      const v = { t: tab, os: openSubject || '', g: g ? String(g.view || '') : '', s: g ? String(g.storeTab || '') : '' };
+      const j = JSON.stringify(v);
+      if (localStorage.getItem(SCR_KEY) === j) return;
+      localStorage.setItem(SCR_KEY, j);
+    } catch (e) { /* storage blocked: the app simply opens on the home screen */ }
+  }
+  function restoreScreen() {
+    try {
+      if (location.hash) return;      // a deep link or a home-screen shortcut decides the screen
+      if (sharedData) return;         // the read-only shared view keeps its own screen
+      const raw = localStorage.getItem(SCR_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) || {};
+      if (d.t && ['day', 'subjects', 'exams', 'plan', 'friends', 'games'].indexOf(d.t) >= 0) { tab = d.t; prevTab = d.t; }
+      if (d.t === 'subjects' && d.os) openSubjectPending = String(d.os);
+      setTimeout(function () { // the games module is created later in the file; restore its inner view once it exists
+        try {
+          if (typeof g40 !== 'undefined' && g40) {
+            if (d.g === 'store' || d.g === 'sudoku' || d.g === 'subj') g40.view = d.g;
+            if (d.s === 'c' || d.s === 't' || d.s === 'b' || d.s === 'k') g40.storeTab = d.s;
+            render();
+          }
+        } catch (e) { /* ignore */ }
+      }, 0);
+    } catch (e) { /* ignore */ }
+  }
 
   let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = false, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 1, draftBusy = {};
   // v57.97: the first-run setup screens. Device-only and in memory on purpose: they live for the
@@ -5091,12 +5130,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const ws = Scheduler.weekScore(state, todayStr());
     const first = String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24);
     const nm = (state.leaderboard && state.leaderboard.showName) ? first : '';
+    /* v57.123: the equipped tag and ring travel with the row, so the board shows everyone's - not just mine.
+       If the rules ever refuse these two extra fields, pushLbScore retries without them and the board keeps
+       working exactly as before (see lbCosOk). */
+    const cos = (typeof window !== 'undefined' && window.AchUI) ? { tag: window.AchUI.set() || window.AchUI.tag() || '', ring: window.AchUI.ring() || window.AchUI.set() || '' } : { tag: '', ring: '' };
     return { avatar: (avatarById(state.profile.avatar) || {}).id || 'av01', score: ws.score, study: ws.study,
-      task: ws.taskPts, year: yearNum(), uni: uniId(), updatedAt: Date.now(), name: nm }; // v41: uni + year = the batch
+      task: ws.taskPts, year: yearNum(), uni: uniId(), updatedAt: Date.now(), name: nm,
+      achTag: lbCosOk ? String(cos.tag || '') : '', achRing: lbCosOk ? String(cos.ring || '') : '' }; // v41: uni + year = the batch
   }
 
   let lbPushKey = '', lbPushAt = 0;
-  const lbKeyOf = (p) => p.avatar + '|' + p.score + '|' + p.study + '|' + p.task + '|' + p.name + '|' + p.year + '|' + p.uni;
+  let lbCosOk = true; // v57.123: true until a write with the two achievement fields is refused, then we never send them again
+  const lbKeyOf = (p) => p.avatar + '|' + p.score + '|' + p.study + '|' + p.task + '|' + p.name + '|' + p.year + '|' + p.uni + '|' + (p.achTag || '') + '|' + (p.achRing || ''); // v57.123
   async function pushLbScore(force) {
     if (deleting || (VERIFY_REQUIRED && needsVerify())) return; // v38.1
     if (!session || !fbDb) return; // v32: the board is on for everyone
@@ -5110,7 +5155,17 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!force && key === lbPushKey && Date.now() - lbPushAt < 600000) return;
     lbPushKey = key; lbPushAt = Date.now();
     try { await lbEntryRef().set(payload); lbWriteErr = ''; }
-    catch (e) { lbPushKey = ''; lbWriteErr = String((e && (e.code || e.message)) || e); }
+    catch (e) {
+      /* v57.123: a refused write that carries the two achievement fields is retried once without them, so a
+         rules set that only allows the old keys can never break the board. */
+      if (payload.achTag || payload.achRing) {
+        lbCosOk = false;
+        try {
+          const plain = Object.assign({}, payload); delete plain.achTag; delete plain.achRing;
+          await lbEntryRef().set(plain); lbWriteErr = ''; lbPushKey = '';
+        } catch (e2) { lbPushKey = ''; lbWriteErr = String((e2 && (e2.code || e2.message)) || e2); }
+      } else { lbPushKey = ''; lbWriteErr = String((e && (e.code || e.message)) || e); }
+    }
     /* v57.99: show the row we just published. Before this the list kept the score it was fetched
        with, so a finished task looked like it counted nothing until the board was reopened. */
     if (!lbWriteErr && lbRows) {
@@ -5127,7 +5182,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     lbFetchedAt = Date.now();
     try {
         const snap = await lbWeekRef().collection('entries').where('uni', '==', uniId()).where('year', '==', yearNum()).orderBy('score', 'desc').limit(10).get(); // v41: own batch only
-      lbRows = snap.docs.map((d) => { const v = d.data() || {}; return { id: d.id, avatar: v.avatar, score: Number(v.score) || 0, study: Number(v.study) || 0, task: Number(v.task) || 0, name: String(v.name || '') }; });
+      lbRows = snap.docs.map((d) => { const v = d.data() || {}; return { id: d.id, avatar: v.avatar, score: Number(v.score) || 0, study: Number(v.study) || 0, task: Number(v.task) || 0, name: String(v.name || ''), achTag: String(v.achTag || ''), achRing: String(v.achRing || '') }; }); // v57.123
       lbReadErr = '';
     } catch (e) { lbReadErr = String((e && (e.code || e.message)) || e); }
     const el = $('lbList'); if (el) el.innerHTML = lbListHtml();
@@ -5776,7 +5831,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   function lbRowHtml(r, i, me, pts) {
     const nm = r.name ? `<span class="lbname">${esc(r.name)}</span>` : `<span class="lbname muted">${esc(L().anonName)}</span>`;
-    return `<div class="row lbrow${me ? ' me' : ''}" style="margin-top:6px"><span class="lbrank">${i + 1}</span><span class="avchip">${tsAvRing(r.id, avatarSvg(r.avatar), 26)}</span><span class="grow">${nm}${tsRowMark(r.id)}${me ? `<span class="muted"> · ${esc(L().lbYou)}</span>` : ''}</span><b>${r.score} ${esc(pts)}</b></div>`;
+    return `<div class="row lbrow${me ? ' me' : ''}" style="margin-top:6px"><span class="lbrank">${i + 1}</span><span class="avchip">${tsAvRing(r.id, lbCosAvatar(r, 26), 26)}</span><span class="grow">${nm}${lbCosTag(r)}${tsRowMark(r.id)}${me ? `<span class="muted"> · ${esc(L().lbYou)}</span>` : ''}</span><b>${r.score} ${esc(pts)}</b></div>`;
   }
 
   // v32: the public board (design A). The top three stand on a gold, silver and bronze
@@ -5787,6 +5842,30 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // v34: the board carries two point types. Every row shows the study points (clock) and the
   // task points (check) next to the total, and the student's own card does the same.
+  /* v57.123: the row's own achievements - the ring the player equipped and their tag. Both ride in the
+     leaderboard payload, so this works for every row, not only mine. */
+  function lbCosAvatar(r, size) {
+    const inner = avatarSvg(r.avatar);
+    try {
+      const A = window.AchUI;
+      if (!A || !r || !r.achRing) return inner;
+      const col = A.ringOf(r.achRing);
+      const s2 = size || 34, pad = Math.round(s2 * 0.13);
+      return '<span style="position:relative;display:inline-block;width:' + s2 + 'px;height:' + s2 + 'px">' + A.ringSvg(s2, col) +
+        '<span style="position:absolute;inset:' + pad + 'px;border-radius:50%;overflow:hidden">' + inner + '</span></span>';
+    } catch (e) { return inner; }
+  }
+  function lbCosTag(r) {
+    try {
+      const A = window.AchUI;
+      if (!A || !r || !r.achTag) return '';
+      const catName = A.catName(r.achTag);
+      if (catName) return '<div style="margin-top:3px">' + A.tagSetHtml(catName, A.ringOf(r.achTag), 'trophy', 10) + '</div>';
+      const a = A.byId(r.achTag);
+      if (!a) return '';
+      return '<div style="margin-top:3px">' + A.tagNormalHtml(state.lang === 'en' ? a.te : a.ta, a.c || A.ringOf(a.g), a.ic, 9.5) + '</div>';
+    } catch (e) { return ''; }
+  }
   function lbListHtml() {
     if (lbReadErr) return `<div class="muted">${esc(fbErrText(lbReadErr))}</div>`;
     if (lbWriteErr) return `<div class="muted err">${esc(L().lbWriteFail)} ${esc(fbErrText(lbWriteErr))}</div>`;
@@ -5802,11 +5881,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     [2, 1, 3].forEach((place) => {
       const r = top[place - 1];
       if (!r) { h += '<div class="lbp"></div>'; return; }
-      h += `<div class="lbp p${place}${isMe(r) ? ' me' : ''}"><span class="lbcrown">${place === 1 ? LB_CROWN : ''}</span><span class="lbpav">${tsAvRing(r.id, avatarSvg(r.avatar), 46)}</span><span class="lbpnm${r.name ? '' : ' muted'}">${esc(lbName(r))}${tsRowMark(r.id)}${tag(r)}</span><span class="lbpsc">${r.score}</span>${pts2(r)}<span class="lbstair">${place}</span></div>`;
+      h += `<div class="lbp p${place}${isMe(r) ? ' me' : ''}"><span class="lbcrown">${place === 1 ? LB_CROWN : ''}</span><span class="lbpav">${lbCosAvatar(r, 46)}</span><span class="lbpnm${r.name ? '' : ' muted'}">${esc(lbName(r))}${tsRowMark(r.id)}${tag(r)}${lbCosTag(r)}</span><span class="lbpsc">${r.score}</span>${pts2(r)}<span class="lbstair">${place}</span></div>`;
     });
     h += '</div>';
     if (rest.length) {
-      h += '<div class="lblist">' + rest.map((r, i) => `<div class="lblrow${isMe(r) ? ' me' : ''}"><span class="lbrk">${i + 4}</span><span class="avchip">${avatarSvg(r.avatar)}</span><span class="grow lbnm">${esc(lbName(r))}${tag(r)}</span>${pts2(r)}<b class="lbsc">${r.score}</b></div>`).join('') + '</div>';
+      h += '<div class="lblist">' + rest.map((r, i) => `<div class="lblrow${isMe(r) ? ' me' : ''}"><span class="lbrk">${i + 4}</span><span class="avchip">${lbCosAvatar(r, 34)}</span><span class="grow lbnm">${esc(lbName(r))}${tag(r)}${lbCosTag(r)}</span>${pts2(r)}<b class="lbsc">${r.score}</b></div>`).join('') + '</div>';
     }
     if (uid0) {
       const ws = Scheduler.weekScore(state, todayStr());
@@ -6955,6 +7034,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🏆 «الانجازات»: ٣٦ انجاز في ٦ فئات، كل واحد بيديك تاجه ونجومه، والفئة لما تكمل بتاخد تاجها وحلقتها و٥٠٠ نجمة. هتلاقيها في تاب الألعاب، وتاقك وحلقتك بيظهروا في بروفايلك وفي لوحة الشطار. وكل اللي عملته قبل التحديث بيتحسب ويتدفع مرة واحدة.',
+        'جديد 🔁 التطبيق بقى يفتكر الشاشة اللي كنت فيها: لو عملت ريفريش هترجع لنفس المكان.',
         'جديد 🖋️ ثيم «الخط العربي» في المتجر بـ ١٠٠٠ نجمة: خلفية حبر غامق، دهب، وحروف عربية مرسومة ورا التطبيق، والعناوين بخط عربي قديم. الثيم ده عربي بس: أول ما تفعّله التطبيق بيتحول لعربي وزرار EN بيختفي، وأول ما ترجع لثيم تاني بيرجع زي ما كان.',
         'جديد 🎭 شخصية سنّ الخطاط في المتجر بـ ١٠٠٠ نجمة: عمامة بتتهز وحروف عربية دهبية بتطفو حواليه، وجبة كحلي وشال وحزام أحمر ونجمة دهب. الشخصيات اللي عندك زي ما هي.',
         'جديد 👥 «فريق سِنّي» بقى جوه التطبيق: صفحة الفريق وغرفة التيم — إعلانات، مهامك، جدول المحتوى بدل الشيت، وصندوق أفكار — وحلقة دهبية اختيارية وشارة TEAM للفريق.',
@@ -7180,6 +7261,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🏆 Achievements: 36 of them in 6 categories, each giving its own tag and stars, and a completed category pays its set tag, its ring and 500 stars. They live in the Games tab, and your tag and ring show on your profile and on the leaderboard. Everything you did before this update counts and pays once.',
+        'New 🔁 the app remembers the screen you were on: a refresh puts you back there.',
         'New 🖋️ "Arabic Calligraphy" theme in the Store, 1000 stars: a deep ink ground, gold, Arabic letterforms drawn behind the app, and an old Arabic face for headings. The theme is Arabic only: equipping it switches the app to Arabic and hides the EN button, and picking another theme gives your language back.',
         'New 🎭 the Calligrapher Tooth in the Store, 1000 stars: a turban that sways and gold Arabic letters drifting around him, with a navy jubba, a shawl, a red sash and a gold star. The characters you own are unchanged.',
         'New 👥 Team Senny is inside the app now: the team page and the team room — announcements, your tasks, the content calendar instead of the Sheet, and an ideas box — plus an optional golden ring and the TEAM tag for the team.',
@@ -8415,7 +8498,19 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="guideOpen" style="width:100%">❓ ${esc(L().tourBtn)}</button></div>`;
       return h;
     }
-    let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">&#8592;</button><b class="grow" style="font-size:17px">${esc(L().profileTitle)}</b><button class="btn ghost sm" data-act="openSettings" aria-label="${esc(L().settingsTitle)}">\u2699\uFE0F ${esc(L().settingsTitle)}</button></div>`;
+    let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">&#8592;</button>
+    /* v57.122: the achievement ring, the name and the equipped tag at the top of the profile */
+    try {
+      const A = window.AchUI, rk = A.ring(), tk = A.tag(), sk = A.set();
+      const col = rk ? A.ringOf(rk) : (sk ? A.ringOf(sk) : '#34a396');
+      const avSvg = '<span style="display:block;width:46px;height:46px;border-radius:50%;overflow:hidden">' + avatarSvg(state.profile.avatar) + '</span>';
+      const tagHtml = sk ? A.tagSetHtml(A.catName(sk), col, 'trophy', 11) : (tk && A.byId(tk) ? A.tagNormalHtml(state.lang === 'en' ? A.byId(tk).te : A.byId(tk).ta, A.byId(tk).c || col, A.byId(tk).ic, 10.5) : '');
+      h += '<div class="card" style="display:flex;align-items:center;gap:12px">' +
+        (rk || sk ? '<span style="position:relative;width:60px;height:60px;flex:none">' + A.ringSvg(60, col) + '<span style="position:absolute;inset:7px">' + avSvg + '</span></span>' : '<span style="width:60px;height:60px;flex:none">' + avSvg + '</span>') +
+        '<span class="grow"><b style="font-size:17px">' + esc(state.profile.name || '') + '</b>' +
+        (tagHtml ? '<div style="margin-top:6px">' + tagHtml + '</div>' : '') + '</span>' +
+        '<button class="btn ghost sm" data-act="achLook" data-v="tg">🏆</button></div>';
+    } catch (e) { /* the profile still renders without the ring */ }<b class="grow" style="font-size:17px">${esc(L().profileTitle)}</b><button class="btn ghost sm" data-act="openSettings" aria-label="${esc(L().settingsTitle)}">\u2699\uFE0F ${esc(L().settingsTitle)}</button></div>`;
     h += `<div class="card dashentry" data-act="tsTeam"><span class="de-ico">👥</span><span class="grow"><b>${esc(tsL().row)} ${tsMemberNow() ? tsTag() : ''}</b><br><span class="muted sml">${esc(tsL().rowSub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`;
     h += `<div class="card dashentry" data-act="openDash"><span class="de-ico">📈</span><span class="grow"><b>${esc(L().dashPgBtn)}</b><br><span class="muted sml">${esc(L().dashPgSub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`;
     if (isOwner57) h += `<div class="card dashentry" data-act="openStats57"><span class="de-ico">📊</span><span class="grow"><b>${esc(L().st57Btn)}</b><br><span class="muted sml">${esc(L().st57Sub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`; // v57.33: only the owner account sees this
@@ -8973,7 +9068,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!run) return;
     const len = focusMinOf(run);
     const e = focusEntry91();
-    if (run.review) { (state.reviewLog = state.reviewLog || {})[run.taskId] = todayStr(); }
+    if (run.review && e && Number(e.am) >= len) { (state.reviewLog = state.reviewLog || {})[run.taskId] = todayStr(); } // v57.123: an early stop is not a finished review
     if (e) {
       e.amFixed = 1; // the wall clock decided this session; nothing left to offer
       try { ST40.earn(Number(e.am) || 0); } catch (e2) { /* stars are best effort */ }
@@ -9180,7 +9275,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (focusRun.phase === 'focus') {
         askWall91(logFocus(focusRun.subjectId, focusRun.taskId, focusMinOf(focusRun), focusActiveMin(focusRun), focusRun.startedAt ? (Date.now() - focusRun.startedAt) / 60000 : null), focusRun);
         try { const fm40 = focusMinOf(focusRun); if (fm40 === 25 || fm40 === 50) ST40.earn(fm40 === 25 ? 5 : 10); } catch (e) { /* ignore */ }
-        if (focusRun.review) { (state.reviewLog = state.reviewLog || {})[focusRun.taskId] = todayStr(); save(); }
+        { const eR = focusEntry91(); if (focusRun.review && eR && Number(eR.am) >= focusMinOf(focusRun)) { (state.reviewLog = state.reviewLog || {})[focusRun.taskId] = todayStr(); save(); } } // v57.123
         focusRun.cycles = (focusRun.cycles || 0) + 1;
         focusRun.phase = 'break';
         focusRun.endsAt = now + p.breakMin * 60000;
@@ -10817,12 +10912,19 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
 
   function render() {
+    if (!render.booted) { render.booted = 1; restoreScreen(); } // v57.122: first paint restores the last screen
+    if (!render.achSettled) { render.achSettled = 1; setTimeout(function () { try { achSettle(); } catch (e) { /* achievements are best effort */ } }, 1200); } // v57.122: pay what the history already proves, once
+    if (openSubjectPending) { // v57.122: the subject page the student was reading, once its subject is loaded
+      const sid = openSubjectPending; openSubjectPending = null;
+      if ((state.subjects || []).some((x) => x && x.id === sid)) openSubject = sid;
+    }
     runStateWork(); // v57.22: stampTasks + rolloverPlans, only when the data they look at changed
     if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped)) tourStep = 0; // v21 first-run tour
     if (tourStep != null) { tab = TOUR_TABS[tourStep] === 'profile' ? tab : TOUR_TABS[tourStep]; if (TOUR_TABS[tourStep] === 'profile' && tab !== 'profile') { prevTab = tab; tab = 'profile'; } }
     if (focusRun && !taskOf(focusRun.subjectId, focusRun.taskId)) { focusRun = null; persistFocus(); }
     applyChrome();
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    saveScreen(); // v57.122: so a refresh lands back here
     try { const fd = document.querySelector('#tabs button[data-tab="friends"]'); if (fd) fd.classList.toggle('dot', frBadge() > 0); } catch (e) { /* ignore */ }
     const fab = $('fab'); if (fab) fab.style.display = sharedData ? 'none' : ((tab === 'day' || tab === 'subjects') && state.profile.onboarded && state.subjects.length) ? 'flex' : 'none';
     const pb = $('profileBtn'); if (pb) pb.innerHTML = avatarSvg(state.profile.avatar) || '👤'; // v17: the chosen avatar rides in the header
@@ -10961,7 +11063,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
       if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
-        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.121: the theme's own price
+        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.123: the theme's own price
         g40.view = 'store'; g40.storeTab = 't'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
       }
       if (a === 'thPrev') { const v = t.dataset.v; if (SKINS41[v] && !SKINS41[v].free) pvShow(v); return; } // v41.6: view-only preview
@@ -10973,7 +11075,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         return;
       }
       if (a === 'thBuyNo') { g40.pendingTh = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
-      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.121
+      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.123
       if (a === 'gBuyBundleNo') { g40.pendingB = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
       if (a === 'gBuyBundleYes') {
         const bid = g40.pendingB; g40.pendingB = null;
@@ -10981,7 +11083,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (bid && ST40.buyBundle(bid)) {
           const bb = S40_BUNDLES.filter((x) => x.id === bid)[0];
-          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.121: a bought theme is worn, like the single theme purchase
+          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.123: a bought theme is worn, like the single theme purchase
           toast(TT.done);
         }
         return render();
@@ -10991,7 +11093,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const b = $('buy40'); if (b) b.innerHTML = '';
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (v && ST40.buyTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); toast(TT.done); }
-        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.121: the theme's own price
+        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.123: the theme's own price
         return render();
       }
     if (a === 'openProfile') { profSettings = false; profDash = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
@@ -11310,14 +11412,21 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickShopAv') {
       const cid = t.dataset.v;
       if (ST40.ownsChar(cid)) { state.profile.avatar = cid; save(); return render(); }
-      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.121: the avatar's own price
+      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.123: the avatar's own price
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
-    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ch') ? v40v : 'sudoku'; return render(); }
+    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ach' || (v40v === 'ch' && SHOW_CHAL)) ? v40v : 'sudoku'; return render(); } // v57.122
+    /* v57.122: the achievements screens live in this dispatcher (the one that already handles gView) */
+    if (a === 'achCat') { window.AchUI.view.look = false; window.AchUI.view.cat = String(t.dataset.v || ''); g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); }
+    if (a === 'achBack') { window.AchUI.view.cat = ''; window.AchUI.view.look = false; return render(); }
+    if (a === 'achLook') { window.AchUI.view.look = true; window.AchUI.view.tab = String(t.dataset.v || 'th'); g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); }
+    if (a === 'achRing') { state.profile.ring = String(t.dataset.v || ''); save(); return render(); }
+    if (a === 'achTag') { state.profile.tag = String(t.dataset.v || ''); save(); return render(); }
+    if (a === 'achSet') { state.profile.setTag = String(t.dataset.v || ''); save(); return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
-    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.121: bundles tab
+    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.123: bundles tab
     if (a === 'gSudoku') { SD40.open(false); return; }
     if (a === 'gSudokuHow') { SD40.open(true); return; }
     if (a === 'gBuyChar') { g40.pending = t.dataset.v; $('buy40') && ($('buy40').innerHTML = buySheetHtml()); if (!$('buy40')) { g40.view = 'store'; } return render(); }
@@ -11328,7 +11437,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (cid && ST40.buyChar(cid)) { toast(T40[state.lang === 'en' ? 'en' : 'ar'].done); }
       return render();
     }
-    if (a === 'gUseBundle') { // v57.121: use every item in the bundle at once
+    if (a === 'gUseBundle') { // v57.123: use every item in the bundle at once
       const bid2 = t.dataset.v, bb2 = S40_BUNDLES.filter((x) => x.id === bid2)[0];
       if (bb2 && ST40.ownsTheme(bb2.theme) && ST40.ownsChar(bb2.char)) {
         state.skin = bb2.theme; applySkinMode(); state.profile.avatar = bb2.char; save();
@@ -11411,7 +11520,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'revStart') {
       if (!taskOf(s, l)) return render();
       focusSel = { s, l };
-      focusRun = { subjectId: s, taskId: l, preset: 0, customMin: 10, review: true, phase: 'focus', endsAt: Date.now() + 10 * 60000, remainMs: 0, paused: false, cycles: 0, activeMs: 0 };
+      /* v57.123: a review is a session like any other - with the wall-clock stamp reconcileFocus needs.
+         Without it a locked phone credited only the minutes the screen was on (am 3 for a 10-minute review). */
+      focusRun = { subjectId: s, taskId: l, preset: 0, customMin: 10, review: true, phase: 'focus', endsAt: Date.now() + 10 * 60000, remainMs: 0, paused: false, cycles: 0, activeMs: 0, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null };
       focusOpen = false; persistFocus(); return render();
     }
     if (a === 'revLater') { (state.reviewLog = state.reviewLog || {})[l] = todayStr(); save(); return render(); }
@@ -15634,12 +15745,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   ];
   const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || S40_PREM.find((c) => c.id === id) || null;
   const shopPriceOf = (id) => S40_PREM.some((c) => c.id === id) ? S40_PRICE_PREM : S40_PRICE_CHAR;
-  /* v57.121: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
+  /* v57.123: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
      struck through, the item is still the same wallet id, and nothing is time-limited. */
   const CHAR41_SALE = { khattat: { was: 1000, now: 500 } };
   const charPriceOf = (id) => (CHAR41_SALE[id] ? CHAR41_SALE[id].now : shopPriceOf(id));
   const charPriceTag = (id) => priceStrike(CHAR41_SALE[id] && CHAR41_SALE[id].was, charPriceOf(id));
-  /* v57.121: the bundles section. A bundle is just its two items bought together, so it pushes the same
+  /* v57.123: the bundles section. A bundle is just its two items bought together, so it pushes the same
      two wallet ids a separate purchase would and the cloud catch-up prices it identically. now = the two
      current prices added; was = what the two cost before the offer. Nothing else is discounted. */
   const S40_BUNDLES = [
@@ -15767,16 +15878,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const ownsChar = (id) => S.owned.indexOf('char_' + id) >= 0;
     function buyChar(id) {
       roll(); if (ownsChar(id)) return true;
-      if (!spend(charPriceOf(id))) return false; // v57.121: the avatar's own price
+      if (!spend(charPriceOf(id))) return false; // v57.123: the avatar's own price
       S.owned.push('char_' + id); persist(); return true;
     }
     const ownsTheme = (id) => S.owned.indexOf('theme_' + id) >= 0; // v41.5
     function buyTheme(id) { // v41.5: 1000 stars, same protections as characters
       roll(); if (!SKINS41[id] || SKINS41[id].free || ownsTheme(id)) return true;
-      if (!spend(skinPriceOf(id))) return false; // v57.121: the sale price
+      if (!spend(skinPriceOf(id))) return false; // v57.123: the sale price
       S.owned.push('theme_' + id); persist(); return true;
     }
-    function buyBundle(bid) { // v57.121: theme + avatar together, at the bundle price
+    function buyBundle(bid) { // v57.123: theme + avatar together, at the bundle price
       roll();
       const b = S40_BUNDLES.filter((x) => x.id === bid)[0];
       if (!b) return false;
@@ -15803,7 +15914,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     }
     /* ---- cloud sync ---- */
     let pushT = null, pullDone = false, pushBusy = false, pushAgain = false;
-    let lastCloudOwned = null; // v57.121: the owned list the server last confirmed
+    let lastCloudOwned = null; // v57.123: the owned list the server last confirmed
     let lastWrite = null;      // v57.120: {ok, err, at} for the hidden ?debug=1 panel
     let syncFails = 0, needsCatchUp = false; // v41.7
     const canCloud = () => !!(session && fbDb && session.email);
@@ -15825,7 +15936,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const ref = fbDb.collection('stars').doc(session.uid);
       const today = cday();
       const co = Array.isArray(cloud.owned) ? cloud.owned : [];
-      // v57.121: merge by membership, never by order (an order mismatch used to wedge this forever)
+      // v57.123: merge by membership, never by order (an order mismatch used to wedge this forever)
       co.forEach((v) => { if (S.owned.indexOf(v) < 0) S.owned.push(v); });
       const cur = { earned: +cloud.earned || 0, bonus: +cloud.bonus || 0, spent: +cloud.spent || 0,
         owned: co.slice(), claims: cloud.claims || {}, day: +cloud.day || 0,
@@ -15844,7 +15955,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
       while (cur.owned.length < S.owned.length) {
         const item = S.owned[cur.owned.length];
-        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.121: per-item price
+        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.123: per-item price
         if (cur.earned + cur.bonus < cur.spent + price) break; // payable once earnings catch up; retried on the next change
         await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
       }
@@ -15865,7 +15976,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       pushBusy = true;
       try {
         if (needsCatchUp) throw { cu: 1 }; // v41.7: skip the full write we know is rejected
-        // v57.121: a bundle adds two items at once and the rules allow ONE per write, so a jump of
+        // v57.123: a bundle adds two items at once and the rules allow ONE per write, so a jump of
         // more than one goes through the one-item-at-a-time path instead of being refused.
         if (lastCloudOwned && S.owned.length > lastCloudOwned.length + 1) { needsCatchUp = true; throw { cu: 1 }; }
         await fbDb.collection('stars').doc(session.uid).set(doc());
@@ -15923,7 +16034,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           S.claims = Object.assign({}, d.claims || {}, S.claims);
           if (+d.day === cday()) { S.dayEarned = Math.max(S.dayEarned, +d.dayEarned || 0); S.hintsUsed = Math.max(S.hintsUsed, +d.hintsUsed || 0); }
           try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
-          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.121
+          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.123
         }
         push();
       } catch (e) { /* offline or rules: stay local */ }
@@ -16073,6 +16184,399 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, buyBundle, useHint, hintsFreeLeft, nextHintCost, reconcile, debug: function () { return { local: S.owned.slice(), cloud: lastCloudOwned ? lastCloudOwned.slice() : null, write: lastWrite, uid: (session && session.uid) || '', email: (session && session.email) || '', cloudOk: canCloud(), pending: needsCatchUp }; },
       peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S, bankBonus };
   })();
+
+  /* ================= v57.122 · الانجازات (achievements) =================
+     Ahmed's approved design. 36 achievements in six categories, each one a tag with its own stars, and a
+     completed category pays three things together: the set tag, the ring and 500 stars.
+     Everything lives in the wallet document that already exists (stars/{uid}): the payout is a claims key
+     plus the bonus inside the SAME write, so nothing can pay twice and no new collection or read is added.
+     The metric of every achievement is computed from history this device already holds, so the first open
+     after the update works out what the student earned and pays it once. */
+  const ACH = [
+ {k:'a1', g:'Beginnings', ic:'timer', c:'#34a396', s:50, u:1, n:1, of:1, ta:'يلا بينا', te:'Off We Go',
+  ar:'أول جلسة تركيز كاملة', aar:'خلّصت 25 دقيقة تركيز كاملة', en:'First full session', een:'A full 25-minute focus session'},
+ {k:'a2', g:'Beginnings', ic:'check', c:'#34a396', s:50, u:1, n:1, of:1, ta:'علامة صح', te:'Tick',
+  ar:'أول مهمة تعلّمها «تم»', aar:'مهمة واحدة في يومك اتعلّمت خلصت', en:'First task marked done', een:'One task in your day ticked off'},
+ {k:'a3', g:'Beginnings', ic:'book', c:'#34a396', s:50, u:1, n:1, of:1, ta:'محاضرة عدّت', te:'Lecture Done',
+  ar:'أول محاضرة تخلّصها', aar:'محاضرة واحدة من مادة، خلصت', en:'First lecture finished', een:'One lecture from a subject, done'},
+ {k:'a4', g:'Beginnings', ic:'pen', c:'#34a396', s:50, u:1, n:1, of:1, ta:'مسكت القلم', te:'Pen in Hand',
+  ar:'أول بورد ترسمه', aar:'بورد واحد فيه أي حاجة اتخطت', en:'First board drawn', een:'One board with anything drawn on it'},
+ {k:'a5', g:'Beginnings', ic:'calendar', c:'#34a396', s:50, u:0, n:1, of:1, ta:'اسمي على القايمة', te:'On the List',
+  ar:'أول امتحان تسجّله', aar:'امتحان أو كويز بموعد في تاب الامتحانات', en:'First exam added', een:'An exam or quiz with a date in Exams'},
+ {k:'a6', g:'Beginnings', ic:'users', c:'#34a396', s:50, u:0, n:1, of:1, ta:'بقينا أصحاب', te:'Now Friends',
+  ar:'أول صاحب تضيفه', aar:'صاحب قبل دعوتك وظهر في قايمتك', en:'First friend added', een:'A friend accepted and showed in your list'},
+ {k:'a7', g:'Beginnings', ic:'trophy', c:'#34a396', s:75, u:0, n:3, of:5, ta:'سبعة على سبعة', te:'Seven for Seven',
+  ar:'أول أسبوع تاخد فيه جايزة التحديات', aar:'تكمّل 5 من تحديات الأسبوع وتاخد الـ150', en:'First weekly challenge prize', een:'Finish 5 of the week\'s challenges and take the 150'},
+ {k:'a8', g:'Beginnings', ic:'compass', c:'#34a396', s:75, u:0, n:3, of:5, ta:'لفّيت التطبيق', te:'Grand Tour',
+  ar:'تستخدم 5 أقسام مختلفة', aar:'بورد، جلسة تركيز، امتحان، صاحب، تتبع الأداء', en:'Five different sections used', een:'Board, focus session, exam, friend, performance dashboard'},
+
+ {k:'a9', g:'Streak', ic:'flame', c:'#c8785f', s:50, u:1, n:3, of:3, ta:'ولا غلطة', te:'Not a Miss',
+  ar:'ستريك 3 أيام ورا بعض', aar:'3 أيام مذاكرة متواصلة', en:'3 days in a row', een:'Three straight study days'},
+ {k:'a10', g:'Streak', ic:'flame', c:'#c8785f', s:100, u:1, n:5, of:7, ta:'مش بتفوّت', te:'No Days Off',
+  ar:'ستريك 7 أيام', aar:'أسبوع كامل من غير ما اليوم يتقطع', en:'7 days', een:'A full week without a gap'},
+ {k:'a11', g:'Streak', ic:'flame', c:'#c8785f', s:150, u:1, n:5, of:14, ta:'نفَسي طويل', te:'Long Game',
+  ar:'ستريك 14 يوم', aar:'أسبوعين ورا بعض', en:'14 days', een:'Two weeks back to back'},
+ {k:'a12', g:'Streak', ic:'flame', c:'#c8785f', s:250, u:1, n:5, of:30, ta:'شهر ورا شهر', te:'Month on Month',
+  ar:'ستريك 30 يوم', aar:'شهر كامل من غير انقطاع', en:'30 days', een:'A whole month unbroken'},
+ {k:'a13', g:'Streak', ic:'crown', c:'#c8785f', s:400, u:1, n:5, of:100, ta:'مية يوم', te:'Hundred Days',
+  ar:'ستريك 100 يوم', aar:'مية يوم ورا بعض', en:'100 days', een:'A hundred days in a row'},
+
+ {k:'a14', g:'Hours', ic:'hourglass', c:'#6c86a8', s:50, u:1, n:10, of:10, ta:'سخنت', te:'Warmed Up',
+  ar:'10 ساعات مذاكرة', aar:'مجموع دقايق التركيز في الحساب', en:'10 hours studied', een:'Total focus minutes on the account'},
+ {k:'a15', g:'Hours', ic:'hourglass', c:'#6c86a8', s:100, u:1, n:23, of:50, ta:'الماكينة', te:'The Machine',
+  ar:'50 ساعة مذاكرة', aar:'مجموع دقايق التركيز في الحساب', en:'50 hours', een:'Total focus minutes on the account'},
+ {k:'a16', g:'Hours', ic:'diamond', c:'#6c86a8', s:200, u:0, n:23, of:100, ta:'مية ساعة وأنا هنا', te:'100 Hours In',
+  ar:'100 ساعة مذاكرة', aar:'مية ساعة تركيز مسجّلة', en:'100 hours', een:'A hundred hours logged'},
+ {k:'a17', g:'Hours', ic:'diamond', c:'#6c86a8', s:300, u:0, n:23, of:250, ta:'ربع الألف', te:'Quarter Grand',
+  ar:'250 ساعة مذاكرة', aar:'ربع ألف ساعة', en:'250 hours', een:'A quarter of a thousand hours'},
+ {k:'a18', g:'Hours', ic:'diamond', c:'#6c86a8', s:500, u:0, n:23, of:500, ta:'نص الألف', te:'Half Grand',
+  ar:'500 ساعة مذاكرة', aar:'نص ألف ساعة، أصعب إنجاز في التطبيق', en:'500 hours', een:'Half a thousand hours, the hardest one here'},
+ {k:'a19', g:'Hours', ic:'timer', c:'#6c86a8', s:50, u:0, n:4, of:10, ta:'مركّز', te:'Locked In',
+  ar:'10 جلسات كاملة 50 دقيقة', aar:'جلسات 50 دقيقة خلصت للآخر', en:'10 full 50-minute sessions', een:'Fifty-minute sessions finished to the end'},
+ {k:'a20', g:'Hours', ic:'target', c:'#6c86a8', s:100, u:0, n:31, of:100, ta:'الدحيح الصغير', te:'Little Scholar',
+  ar:'100 جلسة تركيز', aar:'مية جلسة مسجّلة، أي طول', en:'100 focus sessions', een:'A hundred sessions logged, any length'},
+ {k:'a21', g:'Hours', ic:'moon', c:'#6c86a8', s:75, u:0, n:2, of:4, ta:'يوم تقيل', te:'Heavy Day',
+  ar:'يوم فيه 4 ساعات مذاكرة', aar:'4 ساعات تركيز في يوم واحد', en:'A day with 4 hours', een:'Four hours of focus in one day'},
+
+ {k:'a22', g:'Board', ic:'pen', c:'#b59a63', s:75, u:1, n:6, of:10, ta:'بتاع بوردات', te:'Board Guy',
+  ar:'10 بوردات', aar:'عشر بوردات اترسموا', en:'10 boards', een:'Ten boards drawn'},
+ {k:'a23', g:'Board', ic:'book', c:'#b59a63', s:150, u:1, n:6, of:25, ta:'فاهمها وهي طايرة', te:'Got It Cold',
+  ar:'25 بورد', aar:'خمسة وعشرين بورد', en:'25 boards', een:'Twenty-five boards'},
+ {k:'a24', g:'Board', ic:'layers', c:'#b59a63', s:75, u:1, n:3, of:5, ta:'خمسة في إيد', te:'Five in Hand',
+  ar:'بورد في 5 مواد مختلفة', aar:'بورد في خمس مواد، مش مادة واحدة', en:'Boards in 5 subjects', een:'Boards in five different subjects'},
+ {k:'a25', g:'Board', ic:'archive', c:'#b59a63', s:250, u:1, n:6, of:50, ta:'أرشيف', te:'The Archive',
+  ar:'50 بورد', aar:'خمسين بورد، أرشيف كامل', en:'50 boards', een:'Fifty boards, a full archive'},
+
+ {k:'a26', g:'Commitment', ic:'pin', c:'#a97f92', s:100, u:0, n:3, of:5, ta:'مش بغيب', te:'Never Absent',
+  ar:'5 أيام ورا بعض فيهم مهمة', aar:'كل يوم فيه مهمة واحدة على الأقل خلصت', en:'5 days in a row with a task', een:'Every day has at least one finished task'},
+ {k:'a27', g:'Commitment', ic:'check', c:'#a97f92', s:100, u:0, n:0, of:1, ta:'خلّصتها', te:'Done and Dusted',
+  ar:'يوم كامل كل مهامه خلصت', aar:'كل حاجة كانت في خطة اليوم اتعلّمت خلصت', en:'A day with every task done', een:'Everything in that day\'s plan ticked off'},
+ {k:'a28', g:'Commitment', ic:'sun', c:'#a97f92', s:75, u:0, n:2, of:5, ta:'صاحي بدري', te:'Up Early',
+  ar:'ذاكرت قبل 8 الصبح 5 مرات', aar:'جلسة بدأت قبل 8 الصبح', en:'Studied before 8 AM, 5 times', een:'A session started before 8 AM'},
+ {k:'a29', g:'Commitment', ic:'target', c:'#a97f92', s:200, u:0, n:11, of:30, ta:'زي الساعة', te:'Like Clockwork',
+  ar:'30 يوم تحدي يومي', aar:'تحدي النهارده خلص 30 مرة', en:'30 daily challenges', een:'The daily challenge done 30 times'},
+ {k:'a30', g:'Commitment', ic:'shield', c:'#a97f92', s:150, u:0, n:2, of:4, ta:'مبيتأخرش', te:'Never Late',
+  ar:'4 أسابيع تحديات ورا بعض', aar:'نفس شرط ثيم «الملتزم» بالظبط', en:'4 challenge weeks in a row', een:'The same condition as the Committed theme'},
+ {k:'a31', g:'Commitment', ic:'bolt', c:'#a97f92', s:250, u:0, n:9, of:20, ta:'أسبوع كامل', te:'Full Week',
+  ar:'أسبوع فيه 20 ساعة مذاكرة', aar:'20 ساعة تركيز في أسبوع واحد', en:'A week with 20 hours', een:'Twenty hours of focus in one week'},
+
+ {k:'a32', g:'Competition', ic:'medal', c:'#3f7f7a', s:150, u:1, n:0, of:1, ta:'في العشرة الأوايل', te:'Top Ten',
+  ar:'توب 10 في دفعتك', aar:'ظهرت في العشرة الأوائل في لوحة الشطار', en:'Top 10 in your batch', een:'You showed in the top ten on the leaderboard'},
+ {k:'a33', g:'Competition', ic:'award', c:'#3f7f7a', s:250, u:1, n:0, of:1, ta:'على المنصة', te:'On the Podium',
+  ar:'توب 3 في دفعتك', aar:'وصلت التلاتة الأوائل', en:'Top 3', een:'You reached the top three'},
+ {k:'a34', g:'Competition', ic:'crown', c:'#3f7f7a', s:350, u:1, n:0, of:1, ta:'فوق خالص', te:'Way Up Top',
+  ar:'الأول في دفعتك', aar:'رقم واحد في لوحة الشطار', en:'First in your batch', een:'Number one on the leaderboard'},
+ {k:'a35', g:'Competition', ic:'users', c:'#3f7f7a', s:50, u:1, n:2, of:5, ta:'مع الشلة', te:'With the Crew',
+  ar:'5 أصحاب', aar:'خمسة أصحاب في قايمتك', en:'5 friends', een:'Five friends in your list'},
+ {k:'a36', g:'Competition', ic:'share', c:'#3f7f7a', s:50, u:1, n:0, of:1, ta:'نشرت', te:'Posted',
+  ar:'شاركت الريكاب', aar:'ضغطت مشاركة على كارت سِنّي ريكاب', en:'Shared your Recap', een:'You tapped share on a Senny Recap card'}
+];
+  const ACH_RINGC = { Beginnings: '#34a396', Streak: '#c8785f', Hours: '#6c86a8', Board: '#b59a63', Commitment: '#a97f92', Competition: '#3f7f7a' };
+  const ACH_CATS = [
+    { k: 'Beginnings', ar: 'الوش الجديد', en: 'Beginnings' },
+    { k: 'Streak', ar: 'مبينامش', en: 'Streak' },
+    { k: 'Hours', ar: 'دكتور السهر', en: 'Hours' },
+    { k: 'Board', ar: 'الرسّام', en: 'Board' },
+    { k: 'Commitment', ar: 'الشاطر', en: 'Commitment' },
+    { k: 'Competition', ar: 'الواد التقيل', en: 'Competition' }
+  ];
+  const ACH_SET_STARS = 500;
+
+  // ---- the metric behind every achievement, read from what the app already knows ----
+  const achDays = () => { // date -> {min, tasks, tasksDone}
+    const d = {};
+    (state.focusLog || []).forEach((f) => {
+      const k = String((f && f.date) || ''); if (!k) return;
+      const m = Scheduler.validMin(f) || 0;
+      d[k] = d[k] || { min: 0, tasks: 0, done: 0 };
+      d[k].min += m;
+      if (f.at && new Date(Number(f.at)).getHours() < 8) d[k].early = (d[k].early || 0) + 1;
+    });
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
+      if (!t || !t.done || !t.doneAt) return;
+      d[t.doneAt] = d[t.doneAt] || { min: 0, tasks: 0, done: 0 };
+      d[t.doneAt].done++;
+      if (t.kind === 'lecture') d[t.doneAt].lec = (d[t.doneAt].lec || 0) + 1;
+    }));
+    return d;
+  };
+  const achStreakBest = () => {
+    try { return Math.max(Number((state.streak || {}).best) || 0, Number(streakCalc(todayStr()).cur) || 0); } catch (e) { return Number((state.streak || {}).best) || 0; }
+  };
+  const achBoards = () => { try { return (typeof boardIdx57 !== 'undefined' && boardIdx57) ? Object.keys(boardIdx57).length : ((state.boardWeeks || []).length ? 1 : 0); } catch (e) { return 0; } };
+  const achSubjectsWithBoards = () => {
+    try { if (typeof boardIdx57 !== 'undefined' && boardIdx57) return new Set(Object.keys(boardIdx57).map((k) => String(k).split('|')[0])).size; } catch (e) { /* ignore */ }
+    return 0;
+  };
+  const achFriends = () => { try { return (typeof fr !== 'undefined' && fr && Array.isArray(fr.list)) ? fr.list.length : 0; } catch (e) { return 0; } };
+  const achRank = () => { try { return Number(localStorage.getItem(KEY + '.achrank') || 0) || 0; } catch (e) { return 0; } };
+  const achSections = () => { try { return (JSON.parse(localStorage.getItem(KEY + '.sections') || '[]') || []).length; } catch (e) { return 0; } };
+  const achShare = () => { try { return localStorage.getItem(KEY + '.recapshare') === '1' ? 1 : 0; } catch (e) { return 0; } };
+  function achValue(k) {
+    const d = achDays();
+    const days = Object.keys(d);
+    const mins = days.reduce((a, x) => a + d[x].min, 0);
+    const hours = mins / 60;
+    const fl = state.focusLog || [];
+    const doneTasks = (state.subjects || []).reduce((a, s) => a + (s.tasks || []).filter((t) => t && t.done).length, 0);
+    const lecDone = (state.subjects || []).reduce((a, s) => a + (s.tasks || []).filter((t) => t && t.done && t.kind === 'lecture').length, 0);
+    const exams = (state.subjects || []).reduce((a, s) => a + ((Array.isArray(s.exams) ? s.exams : (s.exam ? [s.exam] : [])).length), 0);
+    const best = achStreakBest();
+    switch (k) {
+      case 'a1': return fl.some((f) => (Scheduler.validMin(f) || 0) >= 25) ? 1 : 0;
+      case 'a2': return doneTasks > 0 ? 1 : 0;
+      case 'a3': return lecDone > 0 ? 1 : 0;
+      case 'a4': return achBoards() > 0 ? 1 : 0;
+      case 'a5': return exams > 0 ? 1 : 0;
+      case 'a6': return achFriends() > 0 ? 1 : 0;
+      case 'a7': return (state.weeks || []).length > 0 ? 1 : 0;
+      case 'a8': return achSections();
+      case 'a9': return best >= 3 ? 1 : 0;
+      case 'a10': return best;
+      case 'a11': return best;
+      case 'a12': return best;
+      case 'a13': return best;
+      case 'a14': return hours;
+      case 'a15': return hours;
+      case 'a16': return hours;
+      case 'a17': return hours;
+      case 'a18': return hours;
+      case 'a19': return fl.filter((f) => (Scheduler.validMin(f) || 0) >= 50).length;
+      case 'a20': return fl.length;
+      case 'a21': return days.reduce((a, x) => Math.max(a, d[x].min), 0);
+      case 'a22': return achBoards();
+      case 'a23': return achBoards();
+      case 'a24': return achSubjectsWithBoards();
+      case 'a25': return achBoards();
+      case 'a26': { // five days in a row with a finished task
+        let run = 0, bestRun = 0, cur = null;
+        days.filter((x) => d[x].done > 0).sort().forEach((x) => {
+          if (cur && Scheduler.addDays(cur, 1) === x) run++; else run = 1;
+          cur = x; bestRun = Math.max(bestRun, run);
+        });
+        return bestRun;
+      }
+      case 'a27': return days.some((x) => d[x].done > 0 && !(state.subjects || []).some((s) => (s.tasks || []).some((t) => t && !t.done && t.due === x))) ? 1 : 0;
+      case 'a28': return days.reduce((a, x) => a + (d[x].early || 0), 0);
+      case 'a29': { try { return Object.keys((ST40.debug && 0) || {}).length || (JSON.parse(localStorage.getItem(KEY + '.dailydone') || '[]') || []).length; } catch (e) { return 0; } }
+      case 'a30': try { return cleanWeeks(); } catch (e) { return 0; }
+      case 'a31': { // the best week in hours
+        const wk = {};
+        days.forEach((x) => { const w = Scheduler.weekKey(x); wk[w] = (wk[w] || 0) + d[x].min; });
+        return Object.keys(wk).reduce((a, w) => Math.max(a, wk[w] / 60), 0);
+      }
+      case 'a32': { const r = achRank(); return r && r <= 10 ? 1 : 0; }
+      case 'a33': { const r = achRank(); return r && r <= 3 ? 1 : 0; }
+      case 'a34': { const r = achRank(); return r === 1 ? 1 : 0; }
+      case 'a35': return achFriends();
+      case 'a36': return achShare();
+      default: return 0;
+    }
+  }
+  function achState() {
+    return ACH.map((a) => {
+      const n = Math.max(0, Number(achValue(a.k)) || 0);
+      return { a: a, n: n, of: a.of, done: n >= a.of, pct: Math.min(100, Math.round(100 * n / a.of)) };
+    });
+  }
+  function achCatState() {
+    const rows = achState();
+    return ACH_CATS.map((c) => {
+      const mine = rows.filter((r) => r.a.g === c.k);
+      const done = mine.filter((r) => r.done).length;
+      return { c: c, rows: mine, done: done, total: mine.length, pct: Math.round(100 * done / mine.length), full: done === mine.length };
+    });
+  }
+  /* Pays everything the history proves, once. claimOnce writes the claim key and the bonus in one wallet
+     write, so a second run - on this device or another - pays nothing. */
+  function achSettle() {
+    if (typeof ST40 === 'undefined' || !ST40.claimOnce) return 0;
+    let paid = 0;
+    achCatState().forEach((cat) => {
+      cat.rows.forEach((r) => { if (r.done) { try { paid += ST40.claimOnce('ach_' + r.a.k, r.a.s) || 0; } catch (e) { /* ignore */ } } });
+      if (cat.full) { try { paid += ST40.claimOnce('ach_set_' + cat.c.k, ACH_SET_STARS) || 0; } catch (e) { /* ignore */ } }
+    });
+    return paid;
+  }
+  const achHas = (k) => { try { return !!(ST40.hasClaim && ST40.hasClaim('ach_' + k)); } catch (e) { return false; } };
+  const achSetHas = (c) => { try { return !!(ST40.hasClaim && ST40.hasClaim('ach_set_' + c)); } catch (e) { return false; } };
+  try { window.Ach = { state: achState, cats: achCatState, settle: achSettle, has: achHas, setHas: achSetHas, value: achValue }; } catch (e) { /* debug surface only */ }
+
+  /* ---- v57.122 · الانجازات: the approved look, ported from Ahmed's preview ---- */
+  const ACH_TOOTH = 'M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z';
+  const ACH_ICONS = {
+  timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5"/><path d="M9.5 2.5h5"/>',
+  check:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12.4l2.6 2.6L16 9.4"/>',
+  book:'<path d="M4.5 4.6A2.6 2.6 0 0 1 7.1 2H19.5v17.4H7.1A2.6 2.6 0 0 0 4.5 22z"/><path d="M8.4 2v17.4"/>',
+  pen:'<path d="M4 20l4.2-1L18.4 8.8l-3.2-3.2L5 15.8z"/><path d="M14.2 6.6l3.2 3.2"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  users:'<circle cx="9" cy="8.4" r="3.2"/><path d="M3.6 19.2c0-3 2.4-5.1 5.4-5.1s5.4 2.1 5.4 5.1"/><path d="M16.2 6.1a3 3 0 0 1 0 5.6M17.4 19.2c0-1.9.5-3.5-1-4.5"/>',
+  trophy:'<path d="M7.6 4h8.8v4.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M7.6 5.2H5v1.2a3 3 0 0 0 2.8 3"/><path d="M16.4 5.2H19v1.2a3 3 0 0 1-2.8 3"/><path d="M12 12.6v3.6"/><path d="M9 20.4h6l-.8-4.2H9.8z"/>',
+  compass:'<circle cx="12" cy="12" r="8.6"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+  flame:'<path d="M12 3.2c3.1 3.6 5.4 6.2 5.4 9.4a5.4 5.4 0 0 1-10.8 0c0-3.2 2.3-5.8 5.4-9.4z"/><path d="M12 20.6a2.9 2.9 0 0 0 2.9-2.9c0-1.9-2.9-4.3-2.9-4.3s-2.9 2.4-2.9 4.3a2.9 2.9 0 0 0 2.9 2.9z"/>',
+  crown:'<path d="M4 17.4L3 8l5 3.6L12 5l4 6.6L21 8l-1 9.4z"/><path d="M4 20.4h16"/>',
+  hourglass:'<path d="M7 3h10M7 21h10"/><path d="M8 3v3.4c0 2 4 3.6 4 5.6s-4 3.6-4 5.6V21"/><path d="M16 3v3.4c0 2-4 3.6-4 5.6s4 3.6 4 5.6V21"/>',
+  diamond:'<path d="M12 3.2l7.2 6L12 20.8 4.8 9.2z"/><path d="M4.8 9.2h14.4"/>',
+  target:'<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1"/>',
+  shield:'<path d="M12 3.2l7 3v5.4c0 4.6-3 7.6-7 9.6-4-2-7-5-7-9.6V6.2z"/><path d="M9 12.2l2.1 2.1 4-4"/>',
+  bolt:'<path d="M13.2 3L5.4 14h5l-1 7 8-11h-5.2z"/>',
+  moon:'<path d="M20.2 14.6A8.2 8.2 0 0 1 9.4 3.8 8.6 8.6 0 1 0 20.2 14.6z"/>',
+  medal:'<circle cx="12" cy="15" r="5.6"/><path d="M8.6 9.4L6 3h12l-2.6 6.4"/>',
+  award:'<circle cx="12" cy="9" r="5.4"/><path d="M8.7 13.4L7 21l5-2.4 5 2.4-1.7-7.6"/>',
+  layers:'<path d="M12 3.4l8.6 4.6L12 12.6 3.4 8z"/><path d="M3.4 13.2l8.6 4.6 8.6-4.6"/>',
+  archive:'<rect x="3.6" y="4" width="16.8" height="4" rx="1.4"/><path d="M5.2 8v11.4h13.6V8"/><path d="M9.6 12h4.8"/>',
+  pin:'<path d="M12 20.8s6-6 6-10a6 6 0 1 0-12 0c0 4 6 10 6 10z"/><circle cx="12" cy="10.8" r="2.2"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/>',
+  share:'<path d="M12 16.4V4.2"/><path d="M8 8.2l4-4 4 4"/><path d="M5 14.2v5.6h14v-5.6"/>',
+  tooth:'<path d="M12 3.6c2.6-1.5 6.2-.6 7.2 2.6.9 3-.6 5-1.2 8.2-.5 2.7-.5 6-2.2 6s-1.6-4.6-3.8-4.6-2.1 4.6-3.8 4.6-1.7-3.3-2.2-6C5.4 11.2 3.9 9.2 4.8 6.2 5.8 3 9.4 2.1 12 3.6z"/>',
+  star:'<path d="M12 3.4l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="none"/>',
+  ticket:'<path d="M4 8.4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.4a2.5 2.5 0 0 0 0 4.4v1.4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.4a2.5 2.5 0 0 0 0-4.4z"/><path d="M12 7.6v8.8"/>',
+  mask:'<path d="M3.6 6.6h6.8v4.1a3.4 3.4 0 0 1-6.8 0z"/><path d="M13.6 6.6h6.8v4.1a3.4 3.4 0 0 1-6.8 0z"/><path d="M5.6 14.8c1.4 1.4 3.4 1.4 4.8 0"/><path d="M15.2 14.8c1.4 1.4 3.4 1.4 4.8 0"/>'
+};
+  let achUid = 0;
+  const achIco = (k, size) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '>' + (ACH_ICONS[k] || ACH_ICONS.timer) + '</svg>';
+  const achTint = (hex, a) => { const h = hex.replace('#', ''); return 'rgba(' + parseInt(h.substr(0, 2), 16) + ',' + parseInt(h.substr(2, 2), 16) + ',' + parseInt(h.substr(4, 2), 16) + ',' + a + ')'; };
+  const achMix = (hex, t) => { const h = hex.replace('#', ''); const f = (v) => Math.round(v + (255 - v) * t); return 'rgb(' + f(parseInt(h.substr(0, 2), 16)) + ',' + f(parseInt(h.substr(2, 2), 16)) + ',' + f(parseInt(h.substr(4, 2), 16)) + ')'; };
+  const achDark = (hex) => { const h = hex.replace('#', ''); const f = (v) => Math.round(v * 0.62); return 'rgb(' + f(parseInt(h.substr(0, 2), 16)) + ',' + f(parseInt(h.substr(2, 2), 16)) + ',' + f(parseInt(h.substr(4, 2), 16)) + ')'; };
+  function achGlyph(color, size, ic) {
+    return '<span style="display:inline-grid;place-items:center;width:' + size + 'px;height:' + size + 'px;border-radius:4px;background:' + achTint(color, .32) + ';border:1px solid ' + achTint(color, .5) + ';color:' + achMix(color, .6) + ';flex:none">' + achIco(ic || 'star', Math.round(size * 0.74)) + '</span>';
+  }
+  function tagNormalHtml(name, color, ic, fs) {
+    const cut = 6, f = fs || 10.5;
+    const poly = 'polygon(' + cut + 'px 0,100% 0,100% calc(100% - ' + cut + 'px),calc(100% - ' + cut + 'px) 100%,0 100%,0 ' + cut + 'px)';
+    return '<span style="display:inline-flex;padding:1px;background:linear-gradient(135deg,' + achTint(color, .5) + ',' + achTint(color, .14) + ');clip-path:' + poly + '">' +
+      '<span style="position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:4px;font-weight:800;letter-spacing:-.1px;white-space:nowrap;color:#dbe7e6;font-size:' + f + 'px;' +
+      'padding:2px 9px 2px 4px;background:linear-gradient(158deg,' + achTint(color, .2) + ',' + achTint(color, .03) + ' 84%),#0a1417;clip-path:' + poly + ';' +
+      'box-shadow:inset 0 1px 0 rgba(255,255,255,.1)">' + achGlyph(color, 13, ic) + name +
+      '<span style="position:absolute;top:-60%;inset-inline-start:-10%;width:34%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent);transform:rotate(14deg);pointer-events:none"></span></span></span>';
+  }
+  function tagSetHtml(name, color, ic, fs) {
+    const f = fs || 13;
+    const poly = 'polygon(0 50%,9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%)';
+    const emblem = '<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:3px;transform:rotate(45deg);' +
+      'background:linear-gradient(135deg,#f3e6bd,#cdae6b 58%,#8a7134);box-shadow:0 0 7px rgba(233,214,163,.5),inset 0 1px 0 rgba(255,255,255,.6);flex:none">' +
+      '<span style="width:5px;height:5px;border-radius:1px;background:#fffaf0;box-shadow:0 0 3px #fff"></span></span>';
+    return '<span style="display:inline-flex;padding:1.5px;background:linear-gradient(135deg,#efe0b8,#8a7134 38%,#dcc691 62%,#9c8340);' +
+      'clip-path:' + poly + ';filter:drop-shadow(0 3px 8px rgba(0,0,0,.5)) drop-shadow(0 0 7px ' + achTint(color, .3) + ')">' +
+      '<span style="position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;font-weight:900;white-space:nowrap;color:#fff6e6;font-size:' + f + 'px;padding:5px 16px;' +
+      'background:linear-gradient(168deg,' + achTint(color, .5) + ',' + achTint(color, .26) + ' 55%,#0a1417);clip-path:' + poly + ';">' +
+      emblem + name + '<span class="tagshine"></span></span></span>';
+  }
+  function ringSvg(size, color) {
+    const s = size || 60, id = 'rg' + (++achUid), sw = s < 50 ? 3.2 : 4.4;
+    return '<svg viewBox="0 0 120 120" width="' + s + '" height="' + s + '" style="display:block;overflow:visible">' +
+      '<defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + achMix(color, .5) + '"/><stop offset=".5" stop-color="' + color + '"/><stop offset="1" stop-color="' + achDark(color) + '"/></linearGradient>' +
+      '<filter id="' + id + 'b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="' + (s < 50 ? 2.2 : 3.6) + '"/></filter></defs>' +
+      '<circle cx="60" cy="60" r="50" fill="none" stroke="' + color + '" stroke-width="' + (sw + 3) + '" opacity=".33" filter="url(#' + id + 'b)"/>' +
+      '<circle cx="60" cy="60" r="50" fill="none" stroke="url(#' + id + 'g)" stroke-width="' + sw + '" stroke-linecap="round"/>' +
+      '<circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="' + (sw * 0.42).toFixed(2) + '" stroke-linecap="round" stroke-dasharray="26 288" class="ringspin" style="transform-box:view-box;transform-origin:60px 60px"/>' +
+      '<circle cx="60" cy="60" r="41" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>';
+  }
+  const achRingOf = (catKey) => ACH_RINGC[catKey] || '#34a396';
+  const achEquippedRing = () => String((state.profile && state.profile.ring) || '');
+  const achEquippedTag = () => String((state.profile && state.profile.tag) || '');
+  const achEquippedSet = () => String((state.profile && state.profile.setTag) || '');
+  const achById = (k) => ACH.filter((a) => a.k === k)[0] || null;
+  const achCatObj = (k) => ACH_CATS.filter((x) => x.k === k)[0] || null;
+  const achCatNameOf = (k) => { const c = achCatObj(k); return c ? (state.lang === 'en' ? c.en : c.ar) : ''; };
+  const achT = () => (state.lang === 'en'
+    ? { t: 'Achievements', sub: 'What you already did, counted. Each one gives its tag and its stars.', of: 'of', set: 'Category complete', setSub: 'The set tag, the ring and 500 stars', look: 'Looks', th: 'Themes', rg: 'Rings', tg: 'Tags', none: 'Nothing equipped', equip: 'Equip', eq: 'Equipped', unq: 'Remove', back: 'Back', need: 'Not yet', stars: 'stars', done: 'Done' }
+    : { t: 'الانجازات', sub: 'اللي عملته فعلاً، محسوب. كل انجاز بيديك تاجه ونجومه.', of: 'من', set: 'الفئة كاملة', setSub: 'تاج الفئة والحلقة و500 نجمة', look: 'المظهر', th: 'الثيمات', rg: 'الحلقات', tg: 'التاجات', none: 'مفيش حاجة متفعّلة', equip: 'فعّل', eq: 'مفعّل', unq: 'شيل', back: 'رجوع', need: 'لسه', stars: 'نجمة', done: 'تم' });
+  function achListHtml() {
+    const T = achT(), cats = achCatState();
+    let h = '<div class="card"><div class="row" style="align-items:center"><b class="grow">🏆 ' + esc(T.t) + '</b>' +
+      '<button class="btn ghost sm" data-act="achLook" data-v="th">' + esc(T.look) + '</button></div>' +
+      '<div class="muted" style="margin-top:4px">' + esc(T.sub) + '</div></div>';
+    cats.forEach((cat) => {
+      const col = achRingOf(cat.c.k);
+      h += '<div class="card" data-act="achCat" data-v="' + esc(cat.c.k) + '" style="cursor:pointer"><div class="row" style="align-items:center;gap:10px">' +
+        '<span class="achic" style="background:' + achTint(col, .18) + ';color:' + achMix(col, .55) + '">' + achIco('trophy', 18) + '</span>' +
+        '<span class="grow"><b>' + esc(state.lang === 'en' ? cat.c.en : cat.c.ar) + '</b>' +
+        (cat.full ? ' ' + tagSetHtml(state.lang === 'en' ? 'SET' : 'كاملة', col, 'trophy', 10) : '') +
+        '<div class="muted sml" style="margin-top:3px">' + cat.done + ' ' + esc(T.of) + ' ' + cat.total + ' · ' + cat.pct + '%</div></span>' +
+        '<span style="font-weight:900;color:' + achMix(col, .4) + '">' + cat.pct + '%</span></div>' +
+        '<div class="bar" style="margin-top:8px"><i style="width:' + cat.pct + '%;background:linear-gradient(90deg,' + achMix(col, .35) + ',' + col + ')"></i></div></div>';
+    });
+    return h;
+  }
+  function achCatHtml(k) {
+    const cat = achCatObj(k); if (!cat) return achListHtml();
+    const col = achRingOf(k), T = achT();
+    const mine = achState().filter((r) => r.a.g === k);
+    const full = mine.every((r) => r.done);
+    let h = '<div class="row" style="margin-bottom:8px"><button class="btn ghost backarrow" data-act="achBack">&#8592;</button><b class="grow" style="font-size:18px">' + esc(state.lang === 'en' ? cat.en : cat.ar) + '</b></div>';
+    if (full) {
+      h += '<div class="card" style="border:1px solid ' + achTint(col, .45) + '"><div class="row" style="align-items:center;gap:10px">' +
+        tagSetHtml(state.lang === 'en' ? cat.en : cat.ar, col, 'trophy', 13) +
+        '<span class="grow"></span>' + ringSvg(46, col) + '</div>' +
+        '<div class="muted sml" style="margin-top:6px">' + esc(T.setSub) + '</div></div>';
+    }
+    h += '<div class="card">' + mine.map((r) => {
+      const c = r.a.c || col;
+      const name = state.lang === 'en' ? r.a.te : r.a.ta;
+      const desc = state.lang === 'en' ? r.a.en : r.a.ar;
+      return '<div class="achrow' + (r.done ? '' : ' off') + '">' +
+        '<span class="achic" style="background:' + achTint(c, .18) + ';color:' + achMix(c, .55) + '">' + achIco(r.a.ic, 18) + '</span>' +
+        '<span class="t"><span class="n">' + esc(desc) + '</span>' +
+        '<span class="s">' + esc(name) + ' · ' + Math.min(r.n, r.of) + '/' + r.of + ' · ⭐ ' + r.a.s + '</span>' +
+        '<div class="bar" style="margin-top:6px"><i style="width:' + r.pct + '%;background:linear-gradient(90deg,' + achMix(c, .35) + ',' + c + ')"></i></div></span>' +
+        (r.done ? tagNormalHtml(name, c, r.a.ic, 10) : '<span class="muted sml">' + esc(T.need) + '</span>') + '</div>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function achLookHtml() {
+    const T = achT(), tab = ACH_VIEW.tab || 'th';
+    const tabBtn = (k, lbl) => '<button class="btn ' + (tab === k ? '' : 'ghost') + ' sm grow" data-act="achLook" data-v="' + k + '">' + esc(lbl) + '</button>';
+    let h = '<div class="card"><b>' + esc(T.look) + '</b><div class="row" style="gap:6px;margin-top:10px">' + tabBtn('th', T.th) + tabBtn('rg', T.rg) + tabBtn('tg', T.tg) + '</div></div>';
+    if (tab === 'rg') {
+      const owned = achCatState().filter((c) => c.full).map((c) => c.c.k);
+      h += '<div class="card">';
+      h += '<div class="row" style="align-items:center;gap:10px"><span style="width:56px;height:56px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted)">—</span>' +
+        '<span class="grow"><b>' + esc(T.none) + '</b></span><button class="btn ghost sm" data-act="achRing" data-v="">' + esc(T.unq) + '</button></div>';
+      owned.forEach((k) => {
+        const col = achRingOf(k), on = achEquippedRing() === k;
+        h += '<div class="row" style="align-items:center;gap:10px;margin-top:10px">' + ringSvg(56, col) +
+          '<span class="grow"><b>' + esc(state.lang === 'en' ? (achCatObj(k) || {}).en : (achCatObj(k) || {}).ar) + '</b></span>' +
+          (on ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achRing" data-v="' + esc(k) + '">' + esc(T.equip) + '</button>') + '</div>';
+      });
+      if (!owned.length) h += '<div class="muted sml" style="margin-top:8px">' + esc(T.setSub) + '</div>';
+      h += '</div>';
+    } else if (tab === 'tg') {
+      const done = achState().filter((r) => r.done);
+      h += '<div class="card"><div class="row" style="align-items:center;gap:10px">' +
+        '<span style="padding:6px 12px;border-radius:10px;border:2px dashed var(--line);color:var(--muted)">—</span>' +
+        '<span class="grow"><b>' + esc(T.none) + '</b></span><button class="btn ghost sm" data-act="achTag" data-v="">' + esc(T.unq) + '</button></div>';
+      done.forEach((r) => {
+        const c = r.a.c || achRingOf(r.a.g), name = state.lang === 'en' ? r.a.te : r.a.ta;
+        const on = achEquippedTag() === r.a.k;
+        h += '<div class="row" style="align-items:center;gap:10px;margin-top:8px">' + tagNormalHtml(name, c, r.a.ic, 10.5) +
+          '<span class="grow"></span>' + (on ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achTag" data-v="' + esc(r.a.k) + '">' + esc(T.equip) + '</button>') + '</div>';
+      });
+      achCatState().filter((c) => c.full).forEach((c) => {
+        const col = achRingOf(c.c.k), on = achEquippedSet() === c.c.k;
+        h += '<div class="row" style="align-items:center;gap:10px;margin-top:10px">' + tagSetHtml(state.lang === 'en' ? c.c.en : c.c.ar, col, 'trophy', 11) +
+          '<span class="grow"></span>' + (on ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achSet" data-v="' + esc(c.c.k) + '">' + esc(T.equip) + '</button>') + '</div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div class="card"><div class="muted sml">' + esc(state.lang === 'en' ? 'Themes live in the Store, Characters tab.' : 'الثيمات في المتجر، تاب الشخصيات.') + '</div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn sm grow" data-act="gStore">🛍️ ' + esc(state.lang === 'en' ? 'Open the store' : 'افتح المتجر') + '</button></div></div>';
+    }
+    return h;
+  }
+  const ACH_VIEW = { cat: '', look: false, tab: 'th' }; // v57.122: the screen state, reachable from every scope
+  function achScreenHtml() {
+    if (ACH_VIEW.look) return achLookHtml();
+    if (ACH_VIEW.cat) return achCatHtml(ACH_VIEW.cat);
+    return achListHtml();
+  }
+  try {
+    window.AchUI = { view: ACH_VIEW, screen: achScreenHtml, ringSvg: ringSvg, tagNormalHtml: tagNormalHtml, tagSetHtml: tagSetHtml,
+      ringOf: achRingOf, ring: achEquippedRing, tag: achEquippedTag, set: achEquippedSet, byId: achById, catName: achCatNameOf,
+      cats: achCatState, settle: achSettle };
+  } catch (e) { /* the debug/other-scope surface is optional */ }
+
+
 
 
   /* ---- v57.17: automatic weekly prize (no server) ----
@@ -16278,7 +16782,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   })();
 
   /* v40: games tab sub-state ('hub' or 'store') and the store's pending purchase. */
-  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.121: pendingB
+  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.123: pendingB
 
   const starChip = () => `<span class="starchip" data-act="gStore">⭐ ${ST40.bal()}</span>`;
 
@@ -16313,15 +16817,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   }
   function viewGames() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ch') ? g40.view : 'sudoku';
+    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || (g40.view === 'ch' && SHOW_CHAL)) ? g40.view : 'sudoku'; // v57.122
     let h = `<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:18px">🎮 ${esc(L().tabs.games)}</b>${starChip()}${window.snTkChip ? window.snTkChip() : ''}</div>`;
     h += `<div class="gtabs">
       <button class="gtab${v === 'sudoku' ? ' on' : ''}" data-act="gView" data-v="sudoku">🔢 ${esc(T.tabSud)}</button>
-      <button class="gtab${v === 'ch' ? ' on' : ''}" data-act="gView" data-v="ch">🏆 ${esc(T.tabCh)}</button>
+      <button class="gtab${v === 'ach' ? ' on' : ''}" data-act="gView" data-v="ach">🏆 ${esc(state.lang === 'en' ? 'Achievements' : 'الانجازات')}</button>
       <button class="gtab sq${v === 'store' ? ' on' : ''}" data-act="gView" data-v="store" title="${esc(T.storeBtn)}" aria-label="${esc(T.storeBtn)}">🛍️</button>
     </div>`;
     if (v === 'store') return h + storeHtml();
-    if (v === 'ch') return h + (window.__v6 ? window.__v6.ch() : '');
+    if (v === 'ach') return h + achScreenHtml(); // v57.122: الانجازات
+    if (v === 'ch') return SHOW_CHAL ? h + (window.__v6 ? window.__v6.ch() : '') : h; // v57.122
     if (v === 'subj') return h + `<div class="card" style="text-align:center;padding:36px 16px"><div style="font-size:46px">📚</div><b style="font-size:19px">${esc(T.subjSoon)}</b><div class="muted" style="margin:10px 0 4px"><span class="soonpill" style="font-size:14px">${esc(T.soon)}</span></div><div class="muted sml" style="margin-top:8px">${esc(T.soonSub)}</div></div>`;
     return h + gamesHubHtml();
   }
@@ -16332,7 +16837,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
     h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button><button class="btn ${g40.storeTab === 'b' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="b">🎁 ${esc(T.bundlesT)}</button><button class="btn ${g40.storeTab === 'k' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="k">${esc(window.snTkTab ? window.snTkTab() : '🎟️')}</button></div>`;
     if (g40.storeTab === 'k') { h += (window.snStoreTickets ? window.snStoreTickets() : ''); return h; }
-    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.121: bundles
+    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.123: bundles
     if (g40.storeTab === 't') {
       h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml('store')}</div>`;
       return h;
@@ -16340,7 +16845,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const tileHtml = (c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
       const nm = state.lang === 'en' ? c.en : c.ar;
-      const pr = charPriceOf(c.id); // v57.121
+      const pr = charPriceOf(c.id); // v57.123
       return `<div class="charcard${on ? ' on' : ''}">
         <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id, undefined, 'grid')}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
         <b>${esc(nm)}</b>
@@ -16409,14 +16914,14 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     </div></div>`;
   }
   function bundleName(b) { return state.lang === 'en' ? (b.en || 'Bundle') : (b.ar || 'حزمة'); }
-  function bundleRowsHtml() { // v57.121: the bundles section of the store
+  function bundleRowsHtml() { // v57.123: the bundles section of the store
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
     return `<div class="card"><b>🎁 ${esc(T.bundlesT)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.bundleNote)}</div>` +
       S40_BUNDLES.map((b) => {
         const ownsT = ST40.ownsTheme(b.theme) || state.skin === b.theme, ownsC = ST40.ownsChar(b.char);
         const now = bundlePrice(b), was = bundleWas(b);
-        // v57.121: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
+        // v57.123: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
         const eqT = state.skin === b.theme, eqC = state.profile.avatar === b.char;
         let art = '';
         try { art = ShopArt.art(b.char, undefined, 'grid'); } catch (e) { art = ''; }
@@ -16428,7 +16933,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           + `<span class="grow"><b>${esc(bundleName(b))}</b><br><span class="muted sml">${esc(skinName(b.theme))}</span></span>${btn}</div>`;
       }).join('') + `</div>`;
   }
-  function bundleSheetHtml() { // v57.121: confirm before spending on a bundle
+  function bundleSheetHtml() { // v57.123: confirm before spending on a bundle
     const b = g40.pendingB && S40_BUNDLES.filter((x) => x.id === g40.pendingB)[0];
     if (!b) return '';
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
@@ -16788,15 +17293,16 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   /* ---------- الألعاب: play-time hero and the game tabs as one row ---------- */
   viewGames = function () {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ch') ? g40.view : 'sudoku';
+    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || (g40.view === 'ch' && SHOW_CHAL)) ? g40.view : 'sudoku'; // v57.122
     let h = '<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:19px">🎮 ' + esc(L().tabs.games) + '</b>' + starChip() + (window.snTkChip ? window.snTkChip() : '') + '</div>';
     h += '<div class="seg">' +
       '<button class="' + (v === 'sudoku' ? 'on' : '') + '" data-act="gView" data-v="sudoku">🔢 ' + esc(T.tabSud) + '</button>' +
-      '<button class="' + (v === 'ch' ? 'on' : '') + '" data-act="gView" data-v="ch">🏆 ' + esc(T.tabCh) + '</button>' +
+      '<button class="' + (v === 'ach' ? 'on' : '') + '" data-act="gView" data-v="ach">🏆 ' + esc(state.lang === 'en' ? 'Achievements' : 'الانجازات') + '</button>' +
       '<button class="' + (v === 'store' ? 'on' : '') + '" data-act="gView" data-v="store" title="' + esc(T.storeBtn) + '" aria-label="' + esc(T.storeBtn) + '">🛍️</button>' +
       '</div>';
     if (v === 'store') return h + storeHtml();
-    if (v === 'ch') return h + (window.__v6 ? window.__v6.ch() : '');
+    if (v === 'ach') return h + achScreenHtml(); // v57.122: الانجازات
+    if (v === 'ch') return SHOW_CHAL ? h + (window.__v6 ? window.__v6.ch() : '') : h; // v57.122
     if (v === 'subj') return h + '<div class="card" style="text-align:center;padding:36px 16px"><div style="font-size:46px">📚</div><b style="font-size:19px">' + esc(T.subjSoon) + '</b><div class="muted" style="margin:10px 0 4px"><span class="soonpill" style="font-size:14px">' + esc(T.soon) + '</span></div><div class="muted sml" style="margin-top:8px">' + esc(T.subjSoonSub) + '</div></div>';
     return h + gamesHubHtml();
   };
@@ -17014,6 +17520,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
 
   const PM_TABS = [
     ['👤', 'بياناتي', 'Profile'],
+    ['🏆', 'الانجازات', 'Achievements'],
     ['🎨', 'المظهر', 'Theme'],
     ['📅', 'جدولي', 'Schedule'],
     ['🔐', 'الحساب', 'Account'],
@@ -17169,6 +17676,27 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       <div class="muted sml" style="margin-top:6px">${esc(L().woAddBlock)}</div></div>`;
   }
 
+  /* v57.122: the achievement ring around the profile avatar and the equipped tag under the name */
+  function pmAvRing(inner) {
+    try {
+      const A = window.AchUI; if (!A) return inner;
+      const k = A.ring() || A.set();
+      if (!k) return inner;
+      const col = A.ringOf(k);
+      return '<span style="position:relative;display:block;width:60px;height:60px">' + A.ringSvg(60, col) +
+        '<span style="position:absolute;inset:8px;border-radius:50%;overflow:hidden">' + inner + '</span></span>';
+    } catch (e) { return inner; }
+  }
+  function pmTagHtml() {
+    try {
+      const A = window.AchUI; if (!A) return '';
+      const sk = A.set(), tk = A.tag();
+      if (sk) return '<div style="margin-top:5px">' + A.tagSetHtml(A.catName(sk), A.ringOf(sk), 'trophy', 11) + '</div>';
+      const a = tk ? A.byId(tk) : null;
+      if (!a) return '';
+      return '<div style="margin-top:5px">' + A.tagNormalHtml(state.lang === 'en' ? a.te : a.ta, a.c || A.ringOf(a.g), a.ic, 10.5) + '</div>';
+    } catch (e) { return ''; }
+  }
   function pmHead() {
     const p = state.profile || {};
     const av = avatarById(p.avatar || 'av01');
@@ -17177,11 +17705,12 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const st = (typeof syncState !== 'undefined') ? syncState : '';
     return `<div class="pmHead">
       <button class="pmAvWrap" data-act="pmAvatar" aria-label="${esc(L().avSec || '')}">
-        <span class="pmAv${(typeof tsRingOn === 'function' && tsRingOn(tsUid())) ? ' tson' : ''}">${av ? av.svg : ''}</span>
+        <span class="pmAv${(typeof tsRingOn === 'function' && tsRingOn(tsUid())) ? ' tson' : ''}">${pmAvRing(av ? av.svg : '')}</span>
         <span class="pmPencil">✏️</span>
       </button>
       <div class="grow pmId">
         <b class="pmName">${esc(p.name || '')}</b>
+        ${pmTagHtml()}
         <div class="muted pmLine">${esc(uniName(uniId()))}${p.year ? ' · ' + esc(L().years[p.year - 1] || '') : ''}</div>
         ${email ? `<div class="pmMail" dir="ltr">${esc(email)}</div>` : ''}
         <div class="pmSync"><span class="sync ${st}">${syncLbl(st)}</span></div>
@@ -17387,24 +17916,10 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       clinicsToday: (n) => 'النهارده ' + n + ' عيادات', workN: (n) => n + ' شغل', assistN: (n) => n + ' أسيستنت',
       clinicNote: 'تفتح العيادة تلاقي تحضير الدور بس — مش قائمة واحدة للكل.',
       /* 4 — study together */
-      s4Tag: '🤝 جلسة مع صاحبك', s4NoCall: 'اللينك بس، مفيش مكالمة', s4Title: 'نذاكر سوا',
-      s4Sub: 'تختار وقت ومدة، وتاخد لينك تبعته لصاحبك. هو بيدوس مرة واحدة وبيدخل جدوله.',
-      s4When: 'امتى؟', s4Today: 'النهارده 8:00 م', s4Tomorrow: 'بكرة 6:00 م', s4Other: 'وقت تاني',
-      s4Dur: 'قد إيه؟', s4Min: (n) => n + ' دقيقة', s4Make: 'اعمل لينك الجلسة', s4Remake: 'اعمل لينك جديد',
-      s4LinkLbl: 'لينك الجلسة', s4Copy: 'انسخ', s4Copied: 'اللينك اتنسخ ✓', s4Send: 'ابعت لصاحبك',
-      s4Invite: 'وصلتك دعوة', s4From: 'من', s4InviteTitle: 'نذاكروا سوا؟', s4Add: 'ضيفها لجدولي',
-      s4Added: '✓ اتضافت في جدولك', s4OneTap: 'دوسة واحدة، ومفيش حاجة تانية.',
-      s4Today2: 'جلسة النهارده', s4Start: '▶ ابدأ الجلسة', s4Finish: 'خلصت', s4Left: 'خرجت',
-      s4StateDone: 'خلصت', s4StateLeft: 'خرجت', s4Friend: 'صاحبك: ',
-      s4Credited: (m) => 'اتسجلت ' + m + ' دقيقة مذاكرة ✓',
-      s4NotLive: 'صاحبك هيشوف الحالة أول ما يفتح التطبيق — مش لحظة بلحظة.',
-      s4NeedAcc: 'محتاج حساب (إيميل) عشان اللينك يشتغل عند صاحبك.', s4Bad: 'اللينك مش مظبوط أو الجلسة اتشالت.',
-      s4Mine: 'جلساتك', s4Joined: '✓ دخلت الجلسة', s4Waiting: 'مستنية صاحبك يدخل',
-      s4LinkMade: 'اللينك جاهز — ابعته لصاحبك', s4Busy: 'ثانية...',
       /* 5 — challenges */
       chTab: 'التحديات', chWeek: 'أسبوعي', chDay: 'يومي', chDone: 'المكتملة',
-      chWeekTag: 'تحديات الأسبوع', chWeekTitle: 'خمسة من سبعة',
-      chWeekSub: (n) => 'كمّل أي ' + n + ' من التحديات السبعة وتاخد جايزة الأسبوع. الباقي مش شرط.',
+      chWeekTag: 'تحديات الأسبوع', chWeekTitle: 'خمسة من ستة',
+      chWeekSub: (n) => 'كمّل أي ' + n + ' من التحديات الستة وتاخد جايزة الأسبوع. الباقي مش شرط.',
       chOf: (n, of) => n + ' من ' + of, chLeft: (n) => 'فاضل ' + n, chGot: 'خدت الجايزة ✓', chThisWeek: 'الأسبوع ده', minWord: 'دقيقة',
       chMile: 'ميلستون', chMileTitle: 'أربع أسابيع نضيفة ورا بعض = ثيم',
       chMileSub: 'الثيم ده مش من المتجر ومش بتتشرى بنجوم — بتيجي من التحديات بس.',
@@ -17416,7 +17931,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       chCardTag: '🏆 التحديات', chCardN: (n) => n + ' من 7 خلصت',
       chCardLeft: (n) => 'كمّل ' + n + ' كمان وتاخد جايزة الأسبوع', chOpen: 'افتح التحديات',
       chStarsIn: (n) => '+' + n + ' نجمة نزلت محفظتك ⭐',
-      chItems: ['ذاكر 5 أيام في الأسبوع', '3 جلسات تركيز 50 دقيقة', 'خلّص محاضرتين متأخرين', 'افتح البورد وارسم ملخص لمحاضرة', 'راجع 10 دقايق لمحاضرة قديمة', 'متفوّتش يوم من غير مهمة واحدة', 'شجّع صاحبك أو ابعته تحدي'],
+      chItems: ['ذاكر 5 أيام في الأسبوع', '3 جلسات تركيز 50 دقيقة', 'خلّص محاضرتين متأخرين', 'افتح البورد وارسم ملخص لمحاضرة', 'راجع 10 دقايق لمحاضرة قديمة', 'متفوّتش يوم من غير مهمة واحدة'],
       /* 6 — rooms */
       rmTitle: 'تحدياتي', rmWorking: (n) => n + ' شغالين', rmCode: 'عندك كود؟', rmTry: 'جرّب',
       rmCodePh: 'اكتب كود التحدي', rmJoin: 'ادخل', rmNew: '+ تحدي جديد',
@@ -17448,23 +17963,9 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       prepN: (n, t) => 'Prep: ' + n + ' of ' + t, prepReady: '✓ Prep ready', clinicTag: 'Clinic',
       clinicsToday: (n) => n + ' clinics today', workN: (n) => n + ' working', assistN: (n) => n + ' assisting',
       clinicNote: 'Open a clinic and you get that role\'s prep only - not one list for everyone.',
-      s4Tag: '🤝 Session with a friend', s4NoCall: 'Just the link, no call', s4Title: 'Study together',
-      s4Sub: 'Pick a time and a length, get a link, send it. They tap once and it is in their day.',
-      s4When: 'When?', s4Today: 'Today 8:00 PM', s4Tomorrow: 'Tomorrow 6:00 PM', s4Other: 'Another time',
-      s4Dur: 'How long?', s4Min: (n) => n + ' min', s4Make: 'Make the session link', s4Remake: 'Make a new link',
-      s4LinkLbl: 'Session link', s4Copy: 'Copy', s4Copied: 'Link copied ✓', s4Send: 'Send it to your friend',
-      s4Invite: 'You got an invite', s4From: 'from', s4InviteTitle: 'Study together?', s4Add: 'Add it to my day',
-      s4Added: '✓ Added to your day', s4OneTap: 'One tap, nothing else.',
-      s4Today2: "Today's session", s4Start: '▶ Start the session', s4Finish: 'Done', s4Left: 'Left',
-      s4StateDone: 'Done', s4StateLeft: 'Left', s4Friend: 'Your friend: ',
-      s4Credited: (m) => 'Logged ' + m + ' minutes of study ✓',
-      s4NotLive: 'Your friend sees the state the next time they open the app - not live.',
-      s4NeedAcc: 'You need an email account for the link to work on your friend\'s phone.', s4Bad: 'That link is wrong or the session is gone.',
-      s4Mine: 'Your sessions', s4Joined: '✓ In the session', s4Waiting: 'waiting for your friend',
-      s4LinkMade: 'Link ready - send it to your friend', s4Busy: 'One moment...',
       chTab: 'Challenges', chWeek: 'Weekly', chDay: 'Daily', chDone: 'Completed',
-      chWeekTag: "This week's challenges", chWeekTitle: 'Five of seven',
-      chWeekSub: (n) => 'Finish any ' + n + ' of the seven and you take the week\'s prize. The rest are optional.',
+      chWeekTag: "This week's challenges", chWeekTitle: 'Five of six',
+      chWeekSub: (n) => 'Finish any ' + n + ' of the six and you take the week\'s prize. The rest are optional.',
       chOf: (n, of) => n + ' of ' + of, chLeft: (n) => n + ' left', chGot: 'Prize taken ✓', chThisWeek: 'this week', minWord: 'min',
       chMile: 'Milestone', chMileTitle: 'Four clean weeks in a row = a theme',
       chMileSub: 'That theme is not in the store and cannot be bought with stars - it comes from challenges only.',
@@ -17476,7 +17977,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       chCardTag: '🏆 Challenges', chCardN: (n) => n + ' of 7 done',
       chCardLeft: (n) => n + ' more and you take the week\'s prize', chOpen: 'Open challenges',
       chStarsIn: (n) => '+' + n + ' stars added to your balance ⭐',
-      chItems: ['Study 5 days this week', '3 focus sessions of 50 minutes', 'Finish two late lectures', 'Open a board and draw a lecture summary', 'Review 10 minutes of an old lecture', 'A day with at least one task', 'Cheer a friend or send a challenge'],
+      chItems: ['Study 5 days this week', '3 focus sessions of 50 minutes', 'Finish two late lectures', 'Open a board and draw a lecture summary', 'Review 10 minutes of an old lecture', 'A day with at least one task'],
       rmTitle: 'My challenges', rmWorking: (n) => n + ' running', rmCode: 'Got a code?', rmTry: 'try',
       rmCodePh: 'Type the challenge code', rmJoin: 'Join', rmNew: '+ New challenge',
       rmPts: (n) => 'You: ' + n, rmLeft: (n) => n + ' points left', rmReached: 'Target reached ✓',
@@ -17722,56 +18223,12 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     return '<div class="overlay on" id="v6ov"><div class="sheet sn6sheet"><div class="sn6grab"></div>' + inner + '</div></div>';
   }
 
-  /* ================= 4 · نذاكر سوا ================= */
-  let s4dur = 50, s4busy = false, s4join = null;
-  const s4d0 = () => todayStr();
-  const s4t0 = () => { const d = new Date(); if (d.getHours() >= 20) return '21:00'; return '20:00'; };
-  let s4date = s4d0(), s4time = s4t0();
-  const S4_COL = 'study_sessions';
-  const s4Codes = () => (V.s4 || []).filter((x) => x && x.code);
-  const s4Mine = (code) => (V.s4 || []).filter((x) => x && x.code === code)[0] || null;
-  const linkOf = (code) => 'https://adsadek9-star.github.io/app/#s=' + code;
-  function s4At() {
-    const day = /^\d{4}-\d{2}-\d{2}$/.test(s4date) ? s4date : todayStr();
-    const min = (function () { try { return Scheduler.hmToMin(s4time); } catch (e) { return null; } })();
-    const at = new Date(day + 'T00:00:00');
-    at.setMinutes((min == null ? 1200 : min) % 1440);
-    return at;
-  }
-  function s4Card() {
-    if (sharedData) return '';
-    const tt = t();
-    const mine = s4Codes();
-    let h = '<div class="card sn6card"><div class="sn6row">' + tag(tt.s4Tag, '') + '<span class="sn6sp"></span><span class="sn6tiny">' + esc6(tt.s4NoCall) + '</span></div>' +
-      '<div class="sn6title">' + esc6(tt.s4Title) + '</div><div class="sn6tiny">' + esc6(tt.s4Sub) + '</div>';
-    const guest = !(session && session.email);
-    h += '<div class="sn6tiny" style="margin:12px 0 6px">' + esc6(tt.s4When) + '</div>' +
-      '<div class="sn6row" style="gap:8px;align-items:center"><input type="date" id="v6s4d" class="sn6date" value="' + esc6(s4date) + '" min="' + esc6(todayStr()) + '">' +
-      '<span class="sn6tp">' + tpHTML('v6s4t', s4time, false) + '</span></div>' +
-      '<div class="sn6tiny" style="margin:12px 0 6px">' + esc6(tt.s4Dur) + '</div><div class="sn6chips">' +
-      [25, 50, 90].map((n) => '<button class="sn6segb' + (s4dur === n ? ' on' : '') + '" data-act="v6S4Dur" data-v="' + n + '"><span class="sn6num">' + n + '</span> ' + esc6(tt.minWord) + '</button>').join('') + '</div>' +
-      '<button class="sn6btn wide" style="margin-top:14px" data-act="v6S4Make"' + (s4busy || guest ? ' disabled' : '') + '>' + esc6(s4busy ? tt.s4Busy : tt.s4Make) + '</button>' +
-      (guest ? '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.s4NeedAcc) + '</div>' : '') + '</div>';
-    // my sessions
-    mine.forEach((s) => {
-      h += '<div class="card sn6card tight"><div class="sn6row">' + tag(s.role === 'host' ? tt.s4Mine : tt.s4Joined, '') + '<span class="sn6sp"></span><span class="sn6tiny sn6num">' + esc6(hm(new Date(s.at).getHours() * 60 + new Date(s.at).getMinutes())) + ' · ' + s.dur + ' ' + esc6(tt.s4Min('').trim()) + '</span></div>' +
-        '<div class="sn6row" style="margin-top:7px"><span class="sn6code" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">' + esc6(linkOf(s.code)) + '</span>' +
-        '<button class="sn6btn ghost sm" data-act="v6S4Copy" data-c="' + esc6(s.code) + '">' + esc6(tt.s4Copy) + '</button></div>';
-      if (s.state) {
-        h += '<div class="sn6attach ok" style="margin-top:8px">' + esc6((s.state === 'done' ? tt.s4StateDone : tt.s4StateLeft)) + '</div>' +
-          '<div class="sn6tiny" style="margin-top:8px">' + esc6(s.friend ? tt.s4Friend + s.friend : tt.s4Waiting) + '</div>';
-      } else {
-        h += '<div class="sn6row" style="gap:8px;margin-top:10px"><button class="sn6btn" style="flex:1" data-act="v6S4State" data-c="' + esc6(s.code) + '" data-v="done">' + esc6(tt.s4Finish) + '</button>' +
-          '<button class="sn6btn ghost" style="flex:1" data-act="v6S4State" data-c="' + esc6(s.code) + '" data-v="left">' + esc6(tt.s4Left) + '</button></div>';
-      }
-      h += '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.s4NotLive) + '</div></div>';
-    });
-    return h;
-  }
-
   /* ================= 5 · التحديات — computed by the app, never ticked by hand ================= */
   const weekKeyNow = () => Scheduler.boardWeekKey();
-  const CH_STARS = [40, 30, 30, 20, 20, 20, 10];
+  const CH_STARS = [40, 30, 30, 20, 20, 20]; // v57.122: six rows now that the friend row is gone
+  /* v57.122: «يلا نتحدي» is switched OFF for now. The code stays exactly as it is - the rooms, the
+     invites, the weekly challenge and its stars - and every way into it is gated by this one line.
+     Put it back to true and the whole feature returns, nothing else to touch. */
   const CH_BONUS = 150, CH_NEED = 5, CH_DAILY = 10;
   const weekStart = () => weekKeyNow();
   const inWeek = (d) => { const a = weekStart(), b = Scheduler.addDays(a, 7); return !!d && d >= a && d < b; };
@@ -17831,8 +18288,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       { n: boardsThisWeek() ? 1 : 0, of: 1 },
       { n: Math.min(f10, 1), of: 1 },
       { n: Object.keys(taskDays).length, of: 7 },
-      { n: chalCreatedThisWeek() ? 1 : 0, of: 1 }
-    ];
+          ];
   }
   const chDoneCount = () => chData().filter((x) => x.n >= x.of).length;
   function chAuto() { // the stars land the moment an item is reached - once per item per week
@@ -17940,6 +18396,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     return h;
   }
   function chMyDayCard() {
+    if (!SHOW_CHAL) return ''; // v57.122: «يلا نتحدي» is off
     if (sharedData || !state.subjects.length) return '';
     chAuto(); chDailyAuto();
     const tt = t(), n = chDoneCount(), left = Math.max(0, CH_NEED - n);
@@ -18216,18 +18673,16 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       case 'v6Clinic': return openSheet({ kind: 'clinic', key: el.dataset.k, subj: el.dataset.s, when: el.dataset.w || '', d: el.dataset.d });
       case 'v6Role': { V.role[el.dataset.k] = el.dataset.r; saveV(); return openSheet({ kind: 'clinic', key: el.dataset.k, subj: (sheet || {}).subj || '', when: (sheet || {}).when || '', d: (sheet || {}).d || '' }); }
       case 'v6Prep': { const p = prepOf(el.dataset.k); p[roleOf(el.dataset.k, 'work') + i] = !p[roleOf(el.dataset.k, 'work') + i]; saveV(); return openSheet({ kind: 'clinic', key: el.dataset.k, subj: (sheet || {}).subj || '', when: (sheet || {}).when || '', d: (sheet || {}).d || '' }); }
-      case 'v6S4Dur': s4dur = Number(el.dataset.v) || 50; return render();
-      case 'v6S4Make': return s4Make();
-      case 'v6S4Copy': {
-        const code = el.dataset.c;
-        try { navigator.clipboard.writeText(linkOf(code)); } catch (er) { /* ignore */ }
-        return toast(tt.s4Copied);
-      }
-      case 'v6S4Accept': return s4AcceptJoin(); // v57.88: the button existed but nothing listened to it
-      case 'v6S4State': return s4SetState(el.dataset.c, el.dataset.v);
       case 'v6ChSub': chSub = el.dataset.v; return render();
       case 'v6ChRefresh': return render();
-      case 'v6OpenCh': g40.view = 'ch'; tab = 'games'; window.scrollTo(0, 0); return render();
+      case 'v6OpenCh': if (!SHOW_CHAL) return; g40.view = 'ch'; tab = 'games'; window.scrollTo(0, 0); return render(); // v57.122
+      /* v57.122: the achievements screens */
+      case 'achCat': window.AchUI.view.look = false; window.AchUI.view.cat = String(el.dataset.v || ''); g40.view = 'ach'; tab = 'games'; window.scrollTo(0, 0); return render();
+      case 'achBack': window.AchUI.view.cat = ''; window.AchUI.view.look = false; return render();
+      case 'achLook': window.AchUI.view.look = true; window.AchUI.view.tab = String(el.dataset.v || 'th'); g40.view = 'ach'; tab = 'games'; window.scrollTo(0, 0); return render();
+      case 'achRing': state.profile.ring = String(el.dataset.v || ''); save(); return render();
+      case 'achTag': state.profile.tag = String(el.dataset.v || ''); save(); return render();
+      case 'achSet': state.profile.setTag = String(el.dataset.v || ''); save(); return render();
       case 'v6RoomCopy': { try { navigator.clipboard.writeText(el.dataset.c); } catch (er) { /* ignore */ } return toast(tt.rmCopied); }
       case 'v6RoomLeave': return roomLeave(el.dataset.c);
       case 'v6RoomJoin': {
@@ -18259,156 +18714,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     }
   });
 
-  /* ================= study together: Firestore ================= */
-  async function s4Make() {
-    if (!(session && session.email) || !fbDb) return toast(t().s4NeedAcc);
-    if (s4busy) return;
-    s4busy = true; render();
-    const code = genChCode();
-    const at = s4At().getTime();
-    try {
-      await fbDb.collection(S4_COL).doc(code).set({
-        host: session.uid, hostName: String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24),
-        at: at, dur: s4dur, members: [session.uid],
-        names: (function () { const o = {}; o[session.uid] = String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24); return o; })(),
-        states: {}, createdAt: Date.now()
-      });
-      V.s4 = (V.s4 || []).filter((x) => x && x.code !== code);
-      V.s4.unshift({ code: code, at: at, dur: s4dur, role: 'host', state: '' });
-      saveV();
-      toast(t().s4LinkMade);
-    } catch (e) { toast(fbErrText(e)); }
-    s4busy = false; render();
-  }
-
-  async function s4Refresh() {
-    if (!fbDb || !s4Codes().length) return;
-    for (let i = 0; i < V.s4.length; i++) {
-      const s = V.s4[i];
-      if (!s || !s.code) continue;
-      try {
-        const d = await fbDb.collection(S4_COL).doc(s.code).get();
-        if (!d.exists) continue;
-        const doc = d.data() || {};
-        const other = (doc.members || []).filter((u) => u !== session.uid)[0];
-        const st = (doc.states || {})[other] || '';
-        s.friend = other ? ((doc.names || {})[other] || '') + (st ? ' · ' + (st === 'done' ? t().s4StateDone : t().s4StateLeft) : '') : '';
-        s.friendState = st;
-        // v57.83.1: a session nobody joined goes away once it is done; one with someone stays
-        const over = Date.now() > (Number(doc.at) || 0) + (Number(doc.dur) || 50) * 60000;
-        const finished = over || !!(doc.states && doc.states[session.uid]);
-        if ((doc.members || []).length <= 1 && finished) {
-          try { await fbDb.collection(S4_COL).doc(s.code).delete(); } catch (e) { /* ignore */ }
-          s.gone = 1;
-        }
-      } catch (e) { /* ignore */ }
-    }
-    V.s4 = (V.s4 || []).filter((x) => x && x.code && !x.gone);
-    saveV();
-    if (tab === 'friends') render();
-  }
-
-  /* v57.87: a finished session is real study. Until this, «خلصت» only flipped a string in the
-     session document and in V.s4, so the session never reached state.focusLog - and every counter
-     the UI reads is computed from focusLog: stars, week points, the streak, the weekly challenges
-     and the leaderboard. One write here, once per session. */
-  function s4Credit(s) {
-    if (!s || s.credited) return 0;
-    const dur = Math.max(10, Math.min(600, Number(s.dur) || 50));
-    const at = Number(s.at) || Date.now();
-    const d = new Date(at);
-    const date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    s.credited = dur; saveV();
-    (state.focusLog = state.focusLog || []).push({ id: uid(), taskId: '', subjectId: '', date: date, minutes: dur, am: dur, at: at, src: 's4' });
-    try { ST40.earn(dur); } catch (e) { /* stars are best effort */ }
-    save();
-    return dur;
-  }
-  // sessions finished on an older build were never credited: pay each one once, on the day it happened
-  function s4CreditBackfill() {
-    let n = 0;
-    (V.s4 || []).forEach((s) => { if (s && s.code && s.state === 'done' && !s.credited) { const m = s4Credit(s); if (m) n += m; } });
-    if (n) { try { toast(t().s4Credited(n)); } catch (e) { /* ignore */ } }
-    return n;
-  }
-
-  async function s4SetState(code, v) {
-    const s = s4Mine(code);
-    if (!s || !fbDb) return;
-    s.state = v;
-    if (v === 'done') { const m = s4Credit(s); if (m) { try { toast(t().s4Credited(m)); } catch (e) { /* ignore */ } } }
-    saveV(); render();
-    try {
-      const upd = {};
-      upd['states.' + session.uid] = v;
-      await fbDb.collection(S4_COL).doc(code).update(upd);
-    } catch (e) { /* ignore */ }
-  }
-
-  async function s4JoinFromLink(code) {
-    if (!/^[A-Z0-9]{4,8}$/.test(code)) return;
-    if (!(session && session.email)) { s4join = { code: code, err: '' }; return render(); }
-    try {
-      const ref = fbDb.collection(S4_COL).doc(code);
-      const d = await ref.get();
-      if (!d.exists) { s4join = { code: code, err: t().s4Bad }; return render(); }
-      const doc = d.data() || {};
-      s4join = { code: code, doc: doc };
-    } catch (e) { s4join = { code: code, err: fbErrText(e) }; }
-    render();
-  }
-
-  async function s4AcceptJoin() {
-    const j = s4join;
-    if (!j || !j.doc || !fbDb) return;
-    const code = j.code, doc = j.doc;
-    const tt = t();
-    try {
-      await fbDb.runTransaction(async (tx) => {
-        const ref = fbDb.collection(S4_COL).doc(code);
-        const s2 = await tx.get(ref);
-        if (!s2.exists) throw new Error('gone');
-        const dd = s2.data() || {};
-        const mem = Array.isArray(dd.members) ? dd.members.slice() : [];
-        if (mem.indexOf(session.uid) < 0) mem.push(session.uid);
-        const names = Object.assign({}, dd.names || {});
-        names[session.uid] = String((state.profile.name || '').trim().split(/\s+/)[0] || '').slice(0, 24);
-        tx.update(ref, { members: mem, names: names });
-      });
-      // add it to the day
-      const dt = new Date(Number(doc.at) || Date.now());
-      const date = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-      const st = Math.round((dt.getHours() * 60 + dt.getMinutes()) / 5) * 5;
-      const en = Math.min(1440, st + (Number(doc.dur) || 50));
-      const pad = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
-      const sj = (state.subjects || [])[0];
-      state.plans = state.plans || {};
-      state.plans[date] = (state.plans[date] || []).concat([{ id: uid(), type: 'study', subjectId: sj ? sj.id : '', taskId: '', title: tt.s4Title, start: pad(st), end: pad(en) }]);
-      V.s4 = (V.s4 || []).filter((x) => x && x.code !== code);
-      V.s4.unshift({ code: code, at: Number(doc.at) || Date.now(), dur: Number(doc.dur) || 50, role: 'guest', state: '' });
-      saveV(); save();
-      s4join = null;
-      toast(tt.s4Added);
-    } catch (e) { toast(fbErrText(e)); }
-    render();
-  }
-
-  function s4JoinSheet() {
-    const j = s4join;
-    if (!j) return '';
-    const tt = t();
-    const doc = j.doc;
-    const when = doc ? (dayWord(new Date(doc.at).toISOString().slice(0, 10)) + ' · ' + hm(new Date(doc.at).getHours() * 60 + new Date(doc.at).getMinutes())) : '';
-    return '<div class="overlay on"><div class="sheet sn6sheet"><div class="sn6grab"></div>' +
-      '<div class="sn6row">' + tag(tt.s4Invite, 'amber') + '<span class="sn6sp"></span><button class="sn6link" data-act="v6Close">' + tt.close + '</button></div>' +
-      (j.err ? '<div class="sn6muted" style="margin-top:10px">' + esc6(j.err) + '</div>' :
-        '<div class="sn6h3" style="margin-top:8px">' + esc6(tt.s4InviteTitle) + '</div>' +
-        '<div class="sn6muted">' + esc6(when + ' · ' + (doc.dur || 50) + ' ' + tt.s4Min('').trim()) + '</div>' +
-        '<div class="sn6tiny" style="margin-top:4px">' + esc6(tt.s4From + ' ' + ((doc.names || {})[doc.host] || '')) + '</div>' +
-        '<button class="sn6btn wide" style="margin-top:14px" data-act="v6S4Accept">' + esc6(tt.s4Add) + '</button>' +
-        '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.s4OneTap) + '</div>') + '</div></div>';
-  }
-
   /* ================= hooks into the app ================= */
   let curD = '';
   try {
@@ -18423,33 +18728,16 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const __sp = schedPanelHtml;
     schedPanelHtml = function () { const base = __sp(); return sharedData ? base : base + nextSectionCard(); };
     const __ov = overlays;
-    overlays = function () { const base = __ov(); if (base) return base; return sheetHtml() || s4JoinSheet(); };
-    challengeCard = function () { return roomsCard(); };
-    const __vf = viewFriends;
-    viewFriends = function () { // v57.83.1: «نذاكر سوا» is the last card in Friends, under «يلا نتحدى»
-      const h = __vf();
-      if (sharedData) return h;
-      return h + s4Card();
-    };
+    overlays = function () { const base = __ov(); if (base) return base; return sheetHtml(); };
+    challengeCard = function () { return SHOW_CHAL ? roomsCard() : ''; }; // v57.122
     const __cpn = creditPushNow;
     creditPushNow = function () { const r = __cpn.apply(this, arguments); try { pushRooms(); } catch (e) { /* ignore */ } return r; };
   } catch (e) { /* a hook failed: the app still runs, only that feature is off */ }
 
   // the games tab asks for the challenges screen
-  window.__v6 = { ch: chGameHtml, rooms: roomsCard, refresh: () => { fetchRooms(true); s4Refresh(); }, weeks: cleanWeeks, need: CH_NEED, backfill: s4CreditBackfill };
+  window.__v6 = { ch: chGameHtml, rooms: roomsCard, refresh: () => { fetchRooms(true); }, weeks: cleanWeeks, need: CH_NEED };
 
-  // a #s=<code> link opens the invite (the app's #s=<base64> schedule links are untouched)
-  function hashCheck() {
-    try {
-      const h = location.hash || '';
-      const m = /^#s=([A-Za-z0-9]{4,8})$/.exec(h);
-      if (m && !sharedData) s4JoinFromLink(m[1].toUpperCase());
-    } catch (e) { /* ignore */ }
-  }
-  setTimeout(hashCheck, 1500);
-  setTimeout(function () { try { s4CreditBackfill(); } catch (e) { /* ignore */ } }, 8000);
   setTimeout(function () { try { weeksSync(); } catch (e) { /* ignore */ } }, 5000); // v57.90: push banked weeks up / restore them down // v57.87: old finished sessions get their credit
-  window.addEventListener('hashchange', hashCheck);
 
   // keep the rooms and the session states fresh while the Friends tab is open
   /* v57.102: this loop used to run every 45 s even in a background tab, and each run re-read every
@@ -18462,7 +18750,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const ae = document.activeElement;
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '')) return;
     if (Date.now() - roomsAt > 240000) { try { pushRooms(); } catch (e) {} }
-    try { s4Refresh(); } catch (e) {}
   }
   setInterval(friendsLoop, 900000);
   let frVisAt = 0;
