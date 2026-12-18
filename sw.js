@@ -3,7 +3,7 @@
    All paths are relative so nothing depends on the domain or subpath.
 
    Two caches, on purpose:
-   - VERSION  (dsp-v57-126) holds index.html and the small app files. It changes
+   - VERSION  (dsp-v57-127) holds index.html and the small app files. It changes
      with every release, so a new version re-downloads only these.
    - LIB_CACHE (senny-lib-v1) holds pdf.js, tesseract.js, its worker, the wasm
      core and the English language data. Its name never changes with a release,
@@ -24,13 +24,28 @@
    shows the line the GitHub Action wrote. No second service worker, so nothing
    fights over the scope.
 
-   To release: change VERSION below. Nothing else needs touching. */
-const VERSION = 'dsp-v57-126';
+   v57.127 — why an upload now takes over by itself. Three holes let a browser stay
+   on an old build after new files were uploaded:
+   1 a plain fetch() inside a worker is answered by the browser's HTTP cache. So the
+     "network-first" paths below were not network-first at all: they served the copy
+     Chrome already held and then stored that copy under the NEW cache name. The cache
+     said v57.127 and the app.js inside it was the old one. Every shell fetch here now
+     revalidates with {cache:'no-cache'} (the server answers 304 when the file did not
+     change, so nothing extra is downloaded), and the install step uses {cache:'reload'}.
+   2 nothing reloaded the page after a new worker took over, so the page kept running
+     the app.js it had already loaded. The activate step below reloads open windows once.
+   3 index.html now asks for app.js and styles.css with ?v=<version>, so a new release
+     is a new URL and no HTTP cache entry can answer it with the old file.
+
+   To release: change VERSION below and the ?v= on the two files in index.html.
+   Nothing else needs touching. */
+const VERSION = 'dsp-v57-127';
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores
 // index.html as well, which keeps the offline fallback below working.
-const SHELL = ['index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+// v57.127: the two big files carry the release in their URL, exactly as index.html asks for them.
+const SHELL = ['index.html', 'styles.css?v=57.127', 'app.js?v=57.127', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 const LIB = [
   './lib/pdf.min.js',
   './lib/pdf.worker.min.js',
@@ -43,7 +58,12 @@ const LIB = [
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const app = await caches.open(VERSION);
-    await Promise.allSettled(SHELL.map((u) => app.add(u)));
+    // v57.127: {cache:'reload'} takes the file from the network, not from the HTTP cache,
+    // so a new version can never precache the previous release's app.js.
+    await Promise.allSettled(SHELL.map(async (u) => {
+      const res = await fetch(u, { cache: 'reload' });
+      if (res && res.ok) await app.put(u, res);
+    }));
     // heavy files: only fetch the ones this device does not already hold, so a
     // version bump never re-downloads them
     const lib = await caches.open(LIB_CACHE);
@@ -56,15 +76,37 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== VERSION && k !== LIB_CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    const stale = ks.filter((k) => k !== VERSION && k !== LIB_CACHE);
+    await Promise.all(stale.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // v57.127: a window that is already open keeps running the app.js it loaded, even
+    // though this worker now controls it. Reload it once so the new files actually run.
+    // Only when this is an update (an older cache was just dropped), never on a first
+    // visit, so it cannot turn into a reload loop.
+    if (!stale.length) return;
+    try {
+      const wins = await self.clients.matchAll({ type: 'window' });
+      if (!wins.length) return;
+      await new Promise((r) => setTimeout(r, 1200));
+      for (const c of wins) {
+        try { const p = c.navigate(c.url); if (p && p.catch) p.catch(() => {}); } catch (err) { /* closed */ }
+      }
+    } catch (err) { /* ignore */ }
+  })());
+});
+
+// v57.127: the page asks a freshly installed worker to take over immediately.
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d && (d.type === 'SKIP_WAITING' || d === 'skipWaiting')) self.skipWaiting();
 });
 
 function networkFirst(req, cacheName) {
-  return fetch(req).then((res) => {
+  // v57.127: no-cache revalidates with the server instead of answering from the HTTP
+  // cache. A 304 keeps it cheap; a changed file comes down and is stored.
+  return fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res && (res.ok || res.type === 'opaque')) {
       const copy = res.clone();
       caches.open(cacheName).then((c) => c.put(req, copy));
@@ -84,7 +126,7 @@ self.addEventListener('fetch', (e) => {
   // page navigations: fresh when online, cached shell when offline
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(VERSION).then((c) => c.put('index.html', copy));

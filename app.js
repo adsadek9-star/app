@@ -28,8 +28,42 @@
    above it is parsed, exactly as before. v57.111 split the single file. */
 // v17: install the service worker so the app opens offline after the first
 // visit. All paths are relative so the site works from any subpath (/app/).
+/* v57.127: an upload has to take over by itself. Four things do that:
+   1 register with updateViaCache:'none', so a new sw.js is always read from the network;
+   2 ask for an update on every load and whenever the tab comes back to the front;
+   3 tell a worker that finished installing to take over at once (skipWaiting);
+   4 reload the page once, when the new worker claims it. Without step 4 the page keeps
+     running the app.js it already loaded, which is how a browser stayed on an old build
+     even after the new files were up. The reload only happens when a worker was already
+     controlling the page, so a first visit never reloads, and it cannot loop: it fires
+     once per new worker, and a worker installs only when sw.js itself changes. */
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  (function () {
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      try { location.reload(); } catch (e) { /* ignore */ }
+    });
+    var nudge = function (w) { try { if (w && w.state === 'installed') w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { /* ignore */ } };
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        try { reg.update(); } catch (e) { /* ignore */ }
+        nudge(reg.waiting);
+        try {
+          reg.addEventListener('updatefound', function () {
+            var w = reg.installing;
+            if (!w) return;
+            w.addEventListener('statechange', function () { if (w.state === 'installed') nudge(w); });
+          });
+        } catch (e) { /* ignore */ }
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { try { reg.update(); } catch (e) { /* ignore */ } }
+        });
+      }).catch(function () { /* no worker: the app still runs from the network */ });
+    });
+  })();
 }
 
 // v13: the encouragement pool shown on My Day (one random line a day).
@@ -4501,7 +4535,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     callig:   { em: '🖋️', ar: 'الخط العربي (دارك)', en: 'Arabic Calligraphy (Dark)', mode: 'dark', lang: 'ar' },
   };
   const SKIN41_PRICE = 1000;
-  /* v57.126: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
+  /* v57.118: the Arabic Day offer. The theme drops to 500 and so does its avatar, and a bundle of the
      two sells at 1000 instead of 2000. The old price stays on screen, struck through, next to the new
      one. Nothing else in the store is discounted, nothing is time-limited, and no stored item is added,
      removed or rewritten: a purchase pushes exactly the same wallet ids it always did, so an account
@@ -6018,8 +6052,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         loadUnis(); // v41: named universities
         if (session) {
           if (session.email) { try { await exploreCheck56(); } catch (e) { /* not a tester */ } } // v56.4
-          await loadCloud();
-          attachCloud();
+          /* v57.127: a cloud read that fails or hangs must never keep the app off the screen */
+          try { await loadCloud(); } catch (e) { /* stay on the local copy */ }
+          try { attachCloud(); } catch (e) { /* stay on the local copy */ }
           if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } try { ST40.bankBonus(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); openCountStart57(); pushStart57(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
           // v32: always
           // v36: a stored challenge is checked at start; a stale one is dropped
@@ -6048,7 +6083,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (mode === 'up') {
         await fbAuth.createUserWithEmailAndPassword(email, pass);
         try { await fbAuth.currentUser.sendEmailVerification(); verifySentAt = Date.now(); } catch (e2) { /* the prompt has a resend button */ }
-      } else await fbAuth.signInWithEmailAndPassword(email, pass);
+      } else {
+        /* v57.127: a sign-in that never answers shows a message instead of a dead button */
+        const signInP = fbAuth.signInWithEmailAndPassword(email, pass);
+        await Promise.race([signInP, new Promise((res, rej) => setTimeout(() => rej(new Error('تعذر الاتصال بالسيرفر. جرّب تاني بعد شوية.')), 25000))]);
+      }
       // onAuthStateChanged picks the session up, loads cloud state and re-renders
     } catch (e) { $('authMsg').textContent = String(e && e.message || e); }
   }
@@ -11065,7 +11104,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (a === 'thEq') { const v = t.dataset.v; if (v === 'senny' || ST40.ownsTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); } return render(); } // v41.5/v41.6
       if (a === 'thGo') { // v41.6: locked theme in the profile picker -> the Store's themes tab (same pattern as locked characters)
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
-        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.126: the theme's own price
+        toast(TT.thLockedGo(skinPriceOf(t.dataset.v))); // v57.118: the theme's own price
         g40.view = 'store'; g40.storeTab = 't'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
       }
       if (a === 'thPrev') { const v = t.dataset.v; if (SKINS41[v] && !SKINS41[v].free) pvShow(v); return; } // v41.6: view-only preview
@@ -11077,7 +11116,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         return;
       }
       if (a === 'thBuyNo') { g40.pendingTh = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
-      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.126
+      if (a === 'gBuyBundle') { g40.pendingB = t.dataset.v; const b = $('buy40'); if (b) b.innerHTML = bundleSheetHtml(); return; } // v57.118
       if (a === 'gBuyBundleNo') { g40.pendingB = null; const b = $('buy40'); if (b) b.innerHTML = ''; return; }
       if (a === 'gBuyBundleYes') {
         const bid = g40.pendingB; g40.pendingB = null;
@@ -11085,7 +11124,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (bid && ST40.buyBundle(bid)) {
           const bb = S40_BUNDLES.filter((x) => x.id === bid)[0];
-          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.126: a bought theme is worn, like the single theme purchase
+          if (bb && bb.theme) { state.skin = bb.theme; applySkinMode(); save({ local: true }); } // v57.118: a bought theme is worn, like the single theme purchase
           toast(TT.done);
         }
         return render();
@@ -11095,7 +11134,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         const b = $('buy40'); if (b) b.innerHTML = '';
         const TT = T40[state.lang === 'en' ? 'en' : 'ar'];
         if (v && ST40.buyTheme(v)) { state.skin = v; applySkinMode(); save({ local: true }); toast(TT.done); }
-        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.126: the theme's own price
+        else toast(TT.thLockedGo(v ? skinPriceOf(v) : SKIN41_PRICE)); // v57.118: the theme's own price
         return render();
       }
     if (a === 'openProfile') { profSettings = false; profDash = false; prevTab = tab === 'profile' ? prevTab : tab; tab = 'profile'; return render(); }
@@ -11414,7 +11453,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'pickShopAv') {
       const cid = t.dataset.v;
       if (ST40.ownsChar(cid)) { state.profile.avatar = cid; save(); return render(); }
-      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.126: the avatar's own price
+      toast(T40[state.lang === 'en' ? 'en' : 'ar'].lockedGo(charPriceOf(cid))); // v57.118: the avatar's own price
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
@@ -11432,7 +11471,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'achSet') { state.profile.setTag = String(t.dataset.v || ''); save(); return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
-    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.126: bundles tab
+    if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.118: bundles tab
     if (a === 'gSudoku') { SD40.open(false); return; }
     if (a === 'gSudokuHow') { SD40.open(true); return; }
     if (a === 'gBuyChar') { g40.pending = t.dataset.v; $('buy40') && ($('buy40').innerHTML = buySheetHtml()); if (!$('buy40')) { g40.view = 'store'; } return render(); }
@@ -11443,7 +11482,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (cid && ST40.buyChar(cid)) { toast(T40[state.lang === 'en' ? 'en' : 'ar'].done); }
       return render();
     }
-    if (a === 'gUseBundle') { // v57.126: use every item in the bundle at once
+    if (a === 'gUseBundle') { // v57.118: use every item in the bundle at once
       const bid2 = t.dataset.v, bb2 = S40_BUNDLES.filter((x) => x.id === bid2)[0];
       if (bb2 && ST40.ownsTheme(bb2.theme) && ST40.ownsChar(bb2.char)) {
         state.skin = bb2.theme; applySkinMode(); state.profile.avatar = bb2.char; save();
@@ -14663,10 +14702,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   let __p68f = {};
   try { __p68f = JSON.parse(localStorage.getItem(__p68FOLD_KEY) || '{}') || {}; } catch (e) { __p68f = {}; }
   const __p68Attr = function (id) { return __p68f[id] ? ' open' : ''; };
-  render();
-  showSplash();
-  attLoadMeta();
-  initCloud();
+  /* v57.127: the first paint moved to the very end of this file. It used to run here, and
+     restoreScreen() then put the student back on the screen they left - so a student who
+     refreshed on الألعاب ran viewGames before const T40 and const ST40 had been initialised.
+     That threw "Cannot access 'T40' before initialization", which stopped the whole script:
+     no paint, no auth, a dead screen. Nothing below this line may run before every const in
+     this file exists. The boot block now sits after the last module, before the final })(); */
   if (canSyncLectures()) syncLecturesFile(false);
   setInterval(tick, 500);
   armMidnightRoll(); // v35
@@ -15751,12 +15792,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   ];
   const shopCharById = (id) => S40_CHARS.find((c) => c.id === id) || S40_PREM.find((c) => c.id === id) || null;
   const shopPriceOf = (id) => S40_PREM.some((c) => c.id === id) ? S40_PRICE_PREM : S40_PRICE_CHAR;
-  /* v57.126: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
+  /* v57.118: the Arabic Day avatar is 500 instead of 1000. Same rules as the theme: the old price shows
      struck through, the item is still the same wallet id, and nothing is time-limited. */
   const CHAR41_SALE = { khattat: { was: 1000, now: 500 } };
   const charPriceOf = (id) => (CHAR41_SALE[id] ? CHAR41_SALE[id].now : shopPriceOf(id));
   const charPriceTag = (id) => priceStrike(CHAR41_SALE[id] && CHAR41_SALE[id].was, charPriceOf(id));
-  /* v57.126: the bundles section. A bundle is just its two items bought together, so it pushes the same
+  /* v57.118: the bundles section. A bundle is just its two items bought together, so it pushes the same
      two wallet ids a separate purchase would and the cloud catch-up prices it identically. now = the two
      current prices added; was = what the two cost before the offer. Nothing else is discounted. */
   const S40_BUNDLES = [
@@ -15884,16 +15925,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const ownsChar = (id) => S.owned.indexOf('char_' + id) >= 0;
     function buyChar(id) {
       roll(); if (ownsChar(id)) return true;
-      if (!spend(charPriceOf(id))) return false; // v57.126: the avatar's own price
+      if (!spend(charPriceOf(id))) return false; // v57.118: the avatar's own price
       S.owned.push('char_' + id); persist(); return true;
     }
     const ownsTheme = (id) => S.owned.indexOf('theme_' + id) >= 0; // v41.5
     function buyTheme(id) { // v41.5: 1000 stars, same protections as characters
       roll(); if (!SKINS41[id] || SKINS41[id].free || ownsTheme(id)) return true;
-      if (!spend(skinPriceOf(id))) return false; // v57.126: the sale price
+      if (!spend(skinPriceOf(id))) return false; // v57.118: the sale price
       S.owned.push('theme_' + id); persist(); return true;
     }
-    function buyBundle(bid) { // v57.126: theme + avatar together, at the bundle price
+    function buyBundle(bid) { // v57.118: theme + avatar together, at the bundle price
       roll();
       const b = S40_BUNDLES.filter((x) => x.id === bid)[0];
       if (!b) return false;
@@ -15920,7 +15961,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     }
     /* ---- cloud sync ---- */
     let pushT = null, pullDone = false, pushBusy = false, pushAgain = false;
-    let lastCloudOwned = null; // v57.126: the owned list the server last confirmed
+    let lastCloudOwned = null; // v57.118: the owned list the server last confirmed
     let lastWrite = null;      // v57.120: {ok, err, at} for the hidden ?debug=1 panel
     let syncFails = 0, needsCatchUp = false; // v41.7
     const canCloud = () => !!(session && fbDb && session.email);
@@ -15942,7 +15983,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const ref = fbDb.collection('stars').doc(session.uid);
       const today = cday();
       const co = Array.isArray(cloud.owned) ? cloud.owned : [];
-      // v57.126: merge by membership, never by order (an order mismatch used to wedge this forever)
+      // v57.118: merge by membership, never by order (an order mismatch used to wedge this forever)
       co.forEach((v) => { if (S.owned.indexOf(v) < 0) S.owned.push(v); });
       const cur = { earned: +cloud.earned || 0, bonus: +cloud.bonus || 0, spent: +cloud.spent || 0,
         owned: co.slice(), claims: cloud.claims || {}, day: +cloud.day || 0,
@@ -15961,7 +16002,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
       while (cur.owned.length < S.owned.length) {
         const item = S.owned[cur.owned.length];
-        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.126: per-item price
+        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.118: per-item price
         if (cur.earned + cur.bonus < cur.spent + price) break; // payable once earnings catch up; retried on the next change
         await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
       }
@@ -15982,7 +16023,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       pushBusy = true;
       try {
         if (needsCatchUp) throw { cu: 1 }; // v41.7: skip the full write we know is rejected
-        // v57.126: a bundle adds two items at once and the rules allow ONE per write, so a jump of
+        // v57.118: a bundle adds two items at once and the rules allow ONE per write, so a jump of
         // more than one goes through the one-item-at-a-time path instead of being refused.
         if (lastCloudOwned && S.owned.length > lastCloudOwned.length + 1) { needsCatchUp = true; throw { cu: 1 }; }
         await fbDb.collection('stars').doc(session.uid).set(doc());
@@ -16040,7 +16081,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           S.claims = Object.assign({}, d.claims || {}, S.claims);
           if (+d.day === cday()) { S.dayEarned = Math.max(S.dayEarned, +d.dayEarned || 0); S.hintsUsed = Math.max(S.hintsUsed, +d.hintsUsed || 0); }
           try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
-          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.126
+          lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.118
         }
         push();
       } catch (e) { /* offline or rules: stay local */ }
@@ -16887,7 +16928,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   })();
 
   /* v40: games tab sub-state ('hub' or 'store') and the store's pending purchase. */
-  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.126: pendingB
+  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.118: pendingB
 
   const starChip = () => `<span class="starchip" data-act="gStore">⭐ ${ST40.bal()}</span>`;
 
@@ -16942,7 +16983,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     let h = `<div class="muted sml" style="margin-bottom:8px">${esc(T.earnNote)}</div>`;
     h += `<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn ${g40.storeTab === 'c' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="c">🎭 ${esc(T.charsT)}</button><button class="btn ${g40.storeTab === 't' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="t">🎨 ${esc(T.themesT)}</button><button class="btn ${g40.storeTab === 'b' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="b">🎁 ${esc(T.bundlesT)}</button><button class="btn ${g40.storeTab === 'k' ? '' : 'ghost'} sm grow" data-act="gStoreTab" data-v="k">${esc(window.snTkTab ? window.snTkTab() : '🎟️')}</button></div>`;
     if (g40.storeTab === 'k') { h += (window.snStoreTickets ? window.snStoreTickets() : ''); return h; }
-    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.126: bundles
+    if (g40.storeTab === 'b') { h += bundleRowsHtml(); return h; } // v57.118: bundles
     if (g40.storeTab === 't') {
       h += `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>${themeRowsHtml('store')}</div>`;
       return h;
@@ -16950,7 +16991,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const tileHtml = (c) => {
       const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
       const nm = state.lang === 'en' ? c.en : c.ar;
-      const pr = charPriceOf(c.id); // v57.126
+      const pr = charPriceOf(c.id); // v57.118
       return `<div class="charcard${on ? ' on' : ''}">
         <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id, undefined, 'grid')}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
         <b>${esc(nm)}</b>
@@ -17019,14 +17060,14 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     </div></div>`;
   }
   function bundleName(b) { return state.lang === 'en' ? (b.en || 'Bundle') : (b.ar || 'حزمة'); }
-  function bundleRowsHtml() { // v57.126: the bundles section of the store
+  function bundleRowsHtml() { // v57.118: the bundles section of the store
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
     return `<div class="card"><b>🎁 ${esc(T.bundlesT)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.bundleNote)}</div>` +
       S40_BUNDLES.map((b) => {
         const ownsT = ST40.ownsTheme(b.theme) || state.skin === b.theme, ownsC = ST40.ownsChar(b.char);
         const now = bundlePrice(b), was = bundleWas(b);
-        // v57.126: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
+        // v57.118: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
         const eqT = state.skin === b.theme, eqC = state.profile.avatar === b.char;
         let art = '';
         try { art = ShopArt.art(b.char, undefined, 'grid'); } catch (e) { art = ''; }
@@ -17038,7 +17079,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           + `<span class="grow"><b>${esc(bundleName(b))}</b><br><span class="muted sml">${esc(skinName(b.theme))}</span></span>${btn}</div>`;
       }).join('') + `</div>`;
   }
-  function bundleSheetHtml() { // v57.126: confirm before spending on a bundle
+  function bundleSheetHtml() { // v57.118: confirm before spending on a bundle
     const b = g40.pendingB && S40_BUNDLES.filter((x) => x.id === g40.pendingB)[0];
     if (!b) return '';
     const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
@@ -19415,4 +19456,31 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   };
 })();
 
+  /* v57.127: the first paint can no longer be the end of the app. If render throws, or if a
+     stale cached file leaves the screen empty, the student gets a card with one button
+     instead of a black page. Nothing stored is touched by it. */
+  try { render(); } catch (e) { /* the watchdog below shows the way out */ }
+  showSplash();
+  attLoadMeta();
+  try { initCloud(); } catch (e) { /* offline: stay local */ }
+  setTimeout(function () {
+    try {
+      var v = document.getElementById('view');
+      if (!v || v.children.length) return;
+      v.innerHTML = '<div style="max-width:520px;margin:40px auto;padding:22px;border-radius:18px;background:#0b1a1a;color:#e6f6f4;font-family:Cairo,system-ui,sans-serif;text-align:center;line-height:1.9">' +
+        '<div style="font-weight:800;font-size:17px;margin-bottom:6px">الصفحة مش راضية تفتح</div>' +
+        '<div style="font-size:14px;opacity:.85">دوس الزرار ده مرة واحدة وهترجع زي ما هي. بياناتك محفوظة على جهازك.</div>' +
+        '<button id="snHardReload" type="button" style="margin-top:16px;padding:12px 26px;border:0;border-radius:12px;background:#14b8a6;color:#04231f;font-weight:800;font-size:15px;font-family:inherit">حدّث الصفحة</button></div>';
+      var b = document.getElementById('snHardReload');
+      if (!b) return;
+      b.addEventListener('click', function () {
+        b.disabled = true; b.textContent = '...';
+        Promise.resolve()
+          .then(function () { return ('caches' in window) ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : 0; })
+          .then(function () { return ('serviceWorker' in navigator) ? navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }) : 0; })
+          .catch(function () { /* reload anyway */ })
+          .then(function () { location.reload(); });
+      });
+    } catch (e) { /* ignore */ }
+  }, 6000);
 })();
