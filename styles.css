@@ -3275,3 +3275,7 @@ html[data-th="fourwk"] #tabs button.on svg{stroke:#1b1303}
 .tgRow>button{flex:0 0 auto}
 /* v57.126: each row reads as one unit - chip on one side, its button on the other */
 .tgRow{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+
+/* v57.126: when a ring is on the avatar it IS the circle - no second teal border around a smaller ring */
+.pmAv:has(.tsringwrap),.pmAv:has(.pmRing){border-color:transparent;background:transparent}
+.pmAv .tsringwrap,.pmAv .pmRing{display:grid;place-items:center}

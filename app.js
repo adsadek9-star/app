@@ -11418,8 +11418,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
-    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ach' || v40v === 'ch') ? v40v : 'sudoku'; return render(); } // v57.122
+    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ach' || v40v === 'ch') ? v40v : 'sudoku'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } return render(); } // v57.126: gView now also switches to the games tab, so a button on يومي can open it
     /* v57.122: the achievements screens live in this dispatcher (the one that already handles gView) */
+    /* v57.126: the «افتح التحديات» card lives on يومي, so its click is handled here (this dispatcher owns the
+       main tab); the v6 switch never saw it. */
+    if (a === 'v6OpenCh') { g40.view = 'ch'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); }
     if (a === 'achOpen') { ACH_VIEW.cat = ''; g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); } // v57.126: the prizes card in the profile
     if (a === 'achCat') { window.AchUI.view.look = false; window.AchUI.view.cat = String(t.dataset.v || ''); g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); }
     if (a === 'achBack') { window.AchUI.view.cat = ''; window.AchUI.view.look = false; return render(); }
@@ -16312,9 +16315,52 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     return 0;
   };
   const achFriends = () => { try { return (typeof fr !== 'undefined' && fr && Array.isArray(fr.list)) ? fr.list.length : 0; } catch (e) { return 0; } };
-  const achRank = () => { try { return Number(localStorage.getItem(KEY + '.achrank') || 0) || 0; } catch (e) { return 0; } };
+  /* v57.126: the rank used to come only from a key written after the feature shipped, so an old member read 0.
+     It now falls back to the weekly board history the app already stores, so a past top-10 counts. */
+  /* v57.126: read the rank history straight from Firestore. The weekly board is stored per week, so the best
+     rank a student ever held can be recovered instead of starting a counter at zero. Runs once per session. */
+  let achRankBusy = false;
+  async function achRankBackfill() {
+    if (achRankBusy) return;
+    try { if (Number(localStorage.getItem(KEY + '.achrank') || 0)) return; } catch (e) { /* ignore */ }
+    if (typeof fbDb === 'undefined' || !fbDb || !session || !session.uid) return;
+    if (typeof uniId !== 'function' || typeof yearNum !== 'function') return;
+    achRankBusy = true;
+    let best = 0;
+    try {
+      for (let i = 0; i < 8; i++) {
+        const wk = Scheduler.addDays(Scheduler.boardWeekKey(), -7 * i);
+        let snap;
+        try {
+          snap = await fbDb.collection('leaderboard_weeks').doc(wk).collection('entries')
+            .where('uni', '==', uniId()).where('year', '==', yearNum()).orderBy('score', 'desc').limit(10).get();
+        } catch (e) { break; }
+        const rows = snap.docs.map((d) => ({ id: d.id, score: Number((d.data() || {}).score) || 0 }));
+        const at = rows.findIndex((r) => r.id === session.uid);
+        if (at >= 0 && rows[at].score > 0) { const rk = at + 1; if (!best || rk < best) best = rk; }
+      }
+      if (best) { try { localStorage.setItem(KEY + '.achrank', String(best)); } catch (e) { /* ignore */ } }
+    } catch (e) { /* no history, no error */ }
+    finally { achRankBusy = false; }
+    try { render(); } catch (e) { /* ignore */ }
+  }
+  const achRank = () => {
+    try { const v = Number(localStorage.getItem(KEY + '.achrank') || 0) || 0; if (v) return v; } catch (e) { /* ignore */ }
+    try {
+      let best = 0;
+      (state.boardWeeks || []).forEach((w) => {
+        const p = Number(w && (w.rank || w.pos || w.myRank || w.place)) || 0;
+        if (p > 0 && (!best || p < best)) best = p;
+      });
+      return best;
+    } catch (e) { return 0; }
+  };
   const achSections = () => { try { return (JSON.parse(localStorage.getItem(KEY + '.sections') || '[]') || []).length; } catch (e) { return 0; } };
-  const achShare = () => { try { return localStorage.getItem(KEY + '.recapshare') === '1' ? 1 : 0; } catch (e) { return 0; } };
+  const achShare = () => {
+    try { if (localStorage.getItem(KEY + '.recapshare') === '1') return 1; } catch (e) { /* ignore */ }
+    try { if (state.recapShared || state.sharedRecap || Number(state.shareCount || 0) > 0) return 1; } catch (e) { /* ignore */ }
+    return 0;
+  };
   function achValue(k) {
     const d = achDays();
     const days = Object.keys(d);
@@ -16334,7 +16380,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       case 'a6': return achFriends() > 0 ? 1 : 0;
       case 'a7': return (state.weeks || []).length > 0 ? 1 : 0;
       case 'a8': return achSections();
-      case 'a9': return best >= 3 ? 1 : 0;
+      case 'a9': return best; // v57.126: was a 0/1 boolean with of:3, so it always showed 1/3 while 7/7 unlocked nothing
       case 'a10': return best;
       case 'a11': return best;
       case 'a12': return best;
@@ -16377,6 +16423,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     }
   }
   function achState() {
+    try { achRankBackfill(); } catch (e) { /* ignore */ } // v57.126: fill the rank history from Firestore once
     return ACH.map((a) => {
       const n = Math.max(0, Number(achValue(a.k)) || 0);
       return { a: a, n: n, of: a.of, done: n >= a.of, pct: Math.min(100, Math.round(100 * n / a.of)) };
@@ -16487,8 +16534,19 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       '<circle cx="60" cy="60" r="41" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>';
   }
   const achRingOf = (catKey) => ACH_RINGC[catKey] || '#34a396';
-  const achEquippedRing = () => String((state.profile && state.profile.ring) || '');
-  const achEquippedTag = () => String((state.profile && state.profile.tag) || '');
+  /* v57.126: a team member arrives wearing the team ring and the team tag - no banner, no explanation.
+     They are ordinary rows in الحلقات and التاجات, and a member can switch them off or pick another. */
+  function achIsTeamNow() { try { return !!(typeof tsMemberNow === 'function' && tsMemberNow()); } catch (e) { return false; } }
+  const achEquippedRing = () => {
+    const v = String((state.profile && state.profile.ring) || '');
+    if (v) return v;
+    return achIsTeamNow() ? 'team' : '';
+  };
+  const achEquippedTag = () => {
+    const v = String((state.profile && state.profile.tag) || '');
+    if (v) return v;
+    return achIsTeamNow() ? 'team' : '';
+  };
   const achEquippedSet = () => String((state.profile && state.profile.setTag) || '');
   const achById = (k) => ACH.filter((a) => a.k === k)[0] || null;
   const achCatObj = (k) => ACH_CATS.filter((x) => x.k === k)[0] || null;
@@ -16502,12 +16560,18 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       '<div class="muted" style="margin-top:4px">' + esc(T.sub) + '</div></div>';
     cats.forEach((cat) => {
       const col = achRingOf(cat.c.k);
-      h += '<div class="card" data-act="achCat" data-v="' + esc(cat.c.k) + '" style="cursor:pointer"><div class="row" style="align-items:center;gap:10px">' +
-        '<span class="achic" style="background:' + achTint(col, .18) + ';color:' + achMix(col, .55) + '">' + achIco('trophy', 18) + '</span>' +
-        '<span class="grow"><b>' + esc(state.lang === 'en' ? cat.c.en : cat.c.ar) + '</b>' +
-        (cat.full ? ' ' + tagSetHtml(state.lang === 'en' ? 'SET' : 'كاملة', col, 'trophy', 10) : '') +
-        '<div class="muted sml" style="margin-top:3px">' + cat.done + ' ' + esc(T.of) + ' ' + cat.total + ' · ' + cat.pct + '%</div></span>' +
-        '<span style="font-weight:900;color:' + achMix(col, .4) + '">' + cat.pct + '%</span></div>' +
+      /* v57.126: the card previews the reward - Senny's tooth with this achievement's ring around it,
+         the tag you actually earn, and what it pays. */
+      let tooth = '';
+      try { tooth = avatarSvg('tooth'); } catch (e) { tooth = ''; }
+      const ringed = '<span class="achPrev" style="position:relative;display:block;width:58px;height:58px">' + ringSvg(58, col) +
+        '<span style="position:absolute;inset:7px;border-radius:50%;overflow:hidden">' + tooth + '</span></span>';
+      h += '<div class="card" data-act="achCat" data-v="' + esc(cat.c.k) + '" style="cursor:pointer"><div class="row" style="align-items:center;gap:12px">' +
+        ringed +
+        '<span class="grow">' + tagNormalHtml(state.lang === 'en' ? cat.c.en : cat.c.ar, col, cat.c.ic || 'trophy', 11) +
+        '<div class="muted sml" style="margin-top:6px">' + cat.done + ' ' + esc(T.of) + ' ' + cat.total + ' · ' + cat.pct + '%</div>' +
+        '<div class="muted sml" style="margin-top:2px">⭐ 500 ' + esc(state.lang === 'en' ? 'for the whole category' : 'لما تكمّل الفئة') + '</div></span>' +
+        (cat.full ? tagSetHtml(state.lang === 'en' ? 'SET' : 'كاملة', col, 'trophy', 10) : '<span style="font-weight:900;color:' + achMix(col, .4) + '">' + cat.pct + '%</span>') + '</div>' +
         '<div class="bar" style="margin-top:8px"><i style="width:' + cat.pct + '%;background:linear-gradient(90deg,' + achMix(col, .35) + ',' + col + ')"></i></div></div>';
     });
     return h;
@@ -16541,7 +16605,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const T = achT(), tab = ACH_VIEW.tab || 'th';
     const tabBtn = (k, lbl) => '<button class="btn ' + (tab === k ? '' : 'ghost') + ' sm grow" data-act="achLook" data-v="' + k + '">' + esc(lbl) + '</button>';
     let h = '<div class="card"><b>' + esc(T.look) + '</b><div class="row" style="gap:6px;margin-top:10px">' + tabBtn('th', T.th) + tabBtn('rg', T.rg) + tabBtn('tg', T.tg) + '</div></div>';
-    const isTeam = (function () { try { return !!(typeof tsMemberNow === 'function' && tsMemberNow()); } catch (e) { return false; } })();
+    const isTeam = achIsTeamNow();
     if (tab === 'rg' || tab === 'tg') { /* the team entries are drawn below, each inside its own try/catch */ }
     if (tab === 'rg') {
       const owned = achCatState().filter((c) => c.full).map((c) => c.c.k);
@@ -16991,8 +17055,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   }
   function profileThemesHtml() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const teamCard = (typeof tsRingCard === 'function') ? tsRingCard() : '';
-    return teamCard + `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>
+    /* v57.126: no team banner - the team ring/tag are ordinary rows in الحلقات/التاجات */
+    return `<div class="card"><b>🎨 ${esc(T.profThemes)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.profThemesSub)}</div>
       ${themeRowsHtml('profile')}
       <div class="row" style="margin-top:10px"><button class="btn ghost sm grow" data-act="gStore">🛍️ ${esc(T.profStore)}</button></div></div>`;
@@ -17334,7 +17398,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   /* ---------- الألعاب: play-time hero and the game tabs as one row ---------- */
   viewGames = function () {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || (g40.view === 'ch' && SHOW_CHAL)) ? g40.view : 'sudoku'; // v57.122
+    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || g40.view === 'ch') ? g40.view : 'sudoku'; // v57.126: 'ch' is reachable from the يومي card
     let h = '<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:19px">🎮 ' + esc(L().tabs.games) + '</b>' + starChip() + (window.snTkChip ? window.snTkChip() : '') + '</div>';
     h += '<div class="seg">' +
       '<button class="' + (v === 'sudoku' ? 'on' : '') + '" data-act="gView" data-v="sudoku">🔢 ' + esc(T.tabSud) + '</button>' +
@@ -17343,7 +17407,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       '</div>';
     if (v === 'store') return h + storeHtml();
     if (v === 'ach') return h + achScreenHtml(); // v57.122: الانجازات
-    if (v === 'ch') return SHOW_CHAL ? h + (window.__v6 ? window.__v6.ch() : '') : h; // v57.122
+    if (v === 'ch') return h + (window.__v6 ? window.__v6.ch() : ''); // v57.126: opened from the يومي card
     if (v === 'subj') return h + '<div class="card" style="text-align:center;padding:36px 16px"><div style="font-size:46px">📚</div><b style="font-size:19px">' + esc(T.subjSoon) + '</b><div class="muted" style="margin:10px 0 4px"><span class="soonpill" style="font-size:14px">' + esc(T.soon) + '</span></div><div class="muted sml" style="margin-top:8px">' + esc(T.subjSoonSub) + '</div></div>';
     return h + gamesHubHtml();
   };
@@ -17734,10 +17798,12 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       const A = window.AchUI; if (!A) return inner;
       const k = A.ring() || A.set();
       if (!k) return inner;
-      if (k === 'team') { try { return tsRing(inner, 60, 3); } catch (e) { return inner; } }
+      /* v57.126: the ring fills the avatar box (74px, the same as .pmAv) so the avatar's own border is not a
+         second, bigger circle around a smaller ring. The .pmAv border is hidden by CSS while a ring is on. */
+      if (k === 'team') { try { return tsRing(inner, 74, 4); } catch (e) { return inner; } }
       const col = A.ringOf(k);
-      return '<span style="position:relative;display:block;width:60px;height:60px">' + A.ringSvg(60, col) +
-        '<span style="position:absolute;inset:8px;border-radius:50%;overflow:hidden">' + inner + '</span></span>';
+      return '<span class="pmRing" style="position:relative;display:block;width:74px;height:74px">' + A.ringSvg(74, col) +
+        '<span style="position:absolute;inset:10px;border-radius:50%;overflow:hidden">' + inner + '</span></span>';
     } catch (e) { return inner; }
   }
   function pmTagHtml() {
@@ -18002,7 +18068,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       chTab: 'التحديات', chWeek: 'أسبوعي', chDay: 'يومي', chDone: 'المكتملة',
       chWeekTag: 'تحديات الأسبوع', chWeekTitle: 'خمسة من ستة',
       chWeekSub: (n) => 'كمّل أي ' + n + ' من التحديات الستة وتاخد جايزة الأسبوع. الباقي مش شرط.',
-      chOf: (n, of) => n + ' من ' + of, chLeft: (n) => 'فاضل ' + n, chGot: 'خدت الجايزة ✓', chThisWeek: 'الأسبوع ده', minWord: 'دقيقة',
+      chOf: (n, of) => '\u2066' + n + '/' + of + '\u2069', chLeft: (n) => 'فاضل ' + n, chGot: 'خدت الجايزة ✓', chThisWeek: 'الأسبوع ده', minWord: 'دقيقة',
       chMile: 'ميلستون', chMileTitle: 'أربع أسابيع نضيفة ورا بعض = ثيم',
       chMileSub: 'الثيم ده مش من المتجر ومش بتتشرى بنجوم — بتيجي من التحديات بس.',
       chDayTag: 'تحدي النهارده', chDayTitle: 'حاجة واحدة بس في اليوم', chDaySub: 'واحد من الاتنين، اللي يريحك:',
@@ -18048,7 +18114,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       chTab: 'Challenges', chWeek: 'Weekly', chDay: 'Daily', chDone: 'Completed',
       chWeekTag: "This week's challenges", chWeekTitle: 'Five of six',
       chWeekSub: (n) => 'Finish any ' + n + ' of the six and you take the week\'s prize. The rest are optional.',
-      chOf: (n, of) => n + ' of ' + of, chLeft: (n) => n + ' left', chGot: 'Prize taken ✓', chThisWeek: 'this week', minWord: 'min',
+      chOf: (n, of) => '\u2066' + n + '/' + of + '\u2069', chLeft: (n) => n + ' left', chGot: 'Prize taken ✓', chThisWeek: 'this week', minWord: 'min',
       chMile: 'Milestone', chMileTitle: 'Four clean weeks in a row = a theme',
       chMileSub: 'That theme is not in the store and cannot be bought with stars - it comes from challenges only.',
       chDayTag: "Today's challenge", chDayTitle: 'One thing a day', chDaySub: 'Either one, whichever suits you:',
@@ -18369,7 +18435,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       { n: Math.min(lec, 2), of: 2 },
       { n: boardsThisWeek() ? 1 : 0, of: 1 },
       { n: Math.min(f10, 1), of: 1 },
-      { n: Object.keys(taskDays).length, of: 7 },
+      { n: Math.min(studyDays, 7), of: 7 }, // v57.126: same source as «داخل 5 أيام», so the two agree
           ];
   }
   const chDoneCount = () => chData().filter((x) => x.n >= x.of).length;
@@ -18440,7 +18506,9 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const tt = t();
     chAuto(); chDailyAuto();
     const data = chData(), n = data.filter((x) => x.n >= x.of).length, left = Math.max(0, CH_NEED - n);
-    let h = '<div class="sn6dtabs"><button class="sn6dtab' + (chSub === 'week' ? ' on' : '') + '" data-act="v6ChSub" data-v="week">' + esc6(tt.chWeek) + '</button>' +
+    let h = '<div class="row" style="align-items:center;gap:8px;margin:0 0 10px"><button class="btn ghost backarrow" data-act="gHub" title="' + esc6(tt.back || 'رجوع') + '">←</button>' +
+      '<b class="grow">' + esc6(state.lang === 'en' ? 'Challenges' : 'التحديات') + '</b></div>';
+    h += '<div class="sn6dtabs"><button class="sn6dtab' + (chSub === 'week' ? ' on' : '') + '" data-act="v6ChSub" data-v="week">' + esc6(tt.chWeek) + '</button>' +
       '<button class="sn6dtab' + (chSub === 'day' ? ' on' : '') + '" data-act="v6ChSub" data-v="day">' + esc6(tt.chDay) + '</button>' +
       '<button class="sn6dtab' + (chSub === 'done' ? ' on' : '') + '" data-act="v6ChSub" data-v="done">' + esc6(tt.chDone) + '</button></div>';
     if (chSub === 'week') {
@@ -18456,7 +18524,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         tag(n >= CH_NEED ? tt.chGot : tt.chLeft(left), n >= CH_NEED ? '' : 'plain') + '</div>' + bar((n / CH_NEED) * 100) +
         '<div class="sn6items">' + rows + '</div></div>';
       const cw = cleanWeeks();
-      h += '<div class="card sn6card tight"><div class="sn6row">' + tag(tt.chMile, 'violet') + '<span class="sn6sp"></span><span class="sn6tiny"><span class="sn6num">' + cw + '</span> / <span class="sn6num">4</span></span></div>' +
+      h += '<div class="card sn6card tight"><div class="sn6row">' + tag(tt.chMile, 'violet') + '<span class="sn6sp"></span><span class="sn6tiny" dir="ltr" style="unicode-bidi:isolate"><span class="sn6num">' + cw + '</span> / <span class="sn6num">4</span></span></div>' +
         '<div class="sn6sub" style="margin-top:7px">' + esc6(tt.chMileTitle) + '</div>' +
         '<div class="sn6milestone">' + [0, 1, 2, 3].map((i) => '<i class="' + (i < cw ? 'on' : '') + '"></i>').join('') + '</div>' +
         '<div class="sn6tiny" style="margin-top:8px">' + esc6(tt.chMileSub) + '</div></div>';
@@ -18486,8 +18554,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     return '<div class="card sn6card tight"><div class="sn6row">' + tag(tt.chCardTag, 'amber') + '<span class="sn6sp"></span><span class="sn6stars">⭐ <span class="sn6num">' + CH_BONUS + '</span></span></div>' +
       '<div class="sn6sub" style="margin-top:6px">' + esc6(tt.chCardN(n)) + '</div>' + bar((n / CH_NEED) * 100) +
       '<div class="sn6tiny">' + esc6(left ? tt.chCardLeft(left) : tt.chGot) + '</div>' +
-      '<div class="sn6tiny" style="margin-top:4px">' + esc6(state.lang === 'en' ? ('Committed theme: ' + wks + ' / 4 weeks') : ('ثيم «الملتزم»: ' + wks + ' / 4 أسابيع')) + '</div>' +
-      '<button class="sn6btn sm ghost wide" style="margin-top:9px" data-act="v6OpenCh">' + esc6(tt.chOpen) + '</button></div>';
+      '<div class="sn6tiny" style="margin-top:4px">' + esc6(state.lang === 'en' ? ('Committed theme: \u2066' + wks + '/4\u2069 weeks') : ('ثيم «الملتزم»: \u2066' + wks + '/4\u2069 أسابيع')) + '</div>' +
+      '<button class="sn6btn sm ghost wide" style="margin-top:9px" data-act="gView" data-v="ch">' + esc6(tt.chOpen) + '</button></div>';
   }
 
   /* ================= 6 · تحدياتي (rooms) ================= */
