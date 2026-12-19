@@ -1290,12 +1290,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // Match a file's subject cell to one of the student's subjects: by code,
   // by exact normalized name, or through the curriculum aliases.
+  /* v58.3: the faculty uses two names for one course in 2nd year, so the timetable
+     says «Oral Histology» and the exam sheet says «Oral Biology». They are one
+     subject: the alias keeps a second one from being created. */
+  const SUBJ_ALIAS = { 'oral biology': 'oral histology', 'oral biology histology': 'oral histology' };
+  const subjCanon = (x) => { const k = String(x || ''); return SUBJ_ALIAS[k] || k; };
   function matchSubject(subjects, raw) {
-    const n = Curriculum.norm(raw), nc = normCode(raw);
-    if (!n) return null;
+    const n0 = Curriculum.norm(raw), nc = normCode(raw);
+    if (!n0) return null;
+    const n = subjCanon(n0);
     let hit = (subjects || []).find((s) => s.code && normCode(s.code) === nc);
     if (hit) return hit;
-    hit = (subjects || []).find((s) => Curriculum.norm(s.name) === n);
+    hit = (subjects || []).find((s) => subjCanon(Curriculum.norm(s.name)) === n);
     if (hit) return hit;
     const cur = Curriculum.find(raw);
     if (cur) hit = (subjects || []).find((s) => (s.code && s.code === cur.code) || Curriculum.find(s.name, s.code) === cur);
@@ -8765,6 +8771,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       q3: en ? 'Lunch time?' : 'ميعاد غدائك؟',
       q4: en ? 'Workout time?' : 'ميعاد تمرينك؟',
       q4s: en ? 'And the days you train.' : 'وأيام التمرين.',
+      q4merged: en ? 'No separate workout question: its time and days are the gym/cardio you picked above.' : 'مش هنسألك عن التمرين لوحده — وقته وأيامه بقوا نفس الجيم/الكارديو اللي فوق.',
       clash: en ? 'That time is already taken on one of those days — pick another.' : 'الوقت ده محجوز في يوم من الأيام دي — غيّره.',
       qFine: en ? 'What you say here becomes busy time in your day — not study, and it never eats your subject hours.'
                 : 'اللي بتقوله هنا بيتحوّل لوقت محجوز في يومك — مش مذاكرة، ومش بياخد من وقت موادك.',
@@ -8922,9 +8929,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     h += `</div>
       <div class="onb6q"><div class="onb6ql"><b>${esc(t.q3)}</b></div>
         <div class="onb6qv">${tpHTML('q6lunch', s.q.lunch)}</div></div>
-      <div class="onb6q"><div class="onb6ql"><b>${esc(t.q4)}</b><span>${esc(t.q4s)}</span></div>
+      ${onb6WoAct(s.q)
+        ? `<div class="onb6q"><div class="onb6ql"><b>${esc(t.q4)}</b></div><div class="onb6hint">${esc(t.q4merged)}</div></div>`
+        : `<div class="onb6q"><div class="onb6ql"><b>${esc(t.q4)}</b><span>${esc(t.q4s)}</span></div>
         <div class="onb6qv">${tpHTML('q6wo', s.q.wo)}</div>
-        ${onb6DaysHtml(t, 'wo', s.q.woDays)}</div>
+        ${onb6DaysHtml(t, 'wo', s.q.woDays)}</div>`}
       <div class="onb6hint">${esc(t.qFine)}</div>
       <button class="btn onb6go" type="button" data-act="onb6QDone">${esc(onb6Cta().label)}</button>`;
     return h;
@@ -9103,6 +9112,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     s.q.acts.forEach((a) => { const v = tpRead('q6act' + a.k); if (v != null) a.start = v; });
   }
 
+  /* v58.3: gym and cardio ARE the workout. Picking either means the separate
+     workout question is not asked again - its time and days are the activity's. */
+  function onb6WoAct(q) {
+    const list = ((q && q.acts) || []).filter((x) => x && (x.k === 'gym' || x.k === 'cardio'));
+    if (!list.length) return null;
+    const days = [];
+    list.forEach((x) => (x.days || []).forEach((d) => { if (days.indexOf(d) === -1) days.push(d); }));
+    return { days: days, start: list[0].start, dur: list[0].dur };
+  }
+
   function onb6Clash(a, q) {
     const sm = Scheduler.hmToMin(a.start);
     if (sm == null) return false;
@@ -9110,7 +9129,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const wo = Scheduler.hmToMin(q.wo), lu = Scheduler.hmToMin(q.lunch);
     return (a.days || []).some((d) => {
       const list = Scheduler.blocksForWd(state, d).slice();
-      if (q.wo && q.woDays.indexOf(d) !== -1 && wo != null) list.push({ id: 'x', kind: 'gym', start: fmtMin(wo), end: fmtMin((wo + 60) % 1440) });
+      if (!onb6WoAct(q) && q.wo && q.woDays.indexOf(d) !== -1 && wo != null) list.push({ id: 'x', kind: 'gym', start: fmtMin(wo), end: fmtMin((wo + 60) % 1440) });
       if (lu != null) list.push({ id: 'y', kind: 'other', start: fmtMin(lu), end: fmtMin((lu + 45) % 1440) });
       (q.acts || []).forEach((b) => {
         if (b === a) return;
@@ -9138,7 +9157,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // 1. the questions, as real busy blocks and the fixed sleep start
     if (s.q.sleep) for (let i = 0; i < 7; i++) state.sleep[i] = s.q.sleep;
     if (s.q.lunch) for (let i = 0; i < 7; i++) onb6BlockPush(i, 'other', state.lang === 'en' ? 'Lunch' : 'غدا', s.q.lunch, 45);
-    if (s.q.wo && s.q.woDays.length) {
+    const woAct = onb6WoAct(s.q);
+    if (woAct) {
+      state.workout = state.workout || { days: [], log: {} };
+      state.workout.days = woAct.days.slice().sort((x, y) => x - y);
+    } else if (s.q.wo && s.q.woDays.length) {
       state.workout = state.workout || { days: [], log: {} };
       state.workout.days = s.q.woDays.slice().sort();
       s.q.woDays.forEach((d) => onb6BlockPush(d, 'gym', state.lang === 'en' ? 'Workout' : 'تمرين', s.q.wo, 60));

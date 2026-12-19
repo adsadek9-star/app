@@ -70,6 +70,7 @@
       applyTT: 'طبّق على أسبوعي', applyEX: 'ضيف الامتحانات', applySUB: 'ضيفهم لموادي', applyWEEK: 'طبّق على أسبوعي', applyPLAN: 'حطّها في يومي',
       cancel: 'إلغاء',
       doneTT: function (n) { return 'اتظبط ' + n + ' بلوك في أسبوعك ✅'; },
+      doneTTSub: function (n, m) { return 'اتظبط ' + n + ' بلوك في أسبوعك ✅' + (m ? ' وضفت ' + m + ' مادة جديدة لموادك عشان الامتحانات تلاقيها.' : ''); },
       doneEX: function (n) { return 'اتضاف ' + n + ' امتحان ✅'; },
       doneSUB: function (n, m) { return 'اتضاف ' + n + ' مادة و' + m + ' محاضرة ✅'; },
       doneWEEK: function (n) { return 'اتظبط ' + n + ' بلوك في أسبوعك ✅'; },
@@ -144,6 +145,7 @@
       applyTT: 'Apply to my week', applyEX: 'Add the exams', applySUB: 'Add them to my subjects', applyWEEK: 'Apply to my week', applyPLAN: 'Put it in my day',
       cancel: 'Cancel',
       doneTT: function (n) { return n + ' block(s) added to your week ✅'; },
+      doneTTSub: function (n, m) { return n + ' block(s) added to your week ✅' + (m ? ' and ' + m + ' new subject(s) added so the exams can match them.' : ''); },
       doneEX: function (n) { return n + ' exam(s) added ✅'; },
       doneSUB: function (n, m) { return n + ' subject(s) and ' + m + ' lecture(s) added ✅'; },
       doneWEEK: function (n) { return n + ' block(s) added to your week ✅'; },
@@ -508,14 +510,27 @@
         '- time: HH:MM بنظام ٢٤ ساعة، أو "" لو مفيش وقت.', '- nature: theory أو practical أو oral. kind: exam أو quiz.',
         '- لو مفيش جدول امتحانات واضح: {"rows":[]}']
       : [isImg ? 'هبعتلك صورة جدول محاضرات كلية. اقرا الجدول من الصورة نفسها.' : 'هبعتلك نص مستخرج بـ OCR من صورة جدول محاضرات كلية. النص ممكن يكون فيه أخطاء قراءة.', 'رجّع JSON بالشكل ده بالظبط:',
-        '{"rows":[{"day":"السبت","start":"08:00","end":"10:00","subject":"Pathology","type":"محاضرة"}]}',
+        '{"rows":[{"day":"السبت","start":"08:00","end":"10:00","subject":"Pathology","type":"محاضرة","section":"6"}]}',
         'قواعد:', '- day: السبت أو الأحد أو الاثنين أو الثلاثاء أو الأربعاء أو الخميس أو الجمعة.',
-        '- start و end: HH:MM بنظام ٢٤ ساعة.', '- type: محاضرة أو سكشن.',
-        '- subject: اسم المادة زي ما هو في النص، من غير رقم السكشن.',
-        '- لو في أكتر من سكشن والطالب قال سكشنه، خد سطور سكشنه بس.',
+        '- start و end: HH:MM بنظام ٢٤ ساعة، ولازم يكونوا مقروءين من الصورة نفسها. لو وقت البداية أو النهاية مش واضح، سيب السطر كله بره.',
+        '- type: محاضرة أو سكشن بس.',
+        '- subject: اسم المادة زي ما هو مكتوب في الصورة بالحرف، من غير رقم السكشن، ومن غير ترجمة ولا تصحيح ولا اختصار.',
+        '- section: رقم أو حرف السكشن المكتوب جنب السطر في الجدول، زي ما هو. لو الجدول مفيهوش سكاشن، سيبه "".',
+        '- ممنوع تخترع سطر مش موجود في الصورة، وممنوع تكمّل يوم ناقص من عندك، وممنوع تكرر سطر، وممنوع تدمج سطرين في سطر واحد.',
+        '- لو اسم المادة أو الوقت مش مقروء في الصورة، سيب السطر بره خالص — متخمّنش ومتصلّحش.',
+        '- متضيفش أي سطر مش محاضرة أو سكشن (زي عنوان الجدول أو أسماء الأيام).',
         '- لو مفيش جدول واضح: {"rows":[]}'];
     if (names.length) head.push('- لو اسم مادة في الصورة قريب من واحدة من دول، اكتبها بالاسم اللي عند الطالب: ' + names.join('، '));
-    if (sec && kind !== 'ex') head.push('- سكشن الطالب: ' + sec + '.');
+    if (kind !== 'ex') {
+      head.push('- الجدول عادة مقسوم مجموعتين: صف A لسكاشن 1–6 وصف B لسكاشن 7–12. حط في group حرف الصف اللي الخانة فيه (A أو B).');
+      head.push('- الخانة اللي فيها اسم مادة + محاضرة/LC = محاضرة، وبتتكرر في صف A وصف B — سجّلها مرة واحدة بس.');
+      head.push('- الخانة اللي فيها SEC ومعاها أقواس فيها أرقام زي (5,6) أو (1,2) = سكشن. حط الأرقام اللي جوه الأقواس في section زي "5,6". لو الأقواس فيها اسم قاعة مش أرقام (زي LH85) سيب section فاضي.');
+      head.push('- وقت البداية والنهاية من عنوان العمود اللي الخانة فيه، في نفس اليوم. العناوين عادة 8–10 و10–12 و12–2 و2–4 و4–6 (يعني 08:00–10:00 و10:00–12:00 و12:00–14:00 و14:00–16:00 و16:00–18:00)، لكن لو يوم معين عنده عناوين تانية (زي 2–3 أو 3–5) استخدم عناوين اليوم ده بالظبط. ممنوع تغيّر وقت عمود.');
+      head.push('- أي خانة مكتوب فيها SEC تبقى سكشن حتى لو اللي جوه الأقواس اسم قاعة مش أرقام (زي LH 11 أو LH85): حط type "سكشن".');
+      head.push('- في خانات مرسومة بين صف A وصف B (خانة واحدة بتاخد نص اليوم، زي Oral HistologySec (5,6) اللي في نص اليوم). دي سكشن وبتتاخد مرة واحدة، وحطّها مع الصف اللي بتبدأ منه، ومتسيبهاش خالص.');
+      head.push('- قبل ما تكتب الـ JSON، عدّ خانات كل يوم بصريًا (صف A وصف B). بعدين حط في آخر الرد مفتاح "check" فيه عدد الخانات اللي شفتها لكل يوم، مثال: {"rows":[...],"check":{"السبت":5,"الأحد":3}}. عدد السطور اللي كتبتها لكل يوم لازم يساوي العدد اللي في check.');
+    }
+    if (sec && kind !== 'ex') head.push('- سكشن الطالب: ' + sec + '. السكاشن بتتفلتر بعدين على سكشنه، فسجّل كل سطر سكشن زي ما هو مع أرقامه في section — متشيلش سطور ومتضيفش سطور.');
     return head.join('\n') + '\n\n' + dateWords() + (isImg ? '\n\nاقرا كل سطر في الصورة. لو حاجة مش واضحة في الصورة نفسها، سيبها بره.' : '\n\nالنص:\n"""\n' + String(text).slice(0, 6000) + '\n"""');
   }
   function subPrompt(text) {
@@ -648,13 +663,94 @@
       return [r.day || '', r.start || '', r.end || '', r.type || 'محاضرة', r.subject || ''].join(' | ');
     }).join('\n');
   }
+  /* v58.2: the model is not the last word. Every timetable row is checked here: the
+     student's section only, a real readable time, a real subject, a sane length. */
+  function secKey(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/\s+/g, ' ').trim().toLowerCase()
+      .replace(/^(?:سكشن|section|sec|sect|group|جروب)[\s.:#-]*/i, '').trim();
+  }
+  function secNums(v) {
+    var s = String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    var out = [], re = /\d{1,2}/g, m;
+    while ((m = re.exec(s))) { var n = +m[0]; if (n >= 1 && n <= 60 && out.indexOf(n) === -1) out.push(n); }
+    return out;
+  }
+  function cleanSubj(v) {
+    return String(v == null ? '' : v)
+      .replace(/([a-z])sec\b/ig, '$1 ')
+      .replace(/\bsec\b\s*(\([^)]*\))?/ig, ' ')
+      .replace(/\b(dep|dept)\b/ig, ' ')
+      .replace(/\blc\b\s*(\([^)]*\))?/ig, ' ')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/^[\s\-–—·|]+|[\s\-–—·|]+$/g, '')
+      .trim();
+  }
+  /* v58.3: lectures go in for everyone; only SECTION rows are filtered to his
+     section (6 -> the (5,6) rows). Group A/B is the fallback when a section row
+     has no numbers (a hall code instead). */
+  function ttClean(rows, sec) {
+    var want = secKey(sec);
+    var his = want ? (parseInt(String(want).replace(/[^0-9]/g, ''), 10) || null) : null;
+    var out = [], other = 0, unclear = 0, noSec = 0, dup = {}, skipped = [];
+    var HEAD = /^(المادة|المواد|اليوم|الوقت|النوع|الفرقة|السكشن|subject|subjects|day|date|time|type|section|group|lecture)$/i;
+    (rows || []).forEach(function (r) {
+      if (!r) return;
+      var rawSubj = String(r.subject == null ? '' : r.subject).replace(/\s+/g, ' ').trim();
+      var rawType = String(r.type == null ? '' : r.type).replace(/\s+/g, ' ').trim();
+      var isSec = /^(سكشن|section|sec)$/i.test(rawType) || /\bsec\b|سكشن/i.test(rawSubj);
+      var nums = secNums(String(r.section || '') + ' ' + rawSubj + ' ' + rawType);
+      var grp = String(r.group || r.grp || '').trim().toUpperCase().replace(/^(?:GROUP|GRP|مجموعة)\s*/i, '');
+      if (his && isSec) {
+        if (nums.length) { if (nums.indexOf(his) === -1) { other++; return; } }
+        else if (grp === 'B' && his <= 6) { other++; return; }
+        else if (grp === 'A' && his >= 7) { other++; return; }
+        else if (!grp) noSec++;
+      }
+      var subj = cleanSubj(rawSubj);
+      var letters = subj.replace(/[^\u0600-\u06FFA-Za-z]/g, '');
+      var when = String(r.day || '').trim() + (r.start ? ' ' + r.start + (r.end ? '–' + r.end : '') : '');
+      var named = subj || rawSubj;
+      var note = when + (named ? ' — ' + named.slice(0, 42) : '');
+      if (!subj || subj.length > 90 || letters.length < 2 || HEAD.test(subj)) { unclear++; skipped.push({ label: note }); return; }
+      var sm = mins(r.start), em = mins(r.end);
+      if (sm == null || em == null) { unclear++; skipped.push({ label: note }); return; }
+      if (em === sm || em - sm < 15 || em - sm > 360) { unclear++; skipped.push({ label: note }); return; }
+      var type = isSec ? 'سكشن' : 'محاضرة';
+      var key = String(r.day || '') + '|' + r.start + '|' + r.end + '|' + subj.toLowerCase() + '|' + type;
+      if (dup[key]) return;
+      dup[key] = 1;
+      out.push(Object.assign({}, r, { subject: subj, type: type, section: nums.length ? nums.join(',') : (his ? String(his) : '') }));
+    });
+    return { rows: out, other: other, unclear: unclear, noSec: noSec, skipped: skipped };
+  }
   function vRows(obj, kind) {
     var rows = obj && obj.rows;
     if (!Array.isArray(rows) || !rows.length) return { ok: false, empty: true };
+    var extra = [];
+    if (kind !== 'ex') {
+      var sec = String(H.state().ttSection || (H.state().profile && H.state().profile.section) || '').trim();
+      var cl = ttClean(rows, sec);
+      rows = cl.rows;
+      if (!rows.length) return { ok: false, empty: true };
+      if (cl.other) extra.push({ kind: 'section', msg: 'شيلت ' + cl.other + ' سكشن مش بتاع سكشن ' + sec + '.' });
+      if (cl.unclear) {
+        extra.push({ kind: 'unclear', msg: 'الجزء ده مش واضح في الصورة فمش هينزل (مخمّنتوش):' });
+        (cl.skipped || []).forEach(function (x) { extra.push({ kind: 'unclear', msg: x.label }); });
+      }
+      if (cl.noSec && sec) extra.push({ kind: 'nosec', msg: cl.noSec + ' سطر مش مكتوب عليهم سكشن — راجعهم قبل ما تنزّل.' });
+    }
     var txt = toLines(rows, kind);
     var r = kind === 'ex' ? H.AIImport.parseEX(txt, H.todayStr()) : H.AIImport.parseTT(txt);
     if (!r.rows || !r.rows.length) return { ok: false, empty: true };
-    return { ok: true, rows: r.rows, warn: r.warnings || [], skip: r.skipped || [] };
+    if (kind === 'ex' && r.skipped && r.skipped.length) {
+      extra.push({ kind: 'unclear', msg: 'الجزء ده مش واضح في الصورة فمش هينزل (مخمّنتوش):' });
+      r.skipped.slice(0, 8).forEach(function (x) { extra.push({ kind: 'unclear', msg: String(x.line || '').split('|').map(function (t) { return t.trim(); }).filter(Boolean).join(' · ').slice(0, 46) }); });
+    }
+    return { ok: true, rows: r.rows, warn: extra.concat(r.warnings || []), skip: r.skipped || [] };
   }
   function vSubs(obj) {
     // an array on its own is the same answer, just without the wrapper
@@ -1146,6 +1242,25 @@
     });
     return n;
   }
+  /* v58.2: a timetable row for a subject he does not have yet used to leave «موادك»
+     empty, and then the exam sheet had nothing to match. Add only, never delete. */
+  function ttAddSubjects(rows) {
+    var st = H.state();
+    if (!Array.isArray(st.subjects)) st.subjects = [];
+    var added = 0, seen = {};
+    (rows || []).forEach(function (r) {
+      var name = String(r.subject == null ? '' : r.subject)
+        .replace(/\s*[·|\-–—]\s*(محاضرة|سكشن|لكتشر|lecture|section)\s*$/i, '').replace(/\s+/g, ' ').trim();
+      if (!name) return;
+      var key = name.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = 1;
+      if (H.matchSubject(st.subjects, name)) return;
+      st.subjects.push({ id: H.uid(), name: name.slice(0, 60), code: '', icon: '', exam: null, tasks: [] });
+      added++;
+    });
+    return added;
+  }
   function applyEX(rows) {
     let n = 0, miss = 0;
     rows.forEach((r) => {
@@ -1195,7 +1310,8 @@
   function doApply(kind) {
     const s = t();
     try {
-      if (kind === 'tt' || kind === 'week') { const n = applyTT(S.rows); H.save(); H.toast(s.doneTT(n)); }
+      if (kind === 'tt') { const n = applyTT(S.rows); const ns = ttAddSubjects(S.rows); H.save(); H.toast(s.doneTTSub(n, ns)); }
+      else if (kind === 'week') { const n = applyTT(S.rows); H.save(); H.toast(s.doneTT(n)); }
       else if (kind === 'ex') { const r = applyEX(S.rows); H.save(); if (r.n) H.toast(s.doneEX(r.n)); if (r.miss) setTimeout(() => { try { alert(s.unmatched(r.miss)); } catch (e) { /* ignore */ } }, 60); }
       else if (kind === 'sub') { const r = applySUB(S.subs); H.save(); H.toast(s.doneSUB(r.ns, r.nl)); }
       else if (kind === 'plan') { const n = applyPLAN(S.items); H.save(); H.toast(s.donePLAN(n)); }
@@ -1384,6 +1500,6 @@
     ttBox: function () { return oldBox('tt'); },
     exBox: function () { return oldBox('ex'); },
     open: openSheet,
-    __pure: { pickJSON: pickJSON, vRows: vRows, vSubs: vSubs, vPlan: vPlan, rowsPrompt: rowsPrompt, subPrompt: subPrompt, weekPrompt: weekPrompt, planPrompt: planPrompt, cfg: cfg, CAPS: CAPS }
+    __pure: { pickJSON: pickJSON, vRows: vRows, vSubs: vSubs, vPlan: vPlan, rowsPrompt: rowsPrompt, subPrompt: subPrompt, weekPrompt: weekPrompt, planPrompt: planPrompt, cfg: cfg, CAPS: CAPS, ttClean: ttClean, ttAddSubjects: ttAddSubjects }
   };
 })();
