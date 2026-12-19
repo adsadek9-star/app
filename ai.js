@@ -969,7 +969,10 @@
     if (!S.open) return '';
     let st = null;
     try { st = H.state(); } catch (e) { return ''; }
-    if (!st || !st.profile || !st.profile.onboarded) return '';
+    /* v57.144: this used to bail out while profile.onboarded was false, so every AI tap during the
+       first-run screens did nothing at all - no sheet, no message. The profile is what the flows need,
+       not the finished onboarding. */
+    if (!st || !st.profile) return '';
     const v = S.view;
     let body = '';
     if (v === 'home') body = homeHtml();
