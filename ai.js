@@ -1,0 +1,1265 @@
+/* v57.129 — سِنّي AI جوه التطبيق.
+   The app now runs the model itself. Five flows, each with its own daily limit, and every
+   flow ends in a preview the student confirms before anything is written:
+
+     1 جدول الكلية من صورة       photo -> OCR in the app -> model -> week blocks   (1/day)
+     2 جدول الامتحانات من صورة    photo -> OCR in the app -> model -> exams         (1/day)
+     3 موادك ومحاضراتك            words (typed or dictated) -> subjects + lectures  (1/day)
+     4 أسبوعك بالكلام             words -> week blocks                             (1/day)
+     5 بلان اليوم                 the app's own data -> a plan for today            (2/day)
+
+   Nothing is sent anywhere the model does not need: the photo is read on the phone by the
+   OCR that already ships in lib/, and only the text goes out. The API key never sits in this
+   file: it lives in this device's localStorage (Settings) until the proxy exists, and then
+   only the proxy URL is used and no key is needed at all.
+
+   Every reply is validated before it is applied. A reply that is not the expected JSON shows
+   a plain Arabic line and writes nothing at all - no half-applied import. */
+(function () {
+  'use strict';
+
+  var H = null;               // the host bridge into app.js (set once at boot)
+  var CFG_KEY = 'sn.ai.v1';   // this device only: proxy URL, key, model
+  var DEFAULT_BASE = 'https://backend.sovereigneg.com/v1';
+  var DEFAULT_MODEL = 'SovereignEG/Qwen3.8-27B-FP8';
+  var DEFAULT_GMODEL = 'gemini-flash-lite-latest';   // the Worker's allowlist has this alias and the Flash-Lite names
+  // v57.129.3: the key lives on Ahmed's Cloudflare Worker as the secret GEMINI_KEY. The app never
+  // holds a Google key and never puts one in a URL; it only knows this address.
+  var GEM_URL = 'https://sennyai.sennyapp-eg.workers.dev/v1beta/models/';
+  var CAPS = { tt: 1, ex: 1, sub: 1, week: 1, plan: 2 };
+
+  /* ------------------------------------------------------------------ strings */
+  var T = {
+    ar: {
+      sheetTitle: 'سِنّي AI',
+      sheetSub: 'رتّب جدولك أو يومك بالكلام أو بصورة. كل رد بيوصلك قبل ما يتنزل، وانت اللي بتوافق.',
+      close: 'إغلاق', back: 'رجوع',
+      left: function (n) { return 'فاضل النهارده: ' + n; },
+      leftOne: 'فاضل النهارده: ١',
+      none: 'خلصت النهارده',
+      noneSub: 'حاول بكره، الليمت بيتجدد كل يوم الساعة ١٢ بالليل.',
+      start: 'ابدأ',
+      go: 'تمام',
+      tryTomorrow: 'حاول بكره',
+      ttT: 'جدول الكلية من صورة', ttS: 'صوّر جدول المحاضرات والسكاشن، والتطبيق يقراه ويرتّب أسبوعك لوحده.',
+      exT: 'جدول الامتحانات من صورة', exS: 'صورة جدول الامتحانات، وكل امتحان ينزل على تاريخه ومادته.',
+      subT: 'موادك ومحاضراتك', subS: 'اكتب أو قول موادك، والمحاضرات اللي تحتها، وتواريخ الامتحانات — مرة واحدة.',
+      weekT: 'أسبوعك بالكلام', weekS: 'احكي أسبوعك عادي: «السبت باثولوجي ٩ لـ ١١، والأحد مواد عملي...».',
+      planT: 'بلان اليوم', planS: 'بيرتّب النهارده من بياناتك انت: المحاضرات، التاسكات، الامتحانات، والبريكات.',
+      pick: 'اختار صورة', retake: 'غيّر الصورة',
+      ocrNow: 'بقرا الصورة على جهازك…',
+      thinkNow: 'بفكر… ثواني.',
+      ocrFail: 'مش عارف أقرا الصورة. جرّب صورة أوضح، أو صوّر الجدول في نور.',
+      ocrEmpty: 'الصورة مفيهاش نص واضح. جرّب صورة تانية أوضح.',
+      ocrWeak: 'الصورة مش واضحة كفاية ومقدرتش أقرا منها حاجة أكيدة، فمفيش حاجة اتغيرت. جرّب صورة أوضح، وخلي الجدول مالي الكادر.',
+      warnWeak: 'الصورة مش واضحة قوي — الكلام اللي تحت مش مؤكد، راجع كل سطر قبل ما تنزل.',
+      planNoTime: 'مفيش وقت متاح النهارده (فاضل أقل من نص ساعة قبل النوم). جرّب بكره أو فضّي حاجة من يومك.',
+      remLine: function (n) { return n ? ('فاضل لك ' + n + ' طلبات النهارده على السيرفر.') : 'ده آخر طلب ليك النهارده على السيرفر.'; },
+      keyMissing: 'مفيش مفتاح متسجل على الجهاز ده. افتح ⚙️ وحط المفتاح، أو حط لينك البروكسي لما يبقى موجود.',
+      netFail: 'مش عارف أوصل للسيرفر. اتأكد من النت وجرّب تاني.',
+      authFail: 'المفتاح مرفوض أو خلص رصيده. جرّب مفتاح تاني من ⚙️.',
+      quotaFail: 'السيرفر مشغول دلوقتي (٤٢٩). جرّب بعد شوية.',
+      badJSON: 'الرد مجاش بالشكل المطلوب، فمفيش حاجة اتغيرت. جرّب تاني.',
+      nothing: 'مفيش حاجة واضحة في الكلام. زوّد شوية تفاصيل وجرّب تاني.',
+      previewTT: 'هيترتب كده:', previewEX: 'الامتحانات دي هتنزل:', previewSUB: 'ده اللي هيتضاف:', previewWEEK: 'أسبوعك هيبقى كده:', previewPLAN: 'خطة النهارده:',
+      applyTT: 'طبّق على أسبوعي', applyEX: 'ضيف الامتحانات', applySUB: 'ضيفهم لموادي', applyWEEK: 'طبّق على أسبوعي', applyPLAN: 'حطّها في يومي',
+      cancel: 'إلغاء',
+      doneTT: function (n) { return 'اتظبط ' + n + ' بلوك في أسبوعك ✅'; },
+      doneEX: function (n) { return 'اتضاف ' + n + ' امتحان ✅'; },
+      doneSUB: function (n, m) { return 'اتضاف ' + n + ' مادة و' + m + ' محاضرة ✅'; },
+      doneWEEK: function (n) { return 'اتظبط ' + n + ' بلوك في أسبوعك ✅'; },
+      donePLAN: function (n) { return 'خطة النهارده جاهزة (' + n + ' بلوك) ✅'; },
+      typeHere: 'اكتب هنا…',
+      mic: 'اتكلم', micOn: 'سايب… اتكلم', micNo: 'الجهاز ده مش بيدعم الكلام. اكتب عادي.',
+      subPh: 'مثال: باثولوجي — سكشن الالتهاب بكره، امتحان نظري ٢١/١٢. المواد — محاضرة جديدة بعد بكره. أنسجة الفم لسه محاضرة الأسبوع اللي فات.',
+      weekPh: 'مثال: السبت باثولوجي ٩ لـ ١١ وسكشن مواد ١٢ لـ ٢، الأحد أنسجة الفم ١٠ لـ ١٢…',
+      unmatched: function (n) { return n + ' سطر مادته مش عندك — اختار المادة أو سيبه.'; },
+      pickSubj: 'اختار المادة', skipIt: 'سيبه',
+      warnTitle: 'خد بالك:',
+      replaceDay: 'ده هيستبدل خطة النهارده اللي في التطبيق.',
+      cfgT: 'إعدادات سِنّي AI', cfgSub: 'المفتاح بيتحفظ على الجهاز ده بس، ومش بيتزامن ولا بيتبعت لحد.',
+      engLbl: 'المحرّك', engGem: 'جوجل Gemini', engSov: 'سوفير SovereignEG',
+      engGemSub: 'الأساسي: بيقرا الصور بنفسه، فمفيش OCR، وعربي أقوى.',
+      engSovSub: 'البديل: نص بس، والصور بتتقرا على الجهاز الأول.',
+      gKey: 'مفتاح جوجل (Gemini)', gKeyPh: 'الصق المفتاح هنا', gModel: 'موديل جوجل',
+      gServer: 'جوجل شغال عن طريق السيرفر بتاعك، فمفيش مفتاح جوه التطبيق ومفيش حاجة تتحط هنا.',
+      cfgProxy: 'لينك البروكسي (لما يبقى موجود)', cfgProxyPh: 'https://… (سيبه فاضي دلوقتي)',
+      cfgKey: 'مفتاح سوفير', cfgKeyPh: 'الصق المفتاح هنا',
+      cfgKeySaved: 'مفتاح محفوظ على الجهاز ده', cfgKeyNone: 'مفيش مفتاح لسه',
+      cfgModel: 'الموديل', cfgSave: 'حفظ', cfgSaved: 'اتحفظ ✅', cfgClear: 'امسح المفتاح',
+      cfgTest: 'جرّب الاتصال', cfgTesting: 'بجرب…', cfgTestOk: 'الاتصال شغال ✅', cfgTestBad: 'الاتصال مش شغال',
+      cfgNote: 'جوجل هي المحرّك الأساسي. سوفير موجود كبديل: بدّل من فوق، ولو البروكسي بقى موجود حط لينكه وامسح المفتاح.',
+      used: 'اتستخدم', of: 'من',
+      dayCardT: 'سِنّي AI', dayCardS: 'بلان النهارده، جدولك من صورة، أو أسبوعك بالكلام.',
+      dayCardPlan: 'بلان النهارده', dayCardAll: 'كل حاجة',
+      oldBoxT: 'بقى بيعملها لوحده', oldBoxS: 'مش محتاج تنسخ برومبت ولا تلزق رد. ارفع الصورة والتطبيق يقراها ويرتّبها، وانت بتوافق قبل ما تنزل.',
+      oldBoxBtn: 'افتح سِنّي AI',
+      secLbl: 'سكشنك في الجدول', secHint: 'لو الجدول فيه أكتر من سكشن، اكتب رقمك وهنبعت سطوره بس.',
+      photoFirst: 'ارفع الصورة الأول.',
+      wordsFirst: 'اكتب أو قول حاجة الأول.',
+      planEmpty: 'مفيش تاسكات مفتوحة النهارده. ضيف محاضراتك الأول.',
+      why: 'ليه'
+    },
+    en: {
+      sheetTitle: 'Senny AI',
+      sheetSub: 'Sort your week or your day from words or a photo. You see every reply before it lands.',
+      close: 'Close', back: 'Back',
+      left: function (n) { return n + ' left today'; },
+      leftOne: '1 left today',
+      none: 'Used up for today',
+      noneSub: 'Try again tomorrow. The limit resets at midnight.',
+      start: 'Start', go: 'OK', tryTomorrow: 'Try tomorrow',
+      ttT: 'College timetable from a photo', ttS: 'Photograph your timetable; the app reads it and builds your week.',
+      exT: 'Exam schedule from a photo', exS: 'A photo of the exam schedule; every exam lands on its date and subject.',
+      subT: 'Your subjects and lectures', subS: 'Type or dictate your subjects, their lectures and the exam dates, once.',
+      weekT: 'Your week in words', weekS: 'Just describe your week: "Saturday pathology 9 to 11, Sunday materials section 12 to 2".',
+      planT: "Today's plan", planS: 'Built from your own data: lectures, tasks, exams and breaks.',
+      pick: 'Pick a photo', retake: 'Change photo',
+      ocrNow: 'Reading the photo on your device…',
+      thinkNow: 'Thinking… one moment.',
+      ocrFail: "I can't read that photo. Try a clearer one, or shoot it in good light.",
+      ocrEmpty: 'No clear text in that photo. Try another one.',
+      ocrWeak: "That photo is not clear enough for me to read anything certain, so nothing changed. Try a clearer one, with the table filling the frame.",
+      warnWeak: 'That photo is very unclear - what you see below is a guess, check every row before it lands.',
+      planNoTime: 'No time left today (under half an hour before bed). Try tomorrow, or clear something from your day.',
+      remLine: function (n) { return n ? (n + ' requests left on the server today.') : 'That was your last request on the server today.'; },
+      keyMissing: 'No key saved on this device. Open ⚙️ and add the key, or set the proxy URL once it exists.',
+      netFail: "Couldn't reach the server. Check your connection and try again.",
+      authFail: 'The key was rejected or its balance is gone. Try another key in ⚙️.',
+      quotaFail: 'The server is busy (429). Try again in a bit.',
+      badJSON: 'The reply was not in the expected shape, so nothing changed. Try again.',
+      nothing: 'Nothing clear in that text. Add a little more detail and try again.',
+      previewTT: 'This is how it lands:', previewEX: 'These exams will be added:', previewSUB: 'This will be added:', previewWEEK: 'Your week becomes:', previewPLAN: "Today's plan:",
+      applyTT: 'Apply to my week', applyEX: 'Add the exams', applySUB: 'Add them to my subjects', applyWEEK: 'Apply to my week', applyPLAN: 'Put it in my day',
+      cancel: 'Cancel',
+      doneTT: function (n) { return n + ' block(s) added to your week ✅'; },
+      doneEX: function (n) { return n + ' exam(s) added ✅'; },
+      doneSUB: function (n, m) { return n + ' subject(s) and ' + m + ' lecture(s) added ✅'; },
+      doneWEEK: function (n) { return n + ' block(s) added to your week ✅'; },
+      donePLAN: function (n) { return "Today's plan is ready (" + n + ' blocks) ✅'; },
+      typeHere: 'Type here…',
+      mic: 'Speak', micOn: 'Listening…', micNo: 'This device has no speech input. Type instead.',
+      subPh: 'e.g. Pathology - inflammation section tomorrow, theory exam 21/12. Materials - new lecture the day after. Oral histology still has last week\'s lecture.',
+      weekPh: 'e.g. Saturday pathology 9 to 11 and materials section 12 to 2, Sunday oral histology 10 to 12…',
+      unmatched: function (n) { return n + ' row(s) with a subject you do not have - pick the subject or skip.'; },
+      pickSubj: 'Pick the subject', skipIt: 'Skip it',
+      warnTitle: 'Heads up:',
+      replaceDay: "This replaces today's plan in the app.",
+      cfgT: 'Senny AI settings', cfgSub: 'The key stays on this device only. It is not synced and never sent to anyone else.',
+      engLbl: 'Engine', engGem: 'Google Gemini', engSov: 'SovereignEG',
+      engGemSub: 'Primary: it reads photos itself, so no OCR, and its Arabic is stronger.',
+      engSovSub: 'Alternative: text only, photos are read on the device first.',
+      gKey: 'Google (Gemini) key', gKeyPh: 'Paste the key here', gModel: 'Google model',
+      gServer: 'Gemini runs through your own server, so the app holds no key and nothing goes here.',
+      cfgProxy: 'Proxy URL (once it exists)', cfgProxyPh: 'https://… (leave empty for now)',
+      cfgKey: 'Sovereign key', cfgKeyPh: 'Paste the key here',
+      cfgKeySaved: 'A key is saved on this device', cfgKeyNone: 'No key yet',
+      cfgModel: 'Model', cfgSave: 'Save', cfgSaved: 'Saved ✅', cfgClear: 'Clear the key',
+      cfgTest: 'Test the connection', cfgTesting: 'Testing…', cfgTestOk: 'Connection works ✅', cfgTestBad: 'Connection failed',
+      cfgNote: 'Gemini is the primary engine. SovereignEG stays as the alternative: switch above, and once the proxy exists put its URL here and clear the key.',
+      used: 'used', of: 'of',
+      dayCardT: 'Senny AI', dayCardS: "Today's plan, your timetable from a photo, or your week in words.",
+      dayCardPlan: "Today's plan", dayCardAll: 'Everything',
+      oldBoxT: 'It does it by itself now', oldBoxS: 'No more copying a prompt and pasting a reply. Upload the photo, the app reads it, and you approve before anything lands.',
+      oldBoxBtn: 'Open Senny AI',
+      secLbl: 'Your section', secHint: 'If the timetable has more than one section, type yours and only its rows are used.',
+      photoFirst: 'Upload the photo first.',
+      wordsFirst: 'Type or say something first.',
+      planEmpty: 'No open tasks today. Add your lectures first.',
+      why: 'why'
+    }
+  };
+  function lang() { try { return H.state().lang === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
+  function t() { return T[lang()]; }
+
+  /* ------------------------------------------------------------------ config (this device) */
+  function cfg() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') o = {};
+    if (o.engine !== 'sov') o.engine = 'gemini';   // v57.129.2: Gemini is the engine now
+    if (typeof o.gkey !== 'string') o.gkey = '';
+    if (typeof o.gmodel !== 'string' || !o.gmodel) o.gmodel = DEFAULT_GMODEL;
+    if (typeof o.proxy !== 'string') o.proxy = '';
+    if (typeof o.key !== 'string') o.key = '';
+    if (typeof o.base !== 'string' || !o.base) o.base = DEFAULT_BASE;
+    if (typeof o.model !== 'string' || !o.model) o.model = DEFAULT_MODEL;
+    return o;
+  }
+  function setCfg(o) { try { localStorage.setItem(CFG_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked */ } }
+
+  /* ------------------------------------------------------------------ limits (per user, per day) */
+  function lim() {
+    var st = H.state();
+    var d = H.todayStr();
+    if (!st.ai || typeof st.ai !== 'object' || Array.isArray(st.ai)) st.ai = { d: d, u: {} };
+    if (st.ai.d !== d) { st.ai = { d: d, u: {} }; }
+    if (!st.ai.u || typeof st.ai.u !== 'object') st.ai.u = {};
+    return st.ai;
+  }
+  function left(k) { return Math.max(0, (CAPS[k] || 0) - (Number(lim().u[k]) || 0)); }
+  function bump(k) { var a = lim(); a.u[k] = (Number(a.u[k]) || 0) + 1; }
+
+  /* ------------------------------------------------------------------ the call */
+  function endpoint() {
+    var c = cfg();
+    return c.proxy ? String(c.proxy) : String(c.base).replace(/\/+$/, '') + '/chat/completions';
+  }
+  // v57.129.2: Google Gemini. It reads the photo itself, so the two picture flows send the image
+  // and no OCR runs at all. responseMimeType application/json keeps the reply a JSON object.
+  // v57.129.4: the Worker now counts 6 requests a day per person, so it has to know who is asking.
+  // The app is on the Firebase compat SDK (index.html loads firebase-auth-compat), so the signed-in
+  // user hands us an ID token; a guest gets a random id kept on this device. No token, no id: the
+  // Worker answers 401 and we show its line as it is.
+  function authHeaders() {
+    return Promise.resolve().then(function () {
+      try {
+        var f = window.firebase;
+        var u = (f && f.auth) ? f.auth().currentUser : null;
+        if (u && u.getIdToken) {
+          return u.getIdToken().then(function (tk) {
+            return tk ? { Authorization: 'Bearer ' + tk } : clientIdHeader();
+          }).catch(function () { return clientIdHeader(); });
+        }
+      } catch (e) { /* not signed in: fall through to the device id */ }
+      return clientIdHeader();
+    });
+  }
+  function clientIdHeader() {
+    var id = '';
+    try { id = localStorage.getItem('sn.ai.client') || ''; } catch (e) { id = ''; }
+    if (!id) {
+      id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { localStorage.setItem('sn.ai.client', id); } catch (e) { /* storage blocked: a new id each call */ }
+    }
+    return { 'X-Senny-Client': id };
+  }
+  // v57.129.4: the browser refuses to send a header the Worker does not allow yet (CORS preflight),
+  // and that shows up as a plain network error. Send the identity header, and if the call cannot
+  // even leave the device, retry once without it so nothing stops working for the student.
+  var authBlocked = false;   // this session already learned the Worker refuses the header
+  function postGem(url, body, auth, ctl) {
+    var plain = function () {
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
+    };
+    var extra = authBlocked ? [] : Object.keys(auth || {});
+    if (!extra.length) return plain();
+    var headers = { 'Content-Type': 'application/json' };
+    extra.forEach(function (k) { headers[k] = auth[k]; });
+    return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+      .catch(function (e) {
+        authBlocked = true;    // tries again with the header on the next app open
+        return plain();
+      });
+  }
+  function callGemini(parts, sys, maxTokens) {
+    var c = cfg();
+    var url = GEM_URL + encodeURIComponent(c.gmodel) + ':generateContent';
+    var body = {
+      systemInstruction: { parts: [{ text: sys }] },
+      contents: [{ role: 'user', parts: parts }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens || 2000, responseMimeType: 'application/json' }
+    };
+    var ctl = null;
+    try { ctl = new AbortController(); } catch (e) { ctl = null; }
+    var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { /* ignore */ } }, 90000);
+    return authHeaders()
+      .then(function (auth) { return postGem(url, body, auth, ctl); })
+      .then(function (r) {
+        clearTimeout(timer);
+        // v57.129.4: the Worker says how many of today's six are left; keep it quietly for the sheet
+        try {
+          var rem = r.headers && r.headers.get ? r.headers.get('X-Senny-Remaining') : null;
+          if (rem != null && rem !== '' && !isNaN(Number(rem))) localStorage.setItem('sn.ai.rem', String(Math.max(0, Math.round(Number(rem)))));
+        } catch (e) { /* header not exposed: nothing to show */ }
+        return r.text().then(function (tx) {
+          var j = null;
+          try { j = JSON.parse(tx); } catch (e) { j = null; }
+          if (j && j.error && j.error.message && /[\u0600-\u06FF]/.test(String(j.error.message))) {
+            return { ok: false, err: 'api', msg: String(j.error.message) };   // the Worker's own Arabic line
+          }
+          if (r.status === 401 || r.status === 403) return { ok: false, err: 'auth' };
+          if (r.status === 429) return { ok: false, err: 'quota' };
+          if (!j) return { ok: false, err: 'json' };
+          if (j && j.error) {
+            var msg = String((j.error && j.error.message) || '');
+            var st = String((j.error && j.error.status) || '');
+            // the Worker answers 429/401/400 with its own Arabic line: show that line as it is
+            if (msg && /[\u0600-\u06FF]/.test(msg)) return { ok: false, err: 'api', msg: msg };
+            if (st === 'RESOURCE_EXHAUSTED' || /quota/i.test(msg) || r.status === 429) return { ok: false, err: 'quota' };
+            if (st === 'INVALID_ARGUMENT' && /API key/i.test(msg)) return { ok: false, err: 'auth' };
+            if (st === 'PERMISSION_DENIED' || st === 'UNAUTHENTICATED' || st === 'UNAUTHORIZED') return { ok: false, err: 'auth' };
+            return { ok: false, err: 'net', detail: msg.slice(0, 160) };
+          }
+          var cand = j && j.candidates && j.candidates[0];
+          var txt = '';
+          if (cand && cand.content && cand.content.parts) {
+            cand.content.parts.forEach(function (p) { if (p && typeof p.text === 'string') txt += p.text; });
+          }
+          if (!txt) return { ok: false, err: 'json' };
+          return { ok: true, text: txt };
+        });
+      })
+      .catch(function () { clearTimeout(timer); return { ok: false, err: 'net' }; });
+  }
+  function callAI(messages, maxTokens) {
+    var c = cfg();
+    var url = endpoint();
+    var headers = { 'Content-Type': 'application/json' };
+    if (!c.proxy) {
+      if (!c.key) return Promise.resolve({ ok: false, err: 'key' });
+      headers.Authorization = 'Bearer ' + c.key;
+    }
+    var body = { model: c.model, messages: messages, temperature: 0.2, max_tokens: maxTokens || 2000, reasoning_effort: 'none' };
+    var bodyNoEffort = { model: c.model, messages: messages, temperature: 0.2, max_tokens: maxTokens || 2000 };
+    var ctl = null;
+    try { ctl = new AbortController(); } catch (e) { ctl = null; }
+    var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { /* ignore */ } }, 90000);
+    var doFetch = function (payload) {
+      return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined });
+    };
+    return doFetch(body)
+      .then(function (r) {
+        // a provider that does not know reasoning_effort answers 400: ask again without it, once
+        if (r.status === 400) return doFetch(bodyNoEffort);
+        return r;
+      })
+      .then(function (r) {
+        clearTimeout(timer);
+        if (r.status === 401 || r.status === 403) return { ok: false, err: 'auth' };
+        if (r.status === 402) return { ok: false, err: 'auth' };
+        if (r.status === 429) return { ok: false, err: 'quota' };
+        return r.text().then(function (tx) {
+          if (!r.ok) return { ok: false, err: 'net', detail: String(tx || '').slice(0, 200) };
+          var j = null;
+          try { j = JSON.parse(tx); } catch (e) { return { ok: false, err: 'json' }; }
+          var msg = j && j.choices && j.choices[0] && j.choices[0].message;
+          var txt = msg ? (typeof msg.content === 'string' ? msg.content : '') : '';
+          if (!txt && msg && msg.reasoning_content) txt = String(msg.reasoning_content);
+          if (!txt) return { ok: false, err: 'json' };
+          return { ok: true, text: txt };
+        });
+      })
+      .catch(function () { clearTimeout(timer); return { ok: false, err: 'net' }; });
+  }
+  // Pull the first JSON object out of a reply, whatever the model wrapped it in.
+  function pickJSON(txt) {
+    var s = String(txt || '').replace(/^\uFEFF/, '').trim();
+    s = s.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    try { var whole = JSON.parse(s); if (whole && typeof whole === 'object') return whole; } catch (e) { /* not a bare value: dig for the object */ }
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a === -1 || b === -1 || b <= a) return null;
+    var body = s.slice(a, b + 1);
+    try { return JSON.parse(body); } catch (e) { /* try the looser pass below */ }
+    try { return JSON.parse(body.replace(/,\s*([}\]])/g, '$1').replace(/[\u201C\u201D]/g, '"')); } catch (e) { return null; }
+  }
+  // One repair round: the same request plus the model's own broken reply, asking for JSON only.
+  function askJSON(sys, user, maxTokens, image) {
+    if (cfg().engine === 'gemini') {
+      var parts = [{ text: user }];
+      if (image) parts.push({ inlineData: { mimeType: image.mimeType, data: image.data } });
+      return callGemini(parts, sys, maxTokens).then(function (r) {
+        if (!r.ok) return r;
+        var obj = pickJSON(r.text);
+        if (obj) return { ok: true, obj: obj, raw: r.text };
+        return { ok: false, err: 'json' };
+      });
+    }
+    var messages = [{ role: 'system', content: sys }, { role: 'user', content: user }];
+    return callAI(messages, maxTokens).then(function (r) {
+      if (!r.ok) return r;
+      var obj = pickJSON(r.text);
+      if (obj) return { ok: true, obj: obj, raw: r.text };
+      var fix = [{ role: 'system', content: sys },
+        { role: 'user', content: user },
+        { role: 'assistant', content: String(r.text).slice(0, 1500) },
+        { role: 'user', content: 'الرد ده مش JSON صالح. رجّع نفس المحتوى JSON صالح بس، مفيش أي كلمة تانية. / That reply was not valid JSON. Return the same content as valid JSON only.' }];
+      return callAI(fix, maxTokens).then(function (r2) {
+        if (!r2.ok) return r2;
+        var o2 = pickJSON(r2.text);
+        if (o2) return { ok: true, obj: o2, raw: r2.text };
+        return { ok: false, err: 'json' };
+      });
+    });
+  }
+  function errText(code, msg) {
+    var s = t();
+    if (msg && String(msg).trim().length > 3) return String(msg);
+    if (code === 'key') return s.keyMissing;
+    if (code === 'auth') return s.authFail;
+    if (code === 'quota') return s.quotaFail;
+    if (code === 'json') return s.badJSON;
+    return s.netFail;
+  }
+
+  /* ------------------------------------------------------------------ OCR (on the device) */
+  function prepCanvas(img) {
+    var W = Math.min(2400, Math.max(1000, Math.round(img.naturalWidth * 1.7)));
+    var k = W / img.naturalWidth;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+    var c = cv.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    c.drawImage(img, 0, 0, cv.width, cv.height);
+    try {
+      var d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, n = p.length;
+      var sum = 0, i;
+      for (i = 0; i < n; i += 4) { var g = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) | 0; p[i] = p[i + 1] = p[i + 2] = g; sum += g; }
+      var mean = sum / (n / 4);
+      // a gentle stretch around the photo's own brightness, so a dim shot is still readable
+      for (i = 0; i < n; i += 4) {
+        var v = (p[i] - mean) * 1.55 + mean + 18;
+        v = v < 0 ? 0 : v > 255 ? 255 : v;
+        p[i] = p[i + 1] = p[i + 2] = v;
+      }
+      c.putImageData(d, 0, 0);
+    } catch (e) { /* getImageData can fail on a locked canvas: the plain copy is still fine */ }
+    return cv;
+  }
+  // v57.129.2: the picture as Gemini takes it. Downscaled to 1600px and JPEG, so a phone photo
+  // is ~200-400 KB instead of 4 MB, and the table is still readable.
+  function imagePart(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var W = Math.min(1600, img.naturalWidth || 1600);
+          var k = W / (img.naturalWidth || W);
+          var cv = document.createElement('canvas');
+          cv.width = W; cv.height = Math.max(1, Math.round((img.naturalHeight || W) * k));
+          var c = cv.getContext('2d');
+          c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+          c.drawImage(img, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url);
+          var dataUrl = cv.toDataURL('image/jpeg', 0.85);
+          resolve({ mimeType: 'image/jpeg', data: String(dataUrl).split(',')[1] || '' });
+        } catch (e) { URL.revokeObjectURL(url); resolve(null); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }
+  function ocrImage(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var cv = prepCanvas(img);
+        URL.revokeObjectURL(url);
+        Promise.resolve(H.ocrLoad56()).then(function (u) {
+          if (!u || !window.Tesseract) { resolve(''); return; }
+          window.Tesseract.recognize(cv, 'eng', { workerPath: u.workerPath, corePath: u.corePath, langPath: u.langPath, gzip: true })
+            .then(function (out) { resolve(String((out && out.data && out.data.text) || '')); })
+            .catch(function () { resolve(''); });
+        }).catch(function () { resolve(''); });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(''); };
+      img.src = url;
+    });
+  }
+
+  /* ------------------------------------------------------------------ prompts */
+  function sysMsg() {
+    return [
+      'أنت محرك تحويل بيانات جوه تطبيق «سِنّي» لطلبة طب الأسنان في مصر.',
+      'بتاخد كلام طالب أو نص مستخرج من صورة، وبترجّعه JSON نضيف بس.',
+      'قواعد ثابتة:',
+      '- ردّك JSON صالح بس. مفيش أي كلمة قبله ولا بعده، ومفيش شرح، ومفيش ```.',
+      '- استخدم نفس المفاتيح المطلوبة بالحرف. متزوّدش مفاتيح ومتغيّرش الأسامي.',
+      '- متخترعش مادة ولا محاضرة ولا تاريخ ولا وقت مش موجود في الكلام.',
+      '- الأسماء تفضل زي ما الطالب كتبها (عربي أو إنجليزي).',
+      '- لو مش فاهم حاجة، سيبها بره النتيجة بدل ما تخمّن.',
+      'You output valid JSON only, nothing else.'
+    ].join('\n');
+  }
+  var DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function subjectNames() {
+    try { return (H.state().subjects || []).map(function (s) { return s.name; }).filter(Boolean).slice(0, 40); } catch (e) { return []; }
+  }
+  function dateWords() {
+    var today = H.todayStr();
+    var wd = DAYS_AR[H.Scheduler.weekday(today)];
+    return 'تاريخ النهارده: ' + today + ' (' + wd + ').';
+  }
+  function rowsPrompt(text, kind) {
+    var names = subjectNames();
+    var sec = (H.state().ttSection || '').trim();
+    var isImg = text == null;
+    var head = kind === 'ex'
+      ? [isImg ? 'هبعتلك صورة جدول امتحانات. اقرا الجدول من الصورة نفسها.' : 'هبعتلك نص مستخرج بـ OCR من صورة جدول امتحانات. النص ممكن يكون فيه أخطاء قراءة.', 'رجّع JSON بالشكل ده بالظبط:',
+        '{"rows":[{"subject":"Pathology","date":"2026-12-21","time":"09:00","nature":"theory","kind":"exam"}]}',
+        'قواعد:', '- date: سنة-شهر-يوم (YYYY-MM-DD).',
+        '- التاريخ اللي مكتوب يوم/شهر (زي ٢١/١٢ أو 21/12) معناه يوم ٢١ في شهر ١٢. متحوّلوش لشهر ١ أبداً.',
+        '- الشهر اللي في عنوان الجدول (زي «يناير ٢٠٢٧») يخص بس الأرقام اللي من غير شهر. لو السطر فيه شهر مكتوب، الشهر ده هو الصح.',
+        '- لو السنة مش مكتوبة، خد السنة اللي تخلي التاريخ جاي مش فات (أقرب تاريخ جاي، مش أبعد سنة).',
+        '- time: HH:MM بنظام ٢٤ ساعة، أو "" لو مفيش وقت.', '- nature: theory أو practical أو oral. kind: exam أو quiz.',
+        '- لو مفيش جدول امتحانات واضح: {"rows":[]}']
+      : [isImg ? 'هبعتلك صورة جدول محاضرات كلية. اقرا الجدول من الصورة نفسها.' : 'هبعتلك نص مستخرج بـ OCR من صورة جدول محاضرات كلية. النص ممكن يكون فيه أخطاء قراءة.', 'رجّع JSON بالشكل ده بالظبط:',
+        '{"rows":[{"day":"السبت","start":"08:00","end":"10:00","subject":"Pathology","type":"محاضرة"}]}',
+        'قواعد:', '- day: السبت أو الأحد أو الاثنين أو الثلاثاء أو الأربعاء أو الخميس أو الجمعة.',
+        '- start و end: HH:MM بنظام ٢٤ ساعة.', '- type: محاضرة أو سكشن.',
+        '- subject: اسم المادة زي ما هو في النص، من غير رقم السكشن.',
+        '- لو في أكتر من سكشن والطالب قال سكشنه، خد سطور سكشنه بس.',
+        '- لو مفيش جدول واضح: {"rows":[]}'];
+    if (names.length) head.push('- لو اسم مادة في الصورة قريب من واحدة من دول، اكتبها بالاسم اللي عند الطالب: ' + names.join('، '));
+    if (sec && kind !== 'ex') head.push('- سكشن الطالب: ' + sec + '.');
+    return head.join('\n') + '\n\n' + dateWords() + (isImg ? '\n\nاقرا كل سطر في الصورة. لو حاجة مش واضحة في الصورة نفسها، سيبها بره.' : '\n\nالنص:\n"""\n' + String(text).slice(0, 6000) + '\n"""');
+  }
+  function subPrompt(text) {
+    var names = subjectNames();
+    var l = ['هبعتلك كلام طالب بيحكي فيه عن مواده ومحاضراته وامتحاناته.', 'حوّله JSON بالشكل ده بالظبط:',
+      '{"subjects":[{"name":"Pathology","code":"","lectures":["Inflammation"],"exams":[{"date":"2026-12-21","time":"09:00","nature":"theory","kind":"exam"}]}]}',
+      'قواعد:', '- name: اسم المادة زي ما قاله.', '- code: كود المادة لو قاله (زي GPAM-2)، وإلا "".',
+      '- lectures: المحاضرات أو السكاشن اللي قالها تحت المادة، كل واحدة نص قصير. لو مقالش، [].',
+      '- exams: بس اللي له تاريخ. date سنة-شهر-يوم، ولو السنة مش مكتوبة خد السنة اللي تخلي التاريخ جاي مش فات. nature: theory أو practical أو oral. kind: exam أو quiz. لو مفيش امتحانات، [].',
+      '- التاريخ اللي مكتوب يوم/شهر (زي ٢١/١٢) معناه يوم ٢١ في شهر ١٢، مش شهر ١.',
+      '- الأيام النسبية (بكره، بعد بكره، السبت الجاي) حوّلها لتاريخ صح.',
+      '- المحاضرة اللي قال إنه خلّصها متضفهاش.'];
+    if (names.length) l.push('- المواد اللي عنده أصلاً (استخدم نفس الاسم بالظبط لو هي هي): ' + names.join('، '));
+    return l.join('\n') + '\n\n' + dateWords() + '\n\nكلامه:\n"""\n' + String(text).slice(0, 6000) + '\n"""';
+  }
+  function planPrompt() {
+    var st = H.state();
+    var today = H.todayStr();
+    var wd = H.Scheduler.weekday(today);
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var hm = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+    var fixed = [];
+    try {
+      H.blocksForDate(today).forEach(function (b) { fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '') ); });
+    } catch (e) { /* ignore */ }
+    var tasks = [], seen = {};
+    (st.subjects || []).forEach(function (s) {
+      (s.tasks || []).forEach(function (tk) {
+        if (!tk || tk.done) return;
+        if (seen[tk.id]) return;
+        seen[tk.id] = 1;
+        var rem = 45;
+        try { rem = Math.max(15, Math.round(H.Scheduler.taskRemainingMin(tk))); } catch (e) { rem = 45; }
+        var ex = null;
+        try { var exs = H.subjectExams(s).filter(function (x) { return x.date >= today; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); ex = exs[0] || null; } catch (e) { ex = null; }
+        tasks.push('- id=' + tk.id + ' | ' + s.name + ' | ' + tk.title + ' | فاضل ' + rem + ' دقيقة' + (ex ? ' | امتحان المادة ' + ex.date : ''));
+      });
+    });
+    var cap = 0;
+    try { cap = Number((st.studyCap || {})[wd]) || 0; } catch (e) { cap = 0; }
+    // v57.129.1: he sleeps. A plan that runs 01:00 to 05:00 is worse than no plan.
+    var sleepStart = '23:00';
+    try { if (st.sleep && st.sleep[wd]) sleepStart = st.sleep[wd]; } catch (e) { sleepStart = '23:00'; }
+    var sleepMin = H.Scheduler.hmToMin(sleepStart);
+    if (sleepMin == null) sleepMin = 23 * 60;
+    var wakeMin = (sleepMin + 360) % 1440;
+    var night = sleepMin <= wakeMin
+      ? (hm(sleepMin) + ' لـ ' + hm(wakeMin))
+      : (hm(sleepMin) + ' لـ 24:00 و 00:00 لـ ' + hm(wakeMin));
+    // minutes until his bedtime, wrapping past midnight for a night owl (sleep 03:00, now 10:00 = 17h)
+    var leftMin = ((sleepMin - nowMin + 1440) % 1440);
+    var l = [
+      'الطالب عايز خطة لليوم. دي بياناته الحقيقية:',
+      dateWords(), 'الساعة دلوقتي: ' + hm(nowMin) + '.',
+      'وقت نومه: ' + night + '. ممنوع أي بلوك جوه الوقت ده.',
+      'فاضل قبل النوم: ' + Math.max(0, leftMin) + ' دقيقة.',
+      'الحاجات الثابتة في يومه (محاضرات وسكشنات ومواصلات) ومينفعش تتحط فوقها:',
+      fixed.length ? fixed.join('\n') : '(مفيش)',
+      cap ? 'أقصى دقايق مذاكرة النهارده: ' + cap + '.' : 'مفيش حد أقصى لدقايق المذاكرة.',
+      '',
+      'التاسكات اللي لسه مخلصهاش (استخدم الـ id بالحرف زي ما هو):',
+      tasks.length ? tasks.join('\n') : '(مفيش)',
+      '',
+      'رجّع JSON بالشكل ده بالظبط:',
+      '{"items":[{"id":"<id من القايمة>","start":"15:00","end":"15:45","why":"سطر قصير بالعامية"},{"id":"break","start":"15:45","end":"16:00","why":"بريك"}]}',
+      'قواعد:',
+      '- id لازم يكون واحد من اللي فوق بالحرف، أو "break" للبريك. ممنوع تخترع id.',
+      '- ابدأ من الساعة الحالية أو بعدها، وكل حاجة تخلص قبل وقت نومه. ممنوع أي بلوك فوق الحاجات الثابتة أو جوه وقت النوم.',
+      '- متحطش بلوك قبل النوم بأقل من ١٥ دقيقة.',
+      '- الامتحان الأقرب الأول، وبعده المحاضرات اللي ناقصة. حط بريك ١٠-١٥ دقيقة بعد كل ٥٠-٦٠ دقيقة مذاكرة.',
+      '- كل بلوك مذاكرة بين ٢٥ و٦٠ دقيقة. البريك مش أطول من ٢٠ دقيقة.',
+      '- لو فاضل أقل من ٣٠ دقيقة قبل النوم، أو مفيش تاسكات، رجّع {"items":[]}.'
+    ];
+    return l.join('\n');
+  }
+
+  /* ------------------------------------------------------------------ validators */
+  // v57.129.1: does the reply have anything behind it in the text we actually read?
+  // A model that is handed noise will happily invent a tidy timetable, so every row has to
+  // leave a trace: three letters of its subject, or its start hour, somewhere in the OCR text.
+  function evidence(rows, text, kind) {
+    const norm = (x) => String(x == null ? '' : x).toLowerCase().replace(/[^a-z\u0600-\u06FF0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const T = norm(text), words = T.split(' ').filter(Boolean);
+    let hit = 0;
+    (rows || []).forEach((r) => {
+      const subj = norm(r.subject || '');
+      let ok = false;
+      if (subj.length >= 3) {
+        const pre = subj.slice(0, 3);
+        ok = words.some((w) => w.length >= 3 && w.slice(0, 3) === pre);
+      }
+      if (!ok && subj.length >= 4 && T.indexOf(subj) !== -1) ok = true;
+      if (!ok && kind !== 'ex') {
+        const hh = String(r.start || '').split(':')[0];
+        if (hh && hh.length === 2) ok = words.some((w) => w.slice(0, 2) === hh || w.indexOf(hh + '00') === 0);
+      }
+      if (ok) hit++;
+    });
+    return { hit: hit, total: (rows || []).length, need: Math.max(1, Math.ceil((rows || []).length * 0.6)) };
+  }
+  function toLines(rows, kind) {
+    return (rows || []).map(function (r) {
+      r = r || {};
+      if (kind === 'ex') {
+        var nat = String(r.nature || 'theory').toLowerCase();
+        var natW = nat === 'practical' ? 'عملي' : nat === 'oral' ? 'شفوي' : 'نظري';
+        var kw = String(r.kind || 'exam').toLowerCase() === 'quiz' ? 'كويز' : '';
+        return [r.date || '', r.subject || '', r.time || '', natW, kw].join(' | ');
+      }
+      return [r.day || '', r.start || '', r.end || '', r.type || 'محاضرة', r.subject || ''].join(' | ');
+    }).join('\n');
+  }
+  function vRows(obj, kind) {
+    var rows = obj && obj.rows;
+    if (!Array.isArray(rows) || !rows.length) return { ok: false, empty: true };
+    var txt = toLines(rows, kind);
+    var r = kind === 'ex' ? H.AIImport.parseEX(txt, H.todayStr()) : H.AIImport.parseTT(txt);
+    if (!r.rows || !r.rows.length) return { ok: false, empty: true };
+    return { ok: true, rows: r.rows, warn: r.warnings || [], skip: r.skipped || [] };
+  }
+  function vSubs(obj) {
+    // an array on its own is the same answer, just without the wrapper
+    var list = Array.isArray(obj) ? obj : (obj && obj.subjects);
+    if (!Array.isArray(list) || !list.length) return { ok: false, empty: true };
+    var out = [], warn = [];
+    list.forEach(function (s) {
+      if (!s || !s.name) return;
+      var item = { name: String(s.name).trim().slice(0, 60), code: String(s.code || '').trim().slice(0, 20), lectures: [], exams: [] };
+      (Array.isArray(s.lectures) ? s.lectures : []).forEach(function (x) {
+        var v = String(typeof x === 'string' ? x : (x && x.title) || '').trim();
+        if (v) item.lectures.push(v.slice(0, 120));
+      });
+      (Array.isArray(s.exams) ? s.exams : []).forEach(function (x) {
+        if (!x) return;
+        var d = String(x.date || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+        var nat = String(x.nature || 'theory').toLowerCase();
+        item.exams.push({ date: d, time: /^\d{2}:\d{2}$/.test(String(x.time || '')) ? x.time : '', nature: (nat === 'practical' || nat === 'oral') ? nat : 'theory', kind: String(x.kind || 'exam').toLowerCase() === 'quiz' ? 'quiz' : 'exam' });
+      });
+      if (item.name) out.push(item);
+    });
+    if (!out.length) return { ok: false, empty: true };
+    return { ok: true, subs: out, warn: warn };
+  }
+  function vPlan(obj) {
+    var items = obj && obj.items;
+    if (!Array.isArray(items)) return { ok: false, empty: true };
+    var map = {};
+    (H.state().subjects || []).forEach(function (s) {
+      (s.tasks || []).forEach(function (tk) { if (tk && tk.id) map[tk.id] = { sid: s.id, tid: tk.id, title: tk.title, subject: s.name }; });
+    });
+    var hmToMin = H.Scheduler.hmToMin;
+    var out = [], last = null;
+    items.forEach(function (it) {
+      if (!it) return;
+      var id = String(it.id || '');
+      var s = String(it.start || ''), e = String(it.end || '');
+      var sm = hmToMin(s), em = hmToMin(e);
+      if (sm == null || em == null || em <= sm) return;
+      if (id === 'break' || id === '') { out.push({ type: 'break', start: s, end: e, why: String(it.why || '').slice(0, 80) }); }
+      else if (map[id]) out.push({ type: 'study', taskId: id, subjectId: map[id].sid, title: map[id].title, subject: map[id].subject, start: s, end: e, why: String(it.why || '').slice(0, 80) });
+      else return;
+      last = em;
+    });
+    out.sort(function (a, b) { return (hmToMin(a.start) || 0) - (hmToMin(b.start) || 0); });
+    // drop anything that overlaps what comes before it: the app's timeline must stay honest
+    var clean = [];
+    out.forEach(function (b) {
+      var s = hmToMin(b.start), e = hmToMin(b.end);
+      if (clean.length && s < (hmToMin(clean[clean.length - 1].end) || 0)) return;
+      if (e - s < 5) return;
+      clean.push(b);
+    });
+    if (!clean.length) return { ok: false, empty: true };
+    return { ok: true, items: clean };
+  }
+
+  /* ------------------------------------------------------------------ ui state */
+  var S = { open: false, view: 'home', busy: '', err: '', text: '', file: null, img: '', rows: [], warn: [], skip: [], subs: [], items: [], match: {}, cfgMsg: '', mic: false, weak: false };
+  function resetFlow() { S.busy = ''; S.err = ''; S.text = ''; S.file = null; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; }
+  function openSheet(v) { S.open = true; S.view = v || 'home'; S.cfgMsg = ''; if (v && v !== 'cfg') resetFlow(); H.render(); }
+  function closeSheet() { S.open = false; resetFlow(); H.render(); }
+  function esc(s) { return H.esc(s == null ? '' : String(s)); }
+  function hmText(v) { return String(v || ''); }
+  function dayName(wd) { return (H.L().days || [])[wd] || ''; }
+  function mins(v) { return H.Scheduler.hmToMin(v); }
+
+  /* ------------------------------------------------------------------ pieces */
+  function head(title, back) {
+    return `<div class="row" style="align-items:center;margin-bottom:4px">
+      ${back ? `<button class="btn ghost sm" data-act="saiBack">‹</button>` : ''}
+      <b class="grow" style="font-size:16.5px">${esc(title)}</b>
+      <button class="btn ghost sm" data-act="saiClose" aria-label="${esc(t().close)}">✕</button></div>`;
+  }
+  function busyLine() {
+    if (!S.busy) return '';
+    return `<div class="sai-busy"><span class="sai-spin"></span>${esc(S.busy === 'ocr' ? t().ocrNow : t().thinkNow)}</div>`;
+  }
+  function errLine() { return S.err ? `<div class="sai-err">${esc(S.err)}</div>` : ''; }
+  function warnBox(list) {
+    if (!list || !list.length) return '';
+    return `<div class="sai-warn"><b>${esc(t().warnTitle)}</b>${list.map((w) => `<div>• ${esc(w.msg || w)}</div>`).join('')}</div>`;
+  }
+  function rowsPreview(rows) {
+    const by = {};
+    rows.forEach((r) => { (by[r.wd] = by[r.wd] || []).push(r); });
+    let h = '';
+    [6, 0, 1, 2, 3, 4, 5].forEach((wd) => {
+      const list = (by[wd] || []).slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+      if (!list.length) return;
+      h += `<div class="sai-daygrp"><b>${esc(dayName(wd))}</b>`;
+      list.forEach((r) => { h += `<div class="airow"><span class="muted" dir="ltr">${esc(r.start)}–${esc(r.end)}</span><span class="grow">${esc(r.subject)}</span><span class="tag">${esc(r.type)}</span></div>`; });
+      h += '</div>';
+    });
+    return h;
+  }
+  function examPreview(rows) {
+    let miss = 0, h = '';
+    rows.forEach((r) => {
+      const sj = r.match ? H.subj(r.match) : null;
+      if (!sj) miss++;
+      const nat = r.nature === 'practical' ? ' · ' + (H.L().natureWord.practical || '') : r.nature === 'oral' ? ' · ' + (H.L().natureWord.oral || '') : '';
+      h += `<div class="airow"><span class="muted" dir="ltr">${esc(r.date)}${r.time ? ' · ' + esc(r.time) : ''}</span>
+        <span class="grow">${esc(r.subject)}${esc(nat)}</span>
+        ${sj ? `<span class="tag">${esc(sj.name)}</span>` : `<span class="tag revise">${esc(t().pickSubj)}</span>`}</div>`;
+      if (!sj) h += `<select data-act="saiMap" data-k="${esc(r.key)}" style="width:100%;margin:2px 0 8px"><option value="">${esc(t().skipIt)}</option>${H.state().subjects.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>`;
+    });
+    if (miss) h += `<div class="muted sml" style="margin-top:6px">${esc(t().unmatched(miss))}</div>`;
+    return h;
+  }
+  function subPreview(subs) {
+    let h = '';
+    subs.forEach((s) => {
+      const hit = H.matchSubject(H.state().subjects, s.name);
+      h += `<div class="sai-subcard"><div class="row" style="align-items:center"><b class="grow">${esc(s.name)}</b>${hit ? `<span class="tag">${esc(lang() === 'en' ? 'exists' : 'موجودة')}</span>` : `<span class="tag new">${esc(lang() === 'en' ? 'new' : 'جديدة')}</span>`}</div>`;
+      if (s.lectures.length) h += `<div class="muted sml" style="margin-top:4px">${s.lectures.map((x) => '• ' + esc(x)).join('<br>')}</div>`;
+      if (s.exams.length) h += `<div class="muted sml" style="margin-top:4px">${s.exams.map((x) => '· ' + esc(x.date) + (x.time ? ' · ' + esc(x.time) : '')).join('<br>')}</div>`;
+      h += '</div>';
+    });
+    return h;
+  }
+  function planPreview(items) {
+    let h = '';
+    items.forEach((b) => {
+      const isBreak = b.type === 'break';
+      h += `<div class="airow"><span class="muted" dir="ltr">${esc(b.start)}–${esc(b.end)}</span>
+        <span class="grow">${isBreak ? '☕ ' + esc((H.L().breakWord || 'بريك')) : esc(b.subject || '') + ' · ' + esc(b.title || '')}
+        ${b.why ? `<br><span class="muted sml">${esc(b.why)}</span>` : ''}</span></div>`;
+    });
+    return h;
+  }
+
+  /* ------------------------------------------------------------------ views */
+  function card(icon, title, sub, act, key, used) {
+    const n = left(key);
+    return `<button class="sai-card${used ? ' off' : ''}" data-act="${act}" data-v="${key}">
+      <span class="sai-ico">${icon}</span>
+      <span class="grow"><b>${esc(title)}</b><br><span class="muted sml">${esc(sub)}</span></span>
+      <span class="sai-lft">${n ? esc(n === 1 && lang() !== 'en' ? t().leftOne : t().left(n)) : esc(t().none)}</span></button>`;
+  }
+  function remainingToday() {
+    try { var v = localStorage.getItem('sn.ai.rem'); return (v == null || v === '') ? null : Math.max(0, Math.round(Number(v))); } catch (e) { return null; }
+  }
+  function homeHtml() {
+    const s = t();
+    const rem = remainingToday();
+    let h = head(s.sheetTitle);
+    h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(s.sheetSub)}</div>`;
+    h += card('📸', s.ttT, s.ttS, 'saiGo', 'tt', !left('tt'));
+    h += card('🗓️', s.exT, s.exS, 'saiGo', 'ex', !left('ex'));
+    h += card('📚', s.subT, s.subS, 'saiGo', 'sub', !left('sub'));
+    h += card('🗣️', s.weekT, s.weekS, 'saiGo', 'week', !left('week'));
+    h += card('✨', s.planT, s.planS, 'saiGo', 'plan', !left('plan'));
+    if (!left('tt') && !left('ex') && !left('sub') && !left('week') && !left('plan')) {
+      h += `<div class="sai-note">${esc(s.noneSub)}</div>`;
+    }
+    if (rem != null) h += `<div class="sai-note" style="margin-top:10px">${esc(s.remLine(rem))}</div>`;
+    h += `<div class="row" style="margin-top:12px;justify-content:center"><button class="linklike" data-act="saiGo" data-v="cfg">⚙️ ${esc(s.cfgT)}</button></div>`;
+    return h;
+  }
+  function cfgHtml() {
+    const s = t(), c = cfg();
+    const gem = c.engine === 'gemini';
+    let h = head(s.cfgT, true);
+    h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(s.cfgSub)}</div>`;
+    h += `<div class="sai-field"><label>${esc(s.engLbl)}</label>
+      <div class="row" style="gap:8px">
+        <button class="btn ${gem ? '' : 'ghost'} grow" data-act="saiEngine" data-v="gemini">${esc(s.engGem)}</button>
+        <button class="btn ${gem ? 'ghost' : ''} grow" data-act="saiEngine" data-v="sov">${esc(s.engSov)}</button>
+      </div>
+      <div class="muted sml" style="margin-top:6px">${esc(gem ? s.engGemSub : s.engSovSub)}</div></div>`;
+    if (gem) {
+      h += `<div class="sai-note">${esc(s.gServer)}</div>`;
+      h += `<div class="sai-field"><label>${esc(s.gModel)}</label><input id="saiGModel" type="text" dir="ltr" value="${esc(c.gmodel)}"></div>`;
+    } else {
+      h += `<div class="sai-field"><label>${esc(s.cfgKey)}</label>
+        <input id="saiKey" type="password" dir="ltr" autocomplete="off" placeholder="${esc(c.key ? s.cfgKeySaved : s.cfgKeyPh)}">
+        <div class="muted sml" style="margin-top:4px">${esc(c.key ? s.cfgKeySaved : s.cfgKeyNone)}</div></div>`;
+      h += `<div class="sai-field"><label>${esc(s.cfgProxy)}</label>
+        <input id="saiProxy" type="url" dir="ltr" autocomplete="off" value="${esc(c.proxy)}" placeholder="${esc(s.cfgProxyPh)}"></div>`;
+      h += `<div class="sai-field"><label>${esc(s.cfgModel)}</label><input id="saiModel" type="text" dir="ltr" value="${esc(c.model)}"></div>`;
+    }
+    h += `<div class="row" style="margin-top:10px;gap:8px"><button class="btn grow" data-act="saiCfgSave">${esc(s.cfgSave)}</button>
+      <button class="btn ghost grow" data-act="saiCfgTest">${esc(s.cfgTest)}</button></div>`;
+    h += `<div class="row" style="margin-top:8px;justify-content:center"><button class="linklike" data-act="saiCfgClear">${esc(s.cfgClear)}</button></div>`;
+    if (S.cfgMsg) h += `<div class="sai-ok">${esc(S.cfgMsg)}</div>`;
+    h += `<div class="sai-note">${esc(s.cfgNote)}</div>`;
+    return h;
+  }
+  function usedNote(kind) {
+    if (left(kind)) return '';
+    return `<div class="sai-warn"><b>${esc(t().none)}</b><div>${esc(t().noneSub)}</div></div>`;
+  }
+  function photoView(kind) {
+    const s = t();
+    const title = kind === 'tt' ? s.ttT : s.exT;
+    let h = head(title, true);
+    h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(kind === 'tt' ? s.ttS : s.exS)}</div>`;
+    if (!left(kind) && !S.rows.length) return h + usedNote(kind);
+    if (kind === 'tt') {
+      h += `<div class="sai-field"><label>${esc(s.secLbl)}</label><input id="saiSec" type="text" dir="auto" value="${esc(H.state().ttSection || '')}" placeholder="6"><div class="muted sml" style="margin-top:4px">${esc(s.secHint)}</div></div>`;
+    }
+    if (S.img) h += `<div class="row" style="gap:10px;align-items:center;margin-top:8px"><img class="aithumb" src="${S.img}" alt=""><span class="grow muted sml" dir="ltr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((S.file && S.file.name) || '')}</span></div>`;
+    h += busyLine() + errLine();
+    if (!S.rows.length) {
+      h += `<label class="btn sai-file">${esc(S.img ? s.retake : s.pick)}<input type="file" accept="image/*" hidden data-act="saiFile" data-k="${kind}"></label>`;
+    }
+    if (S.rows.length) {
+      if (S.weak) h += `<div class="sai-warn"><b>${esc(s.warnWeak)}</b></div>`;
+      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(kind === 'tt' ? s.previewTT : s.previewEX)}</b></div>`;
+      h += kind === 'tt' ? rowsPreview(S.rows) : examPreview(S.rows);
+      h += warnBox(S.warn);
+      h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiApply" data-k="${kind}">${esc(kind === 'tt' ? s.applyTT : s.applyEX)}</button>
+        <button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
+    }
+    return h;
+  }
+  function textView(kind) {
+    const s = t();
+    const title = kind === 'sub' ? s.subT : s.weekT;
+    let h = head(title, true);
+    h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(kind === 'sub' ? s.subS : s.weekS)}</div>`;
+    if (!left(kind) && !S.rows.length && !S.subs.length) return h + usedNote(kind);
+    if (!S.rows.length && !S.subs.length) {
+      h += `<textarea id="saiText" class="notebox" rows="6" dir="auto" placeholder="${esc(kind === 'sub' ? s.subPh : s.weekPh)}">${esc(S.text)}</textarea>`;
+      h += `<div class="row" style="margin-top:8px;gap:8px"><button class="btn grow" data-act="saiRun" data-k="${kind}">${esc(s.start)}</button>
+        <button class="btn ghost sai-mic${S.mic ? ' on' : ''}" data-act="saiMic" data-k="${kind}">🎙 ${esc(S.mic ? s.micOn : s.mic)}</button></div>`;
+      h += busyLine() + errLine();
+    }
+    if (S.subs.length) {
+      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(s.previewSUB)}</b></div>` + subPreview(S.subs);
+      h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiApply" data-k="sub">${esc(s.applySUB)}</button>
+        <button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
+    }
+    if (S.rows.length && kind === 'week') {
+      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(s.previewWEEK)}</b></div>` + rowsPreview(S.rows);
+      h += warnBox(S.warn);
+      h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiApply" data-k="week">${esc(s.applyWEEK)}</button>
+        <button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
+    }
+    return h;
+  }
+  function planView() {
+    const s = t();
+    let h = head(s.planT, true);
+    h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(s.planS)}</div>`;
+    if (!left('plan') && !S.items.length) return h + usedNote('plan');
+    if (!S.items.length) {
+      h += `<button class="btn" data-act="saiRun" data-k="plan" style="width:100%">✨ ${esc(s.start)}</button>`;
+      h += busyLine() + errLine();
+    }
+    if (S.items.length) {
+      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(s.previewPLAN)}</b></div>` + planPreview(S.items);
+      h += `<div class="sai-note">${esc(s.replaceDay)}</div>`;
+      h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiApply" data-k="plan">${esc(s.applyPLAN)}</button>
+        <button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
+    }
+    return h;
+  }
+  function overlay() {
+    if (!S.open) return '';
+    let st = null;
+    try { st = H.state(); } catch (e) { return ''; }
+    if (!st || !st.profile || !st.profile.onboarded) return '';
+    const v = S.view;
+    let body = '';
+    if (v === 'home') body = homeHtml();
+    else if (v === 'cfg') body = cfgHtml();
+    else if (v === 'tt' || v === 'ex') body = photoView(v);
+    else if (v === 'sub' || v === 'week') body = textView(v);
+    else if (v === 'plan') body = planView();
+    return `<div class="overlay"><div class="sheet wide sai-sheet">${body}</div></div>`;
+  }
+  function dayCard() {
+    let st = null;
+    try { st = H.state(); } catch (e) { return ''; }
+    if (!st || !st.profile || !st.profile.onboarded || !(st.subjects || []).length) return '';
+    const s = t();
+    const n = left('plan');
+    return `<div class="card sai-daycard"><div class="row" style="align-items:center"><b class="grow">✨ ${esc(s.dayCardT)}</b>
+      <span class="sai-chip">${esc(n ? t().left(n) : t().none)}</span></div>
+      <div class="muted sml" style="margin-top:4px;line-height:1.6">${esc(s.dayCardS)}</div>
+      <div class="row" style="margin-top:9px;gap:8px">
+        <button class="btn grow" data-act="saiOpen" data-v="plan">${esc(s.dayCardPlan)}</button>
+        <button class="btn ghost grow" data-act="saiOpen" data-v="home">${esc(s.dayCardAll)}</button></div></div>`;
+  }
+  function oldBox(kind) {
+    const s = t();
+    return `<div class="card sai-oldbox"><div class="row" style="align-items:center"><b class="grow">${kind === 'ex' ? '🗓️' : '📸'} ${esc(s.oldBoxT)}</b></div>
+      <div class="muted sml" style="margin-top:6px;line-height:1.6">${esc(s.oldBoxS)}</div>
+      <button class="btn" style="margin-top:10px;width:100%" data-act="saiOpen" data-v="${kind}">${esc(s.oldBoxBtn)}</button></div>`;
+  }
+
+  /* ------------------------------------------------------------------ flows */
+  function weekPrompt(text) {
+    const names = subjectNames();
+    const l = ['هبعتلك كلام طالب بيوصف أسبوعه (محاضراته وسكشناته وأوقاتها).', 'حوّله JSON بالشكل ده بالظبط:',
+      '{"rows":[{"day":"السبت","start":"09:00","end":"11:00","subject":"Pathology","type":"محاضرة"}]}',
+      'قواعد:', '- day: السبت أو الأحد أو الاثنين أو الثلاثاء أو الأربعاء أو الخميس أو الجمعة.',
+      '- start و end: HH:MM بنظام ٢٤ ساعة. لو قال «٩ لـ ١١» يبقى 09:00 و 11:00. ولو قال «٢» بعد الضهر يبقى 14:00.',
+      '- type: محاضرة أو سكشن.', '- subject: اسم المادة زي ما قالها.',
+      '- لو الوقت مش واضح («الصبح بدري»، «الساعة ٢ ومش عارف لامتى»، «بعد الضهر»)، سيب السطر بره خالص. متخترعش وقت ولا مدة.',
+      '- «من ٨ لـ ٨» مع كلام إنها ساعة واحدة = 08:00 لـ 09:00. من غير توضيح، سيبها بره.'];
+    if (names.length) l.push('- المواد اللي عنده أصلاً (استخدم نفس الاسم لو هي هي): ' + names.join('، '));
+    return l.join('\n') + '\n\n' + dateWords() + '\n\nكلامه:\n"""\n' + String(text).slice(0, 4000) + '\n"""';
+  }
+  function runPhoto(kind, file) {
+    if (!left(kind)) { H.toast(t().noneSub); return; }
+    S.err = ''; S.rows = []; S.warn = []; S.skip = []; S.busy = 'ocr';
+    S.file = file;
+    if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } }
+    S.img = URL.createObjectURL(file);
+    H.render();
+    if (cfg().engine === 'gemini') {
+      imagePart(file).then((part) => {
+        if (!part) { S.busy = ''; S.err = t().ocrEmpty; H.render(); return; }
+        S.busy = 'think'; H.render();
+        askJSON(sysMsg(), rowsPrompt(null, kind), kind === 'ex' ? 2000 : 3000, part).then((r) => {
+          S.busy = '';
+          if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
+          const v = vRows(r.obj, kind);
+          if (!v.ok) { S.err = t().ocrWeak; H.render(); return; }
+          bump(kind); H.save();
+          S.rows = v.rows; S.warn = v.warn || []; S.skip = v.skip || []; S.weak = false;
+          if (kind === 'ex') S.rows = S.rows.map((row, i) => Object.assign({}, row, { key: 'k' + i, match: (H.matchSubject(H.state().subjects, row.subject) || { id: '' }).id || '' }));
+          H.render();
+        });
+      });
+      return;
+    }
+    ocrImage(file).then((txt) => {
+      if (!txt || String(txt).replace(/\s+/g, '').length < 8) { S.busy = ''; S.err = t().ocrEmpty; H.render(); return; }
+      S.busy = 'think'; H.render();
+      askJSON(sysMsg(), rowsPrompt(txt, kind), kind === 'ex' ? 2000 : 3000).then((r) => {
+        S.busy = '';
+        if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
+        const v = vRows(r.obj, kind);
+        if (!v.ok) { S.err = t().ocrWeak; H.render(); return; }
+        const ev = evidence(v.rows, txt, kind);
+        if (!ev.hit) { S.err = t().ocrWeak; H.render(); return; }   // nothing in the text backs a single row
+        bump(kind); H.save();
+        S.rows = v.rows; S.warn = v.warn || []; S.skip = v.skip || [];
+        S.weak = ev.hit < ev.need;
+        if (kind === 'ex') S.rows = S.rows.map((row, i) => Object.assign({}, row, { key: 'k' + i, match: (H.matchSubject(H.state().subjects, row.subject) || { id: '' }).id || '' }));
+        H.render();
+      });
+    });
+  }
+  function runText(kind) {
+    if (!left(kind)) { H.toast(t().noneSub); return; }
+    const el = document.getElementById('saiText');
+    const txt = (el ? el.value : S.text || '').trim();
+    if (!txt) { S.err = t().wordsFirst; H.render(); return; }
+    S.text = txt; S.err = ''; S.busy = 'think'; H.render();
+    askJSON(sysMsg(), kind === 'sub' ? subPrompt(txt) : weekPrompt(txt), kind === 'sub' ? 3000 : 2000).then((r) => {
+      S.busy = '';
+      if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
+      if (kind === 'sub') {
+        const v = vSubs(r.obj);
+        if (!v.ok) { S.err = t().nothing; H.render(); return; }
+        bump(kind); H.save();
+        S.subs = v.subs; S.rows = [];
+        H.render(); return;
+      }
+      const v = vRows(r.obj, 'tt');
+      if (!v.ok) { S.err = t().nothing; H.render(); return; }
+      bump(kind); H.save();
+      S.rows = v.rows; S.warn = v.warn || []; S.skip = v.skip || []; S.subs = [];
+      H.render();
+    });
+  }
+  // v57.129.1: his night is not study time. At 01:00 the honest answer is "tomorrow",
+  // and the app should not spend a model call to work that out.
+  function nightNow() {
+    const st = H.state();
+    const wd = H.Scheduler.weekday(H.todayStr());
+    let start = '23:00';
+    try { if (st.sleep && st.sleep[wd]) start = st.sleep[wd]; } catch (e) { start = '23:00'; }
+    const sm = H.Scheduler.hmToMin(start);
+    if (sm == null) return false;
+    const d = new Date();
+    const now = d.getHours() * 60 + d.getMinutes();
+    // the night runs six hours from the sleep start, wrapping past midnight
+    return ((now - sm + 1440) % 1440) < 360;
+  }
+  function runPlan() {
+    if (!left('plan')) { H.toast(t().noneSub); return; }
+    if (nightNow()) { S.err = t().planNoTime; S.items = []; H.render(); return; }
+    const st = H.state();
+    let any = false;
+    (st.subjects || []).forEach((s) => (s.tasks || []).forEach((k) => { if (k && !k.done) any = true; }));
+    if (!any) { S.err = t().planEmpty; H.render(); return; }
+    S.err = ''; S.busy = 'think'; H.render();
+    askJSON(sysMsg(), planPrompt(), 2500).then((r) => {
+      S.busy = '';
+      if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
+      const v = vPlan(r.obj);
+      if (!v.ok) { S.err = t().nothing; H.render(); return; }   // nightNow() already answered the "no time today" case
+      bump('plan'); H.save();
+      S.items = v.items;
+      H.render();
+    });
+  }
+  function applyTT(rows) {
+    const by = {};
+    rows.forEach((r) => { (by[r.wd] = by[r.wd] || []).push({ label: r.label, start: r.start, end: r.end }); });
+    let n = 0;
+    Object.keys(by).forEach((wd) => {
+      H.state().busy[Number(wd)] = H.AIImport.mergeDayBlocks(H.state().busy[Number(wd)] || [], by[wd], H.uid);
+      n += by[wd].length;
+    });
+    return n;
+  }
+  function applyEX(rows) {
+    let n = 0, miss = 0;
+    rows.forEach((r) => {
+      const sj = r.match ? H.subj(r.match) : null;
+      if (!sj) { miss++; return; }
+      H.addSubjectExam(sj, { kind: r.kind || 'exam', date: r.date, time: r.time || '', nature: r.nature || 'theory', covered: 0, src: 'ai' });
+      n++;
+    });
+    return { n: n, miss: miss };
+  }
+  function applySUB(subs) {
+    const st = H.state();
+    let ns = 0, nl = 0;
+    const norm = (x) => String(x || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    subs.forEach((item) => {
+      let sj = H.matchSubject(st.subjects, item.name);
+      if (!sj) {
+        sj = { id: H.uid(), name: item.name, code: item.code || '', icon: '', exam: null, tasks: [] };
+        st.subjects.push(sj);
+        ns++;
+      }
+      const have = {};
+      (sj.tasks || []).forEach((k) => { if (k && k.title) have[norm(k.title)] = 1; });
+      (item.lectures || []).forEach((title) => {
+        if (have[norm(title)]) return;
+        have[norm(title)] = 1;
+        const task = H.mkTask(title, 'lecture', null, 'ai');
+        sj.tasks = sj.tasks || [];
+        sj.tasks.push(task);
+        nl++;
+      });
+      (item.exams || []).forEach((ex) => {
+        H.addSubjectExam(sj, { kind: ex.kind || 'exam', date: ex.date, time: ex.time || '', nature: ex.nature || 'theory', covered: 0, src: 'ai' });
+      });
+    });
+    return { ns: ns, nl: nl };
+  }
+  function applyPLAN(items) {
+    const st = H.state();
+    const today = H.todayStr();
+    if (!st.plans || typeof st.plans !== 'object') st.plans = {};
+    st.plans[today] = items.map((b) => (b.type === 'break'
+      ? { type: 'break', start: b.start, end: b.end }
+      : { taskId: b.taskId, subjectId: b.subjectId, type: 'study', start: b.start, end: b.end }));
+    return st.plans[today].length;
+  }
+  function doApply(kind) {
+    const s = t();
+    try {
+      if (kind === 'tt' || kind === 'week') { const n = applyTT(S.rows); H.save(); H.toast(s.doneTT(n)); }
+      else if (kind === 'ex') { const r = applyEX(S.rows); H.save(); if (r.n) H.toast(s.doneEX(r.n)); if (r.miss) setTimeout(() => { try { alert(s.unmatched(r.miss)); } catch (e) { /* ignore */ } }, 60); }
+      else if (kind === 'sub') { const r = applySUB(S.subs); H.save(); H.toast(s.doneSUB(r.ns, r.nl)); }
+      else if (kind === 'plan') { const n = applyPLAN(S.items); H.save(); H.toast(s.donePLAN(n)); }
+    } catch (e) {
+      S.err = s.badJSON; H.render(); return;
+    }
+    closeSheet();
+  }
+
+  /* ------------------------------------------------------------------ mic */
+  var rec = null;
+  function micToggle() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { H.toast(t().micNo); return; }
+    if (S.mic && rec) { try { rec.stop(); } catch (e) { /* ignore */ } S.mic = false; H.render(); return; }
+    try {
+      rec = new SR();
+      rec.lang = lang() === 'en' ? 'en-US' : 'ar-EG';
+      rec.continuous = true;
+      rec.interimResults = true;
+      let base = (document.getElementById('saiText') || {}).value || S.text || '';
+      rec.onresult = (ev) => {
+        let add = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) add += ev.results[i][0].transcript;
+        const el = document.getElementById('saiText');
+        if (el) { el.value = (base + ' ' + add).replace(/\s+/g, ' '); S.text = el.value; }
+      };
+      rec.onerror = () => { S.mic = false; H.render(); };
+      rec.onend = () => { if (S.mic) { S.mic = false; H.render(); } };
+      rec.start();
+      S.mic = true;
+      H.render();
+    } catch (e) { S.mic = false; H.toast(t().micNo); H.render(); }
+  }
+
+  /* ------------------------------------------------------------------ config actions */
+  function cfgSave() {
+    const c = cfg();
+    const gk = document.getElementById('saiGKey');
+    const gm = document.getElementById('saiGModel');
+    const k = document.getElementById('saiKey');
+    const p = document.getElementById('saiProxy');
+    const m = document.getElementById('saiModel');
+    if (gk && gk.value.trim()) c.gkey = gk.value.trim();   // kept only so an old saved key can still be cleared
+    if (gm && gm.value.trim()) c.gmodel = gm.value.trim();
+    if (k && k.value.trim()) c.key = k.value.trim();
+    if (p) c.proxy = p.value.trim();
+    if (m && m.value.trim()) c.model = m.value.trim();
+    setCfg(c);
+    S.cfgMsg = t().cfgSaved;
+    H.render();
+  }
+  function cfgClear() {
+    const c = cfg();
+    if (c.engine === 'gemini') c.gkey = ''; else c.key = '';
+    setCfg(c); S.cfgMsg = t().cfgKeyNone; H.render();
+  }
+  function cfgTest() {
+    S.cfgMsg = t().cfgTesting; H.render();
+    const c = cfg();
+    const need = c.engine === 'gemini' ? true : (c.proxy || c.key);
+    if (!need) { S.cfgMsg = t().keyMissing; H.render(); return; }
+    const done = (r) => {
+      S.cfgMsg = r.ok ? t().cfgTestOk : (t().cfgTestBad + ' — ' + errText(r.err, r.msg));
+      H.render();
+    };
+    if (c.engine === 'gemini') callGemini([{ text: 'رد بكلمة واحدة: تمام' }], 'أنت مساعد.', 20).then(done);
+    else callAI([{ role: 'user', content: 'رد بكلمة واحدة: تمام' }], 20).then(done);
+  }
+
+  /* ------------------------------------------------------------------ events */
+  function onClick(e) {
+    const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    const a = el.dataset.act || '';
+    if (a.indexOf('sai') !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const v = el.dataset.v || '', k = el.dataset.k || '';
+    if (a === 'saiOpen') { openSheet(v || 'home'); return; }
+    if (a === 'saiClose') { closeSheet(); return; }
+    if (a === 'saiBack') { S.view = 'home'; resetFlow(); H.render(); return; }
+    if (a === 'saiGo') {
+      if (!left(v)) { H.toast(t().noneSub); return; }
+      S.view = v; resetFlow(); H.render(); return;
+    }
+    if (a === 'saiRun') { if (k === 'plan') runPlan(); else runText(k); return; }
+    if (a === 'saiApply') { doApply(k); return; }
+    if (a === 'saiCancel') { resetFlow(); H.render(); return; }
+    if (a === 'saiMic') { micToggle(); return; }
+    if (a === 'saiCfgSave') { cfgSave(); return; }
+    if (a === 'saiCfgClear') { cfgClear(); return; }
+    if (a === 'saiCfgTest') { cfgTest(); return; }
+    if (a === 'saiEngine') {
+      const c = cfg();
+      c.engine = (el.dataset.v === 'sov') ? 'sov' : 'gemini';
+      setCfg(c); S.cfgMsg = ''; H.render(); return;
+    }
+  }
+  function onChange(e) {
+    const el = e.target;
+    const a = el && el.dataset ? el.dataset.act : '';
+    if (a === 'saiFile') {
+      const f = (el.files || [])[0];
+      el.value = '';
+      if (!f) return;
+      const kind = el.dataset.k === 'ex' ? 'ex' : 'tt';
+      const secEl = document.getElementById('saiSec');
+      if (secEl) { H.state().ttSection = secEl.value || ''; }
+      runPhoto(kind, f);
+      return;
+    }
+    if (a === 'saiMap') {
+      const row = S.rows.find((r) => r.key === el.dataset.k);
+      if (row) row.match = el.value || '';
+      return;
+    }
+  }
+  function onInput(e) {
+    const el = e.target;
+    if (el && el.id === 'saiText') S.text = el.value;
+    if (el && el.id === 'saiSec') H.state().ttSection = el.value || '';
+  }
+
+  /* ------------------------------------------------------------------ styles */
+  var CSS = `
+  .sai-sheet{max-width:470px}
+  .sai-sheet .sai-card{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:var(--ghost-bg);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:8px;color:var(--ink);font:inherit;cursor:pointer}
+  .sai-sheet .sai-card:active{background:var(--ghost-hover)}
+  .sai-sheet .sai-card.off{opacity:.5}
+  .sai-ico{font-size:20px;line-height:1;flex:0 0 auto}
+  .sai-lft{font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+  .sai-chip{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+  .sai-busy{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
+  .sai-spin{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--primary);display:inline-block;animation:saiSpin .8s linear infinite}
+  @keyframes saiSpin{to{transform:rotate(360deg)}}
+  .sai-err{margin-top:10px;padding:10px;border-radius:10px;background:rgba(248,113,113,.13);border:1px solid rgba(248,113,113,.35);color:#fca5a5;font-size:12.5px;line-height:1.55}
+  .sai-ok{margin-top:10px;padding:9px;border-radius:10px;background:rgba(20,184,166,.14);border:1px solid rgba(20,184,166,.35);color:#5eead4;font-size:12.5px}
+  .sai-warn{margin-top:10px;padding:10px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.32);color:#fbbf24;font-size:12px;line-height:1.6}
+  .sai-note{margin-top:10px;font-size:11.5px;line-height:1.6;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .sai-field{margin-top:10px}
+  .sai-field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+  .sai-field input{width:100%}
+  .sai-file{display:block;text-align:center;margin-top:12px}
+  .sai-mic.on{background:linear-gradient(120deg,#fb7185,#f43f5e);color:#fff;border:0}
+  .sai-daygrp{margin-top:8px}
+  .sai-daygrp b{font-size:12.5px}
+  .sai-subcard{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-top:8px;background:var(--soft)}
+  .sai-oldbox{margin-top:10px}
+  .sai-daycard{margin-bottom:12px}
+  .tag.new{background:rgba(20,184,166,.18);color:#5eead4}
+  `;
+  function injectCSS() {
+    if (document.getElementById('saiStyle')) return;
+    const st = document.createElement('style');
+    st.id = 'saiStyle';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  /* ------------------------------------------------------------------ boot */
+  function init(host) {
+    H = host;
+    try { injectCSS(); } catch (e) { /* ignore */ }
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('change', onChange, true);
+    document.addEventListener('input', onInput, true);
+  }
+  window.SennyAI = {
+    init: init, overlay: overlay, dayCard: dayCard,
+    ttBox: function () { return oldBox('tt'); },
+    exBox: function () { return oldBox('ex'); },
+    open: openSheet,
+    __pure: { pickJSON: pickJSON, vRows: vRows, vSubs: vSubs, vPlan: vPlan, rowsPrompt: rowsPrompt, subPrompt: subPrompt, weekPrompt: weekPrompt, planPrompt: planPrompt, cfg: cfg, CAPS: CAPS }
+  };
+})();

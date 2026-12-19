@@ -7075,6 +7075,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد ✨ «سِنّي AI» بقى جوه التطبيق: التطبيق نفسه هو اللي بيرتّب. خمس حاجات — جدول الكلية من صورة، جدول الامتحانات من صورة، موادك ومحاضراتك بالكلام، أسبوعك بالكلام، وبلان النهارده. كل رد بيوصلك قبل ما ينزل، وانت اللي بتوافق، ومفيش حاجة بتتكتب لوحدها. والصور بتروح للموديل زي ما هي وهو بيقراها بنفسه، فمفيش OCR ولا نسخ برومبت ولا لزق رد.',
+        'جديد 🔢 كل حاجة من دول ليها ليمت يومي بيتجدد الساعة ١٢ بالليل: صورة الجدول مرة، صورة الامتحانات مرة، موادك بالكلام مرة، أسبوعك بالكلام مرة، وبلان النهارده مرتين. ولو خلصت التطبيق بيقولك حاول بكره ومش بيبعت للسيرفر خالص.',
         'جديد 🖥️ على اللابتوب: زرار ⛶ في الهيدر بيفتح التطبيق على الشاشة كلها، ودوسة تانية عليه (أو Esc) بترجّعه. الموبايل زي ما هو بالظبط، مفيش زرار جديد عليه.',
         'جديد 🏆 «الانجازات»: ٣٦ انجاز في ٦ فئات، كل واحد بيديك تاجه ونجومه، والفئة لما تكمل بتاخد تاجها وحلقتها و٥٠٠ نجمة. هتلاقيها في تاب الألعاب، وتاقك وحلقتك بيظهروا في بروفايلك وفي لوحة الشطار. وكل اللي عملته قبل التحديث بيتحسب ويتدفع مرة واحدة.',
         'جديد 🔁 التطبيق بقى يفتكر الشاشة اللي كنت فيها: لو عملت ريفريش هترجع لنفس المكان.',
@@ -7120,6 +7122,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "✨", t: "سِنّي AI: جدولك ويومك من صورة أو كلام",
+          steps: ["افتح «سِنّي AI» من كارت في «يومي»، أو من حسابك ثم جدولي (صورة الجدول وصورة الامتحانات).", "صورة جدول الكلية: اختار صورة الجدول، والتطبيق بيبعتها للموديل (Gemini) وهو بيقراها بنفسه، وبعدها بتشوف كل يوم وسطوره قبل ما تنزل. دوس «طبّق على أسبوعي» وبتتحط في أسبوعك على طول. لو الجدول فيه أكتر من سكشن، اكتب رقم سكشنك الأول.", "صورة جدول الامتحانات: نفس الطريقة، وكل امتحان بينزل على مادته وتاريخه. اللي مادته مش عندك بتختارها بنفسك أو تسيبه.", "موادك ومحاضراتك: اكتب أو اتكلم (زرار 🎙) وقول موادك والمحاضرات اللي تحتها وتواريخ الامتحانات مرة واحدة. راجع اللي طلع ودوس «ضيفهم لموادي».", "أسبوعك بالكلام: احكي أسبوعك عادي («السبت باثولوجي ٩ لـ ١١...») وهو يحوّله لبلوكات في أسبوعك.", "بلان النهارده: دوس زرار واحد، وهو بيرتّب من بياناتك انت (المحاضرات والتاسكات والامتحانات) ويحط بريكات. «حطّها في يومي» وتلاقيها في يومك."],
+          why: "بتوفّر عليك ترتيب الجدول والأسبوع واليوم بإيدك، وكله بيعدي عليك قبل ما ينزل.",
+          fix: "المفتاح بيتحفظ على جهازك من ⚙️ جوه سِنّي AI (جوجل هو المحرّك الأساسي وسوفير بديل)، ومش بيتزامن. لو الرد قال إن المفتاح مرفوض يبقى محتاج مفتاح جديد. ولو خلص الليمت، استنى لبكره. والصورة اللي مش واضحة بيتقالك جرّب صورة أوضح — مفيش حاجة بتتنزل غلط." },
         { i: "🖥", t: "الشاشة كلها على اللابتوب",
           steps: ["افتح التطبيق من اللابتوب أو أي شاشة ٧٢٠ بكسل أو أوسع بماوس.", "دوس الزرار ⛶ اللي في الهيدر جنب ☀ و EN: الصفحة بتفتح على الشاشة كلها من غير شريط المتصفح ولا شريط المهام.", "عشان ترجع زي الأول: دوس على نفس الزرار (بيقى ⤡) أو دوس Esc."],
           why: "مساحة أكبر للمذاكرة والبورد، ومن غير شريط المتصفح اللي بياخد من الشاشة.",
@@ -7307,6 +7313,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        "New ✨ Senny AI is inside the app now: the app itself does the sorting. Five flows - your college timetable from a photo, the exam schedule from a photo, your subjects and lectures in words, your week in words, and today's plan. Every reply reaches you before it lands, you approve it, and nothing is written by itself. Photos go to the model as they are and it reads them itself: no OCR, no copying a prompt, no pasting a reply.",
+        "New 🔢 each of those has a daily limit that resets at midnight: the timetable photo once, the exam photo once, your subjects in words once, your week in words once, and today\'s plan twice. When a limit is used up the app says try tomorrow and does not call the server at all.",
         'New 🖥️ on a laptop: the ⛶ button in the header opens the app on the whole screen, and a second tap on it (or Esc) brings it back. The phone is unchanged - there is no new button there.',
 
         'New 🏆 Achievements: 36 of them in 6 categories, each giving its own tag and stars, and a completed category pays its set tag, its ring and 500 stars. They live in the Games tab, and your tag and ring show on your profile and on the leaderboard. Everything you did before this update counts and pays once.',
@@ -7353,6 +7361,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "✨", t: "Senny AI: your timetable and your day from a photo or words",
+          steps: ["Open Senny AI from the card in My Day, or from your profile then My schedule (the timetable photo and the exam photo).", "College timetable photo: pick the picture; the app sends it to the model (Gemini), which reads it itself, and you see every day and its rows before anything lands. Tap \"Apply to my week\" and it is in your week. If the timetable covers more than one section, type your section first.", "Exam schedule photo: the same, and every exam lands on its subject and date. Any subject you do not have, you pick yourself or skip.", "Your subjects and lectures: type or tap 🎙 and say your subjects, their lectures and the exam dates once. Check what comes back and tap \"Add them to my subjects\".", "Your week in words: describe your week normally (\"Saturday pathology 9 to 11...\") and it becomes blocks in your week.", "Today's plan: one tap, and it sorts your own data (lectures, tasks, exams) with breaks. Tap \"Put it in my day\"."],
+          why: "It saves you arranging the timetable, the week and the day by hand, and everything passes through you first.",
+          fix: "The key is saved on your device from ⚙️ inside Senny AI (Gemini is the primary engine, SovereignEG the alternative) and is not synced. If the reply says the key was rejected you need a new one. If a limit is used up, wait for tomorrow. A photo that is not clear tells you to try a clearer one - nothing wrong ever lands." },
         { i: "🖥", t: "The whole screen on a laptop",
           steps: ["Open the app on a laptop, or any screen 720px or wider with a mouse.", "Tap the ⛶ button in the header next to ☀ and EN: the page opens on the whole screen, with no browser bar and no taskbar.", "To go back: tap the same button (it turns into ⤡) or press Esc."],
           why: "More room for studying and for the board, without the browser bar eating the screen.",
@@ -8312,6 +8324,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return h;
   }
   function aiTtBoxHtml() {
+    if (window.SennyAI && window.SennyAI.ttBox) return window.SennyAI.ttBox(); // v57.129: the app runs the model now
     const st = aiTT;
     let h = `<div class="card aibox"><div class="row"><b class="grow">${esc(L().aiTtTitle)}</b>${st.stage !== 'idle' ? `<button class="btn ghost sm" data-act="aiTtReset">${esc(L().aiTtChange)}</button>` : ''}</div>
       <div class="muted sml" style="margin-top:4px">${esc(L().aiTtSub)}</div>`;
@@ -8350,6 +8363,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return h;
   }
   function aiExBoxHtml() {
+    if (window.SennyAI && window.SennyAI.exBox) return window.SennyAI.exBox(); // v57.129
     const st = aiEX;
     let h = `<div class="card aibox"><div class="row"><b class="grow">${esc(L().aiExTitle)}</b>${st.stage !== 'idle' ? `<button class="btn ghost sm" data-act="aiExReset">${esc(L().aiTtChange)}</button>` : ''}</div>
       <div class="muted sml" style="margin-top:4px">${esc(L().aiExSub)}</div>`;
@@ -9864,6 +9878,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   window.__v572 = { tick: lpTick, setMs: (ms) => { lpT0 = Date.now() - ms; lpTick(); }, user: () => lpUser };
 
   function overlays() {
+    if (window.SennyAI && window.SennyAI.overlay) { const sai = window.SennyAI.overlay(); if (sai) return sai; } // v57.129
     let h = '';
     if (examSheetOpen) return examSheetHtml(); // v57.63
     if (aiExSheetOpen) return aiExSheetHtml();
@@ -18928,7 +18943,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const __sb = schedBusyRow;
     schedBusyRow = function (b) { const base = __sb(b); return sharedData ? base : base + trainAttach(b, curD) + clinicChip(b, curD); };
     const __dp = viewDayPanel;
-    viewDayPanel = function () { const base = __dp(); return sharedData ? base : kitCard() + chMyDayCard() + base; };
+    viewDayPanel = function () { const base = __dp(); return sharedData ? base : kitCard() + chMyDayCard() + (window.SennyAI && window.SennyAI.dayCard ? window.SennyAI.dayCard() : '') + base; }; // v57.129: the AI card sits above the day
     const __sp = schedPanelHtml;
     schedPanelHtml = function () { const base = __sp(); return sharedData ? base : base + nextSectionCard(); };
     const __ov = overlays;
@@ -19533,6 +19548,22 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
     window.__fs128 = { paint: paint, on: canFs };
   })();
+
+  /* v57.129: the bridge the AI module (ai.js) reads the app through. It hands over the live state
+     and the app's own helpers, so the module duplicates nothing and caches nothing. If ai.js is
+     missing or fails, this block is skipped and the app runs exactly as it did before. */
+  try {
+    if (window.SennyAI && window.SennyAI.init) {
+      window.SennyAI.init({
+        state: function () { return state; },
+        save: save, render: render, toast: toast, esc: esc, L: L, uid: uid,
+        subj: subj, mkTask: mkTask, addSubjectExam: addSubjectExam, subjectExams: subjectExams,
+        matchSubject: function (list, raw) { return BatchSync.matchSubject(list, raw); },
+        AIImport: window.AIImport, Scheduler: Scheduler, todayStr: todayStr,
+        blocksForDate: blocksForDate, ocrLoad56: ocrLoad56
+      });
+    }
+  } catch (e) { /* nothing about the app changes without it */ }
 
   /* v57.127: the first paint can no longer be the end of the app. If render throws, or if a
      stale cached file leaves the screen empty, the student gets a card with one button
