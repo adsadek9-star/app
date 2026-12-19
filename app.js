@@ -1475,6 +1475,37 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return m > 0 ? Math.min(240, m) : 0;
   }
 
+  /* ---------------- v57.132: «هحضرها / مش هحضرها» ----------------
+     One date, one timetable block. The student says he will not attend that lecture
+     on that day, so its hour - and the commute that only exists for it - is free for
+     study today. The answer is stored under the date, so next week's same weekday is
+     untouched and nothing has to be put back. The timetable itself is never edited. */
+  function attendKey(raw) {
+    const b = normBlock(raw);
+    if (b.id) return b.id;
+    const sig = b.kind + '|' + b.start + '|' + b.end + '|' + b.label;
+    let h = 5381;
+    for (let i = 0; i < sig.length; i++) h = ((h * 33) ^ sig.charCodeAt(i)) >>> 0;
+    return 'h' + h.toString(36);
+  }
+  function attendMap(state, d) {
+    const m = (state || {}).attend;
+    const day = m && m[d];
+    return (day && typeof day === 'object' && !Array.isArray(day)) ? day : null;
+  }
+  function attendSkipOn(state, d, raw) {
+    const m = attendMap(state, d);
+    return !!(m && m[attendKey(raw)]);
+  }
+  // Only a real lecture can be skipped: a class block inside one day, never a sleep
+  // block, a workout or a block that runs past midnight.
+  function attendSkipBlock(state, d, raw) {
+    const b = normBlock(raw);
+    if (b.kind !== 'class' || b.start == null || b.end == null) return false;
+    if (b.start === b.end || b.end < b.start) return false;
+    return attendSkipOn(state, d, raw);
+  }
+
   function commuteOn(state, d) {
     const min = commuteMin(state);
     if (!min) return [];
@@ -1486,8 +1517,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (first == null || b.start < first) first = b.start;
       if (last == null || b.end > last) last = b.end;
     };
-    (((state || {}).busy || {})[weekday(d)] || []).forEach(take);
-    (((state || {}).busyOnce || {})[d] || []).forEach(take);
+    (((state || {}).busy || {})[weekday(d)] || []).forEach((raw) => { if (!attendSkipBlock(state, d, raw)) take(raw); }); // v57.132: no trip for a lecture he is not attending
+    (((state || {}).busyOnce || {})[d] || []).forEach((raw) => { if (!attendSkipBlock(state, d, raw)) take(raw); });
     if (first == null) return [];
     const out = [];
     if (first - min >= 0) out.push({ s: first - min, e: first, dir: 'to' });
@@ -1501,6 +1532,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const wd = weekday(d);
     const out = [];
     blocksForWd(state, wd).forEach((raw) => {
+      if (attendSkipBlock(state, d, raw)) return; // v57.132: he is not going, so the hour is his
       const b = normBlock(raw);
       if (b.start == null || b.end == null) return;
       if (b.start === b.end) return;
@@ -2260,7 +2292,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     estimate, estimateDifficulty, reviewHours, normSubject, SLOT,
     STUDY_H, SOLVE_H, CLINIC_H,
     hmToMin, fmtMin, normBlock, busyOn, freeWindowsOn, gapsOn, overlapOn, blockClashes,
-    commuteOn, commuteMin,
+    commuteOn, commuteMin, attendKey, attendSkipOn, attendSkipBlock,
     sleepBlock, blocksForWd, SLEEP_MIN, SLEEP_DEFAULT,
     BREAK_M, DAY_MIN,
     FOCUS_PRESETS, taskRemainingMin, deductFromTask, applyTaskProgress, focusStats, nextExam,
@@ -2328,6 +2360,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     Object.keys(cap).forEach((k) => { if (cap[k] != null && cap[k] !== '') f['sc:' + k] = +cap[k] || 0; }); // v28: study-hours limit per weekday (0 = no limit)
     const busy = (state && state.busy) || {};
     Object.keys(busy).forEach((k) => { if ((busy[k] || []).length) f['bu:' + k] = busy[k]; });
+    const att = (state && state.attend) || {}; // v57.132: one entry per date, so a merge never mixes two days
+    Object.keys(att).forEach((k) => { const day = att[k]; if (day && typeof day === 'object' && Object.keys(day).length) f['at:' + k] = day; });
     const once = (state && state.busyOnce) || {};
     Object.keys(once).forEach((k) => { if ((once[k] || []).length) f['bo:' + k] = once[k]; });
     const plans = (state && state.plans) || {};
@@ -2532,7 +2566,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     Object.keys(lg).forEach((k) => { if (keys.indexOf(k) === -1) keys.push(k); });
     Object.keys(cg).forEach((k) => { if (keys.indexOf(k) === -1) keys.push(k); });
 
-    const sleep = {}, busy = {}, once = {}, planOut = {}, capOut = {}, fm = {};
+    const sleep = {}, busy = {}, once = {}, planOut = {}, capOut = {}, attOut = {}, fm = {};
     let profile = out.profile, woDays = ((out.workout || {}).days || []), pace = out.pace;
     let lb = out.leaderboard, rem = { on: !!(out.remind || {}).on, time: (out.remind || {}).time || '' };
 
@@ -2575,6 +2609,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       else if (k === 'ch') out.challenges = Array.isArray(val) ? val : [];
       else if (k === 'sk') out.skin = String(val || 'senny'); // v57.120: the equipped theme, same rule as every other field
       else if (k === 'cm') out.commute = { min: Scheduler.commuteMin({ commute: val }) }; // v57.47: number or {min:n} both land here; without this branch the merge dropped the field
+      else if (k.indexOf('at:') === 0) attOut[k.slice(3)] = (val && typeof val === 'object') ? val : {}; // v57.132
 
     });
 
@@ -2583,6 +2618,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     out.busyOnce = once;
     out.plans = planOut;
     out.studyCap = capOut;
+    out.attend = attOut; // v57.132
     out.profile = profile;
     out.pace = pace;
     out.leaderboard = lb;
@@ -3488,6 +3524,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dayFree: (h) => 'فاضل للمذاكرة حوالي ' + h,
       kindWord: { class: 'لكتشر/سكشن', gym: 'ورك أوت', sleep: 'نوم', other: 'حاجة تانية', commute: 'المواصلات' },
       cmtTo: 'رايح الكلية', cmtBack: 'راجع من الكلية',
+      attendYes: 'هحضرها', attendNo: 'مش هحضرها', attendTag: 'مش هحضرها النهارده',
+      attendFree: (d) => (d ? 'فضيت ' + d + ' — الوقت بقى فاضي تحط فيه مذاكرة' : 'فضيت المحاضرة — الوقت بقى فاضي تحط فيه مذاكرة'),
+      attendFreeCmt: (n) => ' · فيه ' + n + ' بلوك مذاكرة بقى على وقت المواصلات',
+      attendBack: 'رجّعت المحاضرة ليومك',
       cmtBlocked: 'الوقت ده وقت مواصلات، مش مذاكرة', cmtShorter: (x) => 'البلوك بقى ' + x + ' عشان وقت المواصلات',
       sleepTag: '6 س ثابتة',
       saveDay: 'حفظ اليوم', settingsTitle: 'الإعدادات', secPersonal: '👤 الشخصية', secDay: '📅 يومك', secProgress: '📈 تطورك', editBlk: 'تعديل', editSave: 'حفظ التعديل',
@@ -4189,6 +4229,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dayFree: (h) => 'About ' + h + ' free for study',
       kindWord: { class: 'Lecture/section', gym: 'Workout', sleep: 'Sleep', other: 'Other', commute: 'Commute' },
       cmtTo: 'Heading to college', cmtBack: 'Back from college',
+      attendYes: "I'm going", attendNo: 'Not going', attendTag: 'not going today',
+      attendFree: (d) => (d ? 'Freed ' + d + ' — plan study in it' : 'Lecture freed — plan study in it'),
+      attendFreeCmt: (n) => ' · ' + n + ' study block(s) now sit on the commute',
+      attendBack: 'Lecture back on your day',
       cmtBlocked: 'That time is the commute, not study', cmtShorter: (x) => 'Block shortened to ' + x + ' because of the commute',
       sleepTag: 'fixed 6 h',
       saveDay: 'Save day', settingsTitle: 'Settings', secPersonal: '👤 Personal', secDay: '📅 Your day', secProgress: '📈 Your progress', editBlk: 'Edit', editSave: 'Save changes',
@@ -4484,6 +4528,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     batchSync: { lastSync: 0, total: 0, added: 0, updated: 0, removed: 0, unmatched: 0, error: '' }, // lectures-N.csv read status
     ttSection: '',   // v57.21: the student's section in the college timetable; the AI prompt asks for its rows only
     commute: { min: 0 }, // v57.41 preview: minutes to college (0 = off, the default so an existing day never changes by itself)
+    attend: {}, // v57.132: «مش هحضرها» answers, one map per date keyed by the timetable block. Empty = every lecture as usual.
   });
 
   function migrate(old) {
@@ -4588,6 +4633,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!state.studyCap || typeof state.studyCap !== 'object' || Array.isArray(state.studyCap)) state.studyCap = {};
     if (!state.plans || typeof state.plans !== 'object' || Array.isArray(state.plans)) state.plans = {};
     if (!state.commute || typeof state.commute !== 'object') state.commute = { min: Math.max(0, Math.round(Number(state.commute) || 0)) }; // v57.47: a bare number from an older sync becomes {min:n} instead of being reset
+    if (!state.attend || typeof state.attend !== 'object' || Array.isArray(state.attend)) state.attend = {}; // v57.132
     // v34: tasks finished before this build earned task points on the day they were done.
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
       if (t && t.done && t.doneAt && !t.ptsAt && !t.noPts) t.ptsAt = t.doneAt;
@@ -4995,18 +5041,34 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const pushB = (raw, spill) => {
       const b = Scheduler.normBlock(raw);
       if (b.start == null || b.end == null || b.start === b.end) return;
-      if (b.end > b.start) { if (!spill && b.end > Scheduler.DAY_MIN) out.push({ label: b.label, kind: b.kind, s: b.start, e: b.end }); }
-      else if (spill) { if (b.end > Scheduler.DAY_MIN) out.push({ label: b.label, kind: b.kind, s: 0, e: b.end }); }
-      else out.push({ label: b.label, kind: b.kind, s: Math.max(b.start, Scheduler.DAY_MIN), e: 1440 + b.end });
+      if (b.end > b.start) { if (!spill && b.end > Scheduler.DAY_MIN) out.push({ id: b.id, label: b.label, kind: b.kind, s: b.start, e: b.end }); }
+      else if (spill) { if (b.end > Scheduler.DAY_MIN) out.push({ id: b.id, label: b.label, kind: b.kind, s: 0, e: b.end }); }
+      else out.push({ id: b.id, label: b.label, kind: b.kind, s: Math.max(b.start, Scheduler.DAY_MIN), e: 1440 + b.end });
     };
-    Scheduler.blocksForWd(state, wd).forEach((b) => pushB(b, false));
+    Scheduler.blocksForWd(state, wd).forEach((b) => { if (!Scheduler.attendSkipBlock(state, d, b)) pushB(b, false); }); // v57.132
     Scheduler.blocksForWd(state, (wd + 6) % 7).forEach((b) => {
       const n = Scheduler.normBlock(b);
       if (n.start != null && n.end != null && n.end < n.start) pushB(b, true);
     });
-    ((state.busyOnce || {})[d] || []).forEach((b) => pushB(b, false));
+    ((state.busyOnce || {})[d] || []).forEach((b) => { if (!Scheduler.attendSkipBlock(state, d, b)) pushB(b, false); }); // v57.132
     // v57.41 preview: the way to college and back, worked out from that day's classes
     Scheduler.commuteOn(state, d).forEach((w) => out.push({ label: '', kind: 'commute', s: w.s, e: w.e, dir: w.dir }));
+    return out.sort((a, b) => a.s - b.s);
+  }
+
+  // v57.132: the lectures he said he will not attend that day. Every calculation above
+  // treats their hour as free; the timeline still shows them - struck through, with the
+  // way back - so a wrong tap costs one tap and not a lost lecture.
+  function skippedBlocksForDate(d) {
+    const out = [];
+    const wd = Scheduler.weekday(d);
+    const take = (raw) => {
+      if (!Scheduler.attendSkipBlock(state, d, raw)) return;
+      const b = Scheduler.normBlock(raw);
+      out.push({ id: Scheduler.attendKey(raw), label: b.label, kind: b.kind, s: b.start, e: b.end });
+    };
+    Scheduler.blocksForWd(state, wd).forEach(take);
+    ((state.busyOnce || {})[d] || []).forEach(take);
     return out.sort((a, b) => a.s - b.s);
   }
 
@@ -6567,14 +6629,28 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       (doneable ? doneBtns(sj.id, s.lectureId, sj.tasks.find((x) => x.id === s.lectureId), false) : '') + '</div>';
   }
 
-  function busyRow(b) {
+  // v57.132: «هحضرها / مش هحضرها» on a lecture row. A day that is already over shows
+  // no buttons: it is a record of what happened, not a decision.
+  function attendPairHtml(b, d, off) {
+    if (!d || d < todayStr()) return '';
+    const key = esc(Scheduler.attendKey(b));
+    const red = ' style="background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.45);color:#f43f5e"';
+    return '<div class="tacts">'
+      + '<button type="button" class="' + (off ? 'btn ghost sm' : 'btn sm') + '" data-act="attend" data-d="' + d + '" data-b="' + key + '" data-v="0">' + esc(L().attendYes) + '</button>'
+      + '<button type="button" class="' + (off ? 'btn sm' : 'btn ghost sm') + '"' + (off ? red : '') + ' data-act="attend" data-d="' + d + '" data-b="' + key + '" data-v="1">' + esc(L().attendNo) + '</button>'
+      + '</div>';
+  }
+
+  function busyRow(b, d, skipped) {
     // v57.41 preview: the way to college and back. It is worked out from the classes,
     // so it is read-only: no edit and no delete, and nothing can be planned on it.
     if (b.kind === 'commute') {
       const where = b.dir === 'from' ? L().cmtBack : L().cmtTo;
       return `<div class="sess busyrow cmtline"><span class="sicon cmtico">\uD83D\uDE97</span><div class="grow"><b>${esc(L().kindWord.commute)}</b><span class="muted sml"> · ${esc(where)}</span></div><span class="muted hrs" dir="ltr">${fmtClockRange(b.s, b.e)}</span></div>`;
     }
-    return `<div class="sess busyrow"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind] || KIND_ICON.other}</span><div class="grow muted">${esc(busyLabel(b))}</div><span class="muted hrs" dir="ltr">${fmtClockRange(b.s, b.e)}</span></div>`;
+    const off = !!skipped;
+    const line = `<div class="sess busyrow"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind] || KIND_ICON.other}</span><div class="grow muted"${off ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${esc(busyLabel(b))}${off ? ' \u00b7 ' + esc(L().attendTag) : ''}</div><span class="muted hrs" dir="ltr">${fmtClockRange(b.s, b.e)}</span></div>`;
+    return b.kind === 'class' ? line + attendPairHtml(b, d, off) : line;
   }
 
   /* ---------------- v24: the student's own plan for a day ----------------
@@ -6795,7 +6871,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const rail = !!(opts && opts.rail);
     const items = [];
     state.subjects.forEach((s) => { subjectExams(s).forEach((ex) => { if (ex.date === d) items.push({ m: Scheduler.hmToMin(ex.time) || 0, t: ex.time || '', k: 'exam', html: rail ? schedExamRow(s, ex) : examRowFor(s, ex, today) }); }); });
-    blocksForDate(d).forEach((b) => items.push({ m: b.s, t: b.s != null ? fmtClock(b.s) : '', k: b.kind === 'commute' ? 'busy' : 'busy', html: rail ? schedBusyRow(b) : busyRow(b) }));
+    blocksForDate(d).forEach((b) => items.push({ m: b.s, t: b.s != null ? fmtClock(b.s) : '', k: b.kind === 'commute' ? 'busy' : 'busy', html: rail ? schedBusyRow(b, d) : busyRow(b, d) }));
+    skippedBlocksForDate(d).forEach((b) => items.push({ m: b.s, t: fmtClock(b.s), k: 'busy', html: rail ? schedBusyRow(b, d, true) : busyRow(b, d, true) })); // v57.132
     const pb = planBlocks(d);
     pb.forEach((b, i) => {
       const st = pMin(b.start);
@@ -6850,13 +6927,15 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <button type="button" class="tmini" data-act="planX" data-d="${d}" data-i="${i}" aria-label="x">\u2715</button></div>`;
   }
 
-  function schedBusyRow(b) {
+  function schedBusyRow(b, d, skipped) { // v57.132: the date and whether he is not going
     const range = b.s != null && b.e != null ? fmtClockRange(b.s, b.e) : '';
     const label = b.kind === 'commute'
       ? L().kindWord.commute + ' \u00b7 ' + (b.dir === 'from' ? L().cmtBack : L().cmtTo)
       : busyLabel(b);
-    return `<div class="tcard plain"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind] || KIND_ICON.other}</span>
-      <div class="tt"><b>${esc(label)}</b></div><span class="dur" dir="ltr">${esc(range)}</span></div>`;
+    const off = !!skipped;
+    const card = `<div class="tcard plain"><span class="sicon" style="background:#64748b22">${KIND_ICON[b.kind] || KIND_ICON.other}</span>
+      <div class="tt"><b${off ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${esc(label)}</b>${off ? '<span>' + esc(L().attendTag) + '</span>' : ''}</div><span class="dur" dir="ltr">${esc(range)}</span></div>`;
+    return b.kind === 'class' ? card + attendPairHtml(b, d, off) : card;
   }
 
   function schedExamRow(s, ex) {
@@ -11845,6 +11924,32 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'attDel') { if (confirm(L().attDelConfirm)) attDelete(t.dataset.f, l); return; }
     if (a === 'noteT') { noteOpen = (noteOpen === l) ? null : l; return render(); }
     if (a === 'fxSet') { try { localStorage.setItem(FX_KEY, t.dataset.m === 'full' ? 'full' : 'light'); } catch (e) { /* ignore */ } return render(); }
+    if (a === 'attend') { // v57.132: he will not attend that lecture today, or he takes it back
+      const dd = t.dataset.d, bk = t.dataset.b, skipIt = t.dataset.v === '1';
+      if (!dd || !bk) return;
+      if (!state.attend || typeof state.attend !== 'object') state.attend = {};
+      const day = state.attend[dd] || (state.attend[dd] = {});
+      if (skipIt) day[bk] = 1; else delete day[bk];
+      if (!Object.keys(day).length) delete state.attend[dd];
+      Object.keys(state.attend).forEach((k) => { if (k < Scheduler.addDays(todayStr(), -3)) delete state.attend[k]; }); // older days are history
+      save();
+      if (skipIt) {
+        const all = (Scheduler.blocksForWd(state, Scheduler.weekday(dd)) || []).concat((state.busyOnce || {})[dd] || []);
+        const hit = all.filter((x) => Scheduler.attendKey(x) === bk)[0];
+        const nb = hit ? Scheduler.normBlock(hit) : null;
+        const mins = nb && nb.end > nb.start ? nb.end - nb.start : 0;
+        let onCmt = 0;
+        const wins = Scheduler.commuteOn(state, dd);
+        planBlocks(dd).forEach((b) => {
+          const x = pMin(b.start), z = pMin(b.end);
+          if (x != null && z != null && wins.some((w) => x < w.e && w.s < z)) onCmt++;
+        });
+        toast(L().attendFree(mins ? fmtDur(mins) : '') + (onCmt ? L().attendFreeCmt(onCmt) : ''));
+      } else {
+        toast(L().attendBack);
+      }
+      return render();
+    }
     if (a === 'commuteSet') { // v57.41 preview: the way to college, picked once and synced
       const m = Math.max(0, Math.round(Number(t.dataset.m) || 0));
       const en = state.lang === 'en';
@@ -18984,9 +19089,9 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const __tl = timelineHtml;
     timelineHtml = function (d, opts) { curD = d; return __tl(d, opts); };
     const __br = busyRow;
-    busyRow = function (b) { const base = __br(b); return sharedData ? base : base + trainAttach(b, curD) + clinicChip(b, curD); };
+    busyRow = function (b, d, sk) { const base = __br(b, d, sk); return sharedData ? base : base + trainAttach(b, curD) + clinicChip(b, curD); }; // v57.132: the date and the skip flag travel through
     const __sb = schedBusyRow;
-    schedBusyRow = function (b) { const base = __sb(b); return sharedData ? base : base + trainAttach(b, curD) + clinicChip(b, curD); };
+    schedBusyRow = function (b, d, sk) { const base = __sb(b, d, sk); return sharedData ? base : base + trainAttach(b, curD) + clinicChip(b, curD); }; // v57.132
     const __dp = viewDayPanel;
     viewDayPanel = function () { const base = __dp(); return sharedData ? base : kitCard() + chMyDayCard() + (window.SennyAI && window.SennyAI.dayCard ? window.SennyAI.dayCard() : '') + base; }; // v57.129: the AI card sits above the day
     const __sp = schedPanelHtml;
