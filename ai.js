@@ -54,6 +54,11 @@
       ocrWeak: 'الصورة مش واضحة كفاية ومقدرتش أقرا منها حاجة أكيدة، فمفيش حاجة اتغيرت. جرّب صورة أوضح، وخلي الجدول مالي الكادر.',
       warnWeak: 'الصورة مش واضحة قوي — الكلام اللي تحت مش مؤكد، راجع كل سطر قبل ما تنزل.',
       planNoTime: 'مفيش وقت متاح النهارده (فاضل أقل من نص ساعة قبل النوم). جرّب بكره أو فضّي حاجة من يومك.',
+      pickT: 'البلان في أنهي مواد؟',
+      pickS: 'المواد اللي عندك تاسكات لسه مخلصهاش. شيل اللي مش عايزه، والبلان هيتعمل في الباقي بس.',
+      pickAll: 'اختار كلهم', pickNone: 'شيل الكل', pickGo: 'اعمل البلان', pickNeed: 'اختار مادة واحدة على الأقل الأول.',
+      pickCount: function (n) { return n === 1 ? 'مادة واحدة' : (n + ' مواد'); },
+      pickNoneSubs: 'مفيش مواد عندها تاسكات لسه مخلصهاش، فمفيش حاجة البلان يحطها.',
       remLine: function (n) { return n ? ('فاضل لك ' + n + ' طلبات النهارده على السيرفر.') : 'ده آخر طلب ليك النهارده على السيرفر.'; },
       keyMissing: 'مفيش مفتاح متسجل على الجهاز ده. افتح ⚙️ وحط المفتاح، أو حط لينك البروكسي لما يبقى موجود.',
       netFail: 'مش عارف أوصل للسيرفر. اتأكد من النت وجرّب تاني.',
@@ -122,6 +127,11 @@
       ocrWeak: "That photo is not clear enough for me to read anything certain, so nothing changed. Try a clearer one, with the table filling the frame.",
       warnWeak: 'That photo is very unclear - what you see below is a guess, check every row before it lands.',
       planNoTime: 'No time left today (under half an hour before bed). Try tomorrow, or clear something from your day.',
+      pickT: 'Which subjects is the plan for?',
+      pickS: 'These are the subjects with tasks you have not finished. Untick the ones you do not want; the plan covers only the rest.',
+      pickAll: 'Select all', pickNone: 'Clear all', pickGo: 'Build the plan', pickNeed: 'Pick at least one subject first.',
+      pickCount: function (n) { return n === 1 ? '1 subject' : (n + ' subjects'); },
+      pickNoneSubs: 'No subject has an unfinished task, so there is nothing for a plan to place.',
       remLine: function (n) { return n ? (n + ' requests left on the server today.') : 'That was your last request on the server today.'; },
       keyMissing: 'No key saved on this device. Open ⚙️ and add the key, or set the proxy URL once it exists.',
       netFail: "Couldn't reach the server. Check your connection and try again.",
@@ -519,8 +529,10 @@
     if (names.length) l.push('- المواد اللي عنده أصلاً (استخدم نفس الاسم بالظبط لو هي هي): ' + names.join('، '));
     return l.join('\n') + '\n\n' + dateWords() + '\n\nكلامه:\n"""\n' + String(text).slice(0, 6000) + '\n"""';
   }
-  function planPrompt() {
+  function planPrompt(ids) {
     var st = H.state();
+    var want = {}, chosen = [];
+    (ids || []).forEach(function (id) { want[String(id)] = 1; });
     var today = H.todayStr();
     var wd = H.Scheduler.weekday(today);
     var now = new Date();
@@ -532,6 +544,8 @@
     } catch (e) { /* ignore */ }
     var tasks = [], seen = {};
     (st.subjects || []).forEach(function (s) {
+      if (ids && ids.length && !want[String(s.id)]) return; // v57.137: only the subjects he ticked
+      chosen.push(s.name);
       (s.tasks || []).forEach(function (tk) {
         if (!tk || tk.done) return;
         if (seen[tk.id]) return;
@@ -563,6 +577,7 @@
       'وقت نومه: ' + night + '. ممنوع أي بلوك جوه الوقت ده.',
       awakeInNight ? ('هو صاحي دلوقتي الساعة ' + hm(nowMin) + ' جوه وقت نومه المسجل. النوم الجاي بتاعه الساعة ' + hm(sleepMin) + ': ابدأ من دلوقتي، وكل بلوك يخلص قبل ' + hm(sleepMin) + '.') : '',
       'فاضل قبل النوم: ' + Math.max(0, leftMin) + ' دقيقة.',
+      chosen.length ? ('البلان في المواد دي بس: ' + chosen.join('، ') + '. ممنوع أي تاسك من مادة مش في القايمة دي.') : '',
       'الحاجات الثابتة في يومه (محاضرات وسكشنات ومواصلات) ومينفعش تتحط فوقها:',
       fixed.length ? fixed.join('\n') : '(مفيش)',
       cap ? 'أقصى دقايق مذاكرة النهارده: ' + cap + '.' : 'مفيش حد أقصى لدقايق المذاكرة.',
@@ -685,8 +700,8 @@
   }
 
   /* ------------------------------------------------------------------ ui state */
-  var S = { open: false, view: 'home', busy: '', err: '', text: '', file: null, img: '', rows: [], warn: [], skip: [], subs: [], items: [], match: {}, cfgMsg: '', mic: false, weak: false };
-  function resetFlow() { S.busy = ''; S.err = ''; S.text = ''; S.file = null; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; }
+  var S = { open: false, view: 'home', busy: '', err: '', text: '', file: null, img: '', rows: [], warn: [], skip: [], subs: [], items: [], match: {}, cfgMsg: '', mic: false, weak: false, pick: null }; // v57.137: pick = the subject picker before a plan
+  function resetFlow() { S.busy = ''; S.err = ''; S.pick = null; S.text = ''; S.file = null; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; }
   function openSheet(v) { S.open = true; S.view = v || 'home'; S.cfgMsg = ''; if (v && v !== 'cfg') resetFlow(); H.render(); }
   function closeSheet() { S.open = false; resetFlow(); H.render(); }
   function esc(s) { return H.esc(s == null ? '' : String(s)); }
@@ -869,12 +884,64 @@
     }
     return h;
   }
+  /* v57.137: before the plan is built he picks the subjects himself. Every subject that still has
+     an unfinished task starts ticked, so one tap on «اعمل البلان» is exactly the old behaviour. With
+     none ticked nothing is sent to the model - the app just says to pick one. */
+  function planSubjects() {
+    const st = H.state();
+    const out = [];
+    (st.subjects || []).forEach((s) => {
+      const open = (s.tasks || []).filter((k) => k && !k.done).length;
+      if (open > 0) out.push({ id: s.id, name: s.name, open: open });
+    });
+    return out;
+  }
+  function pickerHtml() {
+    const s = t();
+    const list = planSubjects();
+    const sel = (S.pick && S.pick.sel) || {};
+    const count = list.filter((x) => sel[x.id]).length;
+    let h = `<div style="margin:6px 0 4px"><b>${esc(s.pickT)}</b></div>`;
+    h += `<div class="muted sml" style="margin-bottom:10px;line-height:1.6">${esc(s.pickS)}</div>`;
+    h += '<div style="display:flex;flex-direction:column;gap:7px">';
+    list.forEach((x) => {
+      const on = !!sel[x.id];
+      h += '<button type="button" class="btn ' + (on ? '' : 'ghost') + '" data-act="saiPick" data-v="' + esc(x.id) + '"'
+        + ' style="display:flex;align-items:center;gap:9px;text-align:start;' + (on ? 'border-color:var(--primary);background:color-mix(in srgb, var(--primary) 13%, transparent)' : '') + '">'
+        + '<span style="flex:none;width:19px;height:19px;border-radius:5px;display:grid;place-items:center;font-weight:900;font-size:12px;'
+        + (on ? 'background:var(--primary);color:#06231f' : 'border:1.5px solid var(--line)') + '">' + (on ? '✓' : '') + '</span>'
+        + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.name) + '</span>'
+        + '<span class="muted sml" style="flex:none">' + x.open + '</span></button>';
+    });
+    h += '</div>';
+    h += `<div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost sm" data-act="saiPickAll" data-v="1">${esc(s.pickAll)}</button><button class="btn ghost sm" data-act="saiPickAll" data-v="0">${esc(s.pickNone)}</button><span class="grow"></span><span class="muted sml">${esc(s.pickCount(count))}</span></div>`;
+    h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiGen">✨ ${esc(s.pickGo)}</button><button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
+    h += busyLine() + errLine();
+    return h;
+  }
+  function openPlanPicker() {
+    if (!left('plan')) { H.toast(t().noneSub); return; }
+    if (nightNow()) { S.err = t().planNoTime; S.items = []; S.pick = null; H.render(); return; }
+    const list = planSubjects();
+    if (!list.length) { S.err = t().pickNoneSubs; S.items = []; S.pick = null; H.render(); return; }
+    const sel = {};
+    list.forEach((x) => { sel[x.id] = 1; });
+    S.err = ''; S.items = []; S.pick = { sel: sel };
+    H.render();
+  }
+  function genPlan() {
+    const sel = (S.pick && S.pick.sel) || {};
+    const ids = planSubjects().filter((x) => sel[x.id]).map((x) => x.id);
+    if (!ids.length) { S.err = t().pickNeed; H.render(); return; }
+    runPlan(ids);
+  }
   function planView() {
     const s = t();
     let h = head(s.planT, true);
     h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(s.planS)}</div>`;
     if (!left('plan') && !S.items.length) return h + usedNote('plan');
-    if (!S.items.length) {
+    if (!S.items.length && S.pick) h += pickerHtml();
+    if (!S.items.length && !S.pick) {
       h += `<button class="btn" data-act="saiRun" data-k="plan" style="width:100%">✨ ${esc(s.start)}</button>`;
       h += busyLine() + errLine();
     }
@@ -1019,15 +1086,20 @@
     };
   }
   function nightNow() { return bedInfo().left < 30; }
-  function runPlan() {
+  function runPlan(ids) {
     if (!left('plan')) { H.toast(t().noneSub); return; }
     if (nightNow()) { S.err = t().planNoTime; S.items = []; H.render(); return; }
     const st = H.state();
+    const want = {};
+    (ids || []).forEach((id) => { want[String(id)] = 1; });
     let any = false;
-    (st.subjects || []).forEach((s) => (s.tasks || []).forEach((k) => { if (k && !k.done) any = true; }));
+    (st.subjects || []).forEach((s) => {
+      if (ids && ids.length && !want[String(s.id)]) return; // v57.137
+      (s.tasks || []).forEach((k) => { if (k && !k.done) any = true; });
+    });
     if (!any) { S.err = t().planEmpty; H.render(); return; }
-    S.err = ''; S.busy = 'think'; H.render();
-    askJSON(sysMsg(), planPrompt(), 2500).then((r) => {
+    S.err = ''; S.pick = null; S.busy = 'think'; H.render();
+    askJSON(sysMsg(), planPrompt(ids), 2500).then((r) => {
       S.busy = '';
       if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
       const v = vPlan(r.obj);
@@ -1182,7 +1254,20 @@
       if (!left(v)) { H.toast(t().noneSub); return; }
       S.view = v; resetFlow(); H.render(); return;
     }
-    if (a === 'saiRun') { if (k === 'plan') runPlan(); else runText(k); return; }
+    if (a === 'saiRun') { if (k === 'plan') openPlanPicker(); else runText(k); return; }
+    if (a === 'saiPick') { // v57.137: tick or untick one subject
+      if (!S.pick) S.pick = { sel: {} };
+      const id = String(el.dataset.v || '');
+      if (id) { if (S.pick.sel[id]) delete S.pick.sel[id]; else S.pick.sel[id] = 1; }
+      S.err = ''; H.render(); return;
+    }
+    if (a === 'saiPickAll') { // v57.137: all of them or none
+      const on = el.dataset.v === '1';
+      const sel = {};
+      if (on) planSubjects().forEach((x) => { sel[x.id] = 1; });
+      S.pick = { sel: sel }; S.err = ''; H.render(); return;
+    }
+    if (a === 'saiGen') { genPlan(); return; }
     if (a === 'saiApply') { doApply(k); return; }
     if (a === 'saiCancel') { resetFlow(); H.render(); return; }
     if (a === 'saiMic') { micToggle(); return; }

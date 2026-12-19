@@ -1391,11 +1391,20 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       const date = parseDateCell(r[1]);
       if (!date) return;
       const nat = String(r[2] || '').trim();
+      // v57.138: columns F and G are optional: the first and last week the exam covers.
+      const wk = (cell) => {
+        const m = normDigits(String(cell == null ? '' : cell).trim()).match(/^\s*(\d{1,2})\s*(?:[-–—]\s*(\d{1,2}))?/);
+        if (!m) return 0;
+        const v = parseInt(m[1], 10);
+        return isFinite(v) && v >= 1 && v <= 52 ? v : 0;
+      };
+      const w1 = wk(r[5]), w2 = wk(r[6]);
       out.push({
         subject, date,
         nature: /عملي|pract/i.test(nat) ? 'practical' : 'theory',
         time: normDigits(String(r[3] || '').trim()),
         covered: parseInt(normDigits(String(r[4] || '')), 10) || 0,
+        w1, w2,
       });
     });
     return out;
@@ -3136,6 +3145,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       exSheetTitle: 'امتحان جديد', exSheetEdit: 'عدّل الامتحان',
       exPastTag: 'عدّى', subjWord: 'المادة',
       kindLbl: 'النوع', natureLbl: 'الطبيعة', coveredLbl: 'عدد المحاضرات اللي داخلة',
+      wkLbl: 'الأسابيع الداخلة (اختياري)', wkFrom: 'من أسبوع', wkTo: 'لأسبوع',
+      wkHint: 'لو عارف إن الامتحان من الأسبوع كذا لكذا، اكتبهم هنا ويفضلوا محفوظين. سيبهم فاضيين لو مش محدد.',
+      wkTag: (a, b) => (a === b ? 'الأسبوع ' + a : 'الأسابيع ' + a + '–' + b),
+      wkInside: (n) => (n === 1 ? 'محاضرة واحدة داخلة' : n + ' محاضرات داخلة'),
+      wkNoLec: 'مفيش محاضرات متسجلة في الأسابيع دي',
+      wkLect: 'المحاضرات الداخلة:', wkEdit: 'عدّل',
       cdText: (d, h, m) => d + ' يوم و ' + h + ' ساعة و ' + m + ' دقيقة',
       cdNow: 'الوقت عدّى',
       examTableTitle: 'جدول الامتحانات',
@@ -3841,6 +3856,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       exSheetTitle: 'New exam', exSheetEdit: 'Edit exam',
       exPastTag: 'Past', subjWord: 'Subject',
       kindLbl: 'Type', natureLbl: 'Nature', coveredLbl: 'Lectures covered',
+      wkLbl: 'Weeks covered (optional)', wkFrom: 'From week', wkTo: 'To week',
+      wkHint: 'If you know the exam runs from one week to another, put them here and they stay saved. Leave them empty if it is not decided.',
+      wkTag: (a, b) => (a === b ? 'Week ' + a : 'Weeks ' + a + '–' + b),
+      wkInside: (n) => (n === 1 ? '1 lecture inside' : n + ' lectures inside'),
+      wkNoLec: 'No lectures are recorded in those weeks',
+      wkLect: 'Lectures inside:', wkEdit: 'Edit',
       cdText: (d, h, m) => d + 'd ' + h + 'h ' + m + 'm',
       cdNow: 'Time is up',
       examTableTitle: 'Exam schedule',
@@ -4872,6 +4893,22 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return list.filter((e) => e && e.date).slice().sort((a, b) =>
       String(a.date).localeCompare(String(b.date)) || String(a.time || '99').localeCompare(String(b.time || '99')));
   }
+  /* v57.138: the range of weeks an exam covers. Optional by design: an exam without it behaves
+     exactly as before. Both numbers are 1..52, and a backwards range is simply turned round. */
+  function examWeeks(a, b) {
+    const x = Math.round(Number(a)), y = Math.round(Number(b));
+    if (!isFinite(x) || !isFinite(y) || x < 1 || y < 1) return null;
+    const lo = Math.max(1, Math.min(52, Math.min(x, y))), hi = Math.max(1, Math.min(52, Math.max(x, y)));
+    return [lo, hi];
+  }
+  const examRange = (ex) => (ex ? examWeeks(ex.w1, ex.w2) : null);
+  // the lectures whose week falls inside the exam's range (the week comes from the year sheet)
+  function examLectures(s, ex) {
+    const r = examRange(ex);
+    if (!s || !r) return [];
+    return (s.tasks || []).filter((t) => t && t.kind !== 'clinic' && t.week && t.week >= r[0] && t.week <= r[1])
+      .sort((p, q) => (p.week - q.week) || String(p.title).localeCompare(String(q.title)));
+  }
   // What every screen that used to show "the exam" shows now: nearest upcoming,
   // else the most recent one that has passed.
   function primaryExamOf(s) {
@@ -4902,6 +4939,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const dup = list.find((e) => e.date === ex.date && (e.time || '') === (ex.time || '') && (e.nature || 'theory') === (ex.nature || 'theory'));
     if (dup) return dup;
     const item = { id: ex.src === 'batch' ? ['bx', ex.date, ex.time || '', ex.nature || 'theory'].join('-') : uid(), kind: ex.kind === 'quiz' ? 'quiz' : 'exam', date: ex.date, time: ex.time || '', nature: ex.nature || 'theory', covered: +ex.covered || 0, src: ex.src || '', at: Date.now() };
+    const wk = examWeeks(ex.w1, ex.w2); // v57.138: the weeks the exam covers, when the student or the sheet knows them
+    if (wk) { item.w1 = wk[0]; item.w2 = wk[1]; }
     list.push(item);
     s.exams = subjectExams({ exams: list });
     if (s.examsGone && s.examsGone[item.id]) delete s.examsGone[item.id];
@@ -6477,7 +6516,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (!sj) return;
       byId[id].forEach((r) => {
         if (!r.date) return;
-        addSubjectExam(sj, { kind: 'exam', date: r.date, time: r.time || '', nature: r.nature || 'theory', covered: r.covered || 0, src: 'batch' });
+        const ex = addSubjectExam(sj, { kind: 'exam', date: r.date, time: r.time || '', nature: r.nature || 'theory', covered: r.covered || 0, src: 'batch', w1: r.w1, w2: r.w2 });
+        // v57.138: the sheet owns its own rows, so a range edited there lands on the row it made
+        if (ex && ex.src === 'batch') {
+          const wk = examWeeks(r.w1, r.w2);
+          if (wk) { if (ex.w1 !== wk[0] || ex.w2 !== wk[1]) { ex.w1 = wk[0]; ex.w2 = wk[1]; } }
+          else if (ex.w1 || ex.w2) { delete ex.w1; delete ex.w2; }
+        }
       });
     });
   }
@@ -7180,6 +7225,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 📅 على كل امتحان: خانة اختيارية «من أسبوع / لأسبوع» — تكتب إن الامتحان داخل من الأسبوع كام لكام، بتتحفظ مع الامتحان ومش محتاج تكتبها تاني، وبتظهر على الامتحان في تاب الامتحانات ومعاها المحاضرات اللي جواه. ولو انت مسؤول الدفعة، بقى فيه عمودين زيادة اختياريين في تاب الامتحانات في الشيت (F وG).',
         'جديد 🚫 «مش هحضرها»: جنب كل محاضرة في يومها زرارين — «هحضرها» و«مش هحضرها». لو دوست «مش هحضرها»، ساعة المحاضرة والمواصلات بتاعتها بتبقوا وقت فاضي في يومك، وبلان اليوم والاقتراح بيحطوا مذاكرة فيهم، وبترجع لوحدها الأسبوع الجاي. المحاضرة مش بتتمسح من جدولك.',
         'جديد 🌙 بلان اليوم بقى شغال بالليل كمان: لو صاحي بعد ميعاد نومك المسجل، بيعملك بلان لحد ميعاد النوم الجاي بدل ما يقولك مفيش وقت النهارده.',
         'جديد ✨ «سِنّي AI» بقى جوه التطبيق: التطبيق نفسه هو اللي بيرتّب. خمس حاجات — جدول الكلية من صورة، جدول الامتحانات من صورة، موادك ومحاضراتك بالكلام، أسبوعك بالكلام، وبلان النهارده. كل رد بيوصلك قبل ما ينزل، وانت اللي بتوافق، ومفيش حاجة بتتكتب لوحدها. والصور بتروح للموديل زي ما هي وهو بيقراها بنفسه، فمفيش OCR ولا نسخ برومبت ولا لزق رد.',
@@ -7389,6 +7435,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["من تاب \"المواد\" افتح المادة: ضيف امتحانها ومحاضراتها (تاسكات)، وحدد الصعوبة أو سيبها تلقائي."],
           why: "كل ما بياناتك أدق الخطة أحسن.",
           fix: "لو مسحت تاسك بالغلط مش بيرجع." },
+        { i: "📅", t: "أسابيع الامتحان",
+          steps: ["وإنت بتضيف الامتحان أو بتعدّله، فيه خانة اختيارية «من أسبوع / لأسبوع». اكتب إن الامتحان داخل من الأسبوع كام لكام: بتتحفظ مع الامتحان نفسه، فمش هتحتاج تكتبها تاني، وبتظهر على الامتحان في تاب الامتحانات ومعاها عدد المحاضرات اللي جواه وأسماؤهم."],
+          why: "تعرف إيه اللي داخل بالظبط قبل ما تبدأ.",
+          fix: "لو لسه مش متأكد سيبها فاضية — الامتحان شغال عادي من غيرها." },
         { i: "📝", t: "الامتحانات",
           steps: ["حط تاريخ كل امتحان من شاشة المادة، وتاب \"الامتحانات\" بيعرض الجدول والعد التنازلي."],
           why: "كل ما الامتحان يقرب، الخطة بتركز عليه.",
@@ -7424,6 +7474,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        "New 📅 every exam can carry its weeks: an optional «From week / To week» that saves with the exam, shows on it in the Exams tab with the lectures inside it, and never needs typing twice. If you run your year's sheet, the exams tab takes two more optional columns (F and G).",
         "New 🚫 «I'm going / Not going»: every lecture on its day carries two buttons. Tap «Not going» and that hour - and its commute - becomes free time in your day, so today's plan and the auto suggestion can put study in it, and next week the lecture is back to normal. The lecture is never deleted from your timetable.",
         "New 🌙 today's plan works late at night too: if you are still awake after your recorded bedtime, it plans up to the next bedtime instead of telling you there is no time today.",
         "New ✨ Senny AI is inside the app now: the app itself does the sorting. Five flows - your college timetable from a photo, the exam schedule from a photo, your subjects and lectures in words, your week in words, and today's plan. Every reply reaches you before it lands, you approve it, and nothing is written by itself. Photos go to the model as they are and it reads them itself: no OCR, no copying a prompt, no pasting a reply.",
@@ -7634,6 +7685,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["In the Subjects tab open a subject: add its exam and its lectures (tasks), and set difficulty or leave it automatic."],
           why: "The more accurate your data, the better the plan.",
           fix: "A deleted task does not come back." },
+        { i: "📅", t: "The exam's weeks",
+          steps: ["When you add or edit an exam there is an optional «From week / To week». Put the weeks the exam covers: they save with the exam itself, so you never type them twice, and they show on the exam in the Exams tab together with the lectures inside it and their names."],
+          why: "You know exactly what is in it before you start.",
+          fix: "Not sure yet? Leave them empty - the exam works exactly as before." },
         { i: "📝", t: "Exams",
           steps: ["Set each exam\'s date on the subject page, and the Exams tab shows the schedule and the countdown."],
           why: "The closer the exam, the more the plan focuses on it.",
@@ -8199,11 +8254,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const dleft = Scheduler.diffDays(today, ex.date);
     const mo = +String(ex.date).slice(5, 7);
     const kindW = ex.kind === 'quiz' ? L().kindQuiz : L().kindExam;
-    const meta = [kindW, L().natureWord[ex.nature] || ex.nature, fmtClock(ex.time), ex.covered ? L().coveredShort(ex.covered) : '', ex.src === 'batch' ? L().batchFromTag : ''].filter(Boolean).join(' \u00b7 ');
+    const rng = examRange(ex);
+    const inside = rng ? examLectures(s, ex) : [];
+    const meta = [kindW, L().natureWord[ex.nature] || ex.nature, fmtClock(ex.time), ex.covered ? L().coveredShort(ex.covered) : '', ex.src === 'batch' ? L().batchFromTag : '', rng ? L().wkTag(rng[0], rng[1]) : ''].filter(Boolean).join(' \u00b7 ');
+    const insideLine = rng ? `<span class="exwk">${esc(inside.length ? L().wkInside(inside.length) : L().wkNoLec)}${inside.length ? ': ' + esc(inside.slice(0, 3).map((x) => x.title).join('، ')) + (inside.length > 3 ? ' +' + (inside.length - 3) : '') : ''}</span>` : '';
     return `<div class="exrow">
       <div class="exdate"><b>${+String(ex.date).slice(8)}</b><span>${esc(L().months[mo - 1])}</span></div>
       <div class="em"><div class="em1"><b>${esc(s.name)}</b>${isPast ? `<span class="dleft past">${esc(L().exPastTag)}</span>` : `<span class="dleft${dleft <= 2 ? ' soon' : ''}">${esc(L().daysLeft(dleft))}</span>`}</div>
-        <span>${esc(meta)}</span></div>
+        <span>${esc(meta)}</span>${insideLine}</div>
       <button type="button" class="tmini" data-act="examSheetEdit" data-s="${s.id}" data-x="${esc(ex.id || '')}" aria-label="${esc(L().editExam)}">\u270E</button>
       <button type="button" class="tmini" data-act="delExam" data-s="${s.id}" data-x="${esc(ex.id || '')}" aria-label="${esc(L().clearExam)}">\u2715</button></div>`;
   }
@@ -8225,7 +8283,26 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         <input id="${prefix}Date" type="date" value="${esc(cur.date || '')}" class="grow">
       </div>
       <div class="row" style="margin-top:8px">${tpHTML(prefix + 'Time', cur.time, true)}</div>
+      <div class="flabel">${esc(L().wkLbl)}</div>
+      <div class="row" style="margin-top:6px">
+        <input id="${prefix}W1" type="number" min="1" max="52" inputmode="numeric" placeholder="${esc(L().wkFrom)}" value="${cur.w1 || ''}" class="grow" style="max-width:120px">
+        <input id="${prefix}W2" type="number" min="1" max="52" inputmode="numeric" placeholder="${esc(L().wkTo)}" value="${cur.w2 || ''}" class="grow" style="max-width:120px">
+      </div>
+      <div class="muted sml" style="margin-top:4px;line-height:1.6">${esc(L().wkHint)}</div>
+      ${examLecturesHtml(s, cur, prefix)}
       <div class="row" style="margin-top:12px"><button type="button" class="btn grow" data-act="saveExam" data-s="${s.id}" data-x="${esc(cur.id || '')}">${esc(L().saveBtn)}</button></div></div>`;
+  }
+
+  /* v57.138: what the exam actually covers, in the student's own words - the lectures whose
+     week sits inside the range. Empty range, or a subject with no weeks on its lectures, shows nothing. */
+  function examLecturesHtml(s, ex, prefix) {
+    const r = examRange(ex);
+    if (!r) return '';
+    const lec = examLectures(s, ex);
+    const head = `<div class="muted sml" style="margin-top:8px"><b>${esc(L().wkTag(r[0], r[1]))}</b> · ${esc(lec.length ? L().wkInside(lec.length) : L().wkNoLec)}</div>`;
+    if (!lec.length) return head;
+    return head + `<div class="muted sml" style="margin-top:4px;line-height:1.7">${esc(L().wkLect)} ` +
+      lec.map((t) => esc(t.title) + (t.week ? ' <span style="opacity:.6">(أ' + t.week + ')</span>' : '')).join(' · ') + '</div>';
   }
 
   // v57.63: adding or editing an exam happens in a bottom sheet over the Exams tab,
@@ -12357,9 +12434,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const time = tpRead(p + 'Time', true) || '';
       if (examInPast(date, time)) return alert(L().examPastErr);
       const item = { kind: $(p + 'Kind').value, date, time, nature: $(p + 'Nature').value, covered: +$(p + 'Cov').value || 0, src: '' };
+      const wk = examWeeks($(p + 'W1') ? $(p + 'W1').value : '', $(p + 'W2') ? $(p + 'W2').value : ''); // v57.138
+      if (wk) { item.w1 = wk[0]; item.w2 = wk[1]; }
       const cur = subjectExams(sj).find((e) => e.id === (t.dataset.x || ''));
-      if (cur) { Object.assign(cur, item, { at: Date.now() }); sj.exams = subjectExams(sj); }
-      else addSubjectExam(sj, item);
+      if (cur) {
+        Object.assign(cur, item, { at: Date.now() });
+        if (!wk) { delete cur.w1; delete cur.w2; }
+        sj.exams = subjectExams(sj);
+      } else addSubjectExam(sj, item);
       openExam = null; examEdit = ''; examSheetOpen = false; examSheetEdit = ''; aiExSheetOpen = false;
       save(); toast(L().savedOk); return render();
     }
