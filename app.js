@@ -5865,7 +5865,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   function lbRowHtml(r, i, me, pts) {
     const nm = r.name ? `<span class="lbname">${esc(r.name)}</span>` : `<span class="lbname muted">${esc(L().anonName)}</span>`;
-    return `<div class="row lbrow${me ? ' me' : ''}" style="margin-top:6px"><span class="lbrank">${i + 1}</span><span class="avchip">${tsAvRing(r.id, lbCosAvatar(r, 26), 26)}</span><span class="grow">${nm}${lbCosTag(r)}${tsRowMark(r.id)}${me ? `<span class="muted"> · ${esc(L().lbYou)}</span>` : ''}</span><b>${r.score} ${esc(pts)}</b></div>`;
+    return `<div class="row lbrow${me ? ' me' : ''}" style="margin-top:6px"><span class="lbrank">${i + 1}</span><span class="avchip">${tsAvRing(r.id, lbCosAvatar(r, 26), 26)}</span><span class="grow">${nm}${lbCosTag(r)}${me ? `<span class="muted"> · ${esc(L().lbYou)}</span>` : ''}</span><b>${r.score} ${esc(pts)}</b></div>`;
   }
 
   // v32: the public board (design A). The top three stand on a gold, silver and bronze
@@ -5890,16 +5890,41 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         '<span style="position:absolute;inset:' + pad + 'px;border-radius:50%;overflow:hidden">' + inner + '</span></span>';
     } catch (e) { return inner; }
   }
+  /* v57.131: ONE badge per card, on the same line as the name, and small. Before this the row drew the
+     team badge (tsRowMark) next to the name and the chosen achievement tag again under it, so a team
+     member with a tag saw two, one of them big and on its own line. Now the tag the student chose wins
+     (TEAM is one of the choices), and the team badge only fills in for a member who chose no tag. */
+  const LBB_ST = 'display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:5px;max-width:100%';
   function lbCosTag(r) {
     try {
       const A = window.AchUI;
-      if (!A || !r || !r.achTag) return '';
-      if (r.achTag === 'team') { try { return '<div style="margin-top:3px">' + tsTag() + '</div>'; } catch (e) { return ''; } }
-      const catName = A.catName(r.achTag);
-      if (catName) return '<div style="margin-top:3px">' + A.tagSetHtml(catName, A.ringOf(r.achTag), 'trophy', 10) + '</div>';
-      const a = A.byId(r.achTag);
+      let html = '';
+      if (A && r && r.achTag) {
+        if (r.achTag === 'team') { try { html = tsTag(); } catch (e) { html = ''; } }
+        else {
+          const catName = A.catName(r.achTag);
+          if (catName) html = A.tagSetHtml(catName, A.ringOf(r.achTag), 'trophy', 9, true);
+          else {
+            const a = A.byId(r.achTag);
+            if (a) html = A.tagNormalHtml(state.lang === 'en' ? a.te : a.ta, a.c || A.ringOf(a.g), a.ic, 8.5, true);
+          }
+        }
+      }
+      if (!html) html = tsRowMark(r && r.id); // a team member with no tag chosen still shows TEAM
+      if (!html) return '';
+      return '<span class="lbbdg" style="' + LBB_ST + '">' + html + '</span>';
+    } catch (e) { return ''; }
+  }
+  // v57.131: the student's own badge on the "you" row under the board - the same one the profile shows
+  function lbMyTag() {
+    try {
+      const A = window.AchUI; if (!A) return '';
+      const sk = A.set(), tk = A.tag();
+      if (tk === 'team') { try { return '<span class="lbbdg" style="' + LBB_ST + '">' + tsTag() + '</span>'; } catch (e) { return ''; } }
+      if (sk) return '<span class="lbbdg" style="' + LBB_ST + '">' + A.tagSetHtml(A.catName(sk), A.ringOf(sk), 'trophy', 9, true) + '</span>';
+      const a = tk ? A.byId(tk) : null;
       if (!a) return '';
-      return '<div style="margin-top:3px">' + A.tagNormalHtml(state.lang === 'en' ? a.te : a.ta, a.c || A.ringOf(a.g), a.ic, 9.5) + '</div>';
+      return '<span class="lbbdg" style="' + LBB_ST + '">' + A.tagNormalHtml(state.lang === 'en' ? a.te : a.ta, a.c || A.ringOf(a.g), a.ic, 8.5, true) + '</span>';
     } catch (e) { return ''; }
   }
   function lbListHtml() {
@@ -5917,11 +5942,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     [2, 1, 3].forEach((place) => {
       const r = top[place - 1];
       if (!r) { h += '<div class="lbp"></div>'; return; }
-      h += `<div class="lbp p${place}${isMe(r) ? ' me' : ''}"><span class="lbcrown">${place === 1 ? LB_CROWN : ''}</span><span class="lbpav">${lbCosAvatar(r, 46)}</span><span class="lbpnm${r.name ? '' : ' muted'}">${esc(lbName(r))}${tsRowMark(r.id)}${tag(r)}${lbCosTag(r)}</span><span class="lbpsc">${r.score}</span>${pts2(r)}<span class="lbstair">${place}</span></div>`;
+      h += `<div class="lbp p${place}${isMe(r) ? ' me' : ''}"><span class="lbcrown">${place === 1 ? LB_CROWN : ''}</span><span class="lbpav">${lbCosAvatar(r, 46)}</span><span class="lbpnm${r.name ? '' : ' muted'}" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;max-width:100%"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(lbName(r))}${tag(r)}</span>${lbCosTag(r)}</span><span class="lbpsc">${r.score}</span>${pts2(r)}<span class="lbstair">${place}</span></div>`;
     });
     h += '</div>';
     if (rest.length) {
-      h += '<div class="lblist">' + rest.map((r, i) => `<div class="lblrow${isMe(r) ? ' me' : ''}"><span class="lbrk">${i + 4}</span><span class="avchip">${lbCosAvatar(r, 34)}</span><span class="grow lbnm">${esc(lbName(r))}${tag(r)}${lbCosTag(r)}</span>${pts2(r)}<b class="lbsc">${r.score}</b></div>`).join('') + '</div>';
+      h += '<div class="lblist">' + rest.map((r, i) => `<div class="lblrow${isMe(r) ? ' me' : ''}"><span class="lbrk">${i + 4}</span><span class="avchip">${lbCosAvatar(r, 34)}</span><span class="grow lbnm" style="display:inline-flex;align-items:center;gap:4px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(lbName(r))}${tag(r)}</span>${lbCosTag(r)}</span>${pts2(r)}<b class="lbsc">${r.score}</b></div>`).join('') + '</div>';
     }
     if (uid0) {
       const ws = Scheduler.weekScore(state, todayStr());
@@ -5936,7 +5961,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         const need = (rows[rows.length - 1].score || 0) - my + 1;
         sub = need > 0 ? L().lbNeedTen(need) : L().lbOutTen;
       }
-      h += `<div class="lbyou">${at >= 0 ? `<span class="lbyrk">${at + 1}</span>` : ''}<span class="avchip">${tsAvRing(tsUid(), avatarSvg(state.profile.avatar), 26)}</span><span class="grow"><span class="lbynm">${esc(named ? first + ' (' + L().lbYou + ')' : L().lbYouAnon)}</span><div class="lbysub">${esc(sub)}</div><div class="lbysub lbpts2"><span class="lbpt">${FR_ICON.clock}${ws.study} ${esc(L().lbStudyPts)}</span><span class="lbpt">${FR_ICON.check}${ws.taskPts} ${esc(L().lbTaskPts)}</span></div></span><b class="lbysc">${my}</b></div>`;
+      h += `<div class="lbyou">${at >= 0 ? `<span class="lbyrk">${at + 1}</span>` : ''}<span class="avchip">${tsAvRing(tsUid(), avatarSvg(state.profile.avatar), 26)}</span><span class="grow"><span class="lbynm" style="display:inline-flex;align-items:center;gap:4px;max-width:100%"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(named ? first + ' (' + L().lbYou + ')' : L().lbYouAnon)}</span>${lbMyTag()}</span><div class="lbysub">${esc(sub)}</div><div class="lbysub lbpts2"><span class="lbpt">${FR_ICON.clock}${ws.study} ${esc(L().lbStudyPts)}</span><span class="lbpt">${FR_ICON.check}${ws.taskPts} ${esc(L().lbTaskPts)}</span></div></span><b class="lbysc">${my}</b></div>`;
     }
     return h;
   }
@@ -8253,7 +8278,6 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
             <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + studyBtn(s.id, t.id) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
             <button class="btn ghost sm" data-act="boardT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().boardBtn)}">🖊</button>
-            <button class="btn ghost sm" data-act="aiT" data-l="${t.id}" title="${esc(L().aiBtn)}">✨</button>
             <button class="btn ghost" data-act="delTask" data-s="${s.id}" data-l="${t.id}">x</button></div>` +
             (aiOpen === t.id ? aiPanel(s, t) : '') +
             (attOpen === t.id ? attPanel(s, t) : '') +
@@ -8630,17 +8654,29 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // v14: progress dashboard - every number comes from data the app really has
   // (tasks done + focus log); nothing here is estimated or faked.
   // v19: flame streak - a day counts with >=1 lecture done or >=60 study minutes
+  // v57.130: the day now counts if the student did ANY ONE of these:
+  //   - finished a task (any kind: lecture, section, anything in a subject)
+  //   - ran the timer for 10 real minutes or more (one focus entry with am >= 10)
+  //   - finished a focus session (a session that measured 10+ minutes is a session the app counts)
+  // plus the old rule (60+ minutes in the day) and the monthly restore fills. Opening the app
+  // earns nothing: every input here is something the student actually did that day.
   function streakCalc(today) {
     const st = state.streak;
-    const perDayM = {}, lecDay = {};
-    (state.focusLog || []).forEach((f) => { if (f && f.date) perDayM[f.date] = (perDayM[f.date] || 0) + (f.minutes || 0); });
+    const perDayM = {}, lecDay = {}, taskDay = {}, focDay = {};
+    const minSession = Number(Scheduler.MIN_SESSION) || 10;
+    (state.focusLog || []).forEach((f) => {
+      if (!f || !f.date) return;
+      perDayM[f.date] = (perDayM[f.date] || 0) + (f.minutes || 0);
+      if (Scheduler.actualMin(f) >= minSession) focDay[f.date] = (focDay[f.date] || 0) + 1;
+    });
     state.subjects.forEach((s2) => s2.tasks.forEach((tk) => {
       if (tk.done && tk.doneAt) {
         perDayM[tk.doneAt] = (perDayM[tk.doneAt] || 0) + Math.round(((tk.studyH || 0) + (tk.solveH || 0) + (tk.workH || 0)) * 60);
+        taskDay[tk.doneAt] = (taskDay[tk.doneAt] || 0) + 1;
         if (tk.kind === 'lecture') lecDay[tk.doneAt] = (lecDay[tk.doneAt] || 0) + 1;
       }
     }));
-    const counted = (d) => (lecDay[d] || 0) >= 1 || (perDayM[d] || 0) >= 60 || st.fills.indexOf(d) !== -1;
+    const counted = (d) => (taskDay[d] || 0) >= 1 || (focDay[d] || 0) >= 1 || (lecDay[d] || 0) >= 1 || (perDayM[d] || 0) >= 60 || st.fills.indexOf(d) !== -1;
     let cur = 0;
     for (let d = today; ; d = Scheduler.addDays(d, -1)) {
       if (counted(d)) cur++;
@@ -16254,7 +16290,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       return paid;
     }
 
-    return { bal, earn, spend, claimOnce, claimSudoku, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, buyBundle, useHint, hintsFreeLeft, nextHintCost, reconcile, flush, debug: function () { return { local: S.owned.slice(), cloud: lastCloudOwned ? lastCloudOwned.slice() : null, write: lastWrite, uid: (session && session.uid) || '', email: (session && session.email) || '', cloudOk: canCloud(), pending: needsCatchUp }; },
+    // v57.131: how many claims of one kind the wallet holds (the achievements read this)
+    const claimCount = (prefix) => { try { return Object.keys(S.claims || {}).filter((k) => String(k).indexOf(String(prefix)) === 0).length; } catch (e) { return 0; } };
+    return { bal, earn, spend, claimOnce, claimSudoku, claimCount, ensureWallet, creditPrize, cloudClaimed, hasClaim, ownsChar, buyChar, ownsTheme, buyTheme, buyBundle, useHint, hintsFreeLeft, nextHintCost, reconcile, flush, debug: function () { return { local: S.owned.slice(), cloud: lastCloudOwned ? lastCloudOwned.slice() : null, write: lastWrite, uid: (session && session.uid) || '', email: (session && session.email) || '', cloudOk: canCloud(), pending: needsCatchUp }; },
       peekFreeToday, usePeek, pull, flush, reset, cday, raw: () => S, bankBonus };
   })();
 
@@ -16474,8 +16512,14 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       }
       case 'a27': return days.some((x) => d[x].done > 0 && !(state.subjects || []).some((s) => (s.tasks || []).some((t) => t && !t.done && t.due === x))) ? 1 : 0;
       case 'a28': return days.reduce((a, x) => a + (d[x].early || 0), 0);
-      case 'a29': { try { return Object.keys((ST40.debug && 0) || {}).length || (JSON.parse(localStorage.getItem(KEY + '.dailydone') || '[]') || []).length; } catch (e) { return 0; } }
-      case 'a30': try { return cleanWeeks(); } catch (e) { return 0; }
+      /* v57.131: both counters used to read a place nothing in the app ever writes, so they sat on 0.
+         a29 read a 'dailydone' list that no line of the app writes; it now counts the daily challenges
+         the wallet really paid for (claimOnce writes one 'chd_<date>' key per completed day, and the
+         cloud keeps them), so it is honest and works retroactively.
+         a30 called cleanWeeks() directly, but that function lives inside the challenges module's own
+         IIFE, so the call threw and the catch returned 0; it now asks that module through window.__v6. */
+      case 'a29': { try { return ST40.claimCount('chd_'); } catch (e) { return 0; } }
+      case 'a30': try { return (window.__v6 && typeof window.__v6.weeks === 'function') ? Math.max(0, Number(window.__v6.weeks()) || 0) : 0; } catch (e) { return 0; }
       case 'a31': { // the best week in hours
         const wk = {};
         days.forEach((x) => { const w = Scheduler.weekKey(x); wk[w] = (wk[w] || 0) + d[x].min; });
@@ -16569,24 +16613,25 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   function achGlyph(color, size, ic) {
     return '<span style="display:inline-grid;place-items:center;width:' + size + 'px;height:' + size + 'px;border-radius:4px;background:' + achTint(color, .32) + ';border:1px solid ' + achTint(color, .5) + ';color:' + achMix(color, .6) + ';flex:none">' + achIco(ic || 'star', Math.round(size * 0.74)) + '</span>';
   }
-  function tagNormalHtml(name, color, ic, fs) {
-    const cut = 6, f = fs || 10.5;
+  function tagNormalHtml(name, color, ic, fs, compact) { // v57.131: compact = a small inline badge (leaderboard rows)
+    const cut = compact ? 4 : 6, f = fs || 10.5;
     const poly = 'polygon(' + cut + 'px 0,100% 0,100% calc(100% - ' + cut + 'px),calc(100% - ' + cut + 'px) 100%,0 100%,0 ' + cut + 'px)';
     return '<span style="display:inline-flex;padding:1px;background:linear-gradient(135deg,' + achTint(color, .5) + ',' + achTint(color, .14) + ');clip-path:' + poly + '">' +
-      '<span style="position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:4px;font-weight:800;letter-spacing:-.1px;white-space:nowrap;color:#dbe7e6;font-size:' + f + 'px;' +
-      'padding:2px 9px 2px 4px;background:linear-gradient(158deg,' + achTint(color, .2) + ',' + achTint(color, .03) + ' 84%),#0a1417;clip-path:' + poly + ';' +
-      'box-shadow:inset 0 1px 0 rgba(255,255,255,.1)">' + achGlyph(color, 13, ic) + name +
+      '<span style="position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:' + (compact ? 3 : 4) + 'px;font-weight:800;letter-spacing:-.1px;white-space:nowrap;color:#dbe7e6;font-size:' + f + 'px;' +
+      'padding:' + (compact ? '1px 6px 1px 3px' : '2px 9px 2px 4px') + ';background:linear-gradient(158deg,' + achTint(color, .2) + ',' + achTint(color, .03) + ' 84%),#0a1417;clip-path:' + poly + ';' +
+      'box-shadow:inset 0 1px 0 rgba(255,255,255,.1)">' + achGlyph(color, compact ? 11 : 13, ic) + name +
       '<span style="position:absolute;top:-60%;inset-inline-start:-10%;width:34%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent);transform:rotate(14deg);pointer-events:none"></span></span></span>';
   }
-  function tagSetHtml(name, color, ic, fs) {
+  function tagSetHtml(name, color, ic, fs, compact) { // v57.131: compact = a small inline badge (leaderboard rows)
     const f = fs || 13;
-    const poly = 'polygon(0 50%,9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%)';
-    const emblem = '<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:3px;transform:rotate(45deg);' +
+    const cut9 = compact ? 6 : 9, emb = compact ? 11 : 15;
+    const poly = 'polygon(0 50%,' + cut9 + 'px 0,calc(100% - ' + cut9 + 'px) 0,100% 50%,calc(100% - ' + cut9 + 'px) 100%,' + cut9 + 'px 100%)';
+    const emblem = '<span style="display:inline-grid;place-items:center;width:' + emb + 'px;height:' + emb + 'px;border-radius:3px;transform:rotate(45deg);' +
       'background:linear-gradient(135deg,#f3e6bd,#cdae6b 58%,#8a7134);box-shadow:0 0 7px rgba(233,214,163,.5),inset 0 1px 0 rgba(255,255,255,.6);flex:none">' +
       '<span style="width:5px;height:5px;border-radius:1px;background:#fffaf0;box-shadow:0 0 3px #fff"></span></span>';
     return '<span style="display:inline-flex;padding:1.5px;background:linear-gradient(135deg,#efe0b8,#8a7134 38%,#dcc691 62%,#9c8340);' +
       'clip-path:' + poly + ';filter:drop-shadow(0 3px 8px rgba(0,0,0,.5)) drop-shadow(0 0 7px ' + achTint(color, .3) + ')">' +
-      '<span style="position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;font-weight:900;white-space:nowrap;color:#fff6e6;font-size:' + f + 'px;padding:5px 16px;' +
+      '<span style="position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:' + (compact ? 4 : 7) + 'px;font-weight:900;white-space:nowrap;color:#fff6e6;font-size:' + f + 'px;padding:' + (compact ? '2px 9px' : '5px 16px') + ';' +
       'background:linear-gradient(168deg,' + achTint(color, .5) + ',' + achTint(color, .26) + ' 55%,#0a1417);clip-path:' + poly + ';">' +
       emblem + name + '<span class="tagshine"></span></span></span>';
   }
