@@ -4787,6 +4787,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const FKEY = KEY + '.focus';
   let focusOpen = false, focusSel = null, focusPreset = 0, focusRun = null, beepCtx = null, focusPctAsk = null, focusUnlockArmAt = 0, focusLeaveNote = false;
   let focusAsk91 = null; // v57.92: a finished session that measured short may offer the missing minutes, once
+  let focusAct = 'study'; // v57.133: what he says he is doing in this session (study by default)
   let dayViewDate = null, fabOpen = false, fabKind = 'lecture', noteOpen = null; // v19
   // v21: a shared-schedule link (#s=...) opens a read-only view; home-screen shortcuts open #today / #focus / #add
   let sharedData = null, linkOpen = false, outAsk = false; // v21.2: link an anonymous account to an email, sign-out confirm
@@ -8317,6 +8318,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           <span class="favstars" role="group" aria-label="${esc(L().favTitle)}">${[1, 2, 3, 4, 5].map((v) => `<button type="button" class="favst${(Number(s.fav) || 0) >= v ? ' on' : ''}" data-act="favSet" data-s="${s.id}" data-v="${v}" aria-label="${v}">\u2605</button>`).join('')}</span>
         </div>
         <div class="muted sml favhint">${esc(L().favHint)}</div>`;
+      h += anGoalRow(s);
       if (exOpen) {
         h += examForm(s, 'e-' + s.id + '-', editing);
         h += `<div class="row" style="margin-top:6px"><button class="btn ghost grow" data-act="closeExamForm" data-s="${s.id}">${esc(L().closeBtn)}</button></div>`;
@@ -8861,8 +8863,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     subs.forEach((s) => (s.tasks || []).forEach((t) => {
       if (t && t.done && t.doneAt) perDay[t.doneAt] = (perDay[t.doneAt] || 0) + Math.round(((Number(t.studyH) || 0) + (Number(t.solveH) || 0) + (Number(t.workH) || 0)) * 60);
     }));
-    const sum7 = (off) => { let m = 0; for (let i = 0; i < 7; i++) m += perDay[Scheduler.addDays(today, -(off + i))] || 0; return m; };
-    const thisW = sum7(0), prevW = sum7(7);
+    // v57.134: the week is Saturday 00:00 -> today, and every Saturday starts a new one
+    const wkStart = Scheduler.addDays(today, -((Scheduler.weekday(today) + 1) % 7));
+    const prevStart = Scheduler.addDays(wkStart, -7);
+    const sumRange = (a, b) => { let m = 0; for (let d = a; d <= b; d = Scheduler.addDays(d, 1)) m += perDay[d] || 0; return m; };
+    const thisW = sumRange(wkStart, today), prevW = sumRange(prevStart, Scheduler.addDays(wkStart, -1));
     // per-subject completion and remaining minutes (progress % counts as partial)
     const rows = [];
     subs.forEach((s) => {
@@ -8913,7 +8918,6 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
     // weekly report
     let tasksDone = 0, sessions = 0;
-    const wkStart = Scheduler.addDays(today, -6);
     subs.forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && t.doneAt && t.doneAt >= wkStart) tasksDone++; }));
     (state.focusLog || []).forEach((f) => { if (f && f.date && f.date >= wkStart && Number(f.minutes) > 0) sessions++; });
     let trend = 'same', pct = 0;
@@ -8983,7 +8987,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     let h = `<div class="card"><b>🧠 ${esc(L().saTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().saSub)}</div>`;
     if (!a.hasAny) return h + `<div class="muted" style="margin-top:8px">${esc(L().saNoData)}</div></div>`;
     h += '</div>';
-    return h + saTipCard(a) + saLateCard(a) + saFcCard(a) + saBestCard(a) + saDistCard(a) + saWeekCard(a);
+    return h + saTipCard(a) + anBestCard(a); // v57.134: the five old cards are gone
   }
 
   function subjStatsHtml() {
@@ -9176,6 +9180,488 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // v50: performance tracking page - one dashboard: smart analysis on top, every old
   // progress block under it. Real data only; nothing about the saved data changes.
+  /* ===================================================================
+     v57.133 — the four cards he approved in the preview, plus the activity
+     type on a focus session, a weekly goal per subject and the break line.
+     Everything reads data the app already stores. Nothing is migrated, no
+     field is required, and a missing field simply shows nothing.
+
+     The period bar drives every card that is computed from a span of time.
+     A period can never reach into the future: the pills are fixed windows
+     that end today, and the day picker is capped at today in the browser
+     and again in the handler.
+     =================================================================== */
+
+  const AN_ACTS = ['study', 'listen', 'solve', 'review'];
+  let anPeriod = 'week'; // 'day' | 'week' | 'month'
+  let anDay = '';        // a specific day he picked; empty = the period above
+
+  function AG() {
+    if (state.lang === 'en') return {
+      head: 'More about your studying',
+      pToday: 'Today', pWeek: 'Week', pMonth: 'Month', pAll: 'All', pPick: 'A specific day',
+      rDay: (d) => d, rWeek: (a, b) => `${a} → ${b} · since Saturday`, rMonth: (a, b) => `${a} → ${b} · last 30 days`, rAll: (a, b) => `${a} → ${b} · since you started`,
+      c1: '✅ What you finished', c1sub: 'planned vs done',
+      empty: 'Nothing planned in this period.',
+      planLine: (p, d) => `You planned ${p} tasks and finished ${d}.`,
+      trendUp: 'More than the period before.', trendDown: 'Less than the period before.', trendSame: 'About the same as the period before.',
+      weakLine: (n, d, p) => `Weakest subject: ${n} — ${d} of ${p} tasks.`,
+      c2: '🍩 Who is taking your time?', c2unit: 'studied', c2none: 'No study minutes in this period.',
+      c2warn: (n, d) => `⚠️ ${n} has had no studying for ${d} days`,
+      c2never: (n) => `⚠️ ${n} has no studying at all yet`,
+      c2last: (d) => `last time ${d}.`,
+      c2fine: 'Every subject got some time in this period 👌',
+      c3: '🚦 Where each subject stands', c3sub: 'as of today',
+      c3risk: (n, m) => `${n} of ${m} subjects at risk`, c3ok: 'Every subject is on pace.', c3none: 'No exams added yet.',
+      row: (d, t, days) => days == null ? `${d} of ${t} · no exam date` : `${d} of ${t} · ${days} days left`,
+      vOk: 'fine', vBehind: 'behind', vRisk: 'at risk',
+      c4: '📅 Your week\u2019s harvest', c4sat: 'every Saturday', c4min: 'studied', c4tasks: 'tasks', c4streak: 'streak',
+      c5: '🎧 How do you study?', c5none: 'Start a focus session and pick what you are doing.',
+      aStudy: 'Studying', aListen: 'Lecture audio', aSolve: 'Problem solving', aReview: 'Revision',
+      c6: '☕ Do you take a breather?', c6per: 'min of break per hour of focus', c6none: 'Finish a session and this shows up.',
+      c6good: 'That is a healthy rhythm.', c6low: 'A tight rhythm — a short break every hour keeps you sharper.',
+      goal: '🎯 Weekly goal', goalHint: 'Optional', goalClear: 'Clear',
+      goalLine: (m, g) => `${m} of ${g} this week`, goalDone: 'Goal reached 🎉',
+      actT: 'What are you doing?',
+      best: '⏰ Your best focus time', bestSub: 'last 30 days',
+      bestNone: 'A few more sessions and this shows up.',
+      bestLine: 'Your sharpest hours — put the hardest subject here.',
+      slotShort: ['morning', 'afternoon', 'evening', 'night'],
+    };
+    return {
+      head: 'المزيد عن مذاكرتك',
+      pToday: 'النهاردة', pWeek: 'الأسبوع', pMonth: 'الشهر', pAll: 'الكل', pPick: 'يوم معين',
+      rDay: (d) => d, rWeek: (a, b) => `${a} → ${b} · من السبت`, rMonth: (a, b) => `${a} → ${b} · آخر 30 يوم`, rAll: (a, b) => `${a} → ${b} · من أول ما بدأت`,
+      c1: '✅ اللي خلّصته', c1sub: 'خططت مقابل نفّذت',
+      empty: 'مفيش خطة في الفترة دي.',
+      planLine: (p, d) => `خططت ${p} مهمة ونفّذت ${d}.`,
+      trendUp: 'أكتر من الفترة اللي قبلها.', trendDown: 'أقل من الفترة اللي قبلها.', trendSame: 'زي الفترة اللي قبلها.',
+      weakLine: (n, d, p) => `أضعف مادة: ${n} — ${d} من ${p} مهمة.`,
+      c2: '🍩 مين واخد وقتك؟', c2unit: 'مذاكرة', c2none: 'مفيش دقايق مذاكرة في الفترة دي.',
+      c2warn: (n, d) => `⚠️ ${n} عدّى عليها ${d} أيام من غير مذاكرة`,
+      c2never: (n) => `⚠️ ${n} لسه ملهاش وقت خالص`,
+      c2last: (d) => `آخر مرة ${d}.`,
+      c2fine: 'كل المواد ليها وقت في الفترة دي 👌',
+      c3: '🚦 كل مادة وصلت فين', c3sub: 'حسب النهاردة',
+      c3risk: (n, m) => `${n} من ${m} مواد في الخطر`, c3ok: 'كل المواد ماشية في السكة.', c3none: 'لسه مفيش امتحانات متسجلة.',
+      row: (d, t, days) => days == null ? `${d} من ${t} · مفيش امتحان` : `${d} من ${t} · فاضل ${days} يوم`,
+      vOk: 'تمام', vBehind: 'متأخرة', vRisk: 'في خطر',
+      c4: '📅 حصاد أسبوعك', c4sat: 'كل سبت', c4min: 'مذاكرة', c4tasks: 'مهمة', c4streak: 'ستريك',
+      c5: '🎧 بتذاكر إزاي؟', c5none: 'ابدأ جلسة تركيز واختار بتعمل إيه.',
+      aStudy: 'مذاكرة', aListen: 'سماع محاضرة', aSolve: 'حل مسائل', aReview: 'مراجعة',
+      c6: '☕ بتاخد نفس؟', c6per: 'دقيقة راحة لكل ساعة تركيز', c6none: 'خلص جلسة والكارت هيبان.',
+      c6good: 'ده إيقاع صحي.', c6low: 'إيقاع مضغوط — خد بريك قصير كل ساعة.',
+      goal: '🎯 هدف الأسبوع', goalHint: 'اختياري', goalClear: 'مسح',
+      goalLine: (m, g) => `${m} من ${g} الأسبوع دا`, goalDone: 'وصلت للهدف 🎉',
+      actT: 'بتعمل إيه دلوقتي؟',
+      best: '⏰ أفضل وقت بتركز فيه', bestSub: 'آخر 30 يوم',
+      bestNone: 'كام جلسة كمان والكارت هيبان.',
+      bestLine: 'ده الوقت اللي بتركز فيه أكتر — حط أصعب مادة هنا.',
+      slotShort: ['الصبح', 'الظهر', 'المسا', 'الليل'],
+    };
+  }
+
+  function anBestCard(a) {
+    const t = AG();
+    if (!a || !a.best) return `<div class="card"><div class="row"><b class="grow">${esc(t.best)}</b></div><div class="muted" style="margin-top:8px">${esc(t.bestNone)}</div></div>`;
+    const slot = (t.slotShort || [])[a.best.slot] || '';
+    return `<div class="card"><div class="row"><b class="grow">${esc(t.best)}</b><span class="muted sml">${esc(t.bestSub)}</span></div>
+      <div class="row" style="align-items:flex-end;justify-content:space-between;margin-top:10px;flex-wrap:nowrap">
+        <div style="font-size:40px;font-weight:900;line-height:1;letter-spacing:-.5px;font-variant-numeric:tabular-nums">${esc(fmtDur(a.best.min))}</div>
+        <div class="muted sml" style="text-align:end;font-weight:800;padding-bottom:4px">${esc(slot)}</div>
+      </div>
+      <div class="sml" style="margin-top:4px">${esc(t.bestLine)}</div></div>`;
+  }
+
+  function anActOf(e) { const a = e && e.act; return AN_ACTS.indexOf(a) >= 0 ? a : 'study'; }
+
+  function anActLabel(a) {
+    const t = AG();
+    return a === 'listen' ? t.aListen : a === 'solve' ? t.aSolve : a === 'review' ? t.aReview : t.aStudy;
+  }
+
+  const anDM = (d) => (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '');
+
+  /* the chosen span. Never past today: a picked day above today is ignored,
+     and every window ends today. */
+  function anRange() {
+    const t = AG();
+    const today = todayStr();
+    if (anDay && anDay <= today) {
+      const wd = Scheduler.weekday(anDay);
+      const name = ((L().daysFull || L().daysShort) || [])[wd] || '';
+      return { from: anDay, to: anDay, key: 'day', label: (name ? name + ' · ' : '') + anDM(anDay) };
+    }
+    if (anPeriod === 'day') {
+      const wd = Scheduler.weekday(today);
+      const name = ((L().daysFull || L().daysShort) || [])[wd] || '';
+      return { from: today, to: today, key: 'day', label: (name ? name + ' · ' : '') + anDM(today) };
+    }
+    if (anPeriod === 'all') {
+      const first = anFirstDate();
+      return { from: first, to: today, key: 'all', label: t.rAll(anDM(first), anDM(today)) };
+    }
+    if (anPeriod === 'week') {
+      // v57.134: the week is Saturday 00:00 → today, never a rolling 7 days
+      const from = anWeekStart(today);
+      return { from: from, to: today, key: 'week', label: t.rWeek(anDM(from), anDM(today)) };
+    }
+    const from = Scheduler.addDays(today, -29);
+    return { from: from, to: today, key: 'month', label: t.rMonth(anDM(from), anDM(today)) };
+  }
+
+  /* the first day the app has anything recorded on: a session, a finished task or a plan */
+  function anFirstDate() {
+    let min = '';
+    (state.focusLog || []).forEach((f) => { if (f && f.date && (!min || f.date < min)) min = f.date; });
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((tk) => { if (tk && tk.doneAt && (!min || tk.doneAt < min)) min = tk.doneAt; }));
+    Object.keys(state.plans || {}).forEach((d) => { if (!min || d < min) min = d; });
+    return min || todayStr();
+  }
+
+  function anPrevRange(r) {
+    const len = Math.max(1, Scheduler.diffDays(r.from, r.to) + 1);
+    return { from: Scheduler.addDays(r.from, -len), to: Scheduler.addDays(r.from, -1) };
+  }
+
+  /* minutes per subject inside a closed range (focus sessions + finished tasks) */
+  function anSubjMinutes(from, to) {
+    const out = {};
+    (state.focusLog || []).forEach((f) => {
+      if (!f || !f.subjectId || !f.date || f.date < from || f.date > to) return;
+      out[f.subjectId] = (out[f.subjectId] || 0) + (Number(f.minutes) || 0);
+    });
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((tk) => {
+      if (!tk || !tk.done || !tk.doneAt || tk.doneAt < from || tk.doneAt > to) return;
+      out[s.id] = (out[s.id] || 0) + Math.round(((Number(tk.studyH) || 0) + (Number(tk.solveH) || 0) + (Number(tk.workH) || 0)) * 60);
+    }));
+    return out;
+  }
+
+  function anMinutesBetween(from, to) {
+    return Object.keys(anSubjMinutes(from, to)).reduce((a, k) => a + anSubjMinutes(from, to)[k], 0);
+  }
+
+  /* planned vs done: distinct tasks that sit in a day's plan inside the window */
+  function anPlanRange(from, to) {
+    const seen = {};
+    const out = { planned: 0, done: 0, bySubj: {} };
+    let d = from;
+    for (let i = 0; i < 400 && d <= to; i++) {
+      planBlocks(d).forEach((b) => {
+        if (!b || !b.taskId || b.from || b.type === 'break') return;
+        const k = b.subjectId + '|' + b.taskId;
+        if (seen[k]) return;
+        seen[k] = 1;
+        out.planned++;
+        const tk = taskOf(b.subjectId, b.taskId);
+        const isDone = !!(tk && tk.done);
+        if (isDone) out.done++;
+        const rr = out.bySubj[b.subjectId] || (out.bySubj[b.subjectId] = { planned: 0, done: 0 });
+        rr.planned++;
+        if (isDone) rr.done++;
+      });
+      d = Scheduler.addDays(d, 1);
+    }
+    return out;
+  }
+
+  function anPeriodBar(r) {
+    const t = AG();
+    const today = todayStr();
+    const on = (!anDay && anPeriod === 'day') || (anDay && anDay === today);
+    const pill = (k, lb, active) => `<button class="${active ? 'on' : ''}" data-act="anPeriod" data-v="${k}" style="flex:1;padding:7px 4px;font-size:12px;white-space:nowrap">${esc(lb)}</button>`;
+    return `<div class="card" style="padding:12px 14px">
+      <div class="pick" style="gap:4px">${pill('day', t.pToday, on)}${pill('week', t.pWeek, !anDay && anPeriod === 'week')}${pill('month', t.pMonth, !anDay && anPeriod === 'month')}${pill('all', t.pAll, !anDay && anPeriod === 'all')}</div>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:nowrap">
+        <span class="grow sml" style="font-weight:700">📅 ${esc(t.pPick)}</span>
+        <input type="date" id="anDayPick" max="${today}" value="${esc(anDay)}" style="padding:6px 10px;font-size:12.5px;width:auto;min-width:0">
+      </div>
+      <div class="muted sml" style="margin-top:8px">${esc(r.label)}</div>
+    </div>`;
+  }
+
+  function anPctCard(r) {
+    const t = AG();
+    const cur = anPlanRange(r.from, r.to);
+    const prev = anPlanRange(anPrevRange(r).from, anPrevRange(r).to);
+    const pct = (a) => (a.planned ? Math.round((a.done / a.planned) * 100) : 0);
+    let weak = null;
+    Object.keys(cur.bySubj).forEach((id) => {
+      const x = cur.bySubj[id];
+      if (x.planned < 2) return;
+      const p = Math.round((x.done / x.planned) * 100);
+      if (!weak || p < weak.pct) weak = { id: id, pct: p, done: x.done, planned: x.planned };
+    });
+    const p = pct(cur);
+    const empty = !cur.planned;
+    let line = t.empty;
+    if (!empty) {
+      line = t.planLine(cur.planned, cur.done);
+      if (prev.planned) line += ' ' + (p > pct(prev) ? t.trendUp : p < pct(prev) ? t.trendDown : t.trendSame);
+      if (weak) {
+        const sj = subj(weak.id);
+        line += ' ' + t.weakLine(sj ? sj.name : '', weak.done, weak.planned);
+      }
+    }
+    return `<div class="card"><div class="row"><b class="grow">${esc(t.c1)}</b><span class="muted sml">${esc(t.c1sub)}</span></div>
+      <div class="row" style="align-items:flex-end;justify-content:space-between;margin-top:10px;flex-wrap:nowrap">
+        <div style="font-size:40px;font-weight:900;line-height:1;letter-spacing:-.5px;font-variant-numeric:tabular-nums">${empty ? '—' : p}<span style="font-size:19px;color:var(--muted);margin-inline-start:2px">${empty ? '' : '%'}</span></div>
+        <div class="muted sml" style="text-align:end;font-weight:800">${empty ? '' : cur.done + ' / ' + cur.planned}</div>
+      </div>
+      <div class="bar slim"><i style="width:${empty ? 0 : p}%"></i></div>
+      <div class="sml" style="margin-top:2px">${esc(line)}</div></div>`;
+  }
+
+  function anNeglectCard(r) {
+    const t = AG();
+    const per = anSubjMinutes(r.from, r.to);
+    const subs = state.subjects || [];
+    const rows = subs.map((s) => ({ s: s, min: per[s.id] || 0 }));
+    const total = rows.reduce((a, x) => a + x.min, 0);
+    if (!total) return `<div class="card"><div class="row"><b class="grow">${esc(t.c2)}</b></div><div class="muted" style="margin-top:8px">${esc(t.c2none)}</div></div>`;
+    const last = {};
+    (state.focusLog || []).forEach((f) => { if (f && f.subjectId && f.date && (!last[f.subjectId] || f.date > last[f.subjectId])) last[f.subjectId] = f.date; });
+    subs.forEach((s) => (s.tasks || []).forEach((tk) => { if (tk && tk.done && tk.doneAt && (!last[s.id] || tk.doneAt > last[s.id])) last[s.id] = tk.doneAt; }));
+    let worst = null;
+    rows.forEach((x) => {
+      const open = (x.s.tasks || []).filter((o) => !o.done).length;
+      if (!open) return;
+      const ld = last[x.s.id] || '';
+      const idle = ld ? Math.max(0, Scheduler.diffDays(ld, r.to)) : 999;
+      if (idle <= 3) return;
+      if (!worst || idle > worst.idle) worst = { s: x.s, idle: idle, last: ld };
+    });
+    const R = 15.9155;
+    let acc = 0;
+    const slices = rows.filter((x) => x.min > 0).map((x) => {
+      const pc = (x.min / total) * 100;
+      const len = Math.max(pc - 1.4, 0.8);
+      const sl = { color: colorOfS(x.s), len: len, at: acc };
+      acc += pc;
+      return sl;
+    });
+    const legend = rows.map((x) => {
+      const ld = last[x.s.id] || '';
+      const idle = ld ? Math.max(0, Scheduler.diffDays(ld, r.to)) : 999;
+      const dim = x.min === 0 || idle > 3;
+      return `<div class="row" style="gap:6px;flex-wrap:nowrap;opacity:${dim ? '.5' : '1'}">
+        <i style="width:8px;height:8px;border-radius:3px;flex:none;background:${colorOfS(x.s)}"></i>
+        <span class="grow sml" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.s.name)}</span>
+        <b class="sml" style="font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums">${esc(fmtDur(x.min))}</b></div>`;
+    }).join('');
+    let warn = `<div class="sml" style="margin-top:8px;color:var(--primary);font-weight:700">${esc(t.c2fine)}</div>`;
+    if (worst) {
+      warn = `<div class="warnline">${esc(worst.idle >= 999 ? t.c2never(worst.s.name) : t.c2warn(worst.s.name, worst.idle))}${worst.last ? ' — ' + esc(t.c2last(anDM(worst.last))) : '.'}</div>`;
+    }
+    return `<div class="card"><div class="row"><b class="grow">${esc(t.c2)}</b></div>
+      <div class="row" style="margin-top:12px;gap:12px;flex-wrap:nowrap;align-items:center">
+        <div style="position:relative;width:106px;height:106px;flex:none">
+          <svg viewBox="0 0 42 42" style="width:106px;height:106px;transform:rotate(-90deg);display:block">
+            <circle cx="21" cy="21" r="${R}" fill="none" stroke="var(--bar-bg)" stroke-width="5.6"></circle>
+            ${slices.map((x) => `<circle cx="21" cy="21" r="${R}" fill="none" stroke="${x.color}" stroke-width="5.6" stroke-dasharray="${x.len} ${100 - x.len}" stroke-dashoffset="${100 - x.at}"></circle>`).join('')}
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
+            <b style="font-size:15px;font-weight:900;font-variant-numeric:tabular-nums">${esc(fmtDur(total))}</b>
+            <span class="muted sml">${esc(t.c2unit)}</span>
+          </div>
+        </div>
+        <div class="grow" style="display:grid;gap:6px;min-width:0">${legend}</div>
+      </div>${warn}</div>`;
+  }
+
+  function anReadyRows(today) {
+    const per14 = Scheduler.subjectMinutes(state, Scheduler.addDays(today, -13));
+    const rows = [];
+    (state.subjects || []).forEach((s) => {
+      const tasks = s.tasks || [];
+      if (!tasks.length) return;
+      const ex = primaryExamOf(s);
+      const exDate = ex && ex.date && ex.date >= today ? ex.date : null;
+      const eff = tasks.reduce((a, tk) => a + (tk.done ? 1 : Math.min(99, Math.max(0, Number(tk.progress) || 0)) / 100), 0);
+      const comp = Math.round((eff / tasks.length) * 100);
+      const remMin = tasks.filter((tk) => !tk.done).reduce((a, tk) => a + Math.max(0, Scheduler.taskRemainingMin(tk)), 0);
+      const daysLeft = exDate ? Scheduler.diffDays(today, exDate) : null;
+      const pace = (per14[s.id] || 0) / 14;
+      const need = daysLeft ? remMin / Math.max(1, daysLeft) : 0;
+      let verdict = 'ok';
+      if (daysLeft != null && remMin > 0) {
+        if (pace <= 0 || pace < need * 0.6) verdict = 'risk';
+        else if (pace < need) verdict = 'behind';
+      }
+      rows.push({ id: s.id, name: s.name, comp: comp, done: tasks.filter((tk) => tk.done).length, total: tasks.length, daysLeft: daysLeft, verdict: verdict });
+    });
+    return rows.sort((a, b) => (a.daysLeft == null ? 9999 : a.daysLeft) - (b.daysLeft == null ? 9999 : b.daysLeft));
+  }
+
+  function anReadyCard(today) {
+    const t = AG();
+    const rows = anReadyRows(today);
+    if (!rows.length) return `<div class="card"><div class="row"><b class="grow">${esc(t.c3)}</b></div><div class="muted" style="margin-top:8px">${esc(t.c3none)}</div></div>`;
+    const col = { ok: '#34d399', behind: '#f59e0b', risk: '#f43f5e' };
+    const lab = { ok: t.vOk, behind: t.vBehind, risk: t.vRisk };
+    const risk = rows.filter((x) => x.verdict === 'risk').length;
+    const list = rows.map((x) => `<div class="row" style="gap:9px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:nowrap">
+        <i style="width:10px;height:10px;border-radius:50%;flex:none;background:${col[x.verdict]};box-shadow:0 0 0 3px ${col[x.verdict]}26"></i>
+        <div class="grow" style="min-width:0">
+          <div class="row" style="gap:6px;flex-wrap:nowrap"><b class="sml" style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</b>
+            <span style="font-size:10px;font-weight:900;border-radius:999px;padding:2px 8px;white-space:nowrap;background:${col[x.verdict]}1f;color:${col[x.verdict]}">${esc(lab[x.verdict])}</span></div>
+          <div class="muted sml">${esc(t.row(x.done, x.total, x.daysLeft))}</div>
+        </div>
+        <b style="font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;color:${col[x.verdict]}">${x.comp}%</b></div>`).join('');
+    return `<div class="card"><div class="row"><b class="grow">${esc(t.c3)}</b><span class="muted sml">${esc(t.c3sub)}</span></div>
+      <div class="row" style="align-items:flex-end;justify-content:space-between;margin-top:10px;flex-wrap:nowrap">
+        <div style="font-size:40px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums">${risk}</div>
+        <div class="muted sml" style="text-align:end;font-weight:800">${esc(risk ? t.c3risk(risk, rows.length) : t.c3ok)}</div>
+      </div>
+      <div style="margin-top:8px">${list}</div></div>`;
+  }
+
+  function anWeekCard(today) {
+    const t = AG();
+    const from = Scheduler.addDays(today, -6);
+    const thisMin = anMinutesBetween(from, today);
+    const prevMin = anMinutesBetween(Scheduler.addDays(today, -13), Scheduler.addDays(today, -7));
+    let doneN = 0;
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((tk) => { if (tk && tk.done && tk.doneAt && tk.doneAt >= from) doneN++; }));
+    let sk = { cur: 0 };
+    try { sk = streakCalc(today) || sk; } catch (e) { /* ignore */ }
+    let trend = '';
+    if (prevMin > 0) trend = thisMin > prevMin * 1.05 ? t.trendUp : thisMin < prevMin * 0.95 ? t.trendDown : t.trendSame;
+    return `<div class="card"><div class="row"><b class="grow">${esc(t.c4)}</b><span class="tag">${esc(t.c4sat)}</span></div>
+      <div class="tilesrow" style="margin:12px 0 2px">
+        <div class="tile"><div class="tnum">${esc(fmtDur(thisMin))}</div><div class="muted sml">${esc(t.c4min)}</div></div>
+        <div class="tile"><div class="tnum">${doneN}</div><div class="muted sml">${esc(t.c4tasks)}</div></div>
+        <div class="tile"><div class="tnum">${Number(sk.cur) || 0}</div><div class="muted sml">${esc(t.c4streak)}</div></div>
+      </div>
+      ${trend ? `<div class="sml" style="margin-top:4px">${esc(trend)}</div>` : ''}</div>`;
+  }
+
+  function anActCard(r) {
+    const t = AG();
+    const sum = { study: 0, listen: 0, solve: 0, review: 0 };
+    let tot = 0;
+    (state.focusLog || []).forEach((e) => {
+      if (!e || !e.date || e.date < r.from || e.date > r.to) return;
+      const m = Number(e.minutes) || 0;
+      if (m <= 0) return;
+      sum[anActOf(e)] += m;
+      tot += m;
+    });
+    if (!tot) return `<div class="card"><div class="row"><b class="grow">${esc(t.c5)}</b></div><div class="muted" style="margin-top:8px">${esc(t.c5none)}</div></div>`;
+    const rows = AN_ACTS.filter((k) => sum[k] > 0).map((k) => {
+      const pc = Math.round((sum[k] / tot) * 100);
+      return `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:nowrap">
+        <span class="grow sml" style="font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(anActLabel(k))}</span>
+        <b class="sml" style="font-weight:900;font-variant-numeric:tabular-nums;color:var(--muted)">${pc}%</b></div>
+        <div class="bar slim" style="margin:4px 0 0"><i style="width:${pc}%"></i></div>`;
+    }).join('');
+    return `<div class="card"><div class="row"><b class="grow">${esc(t.c5)}</b></div>${rows}</div>`;
+  }
+
+  /* v57.134: the breaks he actually has in his day - the ones the plan puts in
+     (a break block every few hours of work) plus the breaks inside focus sessions.
+     Plan breaks are read from the day's own plan when he edited it, otherwise
+     from the weekly pattern the scheduler lays out. */
+  /* v57.134: one place for "the week starts on Saturday 00:00" */
+  function anWeekStart(d) {
+    const day = d || todayStr();
+    return Scheduler.addDays(day, -((Scheduler.weekday(day) + 1) % 7));
+  }
+
+  function anHM(s) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+
+  function anPlanBreakMin(d) {
+    let blocks = null;
+    const manual = (state.plans || {})[d];
+    if (manual && manual.length) blocks = manual;
+    else { try { blocks = Scheduler.blocksForWd(Scheduler.weekday(d)) || []; } catch (e) { blocks = []; } }
+    let m = 0;
+    (blocks || []).forEach((b) => {
+      if (!b || b.type !== 'break') return;
+      const a = anHM(b.start), z = anHM(b.end);
+      if (a != null && z != null && z > a) m += z - a;
+    });
+    return m;
+  }
+
+  function anBreakCard(r) {
+    const t = AG();
+    let focusMin = 0, brkMin = 0, planBrk = 0;
+    (state.focusLog || []).forEach((e) => {
+      if (!e || !e.date || e.date < r.from || e.date > r.to) return;
+      if (!(Number(e.minutes) > 0)) return;
+      focusMin += Number(e.minutes) || 0;
+      brkMin += Number(e.brk) || 0;
+    });
+    for (let d = r.from; d <= r.to; d = Scheduler.addDays(d, 1)) planBrk += anPlanBreakMin(d);
+    if (focusMin < 60) return `<div class="card"><div class="row"><b class="grow">${esc(t.c6)}</b></div><div class="muted" style="margin-top:8px">${esc(t.c6none)}</div></div>`;
+    const perHour = Math.round((brkMin + planBrk) / (focusMin / 60));
+    return `<div class="card"><div class="row"><b class="grow">${esc(t.c6)}</b></div>
+      <div class="row" style="align-items:flex-end;justify-content:space-between;margin-top:10px;flex-wrap:nowrap">
+        <div style="font-size:40px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums">${perHour}</div>
+        <div class="muted sml" style="text-align:end;font-weight:800">${esc(t.c6per)}</div>
+      </div>
+      <div class="sml" style="margin-top:4px">${esc(perHour >= 6 ? t.c6good : t.c6low)}</div></div>`;
+  }
+
+  function anDashHtml() {
+    const today = todayStr();
+    const t = AG();
+    const r = anRange();
+    return `<div class="secthead">✨ ${esc(t.head)}</div>` + anPeriodBar(r) + anPctCard(r) + anNeglectCard(r) + anReadyCard(today) + anWeekCard(today) + anActCard(r) + anBreakCard(r);
+  }
+
+  /* the weekly goal on a subject: minutes a week, optional, shown next to the
+     preference stars. No goal set = no bar. */
+  function anGoalRow(s) {
+    const t = AG();
+    const today = todayStr();
+    const per = Scheduler.subjectMinutes(state, anWeekStart(today)); // v57.134: the goal counts from Saturday
+    const got = per[s.id] || 0;
+    const goal = Math.max(0, Math.round(Number(s.goalMin) || 0));
+    const pc = goal > 0 ? Math.min(100, Math.round((got / goal) * 100)) : 0;
+    const chip = (v, lb) => `<button class="btn ghost sm" data-act="goalSet" data-s="${s.id}" data-v="${v}" style="padding:4px 9px;font-size:11.5px;border-radius:999px;white-space:nowrap${goal === v && v > 0 ? ';background:var(--teal-bg);color:var(--teal-ink);border-color:var(--primary)' : ''}">${esc(lb)}</button>`;
+    let h = `<div class="row favrow" style="margin-top:6px"><span class="muted sml grow">${esc(t.goal)}</span>
+      <span style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">` +
+      [60, 120, 180, 240].map((v) => chip(v, fmtDur(v))).join('') +
+      (goal > 0 ? chip(0, t.goalClear) : '') + `</span></div>`;
+    if (goal > 0) {
+      h += `<div class="bar slim" style="margin-top:8px"><i style="width:${pc}%"></i></div>
+        <div class="muted sml" style="margin-top:2px">${esc(pc >= 100 ? t.goalDone : t.goalLine(fmtDur(got), fmtDur(goal)))}</div>`;
+    } else {
+      h += `<div class="muted sml" style="margin-top:2px">${esc(t.goalHint)}</div>`;
+    }
+    return h;
+  }
+
+  /* the period bar: three fixed windows that end today, and a day picker that
+     the browser caps at today (and the handler clamps again) */
+  document.addEventListener('change', function (ev) {
+    const el = ev.target;
+    if (!el || el.id !== 'anDayPick') return;
+    const v = String(el.value || '');
+    const today = todayStr();
+    anDay = (v && v <= today) ? v : '';
+    if (anDay) anPeriod = 'day';
+    render();
+  });
+
+  /* break minutes actually taken, credited to the session that produced them */
+  function creditBreak(run) {
+    try {
+      if (!run || !run.brkAt || !run.brkEntry) return;
+      const mins = Math.max(0, Math.min(Number(run.brkLen) || 0, Math.round((Date.now() - Number(run.brkAt)) / 60000)));
+      const e = (state.focusLog || []).filter((x) => x.id === run.brkEntry)[0];
+      if (e && mins > 0) { e.brk = (Number(e.brk) || 0) + mins; save(); }
+      run.brkAt = 0;
+      run.brkEntry = null;
+    } catch (e) { /* a break never blocks anything */ }
+  }
+
   function viewDash() {
     const today = todayStr();
     const a = smartAnalysis(state, today);
@@ -9185,10 +9671,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     h += `<div class="secthead">🧠 ${esc(L().saTitle)}</div>`;
     if (!a.hasAny) h += `<div class="card"><div class="muted">${esc(L().saNoData)}</div><div class="muted sml" style="margin-top:4px">${esc(L().saSub)}</div></div>`;
     else {
-      h += saLateCard(a) + saFcCard(a);
-      h += `<div class="dashrow">${saBestCard(a)}${saDistCard(a)}</div>`;
-      h += saWeekCard(a);
+      h += anBestCard(a); // v57.134: one light card instead of five (the tip banner is already above)
     }
+    h += anDashHtml();
     h += `<div class="secthead">📊 ${esc(L().dashTitle)}</div>`;
     const d = dashData(today);
     h += dashRingsHtml(d, today) + dashStreakHtml(d) + dashTilesHtml(d) + dashBarsHtml(d, today) + dashHeatHtml(d, today);
@@ -9206,7 +9691,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       Scheduler.deductFromTask(t, minutes);
       if (rem98 > 0 && Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400);
     }
-    const entry = { id: uid(), taskId: tid, subjectId: sid, date: todayStr(), minutes, am: (am == null ? minutes : Math.max(0, Math.min(minutes, am))), at: Date.now() };
+    const entry = { id: uid(), taskId: tid, subjectId: sid, date: todayStr(), minutes, am: (am == null ? minutes : Math.max(0, Math.min(minutes, am))), at: Date.now(), act: (focusRun && AN_ACTS.indexOf(focusRun.act) >= 0) ? focusRun.act : 'study' };
     if (wallMin != null) entry.wall = Math.max(0, Math.round(wallMin));
     (state.focusLog = state.focusLog || []).push(entry);
     try { ST40.earn(typeof am === 'number' ? Math.max(0, Math.min(minutes, am)) : minutes); } catch (e) { /* stars are best effort */ }
@@ -9233,7 +9718,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (t) { const rem98 = Scheduler.taskRemainingMin(t); Scheduler.deductFromTask(t, add); if (rem98 > 0 && Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400); } // v57.98: only on the crossing
     let e = focusEntry91();
     if (!e) {
-      e = { id: uid(), taskId: focusRun.taskId, subjectId: focusRun.subjectId, date: (focusRun.date91 || todayStr()), minutes: len, am: 0, at: Date.now(), src: 'focus', wall: 0 };
+      e = { id: uid(), taskId: focusRun.taskId, subjectId: focusRun.subjectId, date: (focusRun.date91 || todayStr()), minutes: len, am: 0, at: Date.now(), src: 'focus', wall: 0, act: (AN_ACTS.indexOf(focusRun.act) >= 0 ? focusRun.act : 'study') };
       (state.focusLog = state.focusLog || []).push(e);
       focusRun.entryId = e.id;
     }
@@ -9259,6 +9744,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     focusAsk91 = null;
     if (close) { focusRun = null; focusOpen = false; persistFocus(); render(); return; }
     const p = Scheduler.FOCUS_PRESETS[run.preset] || Scheduler.FOCUS_PRESETS[0];
+    run.brkEntry = e ? e.id : null; run.brkAt = Date.now(); run.brkLen = p.breakMin; // v57.133: the break is credited to this session
     run.cycles = (run.cycles || 0) + 1;
     run.phase = 'break';
     run.endsAt = Date.now() + p.breakMin * 60000;
@@ -9450,6 +9936,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // v57.93: the wall clock owns a running session, whether the app was on screen or not
     if (focusRun && focusRun.startedAt && focusRun.phase === 'focus' && !focusRun.paused) { try { reconcileFocus('tick'); } catch (e) { /* ignore */ } }
     if (focusRun && !focusRun.paused && focusRun.phase === 'break' && focusRun.endsAt && now >= focusRun.endsAt) {
+      creditBreak(focusRun); // v57.133
       focusRun.phase = 'ready'; focusRun.endsAt = 0; beep(); persistFocus(); render();
     } else if (focusRun && !focusRun.paused && focusRun.phase === 'focus' && !focusRun.startedAt && focusRun.endsAt && now >= focusRun.endsAt) {
       const p = Scheduler.FOCUS_PRESETS[focusRun.preset] || Scheduler.FOCUS_PRESETS[0];
@@ -10188,6 +10675,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
             <span class="grow"><b>${esc(t.title)}</b><br><span class="muted">${esc(sj.name)} · ${fmtDur(rem)}</span></span></button>`).join('') + '</div>';
         h += `<div class="muted" style="margin:10px 0 6px">${esc(L().focusPickPreset)}</div><div class="pick">` +
           Scheduler.FOCUS_PRESETS.map((pr, i) => `<button class="${focusPreset === i ? 'on' : ''}" data-act="pickFPreset" data-i="${i}">🍅 ${esc(L().presetLabel(pr.focusMin, pr.breakMin))}</button>`).join('') + '</div>';
+        h += `<div class="muted" style="margin:12px 0 6px">${esc(AG().actT)}</div><div class="pick" style="flex-wrap:wrap;gap:6px">` +
+          AN_ACTS.map((k) => `<button class="${focusAct === k ? 'on' : ''}" data-act="pickFAct" data-v="${k}" style="flex:1 1 45%;font-size:12.5px;padding:8px 4px">${esc(anActLabel(k))}</button>`).join('') + '</div>';
         h += `<div class="muted sml" style="margin:8px 0 0">${esc(L().focusDnd)}</div>`;
         h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="focusBegin">${esc(L().focusBegin)}</button>
           <button class="btn ghost" data-act="focusClose">${esc(L().focusCancel)}</button></div>`;
@@ -11290,15 +11779,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'openStats57') { profStats57 = true; profSettings = false; profDash = false; stats57 = null; statsLoad57(); return render(); } // v57.33
     if (a === 'closeStats57') { profStats57 = false; return render(); }
     if (a === 'stats57Refresh') { stats57 = null; statsLoad57(); return render(); }
-    if (a === 'focusOpen') { focusOpen = true; return render(); }
-    if (a === 'focusTask') { focusSel = { s, l }; focusOpen = true; return render(); }
+    if (a === 'focusOpen') { focusOpen = true; focusAct = 'study'; return render(); } // v57.133
+    if (a === 'focusTask') { focusSel = { s, l }; focusOpen = true; focusAct = 'study'; return render(); } // v57.133
     if (a === 'focusAddPlan') { focusOpen = false; tab = 'schedule'; schedOff = 0; schedDate = todayStr(); window.scrollTo(0, 0); return render(); }
     if (a === 'focusClose') { focusOpen = false; return render(); }
     if (a === 'pickFTask') { focusSel = { s, l }; return render(); }
     if (a === 'pickFPreset') { focusPreset = +t.dataset.i || 0; return render(); }
     if (a === 'focusBegin') {
       if (!focusSel || !taskOf(focusSel.s, focusSel.l)) return render();
-      focusRun = { subjectId: focusSel.s, taskId: focusSel.l, preset: focusPreset, phase: 'focus', endsAt: Date.now() + Scheduler.FOCUS_PRESETS[focusPreset].focusMin * 60000, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null, remainMs: 0, paused: false, cycles: 0, activeMs: 0 }; focusAsk91 = null;
+      focusRun = { subjectId: focusSel.s, taskId: focusSel.l, preset: focusPreset, act: focusAct, phase: 'focus', endsAt: Date.now() + Scheduler.FOCUS_PRESETS[focusPreset].focusMin * 60000, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null, remainMs: 0, paused: false, cycles: 0, activeMs: 0 }; focusAsk91 = null;
       focusOpen = false; persistFocus(); beep(); return render();
     }
     if (a === 'focusNext') {
@@ -11322,6 +11811,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'focusPause') { if (focusRun && !focusRun.paused) { focusRun.remainMs = Math.max(0, focusRun.endsAt - Date.now()); focusRun.paused = true; focusRun.pausedAt = Date.now(); persistFocus(); } return render(); }
     if (a === 'focusResume') { if (focusRun && focusRun.paused) { const waited = Math.max(0, Date.now() - Number(focusRun.pausedAt || Date.now())); focusRun.endsAt = Date.now() + focusRun.remainMs; focusRun.paused = false; if (focusRun.startedAt) { focusRun.startedAt += waited; focusRun.lastSeen = Date.now(); } delete focusRun.pausedAt; persistFocus(); } return render(); }
     if (a === 'focusStop') {
+      if (focusRun && focusRun.phase === 'break') creditBreak(focusRun); // v57.133
       const sidF = focusRun && focusRun.subjectId, tidF = focusRun && focusRun.taskId;
       if (focusRun && focusRun.phase === 'focus') {
         if (focusRun.startedAt) {
@@ -11708,7 +12198,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       focusSel = { s, l };
       /* v57.123: a review is a session like any other - with the wall-clock stamp reconcileFocus needs.
          Without it a locked phone credited only the minutes the screen was on (am 3 for a 10-minute review). */
-      focusRun = { subjectId: s, taskId: l, preset: 0, customMin: 10, review: true, phase: 'focus', endsAt: Date.now() + 10 * 60000, remainMs: 0, paused: false, cycles: 0, activeMs: 0, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null };
+      focusRun = { subjectId: s, taskId: l, preset: 0, customMin: 10, review: true, act: 'review', phase: 'focus', endsAt: Date.now() + 10 * 60000, remainMs: 0, paused: false, cycles: 0, activeMs: 0, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null };
       focusOpen = false; persistFocus(); return render();
     }
     if (a === 'revLater') { (state.reviewLog = state.reviewLog || {})[l] = todayStr(); save(); return render(); }
@@ -11831,6 +12321,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       save(); return render();
     }
     if (a === 'favSet') { const sjF = subj(s); if (!sjF) return; const vF = Math.min(5, Math.max(1, Math.round(+t.dataset.v || 0))); if (sjF.fav === vF) delete sjF.fav; else sjF.fav = vF; save(); return render(); }
+    if (a === 'goalSet') { const sjG = subj(s); if (!sjG) return; const vG = Math.max(0, Math.round(+t.dataset.v || 0)); if (vG > 0) sjG.goalMin = vG; else delete sjG.goalMin; save(); return render(); } // v57.133
+    if (a === 'anPeriod') { anPeriod = t.dataset.v || 'week'; anDay = ''; return render(); } // v57.133
+    if (a === 'pickFAct') { focusAct = AN_ACTS.indexOf(t.dataset.v) >= 0 ? t.dataset.v : 'study'; return render(); } // v57.133
     if (a === 'pickKind') { taskKind[s] = t.dataset.k; return render(); }
     if (a === 'pickDay') { dayViewDate = (t.dataset.d === todayStr()) ? null : t.dataset.d; return repaintDay(); } // v57.22: the panel only
     /* v24: the student's own plan */
