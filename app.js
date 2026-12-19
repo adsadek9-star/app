@@ -7136,6 +7136,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // v26: each suggested task gets its usual time (his pace), whole, never a 15 or 30
   // minute scrap. Tasks already on another day's plan are skipped.
+  /* v58.4: the fallback planner (no AI) now takes the same lecture choice as the AI one.
+     localPick = the lecture ids he ticked; null means everything. */
+  let localPick = null;
+  const localWant = (id) => !localPick || !!localPick[String(id)];
+
   function suggestIntoDay(d, targetMin, queue) {
     if (d < todayStr()) return { added: 0, left: 0, capHit: false, gapHit: false };
     ensurePlanDay(d);
@@ -7153,6 +7158,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     for (const x of sess) {
       if (got >= target) break;
       if (!x.lectureId) continue;
+      if (!localWant(x.lectureId)) continue;
       const key = x.subjectId + '|' + x.lectureId;
       if (taken[key] || tried[key]) continue;
       tried[key] = 1;
@@ -7211,6 +7217,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // is shared evenly over the open days, so one day never takes everything.
     let workMin = 0;
     state.subjects.forEach((s) => s.tasks.forEach((t) => {
+      if (!localWant(t.id)) return;
       if (t.done || plannedElsewhere(s.id, t.id, null)) return;
       workMin += Math.max(15, Scheduler.taskRemainingMin(t));
     }));
@@ -7218,7 +7225,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // stacks everything on the first open day, later days still take the next
     // most urgent task instead of going empty.
     let queue = [];
-    try { const n0 = new Date(); const g = Scheduler.generate(state, today, { nowMin: n0.getHours() * 60 + n0.getMinutes() }); queue = g.sessions.filter((x) => x.lectureId); } catch (e) { queue = []; }
+    try { const n0 = new Date(); const g = Scheduler.generate(state, today, { nowMin: n0.getHours() * 60 + n0.getMinutes() }); queue = g.sessions.filter((x) => x.lectureId && localWant(x.lectureId)); } catch (e) { queue = []; }
     let added = 0, left = 0, capHit = false, gapHit = false, used = 0;
     days.forEach((d, i) => {
       const openLeft = days.length - i;
@@ -7330,6 +7337,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد ✨ بلان النهارده بقى تختار فيه المحاضرات اللي عايز تخلّصها، مش المواد بس: تحت كل مادة بتعلّم المحاضرات الفاضلة، والبلان بيتبني على أقرب امتحان وموادك المفضلة وأداءك.',
+        'جديد 📅 زرار «خطّط الأسبوع» في تاب الجدول: اختار موادك ومحاضراتك وهو يرتّب أسبوعك من النهارده لآخره ببريكات ووقت راحة، ويفضل لك بلانين AI في اليوم وبعدها ترتّب بنفسك من غير AI.',
         'جديد 🚀 أول ٣ دقايق بقت ست خطوات جوه التطبيق: اسمك وفرقتك وسكشنك، اسمك في سِنّي (وأول ما تحجزه الأصدقاء بيتفتحوا)، صورة جدول الكلية، أربع أسئلة سريعة عن نومك وأكلك وتمرينك، صورة جدول الامتحانات، ومحاضراتك — ولو فرقتك في جامعة القاهرة وليها جدول محاضرات بتلاقي المحاضرات جاهزة (٩٧ محاضرة في ٧ مواد لفرقة تانية). وفي الآخر شاشة واحدة تراجع فيها كل حاجة وتعدّلها بقلم، وزرار واحد بيحفظ كله. كل خطوة ليها «بعدين».',
         'جديد 🚪 أول شاشة في التطبيق اتغيّرت: بدل صفحة الدعاية القديمة (اللي كان فيها بانر «جديد» بقى قديم، وزرار الدخول مخبّي في الآخر)، بقت صفحة واحدة بتوريك التطبيق نفسه — خمس تبويبات بتتبدّل لوحدها (سِنّي AI، البورد، الجدول، التركيز، الإنجازات) وبتقف على اللي تدوس عليه. «اعمل حسابك» و«كمّل من غير حساب» و«سجّل دخول» بقوا فوق وفي النص، وعلى اللابتوب عمودين بجد. اللي عنده حساب مش بيشوف الشاشة دي خالص.',
         'جديد 🔐 تصليح مهم في المزامنة: لو كنت بتستخدم التطبيق كضيف وبعدين سجلت دخول، بيانات الضيف كانت بتترفع على حسابك وتغيّر اسمك وسنتك. خلاص — دلوقتي تسجيل الدخول بينزّل بيانات حسابك بس، وبيانات الضيف بتفضل على الموبايل، و«إنشاء حساب» هو الطريق الوحيد اللي بيحوّل بيانات الضيف لحسابك.',
@@ -7537,10 +7546,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["في تاب \"الجدول\" دوس على أي مكان فاضي في اليوم، اختار المادة والمهمة، وبيتحفظ فورًا. ✎ يعدّل و✕ يشيل."],
           why: "الجدول بتاعك إنت.",
           fix: "مفيش أماكن فاضية؟ راجع مواعيدك في \"يومك\"." },
-        { i: "✨", t: "الاقتراح التلقائي",
-          steps: ["دوس \"اقترح جدول الأسبوع\" في تاب الجدول والتطبيق يملى الأوقات الفاضية في الأسبوع كله بمذاكرة على حسب امتحاناتك وصعوبة موادك، وبيحترم إجازاتك وأيامك المقفولة."],
-          why: "يوم كامل جاهز على قد وقتك.",
-          fix: "اقتراح فاضي؟ كل مهامك مخلصة أو متحطة في أيام تانية." },
+        { i: "✨", t: "بلان اليوم وخطّط الأسبوع",
+          steps: ["في تاب «يومي» دوس «بلان النهارده»: تختار المواد، وتحت كل مادة بتعلّم المحاضرات اللي لسه فاضلة واللي عايز تخلّصها، والزرار بيقولك عددها. البلان بيتبني على أقرب امتحان، والمواد المفضلة عندك، واللي محتاج تلحق، وأداءك.",
+            "وفي تاب «الجدول» فيه زرار «خطّط الأسبوع»: نفس الاختيار (مواد ومحاضرات)، وهو يوزّعهم من النهارده لآخر الأسبوع ببريكات ووقت راحة، وبيحترم محاضراتك الثابتة ونومك وحد المذاكرة لكل يوم.",
+            "الحد ٢ بلانات AI في اليوم. لما يخلصوا بيقولك، وبيظهر زرار «رتّبهم بنفسك (من غير AI)» اللي بيفتح نفس اختيار المحاضرات والتطبيق يرتّبهم بنفسه."],
+          why: "تختار انت اللي عايز تخلّصه، والـ AI يرتّبه على وقتك الحقيقي.",
+          fix: "البلان طلع فاضي؟ يا الوقت خلص يا المحاضرات كلها مخلصة. اختار محاضرات تانية أو دوس «رتّبهم بنفسك»." },
         { i: "⏭", t: "لو مذاكرتش حاجة كنت حاططها",
           steps: ["مش لازم تعمل حاجة: أي مهمة فاتت بترجع لوحدها لأول يوم فيه مكان، وهيظهرلك تحذير بيقولك."],
           why: "مفيش حاجة بتضيع.",
@@ -7592,6 +7603,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        "New ✨ Today's plan now lets you pick the lectures you want to get through, not only the subject: under each subject tick the open lectures, and the plan is built on your nearest exam, your favourite subjects and your performance.",
+        'New 📅 A «Plan my week» button in the Schedule tab: pick your subjects and lectures and it lays your week out from today to the end with breaks and rest, with two AI plans a day and the no-AI arranger after that.',
         'New 🚀 the first three minutes are now six steps inside the app: your name, year and section; your name in Senny (friends switch on the moment you claim it); a photo of your college timetable; four quick questions about sleep, food and training; a photo of the exam schedule; and your lectures - if your Cairo year has a lectures sheet they are already there (97 lectures in 7 subjects for second year). At the end one screen reviews everything with a pencil on each line, and one button saves it all. Every step has «Later».',
         'New 🚪 The first screen changed. Instead of the old promo page (a stale «new» banner and sign-in buried at the bottom), one page previews the app itself: five tabs that switch on their own (Senny AI, Board, Schedule, Focus, Badges) and hold on the one you tap. «Create your account», «Continue without an account» and «Sign in» now sit up top and beside the buttons, and a laptop gets a real two-column layout. Anyone with an account never sees it.',
         "New 🔐 an important sync fix: if you used the app as a guest and then signed in, the guest copy used to be pushed onto your account and change your name and year. Not any more - signing in now brings your account's data down only, the guest copy stays on the phone, and «create account» is the one path that turns guest data into your account.",
@@ -7800,10 +7813,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["In the Schedule tab tap any free gap in a day, pick the subject and task, and it saves right away. ✎ edits and ✕ removes."],
           why: "The schedule is yours.",
           fix: "No free gaps? Review your fixed times in \"Your day\"." },
-        { i: "✨", t: "The automatic suggestion",
-          steps: ["Tap \"Suggest the week\" in the Schedule tab and the app fills the free gaps of the whole week with study, based on your exams and subject difficulty, respecting your days off and closed dates."],
-          why: "A full day ready for the time you have.",
-          fix: "Empty suggestion? All tasks are done or placed on other days." },
+        { i: "✨", t: "Today's plan and planning the week",
+          steps: ["In My Day tap \"Today's plan\": pick the subjects, and under each subject tick the lectures still open that you want to get through - the button shows how many. The plan is built on your nearest exam, your favourite subjects, what needs catching up and your own performance.",
+            "In the Schedule tab there is a \"Plan my week\" button: the same choice (subjects and lectures), and it lays them out from today to the end of the week with breaks and rest, respecting your fixed lectures, your sleep and each day's study cap.",
+            "Two AI plans a day. When they are used up the app says so and shows \"Arrange them yourself (no AI)\", which opens the same lecture picker and the app arranges them itself."],
+          why: "You choose what to get through, and the AI lays it onto your real time.",
+          fix: "Empty plan? Either the time ran out or the lectures are all done. Pick other lectures or tap \"Arrange them yourself\"." },
         { i: "⏭", t: "If you skip something you planned",
           steps: ["Nothing to do: any task you missed comes back on its own to the next day with room, and a warning tells you."],
           why: "Nothing gets lost.",
@@ -13396,8 +13411,26 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'planUp') return planMove(-1);
     if (a === 'planDown') return planMove(1);
     if (a === 'planDel') return planDelete();
-    if (a === 'planSuggest') return planSuggest(t.dataset.d);
-    if (a === 'planSuggestWeek') return planSuggestWeek();
+    /* v58.4: the AI plan is the main path now. The app's own suggestion stays in the code as
+       the fallback that only runs when the AI cannot take it (no quota, nothing to plan, night). */
+    if (a === 'planSuggest') {
+      try {
+        if (window.SennyAI) {
+          if (SennyAI.openDay && SennyAI.openDay()) return;
+          if (SennyAI.openLocal && SennyAI.openLocal('day')) return;
+        }
+      } catch (e) { /* fall back */ }
+      return planSuggest(t.dataset.d);
+    }
+    if (a === 'planSuggestWeek') {
+      try {
+        if (window.SennyAI) {
+          if (SennyAI.openWeek && SennyAI.openWeek()) return;
+          if (SennyAI.openLocal && SennyAI.openLocal('week')) return;
+        }
+      } catch (e) { /* fall back */ }
+      return planSuggestWeek();
+    }
     if (a === 'planWipe') { const wd = t.dataset.d; if (!state.plans) state.plans = {}; state.plans[wd] = []; save(); return render(); }
     if (a === 'planX') { const xd = t.dataset.d, xi = +t.dataset.i; const xl = (state.plans || {})[xd]; if (xl && xl[xi]) { xl.splice(xi, 1); save(); } return render(); }
     if (a === 'planClear') { const cd = t.dataset.d; if (!state.plans) state.plans = {}; state.plans[cd] = []; save(); return render(); }
@@ -21260,6 +21293,15 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
         save: save, render: render, toast: toast, esc: esc, L: L, uid: uid,
         subj: subj, mkTask: mkTask, addSubjectExam: addSubjectExam, subjectExams: subjectExams,
         matchSubject: function (list, raw) { return BatchSync.matchSubject(list, raw); },
+    localPlan: function (mode, ids, tids) {
+      const set = {};
+      (tids || []).forEach((id) => { set[String(id)] = 1; });
+      localPick = Object.keys(set).length ? set : null;
+      try {
+        if (mode === 'week') planSuggestWeek();
+        else planSuggest(todayStr());
+      } finally { localPick = null; }
+    },
         AIImport: window.AIImport, Scheduler: Scheduler, todayStr: todayStr,
         blocksForDate: blocksForDate, ocrLoad56: ocrLoad56
       });

@@ -45,6 +45,15 @@
       exT: 'جدول الامتحانات من صورة', exS: 'صورة جدول الامتحانات، وكل امتحان ينزل على تاريخه ومادته.',
       subT: 'موادك ومحاضراتك', subS: 'اكتب أو قول موادك، والمحاضرات اللي تحتها، وتواريخ الامتحانات — مرة واحدة.',
       weekT: 'أسبوعك بالكلام', weekS: 'احكي أسبوعك عادي: «السبت باثولوجي ٩ لـ ١١، والأحد مواد عملي...».',
+      weekPlanT: 'خطّط الأسبوع', weekPlanS: 'اختار المواد والمحاضرات اللي عايز تخلّصها الأسبوع ده، وهو يرتّبهم من النهارده لآخر الأسبوع ببريكات ووقت راحة.',
+      weekPreviewT: 'أسبوعك هيبقى كده:', applyWEEKPLAN: 'حطّها في أسبوعي', replaceWeek: 'ده هيستبدل خطط الأيام اللي في الأسبوع ده.',
+      weekEmpty: 'مفيش وقت فاضي كافٍ الأسبوع ده. جرّب تشيل شوية محاضرات.',
+      pickGoWeek: 'اعمل خطة الأسبوع',
+      localGo: 'رتّبهم بنفسك (من غير AI)',
+      planOutT: 'خلصت بلانات الـ AI بتاعة النهارده.',
+      planOutS: 'لسه تقدر ترتّب المحاضرات بنفسك من غير AI — نفس الاختيار، والتطبيق يرتّبها في وقتك الفاضي.',
+      localS: 'ده البلان السريع من غير AI — اختار المحاضرات اللي عايز ترتّبها وهو يرتّبها في وقتك الفاضي بنفسه.',
+      doneWEEK: function (n) { return 'اتحطت ' + n + ' بلوك في أسبوعك ✅'; },
       planT: 'بلان اليوم', planS: 'بيرتّب النهارده من بياناتك انت: المحاضرات، التاسكات، الامتحانات، والبريكات.',
       pick: 'اختار صورة', retake: 'غيّر الصورة',
       ocrNow: 'بقرا الصورة على جهازك…',
@@ -56,7 +65,7 @@
       planNoTime: 'مفيش وقت متاح النهارده (فاضل أقل من نص ساعة قبل النوم). جرّب بكره أو فضّي حاجة من يومك.',
       pickT: 'البلان في أنهي مواد؟',
       pickS: 'المواد اللي عندك تاسكات لسه مخلصهاش. شيل اللي مش عايزه، والبلان هيتعمل في الباقي بس.',
-      pickAll: 'اختار كلهم', pickNone: 'شيل الكل', pickGo: 'اعمل البلان', pickNeed: 'اختار مادة واحدة على الأقل الأول.',
+      pickAll: 'اختار كلهم', pickNone: 'شيل الكل', pickGo: 'اعمل البلان', pickNeed: 'اختار مادة واحدة على الأقل الأول.', pickNeedT: 'اختار محاضرة واحدة على الأقل عشان أبني البلان.',
       pickCount: function (n) { return n === 1 ? 'مادة واحدة' : (n + ' مواد'); },
       pickNoneSubs: 'مفيش مواد عندها تاسكات لسه مخلصهاش، فمفيش حاجة البلان يحطها.',
       remLine: function (n) { return n ? ('فاضل لك ' + n + ' طلبات النهارده على السيرفر.') : 'ده آخر طلب ليك النهارده على السيرفر.'; },
@@ -120,6 +129,15 @@
       exT: 'Exam schedule from a photo', exS: 'A photo of the exam schedule; every exam lands on its date and subject.',
       subT: 'Your subjects and lectures', subS: 'Type or dictate your subjects, their lectures and the exam dates, once.',
       weekT: 'Your week in words', weekS: 'Just describe your week: "Saturday pathology 9 to 11, Sunday materials section 12 to 2".',
+      weekPlanT: 'Plan my week', weekPlanS: 'Pick the subjects and lectures you want to get through this week, and it lays them out from today to the end of the week with breaks and rest.',
+      weekPreviewT: 'Your week becomes:', applyWEEKPLAN: 'Put it in my week', replaceWeek: 'This replaces the plans of the days in this week.',
+      weekEmpty: 'No enough free time this week. Try dropping a few lectures.',
+      pickGoWeek: 'Build the week',
+      localGo: 'Arrange them yourself (no AI)',
+      planOutT: "Today's AI plans are used up.",
+      planOutS: 'You can still arrange the lectures yourself without AI: same choice, and the app lays them into your free time.',
+      localS: 'The quick plan without AI: pick the lectures you want arranged and the app lays them into your free time itself.',
+      doneWEEK: function (n) { return n + ' blocks placed in your week ✅'; },
       planT: "Today's plan", planS: 'Built from your own data: lectures, tasks, exams and breaks.',
       pick: 'Pick a photo', retake: 'Change photo',
       ocrNow: 'Reading the photo on your device…',
@@ -131,7 +149,7 @@
       planNoTime: 'No time left today (under half an hour before bed). Try tomorrow, or clear something from your day.',
       pickT: 'Which subjects is the plan for?',
       pickS: 'These are the subjects with tasks you have not finished. Untick the ones you do not want; the plan covers only the rest.',
-      pickAll: 'Select all', pickNone: 'Clear all', pickGo: 'Build the plan', pickNeed: 'Pick at least one subject first.',
+      pickAll: 'Select all', pickNone: 'Clear all', pickGo: 'Build the plan', pickNeed: 'Pick at least one subject first.', pickNeedT: 'Pick at least one lecture to build the plan.',
       pickCount: function (n) { return n === 1 ? '1 subject' : (n + ' subjects'); },
       pickNoneSubs: 'No subject has an unfinished task, so there is nothing for a plan to place.',
       remLine: function (n) { return n ? (n + ' requests left on the server today.') : 'That was your last request on the server today.'; },
@@ -252,13 +270,19 @@
   // and that shows up as a plain network error. Send the identity header, and if the call cannot
   // even leave the device, retry once without it so nothing stops working for the student.
   var authBlocked = false;   // this session already learned the Worker refuses the header
-  function postGem(url, body, auth, ctl) {
+  function postGem(url, body, auth, ctl, tier) {
+    /* v58.5: the plan flows tell the Worker they are the plan tier, so it uses the
+       second key and its own 2-a-day counters. Every other call stays untiered. */
+    var t = tier === 'plan' ? { 'X-Senny-Tier': 'plan' } : {};
     var plain = function () {
-      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
+      var h = { 'Content-Type': 'application/json' };
+      if (t['X-Senny-Tier']) h['X-Senny-Tier'] = t['X-Senny-Tier'];
+      return fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
     };
     var extra = authBlocked ? [] : Object.keys(auth || {});
     if (!extra.length) return plain();
     var headers = { 'Content-Type': 'application/json' };
+    if (t['X-Senny-Tier']) headers['X-Senny-Tier'] = t['X-Senny-Tier'];
     extra.forEach(function (k) { headers[k] = auth[k]; });
     return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
       .catch(function (e) {
@@ -266,7 +290,7 @@
         return plain();
       });
   }
-  function callGemini(parts, sys, maxTokens) {
+  function callGemini(parts, sys, maxTokens, tier) {
     var c = cfg();
     var url = GEM_URL + encodeURIComponent(c.gmodel) + ':generateContent';
     var body = {
@@ -278,7 +302,7 @@
     try { ctl = new AbortController(); } catch (e) { ctl = null; }
     var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { /* ignore */ } }, 90000);
     return authHeaders()
-      .then(function (auth) { return postGem(url, body, auth, ctl); })
+      .then(function (auth) { return postGem(url, body, auth, ctl, tier); })
       .then(function (r) {
         clearTimeout(timer);
         // v57.129.4: the Worker says how many of today's six are left; keep it quietly for the sheet
@@ -368,11 +392,11 @@
     try { return JSON.parse(body.replace(/,\s*([}\]])/g, '$1').replace(/[\u201C\u201D]/g, '"')); } catch (e) { return null; }
   }
   // One repair round: the same request plus the model's own broken reply, asking for JSON only.
-  function askJSON(sys, user, maxTokens, image) {
+  function askJSON(sys, user, maxTokens, image, tier) {
     if (cfg().engine === 'gemini') {
       var parts = [{ text: user }];
       if (image) parts.push({ inlineData: { mimeType: image.mimeType, data: image.data } });
-      return callGemini(parts, sys, maxTokens).then(function (r) {
+      return callGemini(parts, sys, maxTokens, tier).then(function (r) {
         if (!r.ok) return r;
         var obj = pickJSON(r.text);
         if (obj) return { ok: true, obj: obj, raw: r.text };
@@ -546,28 +570,22 @@
     if (names.length) l.push('- المواد اللي عنده أصلاً (استخدم نفس الاسم بالظبط لو هي هي): ' + names.join('، '));
     return l.join('\n') + '\n\n' + dateWords() + '\n\nكلامه:\n"""\n' + String(text).slice(0, 6000) + '\n"""';
   }
-  function planPrompt(ids) {
+  /* v58.4: the task lines both plans are built from (day and week). */
+  function taskLines(ids, taskIds) {
     var st = H.state();
-    var want = {}, chosen = [];
+    var want = {}, chosen = [], taskWant = {}, seen = {};
     (ids || []).forEach(function (id) { want[String(id)] = 1; });
+    (taskIds || []).forEach(function (id) { taskWant[String(id)] = 1; });
+    var onlyTasks = !!(taskIds && taskIds.length);
     var today = H.todayStr();
-    var wd = H.Scheduler.weekday(today);
-    var now = new Date();
-    var nowMin = now.getHours() * 60 + now.getMinutes();
-    var hm = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-    var fixed = [];
-    try {
-      H.blocksForDate(today).forEach(function (b) { fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '') ); });
-    } catch (e) { /* ignore */ }
-    /* v57.139: the exam's own weeks decide priority. A lecture inside them is marked, listed first,
-       and the rules below tell the model to place it before anything else in the same subject. */
-    var taskRows = [], seen = {};
+    var taskRows = [];
     (st.subjects || []).forEach(function (s) {
-      if (ids && ids.length && !want[String(s.id)]) return; // v57.137: only the subjects he ticked
+      if (ids && ids.length && !want[String(s.id)]) return;
       chosen.push(s.name);
       (s.tasks || []).forEach(function (tk) {
         if (!tk || tk.done) return;
         if (seen[tk.id]) return;
+        if (onlyTasks && !taskWant[String(tk.id)]) return;
         seen[tk.id] = 1;
         var rem = 45;
         try { rem = Math.max(15, Math.round(H.Scheduler.taskRemainingMin(tk))); } catch (e) { rem = 45; }
@@ -579,26 +597,45 @@
         var line = '- id=' + tk.id + ' | ' + s.name + ' | ' + tk.title + ' | فاضل ' + rem + ' دقيقة' + (ex ? ' | امتحان المادة ' + ex.date : '');
         if (inEx) line += ' | جوه أسابيع الامتحان (أ' + tk.week + ' من ' + lo + ' لـ ' + hi + ')';
         else if (lo) line += ' | بره أسابيع الامتحان';
-        taskRows.push({ line: line, rank: inEx ? 0 : 1, week: Number(tk.week) || 0 });
+        taskRows.push({ line: line, rank: inEx ? 0 : 1, week: Number(tk.week) || 0, rem: rem });
       });
     });
     taskRows.sort(function (a, b) { return (a.rank - b.rank) || (a.week - b.week); });
-    var tasks = taskRows.map(function (x) { return x.line; });
-    var anyInExam = taskRows.some(function (x) { return x.rank === 0; });
+    return { lines: taskRows.map(function (x) { return x.line; }), anyInExam: taskRows.some(function (x) { return x.rank === 0; }), chosen: chosen, rem: taskRows.reduce(function (n, x) { return n + x.rem; }, 0) };
+  }
+  function favLines() {
+    var st = H.state(), out = [];
+    (st.subjects || []).forEach(function (s) {
+      var f = Math.min(5, Math.max(0, Math.round(Number(s.fav) || 0)));
+      if (f >= 4) out.push(s.name);
+    });
+    return out;
+  }
+  function hm2(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  function planPrompt(ids, taskIds) {
+    var st = H.state();
+    var today = H.todayStr();
+    var wd = H.Scheduler.weekday(today);
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var hm = hm2;
+    var TL = taskLines(ids, taskIds);
+    var chosen = TL.chosen, tasks = TL.lines, anyInExam = TL.anyInExam;
+    var fixed = [];
+    try {
+      H.blocksForDate(today).forEach(function (b) { fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '')); });
+    } catch (e) { /* ignore */ }
     var cap = 0;
     try { cap = Number((st.studyCap || {})[wd]) || 0; } catch (e) { cap = 0; }
-    // v57.129.1: he sleeps. A plan that runs 01:00 to 05:00 is worse than no plan.
-    // v57.136: same clock as nightNow(), and a student who is awake inside his own sleep window
-    // is planned up to tonight's bedtime instead of being refused.
     var bi = bedInfo();
     var sleepMin = bi.sm;
     var wakeMin = (sleepMin + 360) % 1440;
     var night = sleepMin <= wakeMin
       ? (hm(sleepMin) + ' لـ ' + hm(wakeMin))
       : (hm(sleepMin) + ' لـ 24:00 و 00:00 لـ ' + hm(wakeMin));
-    // minutes until his next bedtime, wrapping past midnight for a night owl (sleep 03:00, now 10:00 = 17h)
     var leftMin = bi.left;
     var awakeInNight = bi.inside;
+    var fav = favLines();
     var l = [
       'الطالب عايز خطة لليوم. دي بياناته الحقيقية:',
       dateWords(), 'الساعة دلوقتي: ' + hm(nowMin) + '.',
@@ -606,6 +643,7 @@
       awakeInNight ? ('هو صاحي دلوقتي الساعة ' + hm(nowMin) + ' جوه وقت نومه المسجل. النوم الجاي بتاعه الساعة ' + hm(sleepMin) + ': ابدأ من دلوقتي، وكل بلوك يخلص قبل ' + hm(sleepMin) + '.') : '',
       'فاضل قبل النوم: ' + Math.max(0, leftMin) + ' دقيقة.',
       chosen.length ? ('البلان في المواد دي بس: ' + chosen.join('، ') + '. ممنوع أي تاسك من مادة مش في القايمة دي.') : '',
+      fav.length ? ('المواد المفضلة عنده (فضّلها على غيرها لو مفيش امتحان أقرب): ' + fav.join('، ') + '.') : '',
       'الحاجات الثابتة في يومه (محاضرات وسكشنات ومواصلات) ومينفعش تتحط فوقها:',
       fixed.length ? fixed.join('\n') : '(مفيش)',
       cap ? 'أقصى دقايق مذاكرة النهارده: ' + cap + '.' : 'مفيش حد أقصى لدقايق المذاكرة.',
@@ -624,9 +662,164 @@
       '- كل بلوك مذاكرة بين ٢٥ و٦٠ دقيقة. البريك مش أطول من ٢٠ دقيقة.',
       '- لو فاضل أقل من ٣٠ دقيقة قبل النوم، أو مفيش تاسكات، رجّع {"items":[]}.'
     ];
-    return l.join('\n');
+    return l.filter(function (x) { return x !== ''; }).join('\n');
   }
-
+  function addDays(ymd, n) {
+    var d = new Date(String(ymd) + 'T12:00:00');
+    d.setDate(d.getDate() + n);
+    var y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + dd;
+  }
+  /* the app's week starts Saturday and ends Friday */
+  function weekDates() {
+    var today = H.todayStr();
+    var wd = H.Scheduler.weekday(today);
+    var toFri = ((5 - wd) % 7 + 7) % 7;
+    var out = [];
+    for (var i = 0; i <= toFri; i++) out.push(addDays(today, i));
+    return out;
+  }
+  function weekPlanPrompt(ids, taskIds) {
+    var st = H.state();
+    var today = H.todayStr();
+    var dates = weekDates();
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var hm = hm2;
+    var TL = taskLines(ids, taskIds);
+    var days = dates.map(function (d) {
+      var wd = H.Scheduler.weekday(d);
+      var sleep = String((st.sleep || {})[wd] || '23:00');
+      var cap = Number((st.studyCap || {})[wd]) || 0;
+      var fixed = [];
+      try { H.blocksForDate(d).forEach(function (b) { fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '')); }); } catch (e) { /* ignore */ }
+      return '- ' + d + ' (' + DAYS_AR[wd] + ')' + (d === today ? ' [النهارده]' : '') + ' | نوم ' + sleep + (cap ? ' | أقصى ' + cap + ' دقيقة' : '') + ' | ثابت: ' + (fixed.length ? fixed.join(' / ') : 'فاضي');
+    });
+    var fav = favLines();
+    var l = [
+      'الطالب عايز خطة للأسبوع. دي بياناته الحقيقية:',
+      dateWords(), 'الساعة دلوقتي: ' + hm(nowMin) + '.',
+      'الأسبوع عنده من السبت للجمعة، والمطلوب من النهارده لآخر الأسبوع بس (الأيام دي بالظبط، مفيش يوم تاني):',
+      days.join('\n'),
+      TL.chosen.length ? ('الخطة في المواد دي بس: ' + TL.chosen.join('، ') + '.') : '',
+      fav.length ? ('المواد المفضلة عنده: ' + fav.join('، ') + '.') : '',
+      'إجمالي اللي فاضل من المحاضرات المختارة: ' + TL.rem + ' دقيقة.',
+      '',
+      'المحاضرات المختارة (استخدم الـ id بالحرف زي ما هو):',
+      TL.lines.length ? TL.lines.join('\n') : '(مفيش)',
+      '',
+      'رجّع JSON بالشكل ده بالظبط:',
+      '{"days":[{"date":"' + dates[0] + '","items":[{"id":"<id>","start":"16:00","end":"16:45","why":"سطر قصير"},{"id":"break","start":"16:45","end":"17:00","why":"بريك"}]}]}',
+      'قواعد:',
+      '- كل يوم في القايمة اللي فوق لازم يبقى له مفتاح في الرد (حتى لو items فاضية). ممنوع تضيف يوم مش في القايمة.',
+      '- id من القايمة بالحرف أو "break". ممنوع تخترع id وممنوع تكرر نفس المحاضرة في أكتر من بلوك.',
+      '- النهارده: ابدأ من الساعة الحالية أو بعدها. الأيام الجاية: ابدأ من ٠٩:٠٠ صباحًا أو بعدها.',
+      '- كل بلوك مذاكرة ٢٥–٦٠ دقيقة، وبريك ١٠–١٥ دقيقة بعد كل ٥٠–٦٠ دقيقة مذاكرة. سيب وقت راحة كل يوم.',
+      '- ممنوع أي بلوك فوق الحاجات الثابتة (المحاضرات والسكشنات) أو جوه وقت النوم، وكل بلوك يخلص قبل النوم بـ١٥ دقيقة على الأقل.',
+      '- لو اليوم فيه حد أقصى لدقايق المذاكرة، متعديهوش. لو مفيش حد أقصى، خلي يومك بين ٦٠ و١٨٠ دقيقة مذاكرة.',
+      '- الامتحان الأقرب الأول: المحاضرات اللي امتحانها أقرب تتحط في أول الأيام.',
+      '- لو مفيش وقت فاضي في يوم، سيبه فاضي (items: []).'
+    ];
+    return l.filter(function (x) { return x !== ''; }).join('\n');
+  }
+  function vWeek(obj) {
+    var dates = weekDates();
+    var today = H.todayStr();
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var map = {};
+    (H.state().subjects || []).forEach(function (s) {
+      (s.tasks || []).forEach(function (tk) { if (tk && !tk.done) map[tk.id] = { sid: s.id, tid: tk.id, title: tk.title, subject: s.name }; });
+    });
+    var raw = obj && Array.isArray(obj.days) ? obj.days : null;
+    if (!raw) return { ok: false, empty: true };
+    var out = [], total = 0, used = {};
+    dates.forEach(function (d) {
+      var day = raw.filter(function (x) { return x && String(x.date || '') === d; })[0];
+      var items = (day && Array.isArray(day.items)) ? day.items : [];
+      var clean = [];
+      items.forEach(function (it) {
+        if (!it) return;
+        var id = String(it.id || '');
+        var sm = H.Scheduler.hmToMin(String(it.start || '')), em = H.Scheduler.hmToMin(String(it.end || ''));
+        if (sm == null || em == null || em <= sm || em - sm < 10 || em - sm > 90) return;
+        if (d === today && sm <= nowMin) return;
+        if (id !== 'break') {
+          if (!map[id] || used[id]) return;
+          used[id] = 1;
+        }
+        clean.push({ id: id, start: it.start, end: it.end, why: String(it.why || '').slice(0, 90), sm: sm, em: em });
+      });
+      clean.sort(function (a, b) { return a.sm - b.sm; });
+      var keep = [];
+      clean.forEach(function (b) {
+        if (keep.length && b.sm < keep[keep.length - 1].em) return;
+        keep.push(b);
+      });
+      var items2 = keep.map(function (b) {
+        if (b.id === 'break') return { type: 'break', start: b.start, end: b.end };
+        var m = map[b.id];
+        return { type: 'study', taskId: m.tid, subjectId: m.sid, title: m.title, subject: m.subject, start: b.start, end: b.end, why: b.why };
+      });
+      total += items2.length;
+      out.push({ date: d, items: items2 });
+    });
+    if (!total) return { ok: false, empty: true };
+    return { ok: true, days: out };
+  }
+  function applyWEEK(days) {
+    var st = H.state();
+    if (!st.plans || typeof st.plans !== 'object') st.plans = {};
+    var n = 0;
+    (days || []).forEach(function (d) {
+      st.plans[d.date] = (d.items || []).map(function (b) {
+        return b.type === 'break' ? { type: 'break', start: b.start, end: b.end } : { type: 'study', taskId: b.taskId, subjectId: b.subjectId, start: b.start, end: b.end };
+      });
+      n += (d.items || []).length;
+    });
+    return n;
+  }
+  function weekPreview(days) {
+    var h = '';
+    (days || []).forEach(function (d) {
+      if (!d.items.length) return;
+      var wd = H.Scheduler.weekday(d.date);
+      h += '<div class="muted" style="margin:10px 0 4px"><b>' + esc((H.L().days || [])[wd] || d.date) + ' ' + esc(d.date.slice(5)) + '</b></div>';
+      h += planPreview(d.items);
+    });
+    return h;
+  }
+  function weekPlanView() {
+    const s = t();
+    let h = head(s.weekPlanT, true);
+    h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(s.weekPlanS)}</div>`;
+    if (!left('plan') && !(S.wdays || []).length) return h + planOutNote('week');
+    if (!(S.wdays || []).length && S.pick) h += pickerHtml('week');
+    if (!(S.wdays || []).length && !S.pick) {
+      h += `<button class="btn" data-act="saiWeekPick" style="width:100%">✨ ${esc(s.start)}</button>`;
+      h += busyLine() + errLine();
+    }
+    if ((S.wdays || []).length) {
+      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(s.weekPreviewT)}</b></div>` + weekPreview(S.wdays);
+      h += `<div class="sai-note">${esc(s.replaceWeek)}</div>`;
+      h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiApply" data-k="weekplan">${esc(s.applyWEEKPLAN)}</button>
+        <button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
+    }
+    return h;
+  }
+  function runWeekPlan(ids, taskIds) {
+    if (!left('plan')) { H.toast(t().noneSub); return; }
+    S.err = ''; S.pick = null; S.wdays = []; S.busy = 'think'; H.render();
+    askJSON(sysMsg(), weekPlanPrompt(ids, taskIds), 3500, null, 'plan').then((r) => {
+      S.busy = '';
+      if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
+      const v = vWeek(r.obj);
+      if (!v.ok) { S.err = t().weekEmpty; H.render(); return; }
+      bump('plan'); H.save();
+      S.wdays = v.days;
+      H.render();
+    });
+  }
   /* ------------------------------------------------------------------ validators */
   // v57.129.1: does the reply have anything behind it in the text we actually read?
   // A model that is handed noise will happily invent a tidy timetable, so every row has to
@@ -810,8 +1003,8 @@
   }
 
   /* ------------------------------------------------------------------ ui state */
-  var S = { open: false, view: 'home', busy: '', err: '', text: '', file: null, img: '', rows: [], warn: [], skip: [], subs: [], items: [], match: {}, cfgMsg: '', mic: false, weak: false, pick: null }; // v57.137: pick = the subject picker before a plan
-  function resetFlow() { S.busy = ''; S.err = ''; S.pick = null; S.text = ''; S.file = null; S.secEdit = false; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; }
+  var S = { open: false, view: 'home', busy: '', err: '', text: '', file: null, img: '', rows: [], warn: [], skip: [], subs: [], items: [], match: {}, cfgMsg: '', mic: false, weak: false, pick: null, wdays: [] }; // v57.137: pick = the subject picker before a plan
+  function resetFlow() { S.busy = ''; S.err = ''; S.pick = null; S.text = ''; S.file = null; S.secEdit = false; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; S.wdays = []; }
   function openSheet(v) { S.open = true; S.view = v || 'home'; S.cfgMsg = ''; if (v && v !== 'cfg') resetFlow(); H.render(); }
   function closeSheet() { S.open = false; resetFlow(); H.render(); }
   function esc(s) { return H.esc(s == null ? '' : String(s)); }
@@ -941,6 +1134,11 @@
     h += `<div class="sai-note">${esc(s.cfgNote)}</div>`;
     return h;
   }
+  function planOutNote(mode) {
+    const s = t();
+    return `<div class="sai-warn"><b>${esc(s.planOutT)}</b><div>${esc(s.planOutS)}</div></div>
+      <button class="btn" data-act="saiLocalGo" data-k="${mode === 'week' ? 'week' : 'day'}" style="width:100%;margin-top:8px">✨ ${esc(s.localGo)}</button>`;
+  }
   function usedNote(kind) {
     if (left(kind)) return '';
     return `<div class="sai-warn"><b>${esc(t().none)}</b><div>${esc(t().noneSub)}</div></div>`;
@@ -1007,35 +1205,61 @@
   /* v57.137: before the plan is built he picks the subjects himself. Every subject that still has
      an unfinished task starts ticked, so one tap on «اعمل البلان» is exactly the old behaviour. With
      none ticked nothing is sent to the model - the app just says to pick one. */
+  /* v58.4: the plan is built from the lectures he picks, not only the subject. Each
+     subject carries the lectures still open so the picker can list them. */
   function planSubjects() {
     const st = H.state();
     const out = [];
     (st.subjects || []).forEach((s) => {
-      const open = (s.tasks || []).filter((k) => k && !k.done).length;
-      if (open > 0) out.push({ id: s.id, name: s.name, open: open });
+      const open = (s.tasks || []).filter((k) => k && !k.done);
+      if (open.length) out.push({
+        id: s.id, name: s.name, open: open.length,
+        tasks: open.map((k) => ({ id: k.id, title: String(k.title || ''), week: Number(k.week) || 0 }))
+      });
     });
     return out;
   }
-  function pickerHtml() {
+  function pickerHtml(mode) {
     const s = t();
     const list = planSubjects();
     const sel = (S.pick && S.pick.sel) || {};
+    const tsel = (S.pick && S.pick.tasks) || {};
     const count = list.filter((x) => sel[x.id]).length;
+    let lcount = 0;
+    list.forEach((x) => { if (sel[x.id]) lcount += x.tasks.filter((k) => tsel[k.id]).length; });
     let h = `<div style="margin:6px 0 4px"><b>${esc(s.pickT)}</b></div>`;
     h += `<div class="muted sml" style="margin-bottom:10px;line-height:1.6">${esc(s.pickS)}</div>`;
     h += '<div style="display:flex;flex-direction:column;gap:7px">';
     list.forEach((x) => {
       const on = !!sel[x.id];
+      const onN = x.tasks.filter((k) => tsel[k.id]).length;
       h += '<button type="button" class="btn ' + (on ? '' : 'ghost') + '" data-act="saiPick" data-v="' + esc(x.id) + '"'
-        + ' style="display:flex;align-items:center;gap:9px;text-align:start;' + (on ? 'border-color:var(--primary);background:color-mix(in srgb, var(--primary) 13%, transparent)' : '') + '">'
+        + ' style="display:flex;align-items:center;gap:9px;text-align:start;box-sizing:border-box;overflow:hidden;' + (on ? 'border-color:var(--primary);background:color-mix(in srgb, var(--primary) 13%, transparent)' : '') + '">'
         + '<span style="flex:none;width:19px;height:19px;border-radius:5px;display:grid;place-items:center;font-weight:900;font-size:12px;'
         + (on ? 'background:var(--primary);color:#06231f' : 'border:1.5px solid var(--line)') + '">' + (on ? '✓' : '') + '</span>'
-        + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.name) + '</span>'
-        + '<span class="muted sml" style="flex:none">' + x.open + '</span></button>';
+        + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + esc(x.name) + '</span>'
+        + '<span class="muted sml" style="flex:none;white-space:nowrap;padding-inline-start:4px">' + (on ? onN + '/' + x.tasks.length : x.open) + '</span></button>';
+      if (!on) return;
+      h += '<div style="margin:0 0 4px 24px;display:flex;flex-direction:column;gap:5px">';
+      x.tasks.forEach((k) => {
+        const kon = !!tsel[k.id];
+        h += '<button type="button" class="btn ghost sm" data-act="saiPickTask" data-v="' + esc(k.id) + '"'
+          + ' style="display:flex;align-items:center;gap:8px;text-align:start;font-size:12.5px;padding:6px 9px;box-sizing:border-box;overflow:hidden;'
+          + (kon ? 'border-color:color-mix(in srgb, var(--primary) 55%, var(--line))' : 'opacity:.55') + '">'
+          + '<span style="flex:none;width:15px;height:15px;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:900;'
+          + (kon ? 'background:var(--primary);color:#06231f' : 'border:1.5px solid var(--line)') + '">' + (kon ? '✓' : '') + '</span>'
+          + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + esc(k.title || '—') + '</span>'
+          + (k.week ? '<span class="muted sml" style="flex:none;white-space:nowrap;font-size:10.5px;padding-inline-start:4px">أسبوع ' + k.week + '</span>' : '') + '</button>';
+      });
+      h += '</div>';
     });
     h += '</div>';
     h += `<div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost sm" data-act="saiPickAll" data-v="1">${esc(s.pickAll)}</button><button class="btn ghost sm" data-act="saiPickAll" data-v="0">${esc(s.pickNone)}</button><span class="grow"></span><span class="muted sml">${esc(s.pickCount(count))}</span></div>`;
-    h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiGen">✨ ${esc(s.pickGo)}</button><button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
+    const local = mode === 'localday' || mode === 'localweek';
+    const act = local ? 'saiLocalRun' : (mode === 'week' ? 'saiWeekRun' : 'saiGen');
+    const k2 = local ? (mode === 'localweek' ? 'week' : 'day') : '';
+    const label = local ? s.localGo : (mode === 'week' ? s.pickGoWeek : s.pickGo);
+    h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="${act}"${k2 ? ` data-k="${k2}"` : ''}>✨ ${esc(label)}${lcount ? ' · ' + lcount : ''}</button><button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
     h += busyLine() + errLine();
     return h;
   }
@@ -1044,23 +1268,33 @@
     if (nightNow()) { S.err = t().planNoTime; S.items = []; S.pick = null; H.render(); return; }
     const list = planSubjects();
     if (!list.length) { S.err = t().pickNoneSubs; S.items = []; S.pick = null; H.render(); return; }
-    const sel = {};
-    list.forEach((x) => { sel[x.id] = 1; });
-    S.err = ''; S.items = []; S.pick = { sel: sel };
+    const sel = {}, tsel = {};
+    list.forEach((x) => { sel[x.id] = 1; (x.tasks || []).forEach((k) => { tsel[k.id] = 1; }); });
+    S.err = ''; S.items = []; S.pick = { sel: sel, tasks: tsel };
     H.render();
   }
-  function genPlan() {
+  function genPlan(mode) {
     const sel = (S.pick && S.pick.sel) || {};
-    const ids = planSubjects().filter((x) => sel[x.id]).map((x) => x.id);
-    if (!ids.length) { S.err = t().pickNeed; H.render(); return; }
-    runPlan(ids);
+    const tsel = (S.pick && S.pick.tasks) || {};
+    const list = planSubjects().filter((x) => sel[x.id]);
+    if (!list.length) { S.err = t().pickNeed; H.render(); return; }
+    const ids = [], tids = [];
+    list.forEach((x) => {
+      const picked = x.tasks.filter((k) => tsel[k.id]).map((k) => k.id);
+      if (!picked.length) return;
+      ids.push(x.id);
+      picked.forEach((id) => tids.push(id));
+    });
+    if (!tids.length) { S.err = t().pickNeedT; H.render(); return; }
+    if (mode === 'week') { runWeekPlan(ids, tids); return; }
+    runPlan(ids, tids);
   }
   function planView() {
     const s = t();
     let h = head(s.planT, true);
     h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(s.planS)}</div>`;
-    if (!left('plan') && !S.items.length) return h + usedNote('plan');
-    if (!S.items.length && S.pick) h += pickerHtml();
+    if (!left('plan') && !S.items.length) return h + planOutNote('day');
+    if (!S.items.length && S.pick) h += pickerHtml('day');
     if (!S.items.length && !S.pick) {
       h += `<button class="btn" data-act="saiRun" data-k="plan" style="width:100%">✨ ${esc(s.start)}</button>`;
       h += busyLine() + errLine();
@@ -1088,6 +1322,9 @@
     else if (v === 'tt' || v === 'ex') body = photoView(v);
     else if (v === 'sub' || v === 'week') body = textView(v);
     else if (v === 'plan') body = planView();
+    else if (v === 'weekplan') body = weekPlanView();
+    else if (v === 'localday') body = localView('day');
+    else if (v === 'localweek') body = localView('week');
     return `<div class="overlay"><div class="sheet wide sai-sheet">${body}</div></div>`;
   }
   function dayCard() {
@@ -1209,7 +1446,7 @@
     };
   }
   function nightNow() { return bedInfo().left < 30; }
-  function runPlan(ids) {
+  function runPlan(ids, taskIds) {
     if (!left('plan')) { H.toast(t().noneSub); return; }
     if (nightNow()) { S.err = t().planNoTime; S.items = []; H.render(); return; }
     const st = H.state();
@@ -1222,7 +1459,7 @@
     });
     if (!any) { S.err = t().planEmpty; H.render(); return; }
     S.err = ''; S.pick = null; S.busy = 'think'; H.render();
-    askJSON(sysMsg(), planPrompt(ids), 2500).then((r) => {
+    askJSON(sysMsg(), planPrompt(ids, taskIds), 2500, null, 'plan').then((r) => {
       S.busy = '';
       if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
       const v = vPlan(r.obj);
@@ -1315,6 +1552,7 @@
       else if (kind === 'ex') { const r = applyEX(S.rows); H.save(); if (r.n) H.toast(s.doneEX(r.n)); if (r.miss) setTimeout(() => { try { alert(s.unmatched(r.miss)); } catch (e) { /* ignore */ } }, 60); }
       else if (kind === 'sub') { const r = applySUB(S.subs); H.save(); H.toast(s.doneSUB(r.ns, r.nl)); }
       else if (kind === 'plan') { const n = applyPLAN(S.items); H.save(); H.toast(s.donePLAN(n)); }
+      else if (kind === 'weekplan') { const n = applyWEEK(S.wdays); H.save(); H.toast(s.doneWEEK(n)); }
     } catch (e) {
       S.err = s.badJSON; H.render(); return;
     }
@@ -1406,14 +1644,41 @@
       if (id) { if (S.pick.sel[id]) delete S.pick.sel[id]; else S.pick.sel[id] = 1; }
       S.err = ''; H.render(); return;
     }
+    if (a === 'saiPickTask') { // v58.4: one lecture
+      if (!S.pick) S.pick = { sel: {}, tasks: {} };
+      if (!S.pick.tasks) S.pick.tasks = {};
+      const id = String(el.dataset.v || '');
+      if (id) { if (S.pick.tasks[id]) delete S.pick.tasks[id]; else S.pick.tasks[id] = 1; }
+      S.err = ''; H.render(); return;
+    }
     if (a === 'saiPickAll') { // v57.137: all of them or none
       const on = el.dataset.v === '1';
-      const sel = {};
-      if (on) planSubjects().forEach((x) => { sel[x.id] = 1; });
-      S.pick = { sel: sel }; S.err = ''; H.render(); return;
+      const sel = {}, tsel = {};
+      if (on) planSubjects().forEach((x) => { sel[x.id] = 1; (x.tasks || []).forEach((k) => { tsel[k.id] = 1; }); });
+      S.pick = { sel: sel, tasks: tsel }; S.err = ''; H.render(); return;
     }
-    if (a === 'saiGen') { genPlan(); return; }
+    if (a === 'saiGen') { genPlan('day'); return; }
+    if (a === 'saiWeekRun') { genPlan('week'); return; }
+    if (a === 'saiWeekPick') { S.pick = pickAllDefaults(); S.err = ''; H.render(); return; }
+    if (a === 'saiLocalGo') { openLocal(el.dataset.k === 'week' ? 'week' : 'day'); return; }
+    if (a === 'saiLocalRun') { // v58.4: the app's own planner, on the lectures he ticked
+      const mode = el.dataset.k === 'week' ? 'week' : 'day';
+      const sel = (S.pick && S.pick.sel) || {}, tsel = (S.pick && S.pick.tasks) || {};
+      const ids = [], tids = [];
+      planSubjects().forEach((x) => {
+        if (!sel[x.id]) return;
+        const picked = x.tasks.filter((k3) => tsel[k3.id]).map((k3) => k3.id);
+        if (!picked.length) return;
+        ids.push(x.id);
+        picked.forEach((id) => tids.push(id));
+      });
+      if (!tids.length) { S.err = t().pickNeedT; H.render(); return; }
+      S.open = false; resetFlow(); H.render();
+      try { H.localPlan(mode, ids, tids); } catch (e) { try { console.error('localPlan failed: ' + (e && e.message)); } catch (_) { /* ignore */ } }
+      return;
+    }
     if (a === 'saiApply') { doApply(k); return; }
+    if (a === 'saiWeekApply') { doApply('weekplan'); return; }
     if (a === 'saiCancel') { resetFlow(); H.render(); return; }
     if (a === 'saiSecEdit') { S.secEdit = true; H.render(); return; }
     if (a === 'saiMic') { micToggle(); return; }
@@ -1495,11 +1760,51 @@
     document.addEventListener('change', onChange, true);
     document.addEventListener('input', onInput, true);
   }
+  /* v58.4: both entry points open the sheet on their own view WITH the picker ready,
+     so one tap from the app lands on subjects + lectures, not on a start button. */
+  function pickAllDefaults() {
+    const sel = {}, tsel = {};
+    planSubjects().forEach((x) => { sel[x.id] = 1; (x.tasks || []).forEach((k) => { tsel[k.id] = 1; }); });
+    return { sel: sel, tasks: tsel };
+  }
+  function localView(mode) {
+    const s = t();
+    let h = head(mode === 'week' ? s.weekPlanT : s.planT, true);
+    h += `<div class="sai-note" style="margin:2px 0 10px">${esc(s.localS)}</div>`;
+    h += pickerHtml(mode === 'week' ? 'localweek' : 'localday');
+    return h;
+  }
+  function openLocal(mode) {
+    if (!planSubjects().length) return false;
+    S.open = true;
+    S.view = mode === 'week' ? 'localweek' : 'localday';
+    S.err = ''; S.items = []; S.wdays = []; S.text = '';
+    S.pick = pickAllDefaults();
+    H.render();
+    return true;
+  }
+  function openWeek() {
+    if (!left('plan')) return false;
+    if (!planSubjects().length) return false;
+    S.open = true; S.view = 'weekplan'; S.err = ''; S.items = []; S.wdays = []; S.text = '';
+    S.pick = pickAllDefaults();
+    H.render();
+    return true;
+  }
+  function openDay() {
+    if (!left('plan')) return false;
+    if (nightNow()) return false;
+    if (!planSubjects().length) return false;
+    S.open = true; S.view = 'plan'; S.err = ''; S.items = []; S.wdays = []; S.text = '';
+    S.pick = pickAllDefaults();
+    H.render();
+    return true;
+  }
   window.SennyAI = {
     init: init, overlay: overlay, dayCard: dayCard,
     ttBox: function () { return oldBox('tt'); },
     exBox: function () { return oldBox('ex'); },
-    open: openSheet,
+    open: openSheet, openWeek: openWeek, openDay: openDay, openLocal: openLocal,
     __pure: { pickJSON: pickJSON, vRows: vRows, vSubs: vSubs, vPlan: vPlan, rowsPrompt: rowsPrompt, subPrompt: subPrompt, weekPrompt: weekPrompt, planPrompt: planPrompt, cfg: cfg, CAPS: CAPS, ttClean: ttClean, ttAddSubjects: ttAddSubjects }
   };
 })();
