@@ -5162,6 +5162,30 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const isVerified = () => !!(session && session.email && session.emailVerified);
   const needsVerify = () => hasEmail() && !session.emailVerified;
   const canSync = () => !deleting && hasEmail() && (!VERIFY_REQUIRED || session.emailVerified);
+  /* v57.143: whose copy is on this device. Before this, signing in merged whatever was on the phone into
+     the account and then pushed it back - so a guest's name, year and subjects were written over a real
+     account's. The owner is stamped on every successful sync; a copy with no stamp (a guest) or with
+     another account's stamp is never merged up: it is stashed on the device and the account is pulled. */
+  const OWNER_KEY = KEY + '.owner', GUEST_KEY = KEY + '.guest';
+  let signupFromGuest = false;
+  const ownerOf = () => { try { return String(localStorage.getItem(OWNER_KEY) || ''); } catch (e) { return ''; } };
+  const setOwner = (uid) => { try { if (uid) localStorage.setItem(OWNER_KEY, uid); else localStorage.removeItem(OWNER_KEY); } catch (e) { /* ignore */ } };
+  function syncPlan(uid) {
+    if (!uid) return 'none';
+    if (signupFromGuest) return 'convert';   // «إنشاء حساب» is the one path that turns guest data into an account
+    const owner = ownerOf();
+    if (!owner) return 'guest-pull';         // a guest copy: never push it up
+    if (owner !== uid) return 'other-pull';  // another account's copy: never push it up either
+    return 'merge';                          // this account's own copy: normal two-way sync
+  }
+  const samePerson = (a, b) => {
+    try {
+      const pa = (a && a.profile) || {}, pb = (b && b.profile) || {};
+      return !!pb.name && String(pa.name || '').trim() === String(pb.name || '').trim() && Number(pa.year) === Number(pb.year);
+    } catch (e) { return false; }
+  };
+  const stashDeviceCopy = (slot) => { try { const v = localStorage.getItem(KEY); if (v) localStorage.setItem(slot, v); } catch (e) { /* ignore */ } };
+  try { window.__sync143 = { plan: syncPlan, owner: ownerOf, setOwner: setOwner, same: samePerson, guest: GUEST_KEY }; } catch (e) { /* tests only */ }
   let fbAuth = null, fbDb = null, session = null, pushTimer = null, lastPull = 0, syncState = '';
   // v23: a live listener on this account's document, so the other device's change
   // lands here in seconds instead of waiting for the next open/foreground pull.
@@ -6133,25 +6157,38 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (state.theme !== um.v) state.theme = um.v;
   }
 
-  function applyCloud(cloud) {
+  function applyCloud(cloud, opts) {
     if (!cloud || !cloud.version) return false;
-    const merged = (typeof SyncMerge !== 'undefined') ? SyncMerge.merge(state, cloud) : cloud;
+    /* v57.143: pullOnly means the account wins outright - the device copy was a guest's (or another
+       account's) and must not be merged into it. */
+    const pullOnly = !!(opts && opts.pullOnly);
+    const merged = pullOnly ? cloud : ((typeof SyncMerge !== 'undefined') ? SyncMerge.merge(state, cloud) : cloud);
     state = Object.assign(empty(), merged);
     normalizeState();
     applySharedMode(); // v57.40
     stateSnap = (typeof SyncMerge !== 'undefined') ? SyncMerge.snapshot(state) : null;
     saveLocal(); setSync('synced');
+    setOwner(session && session.uid); // v57.143: from now on this device's copy belongs to this account
     // only talk back when this device really had something the cloud did not
-    if (typeof SyncMerge !== 'undefined' && SyncMerge.stable(state) !== SyncMerge.stable(cloud)) pushCloud();
+    if (!pullOnly && typeof SyncMerge !== 'undefined' && SyncMerge.stable(state) !== SyncMerge.stable(cloud)) pushCloud();
     return true;
   }
 
-  async function loadCloud() {
+  async function loadCloud(opts) {
     if (!session || !fbDb || !canSync()) return;
     lastPull = Date.now();
+    const plan = (opts && opts.plan) || 'merge';
+    const pullOnly = plan === 'guest-pull' || plan === 'other-pull';
     try {
       const doc = await fbDb.collection('planner_states').doc(session.uid).get();
       const data = doc.exists ? doc.data() : null;
+      /* v57.143: the account holds real data and this device holds someone else's copy (a guest, or another
+         account). Keep the device copy aside and let the account win - no merge, no push. */
+      if (pullOnly && data && data.state && data.state.version) {
+        stashDeviceCopy(plan === 'guest-pull' ? GUEST_KEY : KEY + '.prev');
+        applyCloud(data.state, { pullOnly: true });
+        return;
+      }
       if (!(data && data.state && data.state.version)) {
         // v57.39: an account made in the question bank holds only its profile. Take it over once.
         try {
@@ -6172,12 +6209,22 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         // v57.91: a copy written by hand (a support credit) can arrive with no version and still hold
         // a real study log. Pushing this device's copy over it deleted that log for good.
         if (data && data.state && Array.isArray(data.state.focusLog) && data.state.focusLog.length) {
-          applyCloud(Object.assign({}, data.state, { version: data.state.version || state.version }));
+          applyCloud(Object.assign({}, data.state, { version: data.state.version || state.version }), { pullOnly: pullOnly });
           return;
         }
+        // v57.143: a device copy that is not this account's must never be pushed into an empty account either
+        if (pullOnly) { setOwner(session && session.uid); return; }
         pushCloud(); return;
       }
-      applyCloud(data.state);
+      /* v57.143: the first run after this version has no owner stamp yet. If the device copy carries the
+         same name and year as the account it is this person's own copy, so the usual merge is right;
+         otherwise it is a guest's, and the account wins. */
+      if (!ownerOf() && !pullOnly && !samePerson(state, data.state)) {
+        stashDeviceCopy(GUEST_KEY);
+        applyCloud(data.state, { pullOnly: true });
+        return;
+      }
+      applyCloud(data.state, { pullOnly: pullOnly });
     } catch (e) { setSync('error'); }
   }
 
@@ -6219,8 +6266,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         loadUnis(); // v41: named universities
         if (session) {
           if (session.email) { try { await exploreCheck56(); } catch (e) { /* not a tester */ } } // v56.4
+          /* v57.143: decide what this device's copy is before touching the account */
+          const plan = syncPlan(session.uid);
+          if (plan === 'merge' || plan === 'convert') setOwner(session.uid);
+          if (plan === 'convert') signupFromGuest = false;
           /* v57.127: a cloud read that fails or hangs must never keep the app off the screen */
-          try { await loadCloud(); } catch (e) { /* stay on the local copy */ }
+          try { await loadCloud({ plan }); } catch (e) { /* stay on the local copy */ }
           try { attachCloud(); } catch (e) { /* stay on the local copy */ }
           if (!(VERIFY_REQUIRED && needsVerify())) { pushLbScore(); fetchLbTop(); fetchCh(); ST40.pull().then(() => { try { prize57Check(); } catch (e) { /* ignore */ } try { ST40.bankBonus(); } catch (e) { /* ignore */ } }); GB40.pull(); presenceStart56(); openCountStart57(); pushStart57(); } // v38.1: an unverified email account does nothing in the cloud; v41.1: after a sign-out/sign-in switch, load this account's own wallet and play time
           // v32: always
@@ -6248,6 +6299,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     $('authMsg').textContent = L().authWait;
     try {
       if (mode === 'up') {
+        signupFromGuest = true; // v57.143: creating an account is the one path that keeps the guest data
         await fbAuth.createUserWithEmailAndPassword(email, pass);
         try { await fbAuth.currentUser.sendEmailVerification(); verifySentAt = Date.now(); } catch (e2) { /* the prompt has a resend button */ }
       } else {
@@ -6256,7 +6308,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         await Promise.race([signInP, new Promise((res, rej) => setTimeout(() => rej(new Error('تعذر الاتصال بالسيرفر. جرّب تاني بعد شوية.')), 25000))]);
       }
       // onAuthStateChanged picks the session up, loads cloud state and re-renders
-    } catch (e) { $('authMsg').textContent = String(e && e.message || e); }
+    } catch (e) { signupFromGuest = false; $('authMsg').textContent = String(e && e.message || e); }
   }
 
   // v38.2: password reset by email (Firebase sends the link; the new password is chosen on Firebase's page)
@@ -6368,6 +6420,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     session = null; delOpen = false; delBusy = false; delMsg = '';
     try { if (pushTimer) clearTimeout(pushTimer); } catch (e) { /* ignore */ }
     await wipeLocal();
+    /* v57.143: the guest copy that was set aside when this account signed in comes back to the device,
+       so signing out never leaves the phone empty and never keeps the account's data on it. */
+    try {
+      const g = localStorage.getItem(GUEST_KEY);
+      if (g) { localStorage.setItem(KEY, g); localStorage.removeItem(GUEST_KEY); }
+    } catch (e) { /* ignore */ }
+    setOwner('');
     authSkipped = false; setSync(''); frReset(); roomAsk = null; tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
     unPrompt = false; unPromptDismissed = false; profDash = false; profStats57 = false; isOwner57 = null; stats57 = null; // v50 / v57.33
     attMeta = {}; attOpen = null; attPlay = null; attUsage = null;
@@ -7265,6 +7324,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🔐 تصليح مهم في المزامنة: لو كنت بتستخدم التطبيق كضيف وبعدين سجلت دخول، بيانات الضيف كانت بتترفع على حسابك وتغيّر اسمك وسنتك. خلاص — دلوقتي تسجيل الدخول بينزّل بيانات حسابك بس، وبيانات الضيف بتفضل على الموبايل، و«إنشاء حساب» هو الطريق الوحيد اللي بيحوّل بيانات الضيف لحسابك.',
         'جديد 🏆 في الانجازات: شلنا «تنضم لأول تحدي» وحطينا مكانه «تبعت أول تشجيع لصاحبك» (⭐٥٠) — بيتحسب لما التشجيع يوصل لصاحبك فعلًا على السيرفر. وكمان «أول صاحب تضيفه» و«٥ أصحاب» بقوا بيتحسبوا من أصحابك على حسابك (كانوا بيقروا ٠ حتى لو عندك أصحاب)، ونص زرين الصور في «ظبط جدولك» بقى يقول اللي بيحصل فعلًا: التطبيق بيقرا الصورة بنفسه وانت بتوافق.',
         'جديد 🏆 في الانجازات: شلنا «شاركت الريكاب» و«تستخدم ٥ أقسام مختلفة» لأنهم كانوا معلّقين ومش بيتحسبوا. مكانهم «تخلّص كل محاضرات مادة» (كل محاضرة في المادة تتعلّم «تم»، ٣ محاضرات على الأقل) وإنجاز تاني في فئة التحديات. الاتنين بيتحسبوا من بياناتك اللي على حسابك — ولو كنت مخلّص مادة قبل كده هتلاقيها اتحسبت لوحدها.',
         'جديد 🎯 أسابيع الامتحان بقت تقود كل حاجة: لو حاطط للامتحان «من أسبوع / لأسبوع»، بلان اليوم و«اقترح جدول» بيدّوا الأولوية لمحاضرات اللي جوه الامتحان، و«في خطر» بيتحسب على المحاضرات الداخلة بس — خلصتهم يبقى المادة تمام حتى لو الباقي لسه.',
@@ -7519,6 +7579,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        "New 🔐 an important sync fix: if you used the app as a guest and then signed in, the guest copy used to be pushed onto your account and change your name and year. Not any more - signing in now brings your account's data down only, the guest copy stays on the phone, and «create account» is the one path that turns guest data into your account.",
         "New 🏆 Achievements: «Join your first challenge» is gone and «Send your first cheer» (⭐50) took its place - it counts when the cheer actually reaches your friend on the server. «First friend added» and «5 friends» now count from the friends on your account (they read 0 even when you had friends), and the two photo buttons in «Set up your timetable» now say what really happens: the app reads the photo itself and you confirm.",
         "New 🏆 Achievements: «Shared your Recap» and «Five different sections used» are gone - they were stuck and could never count. In their place: «Finish every lecture in a subject» (every lecture in one subject ticked done, three at least) and one more in the competition category. Both count from the data on your account - if you already finished a subject, it is already counted.",
         "New 🎯 an exam's weeks now drive everything: when an exam has a week range, today's plan and «suggest the week» put the lectures inside it first, and «at risk» counts only those lectures - finish them and the subject is fine even if the rest is not.",
