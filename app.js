@@ -4803,7 +4803,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     } catch (e) { /* ignore */ }
   }
 
-  let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = false, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 1, draftBusy = {};
+  let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = false, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 0, draftBusy = {};
   // v57.97: the first-run setup screens. Device-only and in memory on purpose: they live for the
   // few taps of one first run and are never written to localStorage or to the account.
   let onbPick = {}, onbNextOpen = false, onbWriteOpen = false, onbPhoto = '';
@@ -7324,6 +7324,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🚀 أول ٣ دقايق بقت ست خطوات جوه التطبيق: اسمك وفرقتك وسكشنك، اسمك في سِنّي (وأول ما تحجزه الأصدقاء بيتفتحوا)، صورة جدول الكلية، أربع أسئلة سريعة عن نومك وأكلك وتمرينك، صورة جدول الامتحانات، ومحاضراتك — ولو فرقتك في جامعة القاهرة وليها جدول محاضرات بتلاقي المحاضرات جاهزة (٩٧ محاضرة في ٧ مواد لفرقة تانية). وفي الآخر شاشة واحدة تراجع فيها كل حاجة وتعدّلها بقلم، وزرار واحد بيحفظ كله. كل خطوة ليها «بعدين».',
+        'جديد 🚪 أول شاشة في التطبيق اتغيّرت: بدل صفحة الدعاية القديمة (اللي كان فيها بانر «جديد» بقى قديم، وزرار الدخول مخبّي في الآخر)، بقت صفحة واحدة بتوريك التطبيق نفسه — خمس تبويبات بتتبدّل لوحدها (سِنّي AI، البورد، الجدول، التركيز، الإنجازات) وبتقف على اللي تدوس عليه. «اعمل حسابك» و«كمّل من غير حساب» و«سجّل دخول» بقوا فوق وفي النص، وعلى اللابتوب عمودين بجد. اللي عنده حساب مش بيشوف الشاشة دي خالص.',
         'جديد 🔐 تصليح مهم في المزامنة: لو كنت بتستخدم التطبيق كضيف وبعدين سجلت دخول، بيانات الضيف كانت بتترفع على حسابك وتغيّر اسمك وسنتك. خلاص — دلوقتي تسجيل الدخول بينزّل بيانات حسابك بس، وبيانات الضيف بتفضل على الموبايل، و«إنشاء حساب» هو الطريق الوحيد اللي بيحوّل بيانات الضيف لحسابك.',
         'جديد 🏆 في الانجازات: شلنا «تنضم لأول تحدي» وحطينا مكانه «تبعت أول تشجيع لصاحبك» (⭐٥٠) — بيتحسب لما التشجيع يوصل لصاحبك فعلًا على السيرفر. وكمان «أول صاحب تضيفه» و«٥ أصحاب» بقوا بيتحسبوا من أصحابك على حسابك (كانوا بيقروا ٠ حتى لو عندك أصحاب)، ونص زرين الصور في «ظبط جدولك» بقى يقول اللي بيحصل فعلًا: التطبيق بيقرا الصورة بنفسه وانت بتوافق.',
         'جديد 🏆 في الانجازات: شلنا «شاركت الريكاب» و«تستخدم ٥ أقسام مختلفة» لأنهم كانوا معلّقين ومش بيتحسبوا. مكانهم «تخلّص كل محاضرات مادة» (كل محاضرة في المادة تتعلّم «تم»، ٣ محاضرات على الأقل) وإنجاز تاني في فئة التحديات. الاتنين بيتحسبوا من بياناتك اللي على حسابك — ولو كنت مخلّص مادة قبل كده هتلاقيها اتحسبت لوحدها.',
@@ -7465,9 +7467,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "عشان محدش يسجل بإيميل مش بتاعه.",
           fix: "الإيميل غلط؟ دوس \"الإيميل غلط؟ اخرج\" وسجل من جديد." },
         { i: "🙋", t: "حساب ولا ضيف",
-          steps: ["أول ما تفتح التطبيق من غير حساب بتقابلك صفحة ترحيب حيوية فيها شرح سريع لسِنّي وكارت \"رتّبهالي\" بمهام حقيقية تجربه بنفسك، ومنها تختار: تعمل حساب، تسجل دخول، أو تكمل كضيف. شاشة الدخول فيها تبويبين فوق: \"أول مرة\" لو لسه معملتش حساب، و\"عندي حساب\" لو عندك حساب بالفعل، والزرار اللي تحت بيتغير لوحده: \"إنشاء حساب\" أو \"دخول\". الضيف على الموبايل ده بس، من غير مزامنة ولا أصدقاء."],
+          steps: ["أول ما تفتح التطبيق من غير حساب بتقابلك صفحة واحدة بتوريك التطبيق نفسه: خمس تبويبات بتتبدّل لوحدها (سِنّي AI، البورد، الجدول، التركيز، الإنجازات) وبتقف على التبويب اللي تدوس عليه، وتحتها «أول ٣ دقايق» في أربع خطوات. من فوق فيه زرار اللغة و«سجّل دخول»، وتحت العنوان «اعمل حسابك» و«كمّل من غير حساب». شاشة الدخول فيها تبويبين فوق: \"أول مرة\" لو لسه معملتش حساب، و\"عندي حساب\" لو عندك حساب بالفعل، والزرار اللي تحت بيتغير لوحده: \"إنشاء حساب\" أو \"دخول\". الضيف على الموبايل ده بس، من غير مزامنة ولا أصدقاء."],
           why: "جرّب بسرعة وقرر بعدين.",
           fix: "اللي على الموبايل بيضيع لو مسحت بيانات المتصفح، فاربط إيميل لو بياناتك مهمة." },
+        { i: "🚀", t: "أول ٣ دقايق",
+          steps: ["أول ما تدخل (بحساب أو كضيف) بتقابلك ست خطوات قصيرة: (١) اسمك وجامعتك وفرقتك وسكشنك — السكشن هو الرقم اللي جنب اسم فرقتك في جدول الكلية، (٢) اسمك في سِنّي اللي أصحابك هيلاقوك بيه، وأول ما تحجزه الأصدقاء بيتفتحوا، (٣) صورة جدول الكلية، (٤) أربع أسئلة سريعة: بتنام امتى، إيه الأنشطة اللي بتعملها في يومك، ميعاد غداك، وميعاد تمرينك وأيامه، (٥) صورة جدول الامتحانات — سنتك وسكشنك معروفين فكل امتحان بينزل في يومه ومعاه عدّاده، (٦) محاضراتك. لو انت في جامعة القاهرة وفرقتك ليها جدول محاضرات، هتلاقي محاضراتك جاهزة (٩٧ محاضرة في ٧ مواد لفرقة تانية) ومحتاج تراجعها بس؛ لو مفيش، بتكتب عدد المحاضرات في كل مادة وأسماءها بالترتيب أو بتقولها بصوتك.",
+            "كل خطوة ليها «بعدين» فتقدر تعدّيها وتعملها بعدين. وفي الآخر شاشة «راجع وكمّل» بتوريك كل حاجة جمعتها — اسمك، فرقتك، موادك، محاضراتك، امتحاناتك، ويومك — وكل سطر جنبه قلم بيرجّعك للخطوة اللي عايز تغيّرها، وزرار واحد بيحفظ كله مرة واحدة."],
+          why: "عشان تبدأ بجدولك الحقيقي من أول دقيقة، مش بجدول فاضي تظبطه بعد أسبوع.",
+          fix: "حاجة غلط؟ من «راجع وكمّل» دوس القلم اللي جنبها، أو عدّلها بعدين من الإعدادات. اللي بتقوله في الأسئلة بيتحوّل وقت محجوز في يومك — مش مذاكرة، ومش بياخد من وقت موادك." },
         { i: "🔑", t: "الباسورد",
           steps: ["الباسورد الجديد لازم 8 حروف أو أرقام على الأقل. نسيته؟ دوس \"نسيت الباسورد؟\" في شاشة الدخول وهيوصلك لينك على إيميلك."],
           why: "باسورد أطول يعني حساب أأمن.",
@@ -7579,6 +7586,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🚀 the first three minutes are now six steps inside the app: your name, year and section; your name in Senny (friends switch on the moment you claim it); a photo of your college timetable; four quick questions about sleep, food and training; a photo of the exam schedule; and your lectures - if your Cairo year has a lectures sheet they are already there (97 lectures in 7 subjects for second year). At the end one screen reviews everything with a pencil on each line, and one button saves it all. Every step has «Later».',
+        'New 🚪 The first screen changed. Instead of the old promo page (a stale «new» banner and sign-in buried at the bottom), one page previews the app itself: five tabs that switch on their own (Senny AI, Board, Schedule, Focus, Badges) and hold on the one you tap. «Create your account», «Continue without an account» and «Sign in» now sit up top and beside the buttons, and a laptop gets a real two-column layout. Anyone with an account never sees it.',
         "New 🔐 an important sync fix: if you used the app as a guest and then signed in, the guest copy used to be pushed onto your account and change your name and year. Not any more - signing in now brings your account's data down only, the guest copy stays on the phone, and «create account» is the one path that turns guest data into your account.",
         "New 🏆 Achievements: «Join your first challenge» is gone and «Send your first cheer» (⭐50) took its place - it counts when the cheer actually reaches your friend on the server. «First friend added» and «5 friends» now count from the friends on your account (they read 0 even when you had friends), and the two photo buttons in «Set up your timetable» now say what really happens: the app reads the photo itself and you confirm.",
         "New 🏆 Achievements: «Shared your Recap» and «Five different sections used» are gone - they were stuck and could never count. In their place: «Finish every lecture in a subject» (every lecture in one subject ticked done, three at least) and one more in the competition category. Both count from the data on your account - if you already finished a subject, it is already counted.",
@@ -7721,9 +7730,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "So nobody registers with someone else\'s email.",
           fix: "Wrong email? Tap \"Wrong email? Sign out\" and register again." },
         { i: "🙋", t: "Account or guest",
-          steps: ["When you open the app signed out, a welcome page greets you first: a quick intro to Senny and a \"Tidy it up\" card you can try, then you pick: create an account, sign in, or continue as a guest. The sign-in screen has two tabs on top: \"First time\" and \"I have an account\", and the bottom button switches by itself: \"Create account\" or \"Sign in\". A guest works on this phone only, no sync, no friends."],
+          steps: ["Opening the app signed out shows one page that previews the app itself: five tabs that switch on their own (Senny AI, Board, Schedule, Focus, Badges) and hold on the one you tap, then «Your first 3 minutes» in four steps. The language button and «Sign in» sit in the top bar; «Create your account» and «Continue without an account» sit under the headline. The sign-in screen has two tabs, \"First time\" and \"I have an account\", and the bottom button switches by itself. A guest works on this phone only, no sync, no friends."],
           why: "Try fast, decide later.",
           fix: "Phone-only data is lost if you clear browser data; link an email if it matters." },
+        { i: "🚀", t: "Your first 3 minutes",
+          steps: ["The first time you come in (with an account or as a guest) you get six short steps: (1) your name, university, year and section - the section is the number next to your year in the college sheet; (2) your name in Senny, the one your friends find you by, and friends switch on as soon as you claim it; (3) a photo of your college timetable; (4) four quick questions: when you sleep, what else takes time in your day, your lunch time, and your workout time and days; (5) a photo of the exam schedule - your year and section are known, so every exam lands on its day with a countdown; (6) your lectures. If you are at Cairo University and your year has a lectures sheet, your lectures are already there (97 lectures in 7 subjects for second year) and you only review them; if not, you type how many lectures each subject has and their names in order, or say them.",
+            "Every step has «Later», so you can skip it and do it another time. At the end «Review and finish» shows everything gathered - your name, year, subjects, lectures, exams and your day - with a pencil on every line that takes you back to its step, and one button that saves it all at once."],
+          why: "So you start from your real timetable in the first minute, not an empty one you fix a week later.",
+          fix: "Something wrong? Tap the pencil next to it on «Review and finish», or change it later from Settings. What you say in the questions becomes busy time in your day - not study, and it never eats your subject hours." },
         { i: "🔑", t: "Password",
           steps: ["A new password needs at least 8 letters or digits. Forgot it? Tap \"Forgot password?\" on the sign-in screen and a reset link reaches your email."],
           why: "A longer password keeps your account safer.",
@@ -8696,6 +8710,541 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
      writes is the same record addFromCur writes.
      Screen 2 «ظبط جدولك» for Cairo: one card with the two photo imports the app already has.
      Both are skippable and only ever render while state.profile.onboarded is false. */
+  /* ======================= v57.146: the first three minutes =======================
+     Six steps after the welcome screen: the profile form (name, university, year,
+     section), the username, the timetable photo, four quick questions, the exam
+     photo, the lectures, then one review that finishes the setup.
+     Nothing here writes anything until a button says so, and the only irreversible
+     act is state.profile.onboarded = true at the end. Existing users (onboarded
+     already true) never see any of it. */
+  const ONB6_STEPS = 6;
+  let onb6 = null;
+
+  function onb6T() {
+    const en = state.lang === 'en';
+    return {
+      chipPre: en ? 'Before we start' : 'قبل ما نبدأ',
+      stepOf: (n) => en ? 'Step ' + n + ' of 6' : 'خطوة ' + n + ' من ٦',
+      later: en ? 'Later' : 'بعدين',
+      next: en ? 'Continue' : 'كمّل',
+      back: en ? 'Back' : 'رجوع',
+      railTitle: en ? 'Your first 3 minutes' : 'أول ٣ دقايق في سِنّي',
+      rail: en ? ['Your name', 'Timetable photo', 'Four quick questions', 'Exam photo', 'Your lectures', 'Review']
+               : ['اسمك في سِنّي', 'صورة جدول الكلية', 'أربع أسئلة سريعة', 'صورة جدول الامتحانات', 'محاضراتك', 'راجع وكمّل'],
+      railNote: en ? 'Every step takes seconds, and you can skip any one and do it later.' : 'كل خطوة بتاخد ثواني، وتقدر تعدّي أي واحدة وتعملها بعدين.',
+      fTitle: en ? 'Welcome to Senny' : 'أهلاً بيك في سِنّي',
+      fSub: en ? 'Tell us a little so we can set your week up.' : 'قولنا عنك شوية عشان نظبطلك الجدول.',
+      secLbl: en ? 'Your section' : 'سكشنك',
+      secPh: en ? 'e.g. 3' : 'مثال: ٣',
+      secHint: en ? 'The number next to your year in the college sheet — we read only your section rows, and you can change it any time.'
+                  : 'الرقم اللي جنب اسم فرقتك في جدول الكلية — بنقرا سطور سكشنك بس، وبيتغيّر في أي وقت.',
+      fFine: en ? 'Your year is set once, so pick it carefully. Everything else you can change later.'
+                : 'فرقتك بتتظبط مرة واحدة، فاختارها بعناية. الباقي كله تقدر تغيّره بعدين.',
+      fBtn: en ? "Let's start" : 'يلا نبدأ',
+      uTitle: en ? 'Your name in Senny' : 'اسمك في سِنّي',
+      uSub: en ? 'This is how your friends find you. Friends switch on as soon as you claim it.'
+               : 'ده اللي أصحابك هيلاقوك بيه. أول ما تحجزه، الأصدقاء بيتفتحوا.',
+      uPh: '@yourname',
+      uSave: en ? 'Claim it' : 'احجز الاسم',
+      uNeedAcc: en ? 'Claiming a name needs an account — you can continue now and pick it after you sign up.'
+                   : 'حجز الاسم محتاج حساب — تقدر تكمّل دلوقتي وتختاره بعد ما تعمل حساب.',
+      uOk: en ? 'Saved' : 'اتحجز',
+      ttTitle: en ? 'Photograph your college timetable' : 'صوّر جدول الكلية',
+      ttSub: en ? 'We read your section rows only, and they land on your week.' : 'بنقرا سطور سكشنك بس، وبيتضاف على أسبوعك.',
+      ttDrop: en ? 'Photograph it or pick a photo' : 'صوّر الجدول أو اختار صورة',
+      ttDropSub: en ? 'The clearest photo gives the best result' : 'أوضح صورة تجيب أدق نتيجة',
+      ttNote: en ? 'The photo goes to the model so it can read it, and it is not stored.' : 'الصورة بتروح للموديل زي ما هي عشان يقراها، ومش بتتحفظ عندنا.',
+      ttDone: (n) => en ? n + ' blocks added to your week' : 'اتضاف ' + n + ' بلوك على أسبوعك',
+      again: en ? 'Another photo' : 'صورة تانية',
+      qTitle: en ? 'Four quick questions' : 'أربع أسئلة سريعة',
+      qSub: en ? 'So the plan knows where your day is already taken.' : 'عشان البلان يعرف يحط المذاكرة فين.',
+      q1: en ? 'What time do you sleep?' : 'بتنام امتى؟',
+      q1s: en ? 'Six fixed hours from then; it keeps the rest of the day honest.' : '٦ ساعات ثابتة من الميعاد ده، وباقي اليوم بيتحسب عليها.',
+      q2: en ? 'What else takes time in your day?' : 'إيه الأنشطة اللي بتعملها في يومك؟',
+      q2s: en ? 'Pick what you do and say when — it becomes busy time, not study.' : 'اختار اللي بتعمله وقول ميعاده — بيبقى وقت محجوز، مش مذاكرة.',
+      q3: en ? 'Lunch time?' : 'ميعاد غدائك؟',
+      q4: en ? 'Workout time?' : 'ميعاد تمرينك؟',
+      q4s: en ? 'And the days you train.' : 'وأيام التمرين.',
+      clash: en ? 'That time is already taken on one of those days — pick another.' : 'الوقت ده محجوز في يوم من الأيام دي — غيّره.',
+      qFine: en ? 'What you say here becomes busy time in your day — not study, and it never eats your subject hours.'
+                : 'اللي بتقوله هنا بيتحوّل لوقت محجوز في يومك — مش مذاكرة، ومش بياخد من وقت موادك.',
+      hrs: (n) => en ? n + 'h' : n + ' ساعات',
+      from: en ? 'from' : 'من',
+      exTitle: en ? 'Photograph your exam schedule' : 'صوّر جدول الامتحانات',
+      exSub: en ? 'Your year and section are known, so every exam lands on its day with a countdown.'
+                : 'سنتك وسكشنك معروفين، فكل امتحان بينزل في يومه ومعاه عدّاده.',
+      exDrop: en ? 'Photograph the exam sheet' : 'صوّر جدول الامتحانات',
+      exDone: (n) => en ? n + ' exams added' : n + ' امتحان اتضاف',
+      lecTitle: en ? 'Your lectures' : 'محاضراتك',
+      lecLoading: en ? 'Looking for your year sheet…' : 'بندوّر على جدول فرقتك…',
+      lecReadyT: en ? 'Your lectures are ready' : 'محاضراتك جاهزة',
+      lecReadySub: (n, m) => en ? 'We found your year sheet: ' + n + ' lectures in ' + m + ' subjects. Just check them.'
+                                : 'لقينا جدول محاضرات فرقتك: ' + n + ' محاضرة في ' + m + ' مواد. راجعهم بس.',
+      lecSrc: en ? 'Your year lectures sheet' : 'جدول محاضرات فرقتك',
+      lecSrcSub: en ? 'It updates itself — and your progress on every lecture stays' : 'بيتحدّث لوحده — وتقدّمك في كل محاضرة محفوظ',
+      lecUse: en ? 'Use these lectures' : 'استخدم المحاضرات دي',
+      lecAlt: en ? 'I will type them myself' : 'أكتبها بنفسي بدل كده',
+      lecManSub: en ? 'Your year has no sheet yet, so type your lectures — or say them.' : 'فرقتك مش منزّلة عندنا كجدول، فاكتب محاضراتك بنفسك.',
+      lecHint: en ? 'Set how many lectures each subject has and name them in order. You can name the rest later.'
+                  : 'حدّد عدد المحاضرات في كل مادة وسمّيهم بالترتيب. مش لازم تسمّيهم كلهم دلوقتي.',
+      lecCount: (n) => en ? n + ' lectures' : n + ' محاضرة',
+      lecZero: en ? 'No lectures' : 'مفيش محاضرات',
+      lecAddLec: en ? '+ lecture' : '+ محاضرة',
+      lecAddSub: en ? '+ A subject that is not in the sheet' : '+ مادة مش موجودة في الجدول',
+      lecFine: en ? 'Every lecture becomes a task inside its subject, and the plan spreads them over your days. Nothing you have is deleted — this only adds.'
+                  : 'كل محاضرة بتتحوّل مهمة جوه مادتها، والبلان بيوزّعها على أيامك. ومفيش حاجة بتتمسح من عندك — بتضيف بس.',
+      revTitle: en ? 'Review and finish' : 'راجع وكمّل',
+      revSub: en ? 'Everything we gathered. Tap the pencil to change any line.' : 'دي كل حاجة جمعناها. دوس على القلم لو عايز تغيّر أي حاجة.',
+      revName: en ? 'Your name in Senny' : 'اسمك في سِنّي',
+      revUni: en ? 'Your year' : 'فرقتك',
+      revSubj: en ? 'Your subjects' : 'موادك',
+      revLec: en ? 'Your lectures' : 'محاضراتك',
+      revEx: en ? 'Your exams' : 'امتحاناتك',
+      revDay: en ? 'Your day' : 'يومك',
+      revFriends: en ? 'friends on' : 'الأصدقاء مفتوحين',
+      revNoUser: en ? 'no username yet' : 'من غير اسم لسه',
+      revFromTt: en ? 'from the timetable photo' : 'من صورة جدول الكلية',
+      revFromSheet: en ? 'from your year sheet' : 'من جدول محاضرات فرقتك',
+      revFromYou: en ? 'typed by you' : 'مكتوبة بنفسك',
+      revNote: en ? 'Nothing you already have is deleted — this only adds.' : 'مفيش حاجة قديمة بتتمسح — كل ده بيتضاف فوق اللي عندك.',
+      revBack: en ? 'Back to the review' : 'رجوع للمراجعة',
+      revGo: en ? 'Finish and open Senny' : 'كمّل وافتح سِنّي',
+      revAfter: en ? 'You can change anything later from Settings.' : 'بعد كده تقدر تغيّر أي حاجة من الإعدادات في أي وقت.',
+      applying: en ? 'Setting your week up…' : 'بنجهّز أسبوعك…',
+      applyingSub: en ? 'Working out each lecture’s hours and spreading them around your classes and exams.'
+                      : 'بنحسب ساعات كل محاضرة، وبنوزّعها على أيامك حوالين محاضراتك وامتحاناتك.',
+      acts: en ? [['gym', 'Gym'], ['cardio', 'Cardio'], ['course', 'Course'], ['work', 'Work'], ['out', 'Out with friends']]
+               : [['gym', 'جيم'], ['cardio', 'كارديو'], ['course', 'كورس'], ['work', 'شغل'], ['out', 'خروج مع أصحابي']],
+      daysShort: en ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'],
+    };
+  }
+
+  function onb6Reset() {
+    onb6 = {
+      section: state.profile.section || '',
+      q: { sleep: '00:30', lunch: '14:30', wo: '18:00', woDays: [6, 1, 3], acts: [] },
+      unameMsg: '', unameBusy: false,
+      sheet: null, manual: {}, lecMode: '',
+    };
+    onboardStep = 0;
+  }
+  const onb6Q = () => { if (!onb6) onb6Reset(); return onb6; };
+
+  // day squares shared by the workout and the activities
+  function onb6DaysHtml(t, key, list) {
+    return `<div class="onb6days">` + [6, 0, 1, 2, 3, 4, 5].map((d) =>
+      `<button type="button" class="onb6day${list.indexOf(d) !== -1 ? ' on' : ''}" data-act="onb6Day" data-k="${esc(key)}" data-i="${d}">${esc(t.daysShort[d])}</button>`).join('') + `</div>`;
+  }
+
+  function onb6Head(t, skipAct) {
+    const n = onboardStep;
+    const pct = n === 0 ? 4 : Math.round((n / ONB6_STEPS) * 100);
+    return `<div class="onb6top"><span class="onb6chip">${esc(n ? t.stepOf(n) : t.chipPre)}</span>
+      ${skipAct ? `<button class="onb6skip" type="button" data-act="${skipAct}">${esc(n >= ONB6_STEPS ? '' : t.later)}</button>` : `<span class="onb6skip" style="visibility:hidden">${esc(t.later)}</span>`}</div>
+      <div class="onb6bar"><i style="width:${pct}%"></i></div>`;
+  }
+
+  function onb6FormHtml() {
+    const t = onb6T(), s = onb6Q();
+    let h = onb6Head(t, '') + `<div class="onb6h1">${esc(t.fTitle)}</div><p class="onb6sub">${esc(t.fSub)}</p>
+      <input id="oName" placeholder="${esc(L().yourNamePh)}" value="${esc(state.profile.name || '')}">
+      <div class="onb6lbl">${esc(L().uniPickLbl)}</div>
+      <div class="yeargrid">` + unisAll().map((u) => `<button type="button" class="ypick ${(state.profile.uni || 'cu') === u.id ? ' on' : ''}" data-act="pickUni" data-u="${esc(u.id)}">${esc(state.lang === 'en' ? u.en : u.ar)}</button>`).join('') + `</div>
+      <div class="onb6lbl">${esc(L().pickYear)}</div>
+      <div class="yeargrid">`;
+    L().years.forEach((y, i) => {
+      const locked = OPEN_YEARS.indexOf(i + 1) === -1;
+      h += `<button type="button" class="ypick ${state.profile.year === i + 1 ? ' on' : ''}${locked ? ' locked' : ''}" data-act="pickYear" data-y="${i + 1}"${locked ? ' disabled' : ''}>${locked ? '🔒 ' : ''}${esc(y)}</button>`;
+    });
+    h += `</div>
+      <div class="onb6lbl">${esc(t.secLbl)}</div>
+      <input id="oSection" inputmode="numeric" maxlength="3" placeholder="${esc(t.secPh)}" value="${esc(s.section || '')}" style="max-width:110px">
+      <div class="onb6hint">${esc(t.secHint)}</div>
+      <button class="btn onb6go" type="button" data-act="onb6Start">${esc(onb6Q().edit ? t.revBack : t.fBtn)}</button>
+      <div class="onb6fine">${esc(t.fFine)}</div>`;
+    return h;
+  }
+
+  function onb6UserHtml() {
+    const t = onb6T(), s = onb6Q();
+    const err = fr.unameErr || s.unameMsg || '';
+    return onb6Head(t, 'onb6Next') + `<div class="onb6h1">${esc(t.uTitle)}</div><p class="onb6sub">${esc(t.uSub)}</p>
+      <input id="oUser" dir="ltr" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${esc(t.uPh)}" value="${esc(fr.username || '')}">
+      <div class="onb6hint">${esc(L().unRule)}</div>
+      ${err ? `<div class="onb6err">${esc(err)}</div>` : ''}
+      ${session ? '' : `<div class="onb6hint" style="margin-top:10px">${esc(t.uNeedAcc)}</div>`}
+      <button class="btn onb6go" type="button" data-act="onb6User"${s.unameBusy ? ' disabled' : ''}>${esc(s.unameBusy ? '…' : t.uSave)}</button>
+      <div class="onb6fine">${esc(t.fFine)}</div>`;
+  }
+
+  function onb6BusyBlocks() {
+    let n = 0;
+    Object.keys(state.busy || {}).forEach((k) => { n += ((state.busy[k] || []).filter((b) => b && b.kind === 'class')).length; });
+    return n;
+  }
+  function onb6ExamCount() {
+    let n = 0;
+    (state.subjects || []).forEach((sj) => { n += (subjectExams(sj) || []).length; });
+    return n;
+  }
+
+  function onb6TtHtml() {
+    const t = onb6T();
+    const done = onb6BusyBlocks();
+    let h = onb6Head(t, 'onb6Next') + `<div class="onb6h1">${esc(t.ttTitle)}</div><p class="onb6sub">${esc(t.ttSub)}</p>`;
+    if (done) {
+      h += `<div class="onb6done">${esc(t.ttDone(done))}</div>
+        <button class="btn ghost onb6go" type="button" data-act="saiOpen" data-v="tt">${esc(t.again)}</button>`;
+    } else {
+      h += `<button class="onb6drop" type="button" data-act="saiOpen" data-v="tt">
+          <span class="onb6dico">📸</span><b>${esc(t.ttDrop)}</b><span>${esc(t.ttDropSub)}</span></button>`;
+    }
+    h += `<div class="onb6hint">${esc(t.ttNote)}</div>
+      <button class="btn onb6go" type="button" data-act="${onb6Cta().act}"${onb6Cta().n}>${esc(onb6Cta().label)}</button>`;
+    return h;
+  }
+
+  function onb6QHtml() {
+    const t = onb6T(), s = onb6Q();
+    let h = onb6Head(t, 'onb6Next') + `<div class="onb6h1">${esc(t.qTitle)}</div><p class="onb6sub">${esc(t.qSub)}</p>
+      <div class="onb6q"><div class="onb6ql"><b>${esc(t.q1)}</b><span>${esc(t.q1s)}</span></div>
+        <div class="onb6qv">${tpHTML('q6sleep', s.q.sleep)}</div></div>
+      <div class="onb6q"><div class="onb6ql"><b>${esc(t.q2)}</b><span>${esc(t.q2s)}</span></div>
+        <div class="onb6chips">` + t.acts.map(([k, lbl]) => `<button type="button" class="onb6chip2${s.q.acts.some((a) => a.k === k) ? ' on' : ''}" data-act="onb6Act" data-k="${esc(k)}">${esc(lbl)}</button>`).join('') + `</div>`;
+    s.q.acts.forEach((a) => {
+      const lbl = (t.acts.find((x) => x[0] === a.k) || ['', a.k])[1];
+      h += `<div class="onb6act" data-k="${esc(a.k)}"><div class="onb6actrow"><span class="muted">${esc(lbl)}</span>
+          <span class="onb6from">${esc(t.from)}</span>${tpHTML('q6act' + a.k, a.start)}
+          <select data-act="onb6ActDur" data-k="${esc(a.k)}">${[1, 2, 3, 4].map((n) => `<option value="${n}"${a.dur === n ? ' selected' : ''}>${esc(t.hrs(n))}</option>`).join('')}</select></div>
+          ${onb6DaysHtml(t, 'act:' + a.k, a.days)}
+          ${onb6Clash(a, s.q) ? `<div class="onb6warn">${esc(t.clash)}</div>` : ''}</div>`;
+    });
+    h += `</div>
+      <div class="onb6q"><div class="onb6ql"><b>${esc(t.q3)}</b></div>
+        <div class="onb6qv">${tpHTML('q6lunch', s.q.lunch)}</div></div>
+      <div class="onb6q"><div class="onb6ql"><b>${esc(t.q4)}</b><span>${esc(t.q4s)}</span></div>
+        <div class="onb6qv">${tpHTML('q6wo', s.q.wo)}</div>
+        ${onb6DaysHtml(t, 'wo', s.q.woDays)}</div>
+      <div class="onb6hint">${esc(t.qFine)}</div>
+      <button class="btn onb6go" type="button" data-act="onb6QDone">${esc(onb6Cta().label)}</button>`;
+    return h;
+  }
+
+  function onb6ExHtml() {
+    const t = onb6T();
+    const done = onb6ExamCount();
+    let h = onb6Head(t, 'onb6Next') + `<div class="onb6h1">${esc(t.exTitle)}</div><p class="onb6sub">${esc(t.exSub)}</p>`;
+    if (done) {
+      h += `<div class="onb6done">${esc(t.exDone(done))}</div>
+        <button class="btn ghost onb6go" type="button" data-act="saiOpen" data-v="ex">${esc(t.again)}</button>`;
+    } else {
+      h += `<button class="onb6drop" type="button" data-act="saiOpen" data-v="ex">
+          <span class="onb6dico">🗓️</span><b>${esc(t.exDrop)}</b><span>${esc(t.ttDropSub)}</span></button>`;
+    }
+    h += `<div class="onb6hint">${esc(t.ttNote)}</div>
+      <button class="btn onb6go" type="button" data-act="${onb6Cta().act}"${onb6Cta().n}>${esc(onb6Cta().label)}</button>`;
+    return h;
+  }
+
+  /* ---- step 5: the lectures. The sheet branch only exists when the student's own
+     year sheet actually returns lecture rows (Cairo years 1 and 2 today, empty for
+     3–5), so the fork follows the data, never the year number alone. ---- */
+  function onb6SheetRows() {
+    const s = onb6Q();
+    if (s.sheet) return s.sheet;
+    s.sheet = { state: 'load' };
+    onb6LoadSheet();
+    return s.sheet;
+  }
+  async function onb6LoadSheet() {
+    const s = onb6Q();
+    const year = yearNum();
+    const out = { state: 'none', rows: [], byCode: {}, total: 0, subjects: 0 };
+    try {
+      if (uniId() !== 'cu' || !year) throw new Error('no');
+      let manifest = null;
+      try { manifest = JSON.parse(await fetchText('sheets.json', 8000)); } catch (e) { manifest = null; }
+      const ref = manifest && (manifest[year] || manifest[String(year)]);
+      if (!ref) throw new Error('no');
+      const url = BatchSync.normalizeSheetUrl(ref);
+      if (!url) throw new Error('no');
+      const text = await fetchText(url, 12000);
+      if (/^\s*<(!doctype|html)/i.test(text.slice(0, 300))) throw new Error('no');
+      const rows = BatchSync.parseSheetRows(BatchSync.parseCSV(text)).filter((r) => r && r.lecture);
+      if (!rows.length) throw new Error('none');
+      const byCode = {};
+      rows.forEach((r) => { const k = String(r.subject || '').trim() || '—'; (byCode[k] = byCode[k] || []).push(r); });
+      out.state = 'ok'; out.rows = rows; out.byCode = byCode; out.total = rows.length; out.subjects = Object.keys(byCode).length;
+    } catch (e) { /* no sheet for this year: the manual branch */ }
+    s.sheet = out;
+    if (onboardStep === 5) render();
+  }
+
+  function onb6LecHtml() {
+    const t = onb6T(), s = onb6Q();
+    const sh = onb6SheetRows();
+    let h = onb6Head(t, 'onb6Next');
+    if (sh.state === 'load') {
+      return h + `<div class="onb6h1">${esc(t.lecTitle)}</div><div class="onb6load"><span class="onb6sp"></span>${esc(t.lecLoading)}</div>`;
+    }
+    if (sh.state === 'ok') {
+      s.lecMode = 'sheet';
+      h += `<div class="onb6h1">${esc(t.lecReadyT)}</div><p class="onb6sub">${esc(t.lecReadySub(sh.total, sh.subjects))}</p>
+        <div class="onb6src"><span class="onb6dico sm">📚</span><div><b>${esc(t.lecSrc)}</b><span>${esc(t.lecSrcSub)}</span></div></div>
+        <div class="onb6list">`;
+      Object.keys(sh.byCode).forEach((code) => {
+        const rows = sh.byCode[code];
+        const sj = BatchSync.matchSubject(state.subjects, code);
+        const nm = sj ? sj.name : code;
+        const on = s.lecOff ? !s.lecOff[code] : true;
+        h += `<label class="onb6row${on ? ' on' : ''}"><input type="checkbox" data-act="onb6LecPick" data-c="${esc(code)}"${on ? ' checked' : ''}>
+          <span class="onb6nm">${esc(nm)}</span><span class="onb6ct">${esc(t.lecCount(rows.length))}</span></label>`;
+      });
+      h += `</div><button class="btn onb6go" type="button" data-act="onb6LecUse">${esc(onb6Q().edit ? t.revBack : t.lecUse)}</button>
+        <div class="onb6alt"><button type="button" data-act="onb6LecManual">${esc(t.lecAlt)}</button></div>
+        <div class="onb6hint">${esc(t.lecFine)}</div>`;
+      return h;
+    }
+    s.lecMode = 'manual';
+    h += `<div class="onb6h1">${esc(t.lecTitle)}</div><p class="onb6sub">${esc(t.lecManSub)}</p>
+      <div class="onb6hint" style="margin-top:0">${esc(t.lecHint)}</div>`;
+    const subs = (state.subjects || []).slice();
+    if (!subs.length) h += `<div class="onb6hint">${esc(L().onbSubjNoList)}</div>`;
+    subs.forEach((sj) => {
+      const list = s.manual[sj.id] || [];
+      h += `<div class="onb6sub"><div class="onb6subh"><span class="onb6nm">${esc(sj.name)}</span>
+        <span class="onb6step"><button type="button" data-act="onb6LecMore" data-s="${esc(sj.id)}">+</button><b>${list.length}</b><button type="button" data-act="onb6LecLess" data-s="${esc(sj.id)}">−</button></span></div>`;
+      if (list.length) {
+        h += `<div class="onb6subb">`;
+        list.forEach((nm, i) => {
+          h += `<div class="onb6lec"><input data-act="onb6LecName" data-s="${esc(sj.id)}" data-i="${i}" value="${esc(nm)}" placeholder="${esc(t.lecCount(i + 1))}">
+            <button type="button" class="onb6mic" data-act="onb6LecMic" data-s="${esc(sj.id)}" data-i="${i}" title="${esc(L().mic || 'Mic')}">🎙</button></div>`;
+        });
+        h += `</div>`;
+      } else {
+        h += `<div class="onb6subb"><span class="onb6hint" style="margin:0">${esc(t.lecZero)}</span></div>`;
+      }
+      h += `</div>`;
+    });
+    h += `<button class="btn onb6go" type="button" data-act="onb6LecDone">${esc(onb6Cta().label)}</button>
+      <div class="onb6hint">${esc(t.lecFine)}</div>`;
+    return h;
+  }
+
+  function onb6ReviewHtml() {
+    const t = onb6T(), s = onb6Q();
+    const subs = (state.subjects || []).length;
+    const lecs = onb6LecCount();
+    const ex = onb6ExamCount();
+    const sleepT = s.q.sleep, lunchT = s.q.lunch, woT = s.q.wo;
+    const pencil = `<button class="onb6ed" type="button" data-act="onb6Go" data-n="%N%" data-e="1" aria-label="edit">✎</button>`;
+    const row = (ic, lbl, val, n) => `<div class="onb6rrow"><span class="onb6ric">${ic}</span>
+      <span class="onb6rtx"><span class="onb6rlb">${esc(lbl)}</span><span class="onb6rvl">${val}</span></span>
+      ${pencil.replace('%N%', n)}</div>`;
+    const uniNameTxt = uniName(uniId()) + (yearNum() ? ' · ' + (L().years[yearNum() - 1] || '') : '') + (s.section ? ' · ' + (state.lang === 'en' ? 'section ' : 'سكشن ') + esc(s.section) : '');
+    let h = onb6Head(t, '') + `<div class="onb6h1">${esc(t.revTitle)}</div><p class="onb6sub">${esc(t.revSub)}</p><div class="onb6grp">`;
+    h += row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>', t.revName, fr.username ? '@' + esc(fr.username) + ' <small>· ' + esc(t.revFriends) + '</small>' : '<small>' + esc(t.revNoUser) + '</small>', 1);
+    h += row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5 11v7h14v-7"/></svg>', t.revUni, esc(uniNameTxt), 0);
+    h += `</div><div class="onb6grp">`;
+    h += row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 016.5 4H19v16H6.5A2.5 2.5 0 014 17.5v-11z"/><path d="M9 8.5h6M9 12h4"/></svg>', t.revSubj, esc(String(subs)) + ' <small>· ' + esc(t.revFromTt) + '</small>', 2);
+    h += row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19a1 1 0 011 1v13a1 1 0 01-1 1H6.5A2.5 2.5 0 004 20.5v-15z"/></svg>', t.revLec, esc(String(lecs)) + ' <small>· ' + esc(s.lecMode === 'sheet' ? t.revFromSheet : t.revFromYou) + '</small>', 5);
+    h += row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>', t.revEx, esc(String(ex)), 4);
+    h += `</div><div class="onb6grp">`;
+    const dayBits = [];
+    const nw = (x) => '<span class="onb6nw">' + x + '</span>';
+    if (sleepT) dayBits.push(nw((state.lang === 'en' ? 'sleep ' : 'نايم ') + '<bdi dir="ltr">' + esc(fmtClock(sleepT)) + '</bdi>'));
+    if (lunchT) dayBits.push(nw((state.lang === 'en' ? 'lunch ' : 'غدا ') + '<bdi dir="ltr">' + esc(fmtClock(lunchT)) + '</bdi>'));
+    if (woT) dayBits.push(nw((state.lang === 'en' ? 'workout ' : 'جيم ') + '<bdi dir="ltr">' + esc(fmtClock(woT)) + '</bdi>'));
+    s.q.acts.forEach((a) => { const lbl = (t.acts.find((x) => x[0] === a.k) || ['', a.k])[1]; dayBits.push(nw(esc(lbl) + ' <bdi dir="ltr">' + esc(fmtClock(a.start)) + '</bdi>')); });
+    h += row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>', t.revDay, dayBits.length ? dayBits.join(' · ') : '<small>—</small>', 3);
+    h += `</div><div class="onb6hint">${esc(t.revNote)}</div>
+      <button class="btn onb6go" type="button" data-act="onb6Submit">${esc(t.revGo)}</button>
+      <div class="onb6fine">${esc(t.revAfter)}</div>`;
+    return h;
+  }
+
+  function onb6LecCount() {
+    const s = onb6Q();
+    if (s.lecMode === 'sheet' && s.sheet && s.sheet.state === 'ok') {
+      let n = 0;
+      Object.keys(s.sheet.byCode).forEach((c) => { if (!(s.lecOff && s.lecOff[c])) n += s.sheet.byCode[c].length; });
+      return n;
+    }
+    let n = 0;
+    Object.keys(s.manual || {}).forEach((k) => { n += (s.manual[k] || []).filter((x) => String(x || '').trim()).length; });
+    return n;
+  }
+
+  function onb6Html() {
+    const t = onb6T();
+    const body = onboardStep === 0 ? onb6FormHtml()
+      : onboardStep === 1 ? onb6UserHtml()
+        : onboardStep === 2 ? onb6TtHtml()
+          : onboardStep === 3 ? onb6QHtml()
+            : onboardStep === 4 ? onb6ExHtml()
+              : onboardStep === 5 ? onb6LecHtml()
+                : onb6ReviewHtml();
+    let rail = `<div class="onb6rail"><div class="onb6rt">${esc(t.railTitle)}</div><ol>`;
+    t.rail.forEach((nm, i) => {
+      const n = i + 1;
+      const cls = n < onboardStep ? 'done' : (n === onboardStep ? 'on' : '');
+      rail += `<li class="${cls}"><b>${n < onboardStep ? '✓' : n}</b>${esc(nm)}</li>`;
+    });
+    rail += `</ol><div class="onb6rnote">${esc(t.railNote)}</div></div>`;
+    return `<div class="overlay onb6ov"><div class="onb6wrap">${rail}<div class="sheet onb6card">${body}</div></div></div>`;
+  }
+
+  /* ---- actions ---- */
+  function onb6ReadQ() {
+    const s = onb6Q();
+    const sl = tpRead('q6sleep'); if (sl != null) s.q.sleep = sl;
+    const ln = tpRead('q6lunch'); if (ln != null) s.q.lunch = ln;
+    const wo = tpRead('q6wo'); if (wo != null) s.q.wo = wo;
+    s.q.acts.forEach((a) => { const v = tpRead('q6act' + a.k); if (v != null) a.start = v; });
+  }
+
+  function onb6Clash(a, q) {
+    const sm = Scheduler.hmToMin(a.start);
+    if (sm == null) return false;
+    const em = (sm + a.dur * 60) % 1440;
+    const wo = Scheduler.hmToMin(q.wo), lu = Scheduler.hmToMin(q.lunch);
+    return (a.days || []).some((d) => {
+      const list = Scheduler.blocksForWd(state, d).slice();
+      if (q.wo && q.woDays.indexOf(d) !== -1 && wo != null) list.push({ id: 'x', kind: 'gym', start: fmtMin(wo), end: fmtMin((wo + 60) % 1440) });
+      if (lu != null) list.push({ id: 'y', kind: 'other', start: fmtMin(lu), end: fmtMin((lu + 45) % 1440) });
+      (q.acts || []).forEach((b) => {
+        if (b === a) return;
+        if ((b.days || []).indexOf(d) === -1) return;
+        const bs = Scheduler.hmToMin(b.start);
+        if (bs == null) return;
+        list.push({ id: 'z' + b.k, kind: 'other', start: fmtMin(bs), end: fmtMin((bs + b.dur * 60) % 1440) });
+      });
+      return Scheduler.blockClashes(list, sm, em);
+    });
+  }
+
+  function onb6BlockPush(wd, kind, label, start, mins) {
+    const sm = Scheduler.hmToMin(start);
+    if (sm == null) return false;
+    const em = (sm + mins) % 1440;
+    const list = Scheduler.blocksForWd(state, wd);
+    if (Scheduler.blockClashes(list, sm, em)) return false;
+    (state.busy[wd] = state.busy[wd] || []).push({ id: uid(), label, kind, start: fmtMin(sm), end: fmtMin(em) });
+    return true;
+  }
+
+  async function onb6Submit() {
+    const s = onb6Q(), t = onb6T();
+    // 1. the questions, as real busy blocks and the fixed sleep start
+    if (s.q.sleep) for (let i = 0; i < 7; i++) state.sleep[i] = s.q.sleep;
+    if (s.q.lunch) for (let i = 0; i < 7; i++) onb6BlockPush(i, 'other', state.lang === 'en' ? 'Lunch' : 'غدا', s.q.lunch, 45);
+    if (s.q.wo && s.q.woDays.length) {
+      state.workout = state.workout || { days: [], log: {} };
+      state.workout.days = s.q.woDays.slice().sort();
+      s.q.woDays.forEach((d) => onb6BlockPush(d, 'gym', state.lang === 'en' ? 'Workout' : 'تمرين', s.q.wo, 60));
+    }
+    s.q.acts.forEach((a) => {
+      const lbl = (t.acts.find((x) => x[0] === a.k) || ['', a.k])[1];
+      (a.days || []).forEach((d) => onb6BlockPush(d, a.k === 'gym' || a.k === 'cardio' ? 'gym' : 'other', lbl, a.start, a.dur * 60));
+    });
+    // 2. the lectures typed by hand
+    Object.keys(s.manual || {}).forEach((sid) => {
+      const sj = subj(sid); if (!sj) return;
+      (s.manual[sid] || []).forEach((nm) => {
+        const title = String(nm || '').trim(); if (!title) return;
+        if ((sj.tasks || []).some((k) => Curriculum.norm(k.title) === Curriculum.norm(title))) return;
+        sj.tasks = sj.tasks || [];
+        sj.tasks.push(mkTask(title, 'lecture', null, ''));
+      });
+    });
+    // 3. the profile bits and the flag that ends the first run
+    state.profile.section = String(s.section || state.profile.section || '').trim();
+    if (state.profile.section) state.ttSection = state.profile.section;
+    if (!state.subjects.length) {
+      curMissing().forEach((c) => state.subjects.push({ id: uid(), name: curName(c), code: c.code, icon: c.icon || '', exam: null, tasks: [] }));
+    }
+    state.profile.onboarded = true;
+    save(); render();
+    if (s.lecMode === 'sheet') return syncLecturesFile(false); // the year sheet fills the lecture names
+  }
+
+  async function onb6UserSave() {
+    const s = onb6Q();
+    const el = $('oUser');
+    const raw = el ? el.value : '';
+    if (!session) { s.unameMsg = ''; return onb6Go(s.edit ? 6 : 2); }
+    const name = frNormName(raw);
+    if (!UNAME_RE.test(name)) { fr.unameErr = L().unBad; return render(); }
+    if (UNAME_RESERVED.indexOf(name) >= 0) { fr.unameErr = L().unReserved; return render(); }
+    s.unameBusy = true; fr.unameErr = ''; render();
+    try { await unPromptSave(name); } catch (e) { /* the sheet reports it */ }
+    s.unameBusy = false;
+    if (fr.username) return onb6Go(onb6Q().edit ? 6 : 2);
+    render();
+  }
+
+  // the clash hint updates in place (no re-render, so the picker keeps its focus)
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el || !el.closest) return;
+    const box = el.closest('.onb6act');
+    if (!box) return;
+    onb6ReadQ();
+    const a = onb6Q().q.acts.find((x) => x.k === box.dataset.k);
+    if (!a) return;
+    const had = box.querySelector('.onb6warn');
+    if (had) had.remove();
+    if (onb6Clash(a, onb6Q().q)) {
+      const d = document.createElement('div');
+      d.className = 'onb6warn';
+      d.textContent = onb6T().clash;
+      box.appendChild(d);
+    }
+  }, true);
+
+  function onb6ReadLec() {
+    const s = onb6Q();
+    document.querySelectorAll('input[data-act="onb6LecName"]').forEach((el) => {
+      const sid = el.dataset.s, i = +el.dataset.i;
+      (s.manual[sid] = s.manual[sid] || [])[i] = el.value;
+    });
+  }
+  let onb6Rec = null, onb6MicEl = null;
+  function onb6Mic(sid, i) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return toast(state.lang === 'en' ? 'This browser does not take voice.' : 'المتصفح ده مش بيدعم الصوت — اكتبها.');
+    const el = document.querySelector('input[data-act="onb6LecName"][data-s="' + sid + '"][data-i="' + i + '"]');
+    if (!el) return;
+    try {
+      if (onb6Rec) { try { onb6Rec.stop(); } catch (e) { /* ignore */ } onb6Rec = null; if (onb6MicEl === el) { onb6MicEl = null; return; } }
+      onb6MicEl = el;
+      const r = new SR();
+      r.lang = state.lang === 'en' ? 'en-US' : 'ar-EG';
+      r.continuous = false; r.interimResults = false;
+      const base = el.value;
+      r.onresult = (ev) => {
+        let add = '';
+        for (let k = ev.resultIndex; k < ev.results.length; k++) add += ev.results[k][0].transcript;
+        el.value = (base ? base + ' ' : '') + add.trim();
+        onb6ReadLec();
+      };
+      r.onerror = () => { onb6MicEl = null; };
+      r.onend = () => { onb6MicEl = null; };
+      r.start(); onb6Rec = r;
+    } catch (e) { toast(state.lang === 'en' ? 'Voice did not start.' : 'الصوت ماشتغلش — اكتبها.'); }
+  }
+
+  function onb6Cta() {
+    const e = onb6Q().edit;
+    const t = onb6T();
+    return { act: e ? 'onb6Go' : 'onb6Next', n: e ? ' data-n="6"' : '', label: e ? t.revBack : t.next };
+  }
+
+  function onb6Go(n) {
+    onboardStep = n;
+    save(); render();
+  }
+
   const onbYearList = (y) => (y >= 1 && y <= 5 ? Curriculum.subjectsForYear(y) : []);
   const onbYearWord = (y) => L().years[y - 1] || String(y);
   const onbOn = (code, y) => (onbPick[code] !== undefined ? onbPick[code] : y === yearNum()); // own year starts ticked, the year above starts empty
@@ -10652,120 +11201,245 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     document.body.appendChild(d);
     setTimeout(kill, 5800);
   }
-  // v43: welcome page - the first screen for signed-out users, before the auth sheet
-  // v44: welcome demo - scattered color-coded cards that tidy into the week days
-  const WL_TYPES = ['exam', 'review', 'lecture', 'gym', 'section'];
-  const WL_TYPE_DOT = { exam: '#f97316', review: '#fb923c', lecture: '#14b8a6', gym: '#22c55e', section: '#a78bfa' };
-  const WL_SCATTER = [[1, 6, -8], [58, 0, 7], [26, 42, -5], [72, 56, 10], [4, 94, 8], [44, 102, -10], [74, 130, 5], [14, 150, -7], [50, 184, 9], [0, 200, -6], [70, 224, -9], [26, 248, 6]];
-  const WL_DAYS = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6]; // v47: realistic week - lectures/sections first, reviews later, exam on Friday
-  function wlLayout(tidy) {
-    const wc = $('wlCards'); if (!wc) return;
-    const cards = [...wc.querySelectorAll('.wlcard')];
-    if (!tidy) {
-      cards.forEach((c, i) => { c.style.left = WL_SCATTER[i][0] + '%'; c.style.top = WL_SCATTER[i][1] + 'px'; c.style.transform = 'rotate(' + WL_SCATTER[i][2] + 'deg)'; });
-      wc.classList.remove('tidy');
-      return;
+  // v57.145: the first screen for a signed-out visitor, rebuilt from the preview he approved.
+  // It replaces the old promo page: the two-week-stale «جديد» pill, the stretched phone column on a
+  // laptop, and the sign-in link buried at the very bottom. The copy lives in one table and is
+  // picked by state.lang, so the app's own EN / ع button drives this screen and there is no second
+  // language flag. Everything inside the stage is markup drawn for the demo: this reads no storage
+  // key, touches no Firestore path and changes nothing about the first run, guest mode or sign-in.
+  const WLP = {
+    ar: {
+      tag: 'منظّم حياة طالب الأسنان', barSignin: 'عندك حساب؟ سجّل دخول',
+      kicker: 'من سنة ١ لسنة ٦ · أي جامعة',
+      h1a: 'ابدأ بجدولك.', h1b: 'وسِنّي', h1c: ' يبني الباقي.',
+      sub: 'صورة لجدول الكلية وصورة لجدول الامتحانات — وسِنّي يرتّب أسبوعك، ويعدّ عدّاد كل امتحان، ويجهّز بورد كل محاضرة. وانت اللي توافق سطر بسطر قبل ما أي حاجة تتحفظ.',
+      cta1: 'اعمل حسابك', cta2: 'كمّل من غير حساب',
+      have: 'عندك حساب؟', signin: 'سجّل دخول',
+      trust: ['ببلاش ومفيش إعلانات', 'عربي وإنجليزي', 'على الموبايل واللابتوب'],
+      stageLabel: 'مميزات سِنّي',
+      tabs: [['ai', '\u2726', 'سِنّي AI'], ['board', '\u25c7', 'البورد'], ['schedule', '\u25a6', 'الجدول'], ['focus', '\u25f7', 'التركيز'], ['badges', '\u2605', 'الإنجازات']],
+      aiNote: 'من صورة… لأسبوع', aiPhotoT: 'جدول الكلية · الترم التاني',
+      aiB1a: 'قريت الجدول: ', aiB1b: '٦ محاضرات', aiB1c: ' في ٤ أيام.',
+      aiRows: [['سبت', 'Pharmacology', '٨م'], ['حد', 'Physiology', '١٠ص'], ['تلات', 'Operative Dentistry', '١٢م']],
+      aiBtn: 'طبّق على أسبوعي',
+      aiB2a: 'وعندك امتحان تشريح ', aiB2b: '٢٨/١٢', aiB2c: ' — أضيفه للعدّاد؟',
+      aiYes: 'أيوه', aiNo: 'لا',
+      aiFoot: 'كل رد بيوصلك قبل ما يتطبّق — توافق سطر بسطر، ومفيش حاجة بتتكتب لوحدها.',
+      bdNote: 'خرايط ذهنية + مترجم', bdRoot: 'تشريح الرأس',
+      bdKids: ['العصب الوجهي', 'عضلات المضغ', 'الشريان', 'الفك السفلي'],
+      bdChips: ['راجع', 'احفظ ★', 'سؤال'], bdPdf: 'lecture.pdf', bdTr: 'mandible', bdTrAr: 'الفك السفلي',
+      bdFoot: 'ارسم واكتب، حط صفحات PDF وصور، واعمل خريطة ذهنية — والمترجم جوه نفس اللوحة.',
+      scNote: 'بيترتّب لوحده', scDays: ['سبت', 'حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'],
+      scCells: [['Pharma', '٨م', 'b1'], ['Physio', '١٠ص', 'b2'], ['Operative', '١٢م', 'b3'], ['Anatomy', '٩ص', 'b1'], ['Micro', '١م', 'b4'], ['Section', '١١ص', 'b2'], ['', '', 'rest'], ['Histo', '٨ص', 'b4'], ['Ortho', '٢م', 'b3'], ['', '', ''], ['Patho', '٩ص', 'b1'], ['Neuro', '١١ص', 'b2'], ['Section', '١م', 'b3'], ['', '', 'rest']],
+      scList: [['سبت', 'Pharmacology', '٨م'], ['حد', 'Physiology', '١٠ص'], ['تلات', 'Operative Dentistry', '١٢م'], ['أربع', 'Microbiology', '١م']],
+      scExamN: '١٢', scExamU: 'يوم', scExamT: 'لامتحان تشريح', scExamE: '٣ من ٥ محاضرات خلصت',
+      scFoot: 'اقترح جدول تلقائي لأسبوعك، وعدّاد لكل امتحان قدامك في يومك وفي الجدول.',
+      foNote: 'كل دقيقة بنقط', foN: '٢٥:٠٠', foL: 'تشريح الرأس',
+      foS: '٣ جلسات النهارده', foM: '· ٧٥ دقيقة',
+      foRows: [['نقط الجلسة', '+٢٥'], ['أطول سلسلة', '٤ أيام'], ['ترتيبك مع دفعتك', '٤']],
+      foBtn: 'ابدأ جلسة',
+      foFoot: 'العدّاد بيمشي على الساعة الحقيقية — حتى لو قفلت التطبيق وذاكرت من ورقة.',
+      baNote: '٣٦ إنجاز · ٦ فئات',
+      baStats: [['٣٦', 'إنجاز'], ['٦', 'فئات'], ['٥٠٠', 'نجمة للفئة']],
+      baChips: ['أول أسبوع كامل', '١٠ ساعات تركيز', 'مادة خلصت'],
+      baProg: '١٢ من ٣٦ إنجاز', baBar: 'لوحة الشطار · الأسبوع ده',
+      baLb: [['١', 'يوسف م.', '٤١٠'], ['٢', 'مريم ع.', '٣٨٥'], ['٤', 'انت', '٣٤٠']],
+      baFoot: 'النجوم بتتكسب بالمذاكرة بس — وتصرفها على ثيمات وألعاب.',
+      stEyebrow: 'أول ٣ دقايق', stH2: 'مش محتاج تظبّط حاجة. أربع خطوات وخلاص.',
+      st: [['سنتك وجامعتك', 'سنة واحدة وبتفضل معاك. جامعة القاهرة؟ موادك جاهزة من أول لحظة.'],
+        ['صورة جدول الكلية', 'التطبيق بيقرا الصورة، وتشوف كل يوم وسطوره قبل ما ينزل على أسبوعك.'],
+        ['صورة جدول الامتحانات', 'كل امتحان بياخد عدّاده، واليوم اللي فيه امتحان بيتعلّم في الجدول.'],
+        ['محاضراتك بالكلام', 'تحكي محاضرات كل مادة بالترتيب، وبتتوزّع على موادك لوحدها.']],
+      nums: ['١', '٢', '٣', '٤']
+    },
+    en: {
+      tag: 'The dental student planner', barSignin: 'Have an account? Sign in',
+      kicker: 'Year 1 to 6 · Any college',
+      h1a: 'Start with your timetable.', h1b: 'Senny', h1c: ' builds the rest.',
+      sub: 'One photo of your college timetable, one of your exam schedule — Senny lays out your week, counts down every exam, and sets up a board for each lecture. You approve every line before anything is saved.',
+      cta1: 'Create your account', cta2: 'Continue without an account',
+      have: 'Already have an account?', signin: 'Sign in',
+      trust: ['Free, no ads', 'Arabic & English', 'Phone and laptop'],
+      stageLabel: 'What Senny does',
+      tabs: [['ai', '\u2726', 'Senny AI'], ['board', '\u25c7', 'Board'], ['schedule', '\u25a6', 'Schedule'], ['focus', '\u25f7', 'Focus'], ['badges', '\u2605', 'Badges']],
+      aiNote: 'Photo in, week out', aiPhotoT: 'College timetable · Term 2',
+      aiB1a: 'Read it: ', aiB1b: '6 lectures', aiB1c: ' in 4 days.',
+      aiRows: [['Sat', 'Pharmacology', '8p'], ['Sun', 'Physiology', '10a'], ['Tue', 'Operative Dentistry', '12p']],
+      aiBtn: 'Apply to my week',
+      aiB2a: 'You also have an anatomy exam on ', aiB2b: '28/12', aiB2c: ' — add the countdown?',
+      aiYes: 'Yes', aiNo: 'No',
+      aiFoot: 'Every reply reaches you before it lands — you approve line by line, nothing writes itself.',
+      bdNote: 'Mind maps + translator', bdRoot: 'Head anatomy',
+      bdKids: ['Facial nerve', 'Chewing muscles', 'Artery', 'Mandible'],
+      bdChips: ['Review', 'Save ★', 'Question'], bdPdf: 'lecture.pdf', bdTr: 'mandible', bdTrAr: 'lower jaw',
+      bdFoot: 'Draw and write, drop PDF pages and photos, branch a mind map — with the medical translator inside the same board.',
+      scNote: 'Arranges itself', scDays: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+      scCells: [['Pharma', '8p', 'b1'], ['Physio', '10a', 'b2'], ['Operative', '12p', 'b3'], ['Anatomy', '9a', 'b1'], ['Micro', '1p', 'b4'], ['Section', '11a', 'b2'], ['', '', 'rest'], ['Histo', '8a', 'b4'], ['Ortho', '2p', 'b3'], ['', '', ''], ['Patho', '9a', 'b1'], ['Neuro', '11a', 'b2'], ['Section', '1p', 'b3'], ['', '', 'rest']],
+      scList: [['Sat', 'Pharmacology', '8p'], ['Sun', 'Physiology', '10a'], ['Tue', 'Operative Dentistry', '12p'], ['Wed', 'Microbiology', '1p']],
+      scExamN: '12', scExamU: 'days', scExamT: 'to your anatomy exam', scExamE: '3 of 5 lectures done',
+      scFoot: 'Suggest a week in one tap, and a countdown for every exam — in your day and on the grid.',
+      foNote: 'Every minute scores', foN: '25:00', foL: 'Anatomy',
+      foS: '3 sessions today', foM: '· 75 min',
+      foRows: [['Session points', '+25'], ['Longest streak', '4 days'], ['Rank in your class', '4']],
+      foBtn: 'Start a session',
+      foFoot: 'The timer runs on the real clock — even if you close the app and study from paper.',
+      baNote: '36 badges · 6 categories',
+      baStats: [['36', 'badges'], ['6', 'categories'], ['500', 'stars / category']],
+      baChips: ['First full week', '10 focus hours', 'A subject done'],
+      baProg: '12 of 36 badges', baBar: 'Class board · this week',
+      baLb: [['1', 'Youssef M.', '410'], ['2', 'Mariam A.', '385'], ['4', 'You', '340']],
+      baFoot: 'Stars are earned by studying only — spend them on themes and games.',
+      stEyebrow: 'Your first 3 minutes', stH2: 'Nothing to set up. Four steps and you are in.',
+      st: [['Your year and college', 'Pick once and it stays. Cairo University? Your subjects are already there.'],
+        ['College timetable photo', 'Senny reads the photo, and you see every day and row before it lands on your week.'],
+        ['Exam schedule photo', 'Every exam gets its countdown, and exam days are marked on the grid.'],
+        ['Your lectures by voice', "Talk through each subject's lectures, and they land under the right subject."]],
+      nums: ['1', '2', '3', '4']
     }
-    const W = wc.clientWidth;
-    const rows = [[], [], [], [], [], [], []];
-    cards.forEach((c, i) => rows[WL_DAYS[i]].push(c));
-    rows.forEach((row, d) => {
-      let x = W - 60;
-      row.forEach((c) => {
-        const w = c.offsetWidth;
-        c.style.left = Math.max(2, x - w) + 'px';
-        c.style.top = (d * 42 + 8) + 'px';
-        c.style.transform = 'rotate(0deg)';
-        x -= w + 6;
-      });
-    });
-    wc.classList.add('tidy');
-  }
-  // v57.2: landing page redesign. A looping board demo (timeline driven by data-at), a bento of 4 highlights, a sticky call-to-action.
-  const LP57 = {
-    ar: { pill: '✨ جديد: بورد بخرايط ذهنية ومترجم طبي', h1a: 'ذاكر ', h1b: 'بنظام', h1c: ' من مكان واحد', sub: 'بورد ذكي، جدول بيترتب لوحده، جلسات تركيز وأصحابك معاك. كله مجاني.',
-      bar: 'بورد · تشريح', root: 'تشريح الرأس', kids: ['العصب الوجهي', 'عضلات المضغ', 'الشريان', 'الفك السفلي'], pdf: 'lecture.pdf', tr: 'mandible', trAr: 'الفك السفلي',
-      hint: '☝️ دوس على اللوحة وضيف فرع', replay: '↻ من الأول', cap: 'ده شكل البورد جوه سِنّي: خرايط ذهنية، صفحات PDF، وترجمة طبية.', user: ['اسأل الدكتور', 'مهم للامتحان', 'راجع', 'مثال', '⭐ احفظ', 'سؤال'],
-      secT: 'سِنّي بيعمل إيه؟', tag: 'الأقوى',
-      f1t: 'بورد للمذاكرة بجد', f1p: 'ارسم واكتب، حط صفحات PDF وصور، اعمل خرايط ذهنية، وترجم المصطلحات الطبية من جوه نفس اللوحة.',
-      f2t: 'جدول وامتحانات بيترتبوا لوحدهم', f2p: 'اقترح جدول تلقائي لأسبوعك، وعد تنازلي لكل امتحان.', exam: '⏳ الامتحان بعد ١٢ يوم',
-      f3t: 'جلسات تركيز بتتحسب', f3p: 'كل دقيقة تركيز بنقط، وشوف ترتيبك وسط دفعتك.',
-      f4t: 'أصحابك والنجوم', f4p: 'ضيف أصحابك وتحداهم كل أسبوع، واصرف نجومك على ثيمات وألعاب.', star: '⭐ نجوم',
-      trust: ['✓ مجاني', '✓ عربي وإنجليزي', '✓ بيشتغل على الموبايل'] },
-    en: { pill: '✨ New: a board with mind maps and a medical translator', h1a: 'Study with a ', h1b: 'system', h1c: ' from one place', sub: 'A smart board, a schedule that arranges itself, focus sessions and your friends. All free.',
-      bar: 'Board · Anatomy', root: 'Head anatomy', kids: ['Facial nerve', 'Chewing muscles', 'Artery', 'Mandible'], pdf: 'lecture.pdf', tr: 'mandible', trAr: 'الفك السفلي',
-      hint: '☝️ Tap the board to add a branch', replay: '↻ Replay', cap: 'This is the board inside Senny: mind maps, PDF pages and a medical translator.', user: ['Ask the doctor', 'Exam favourite', 'Review', 'Example', '⭐ Memorise', 'Question'],
-      secT: 'What does Senny do?', tag: 'Our strongest',
-      f1t: 'A board built for studying', f1p: 'Draw and write, drop in PDF pages and images, build mind maps, and translate medical terms inside the same board.',
-      f2t: 'Schedule and exams that arrange themselves', f2p: 'Suggest an automatic plan for your week, with a countdown for every exam.', exam: '⏳ Exam in 12 days',
-      f3t: 'Focus sessions that count', f3p: 'Every focus minute earns points, and you see your rank among your year.',
-      f4t: 'Friends and stars', f4p: 'Add friends and challenge them every week, then spend your stars on themes and games.', star: '⭐ stars',
-      trust: ['✓ Free', '✓ Arabic and English', '✓ Works on your phone'] }
   };
-  const lpT = () => LP57[state.lang === 'en' ? 'en' : 'ar'];
-  const LP_POS = { root: [50, 44], k: [[19, 28], [78, 28], [17, 64], [82, 64]] };
-  function lpBoardHtml() {
-    const t = lpT(), r = LP_POS.root, ks = LP_POS.k, cls = ['a', 'b', 'c', 'd'], at = [1700, 2300, 2900, 3500];
-    return `<div class="lpb" id="lpBoard"><div class="lpbar" data-at="300"><i></i><i></i><i></i><span>🖊 ${esc(t.bar)}</span></div>
-      <svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none">${ks.map((k, i) => `<line data-at="${at[i] - 200}" x1="${r[0]}" y1="${r[1]}" x2="${k[0]}" y2="${k[1]}"/>`).join('')}<g id="lpUL"></g></svg>
-      <span class="lpn root" data-at="800" style="left:${r[0]}%;top:${r[1]}%">${esc(t.root)}</span>
-      ${ks.map((k, i) => `<span class="lpn ${cls[i]}" data-at="${at[i]}" style="left:${k[0]}%;top:${k[1]}%">${esc(t.kids[i])}</span>`).join('')}
-      <div class="lppg" data-at="4600"><b>${esc(t.pdf)}</b><i class="tx t1"></i><i class="tx t2"></i><i class="tx t3"></i><svg viewBox="0 0 135 22"><path data-at="5600" d="M2 16 C 20 6, 30 20, 50 12 S 90 10, 130 14"/></svg></div>
-      <span class="lptr" data-at="6600">${esc(t.tr)} = <span>${esc(t.trAr)}</span></span>
-      <span class="lpen" id="lpPen">✒️</span>
-      <span class="lphint" id="lpHint" data-at="7600">${esc(t.hint)}</span><button class="lprep" data-act="lpReplay" type="button">${esc(t.replay)}</button></div>
-      <div class="lpcap">${esc(t.cap)}</div>`;
+  const wlpT = () => WLP[state.lang === 'en' ? 'en' : 'ar'];
+  const WLP_GRID_F = [2, 5, 8, 15]; // the tinted cells of the timetable photo in the AI panel
+  function wlpRowsHtml(rows) {
+    return rows.map((r) => `<li><span class="wlp-d">${esc(r[0])}</span><b>${esc(r[1])}</b><em>${esc(r[2])}</em></li>`).join('');
   }
-  const welcomeHtml = () => { const t = lpT(); return `<div class="wlpage lp"><div class="lpin">
-    <div class="lphero"><div class="lptop"><span></span><button class="lplang" data-act="lang" type="button">${state.lang === 'en' ? 'عربي' : 'EN'}</button></div>
-      ${brandHero()}
-      <div class="lppill">${esc(t.pill)}</div>
-      <h1 class="lph1">${esc(t.h1a)}<em>${esc(t.h1b)}</em>${esc(t.h1c)}</h1><p class="lpsub">${esc(t.sub)}</p></div>
-    ${lpBoardHtml()}
-    <div class="lpsec lpr">${esc(t.secT)}</div>
-    <div class="lpgrid">
-      <div class="lpc wide feat lpr"><span class="tag">${esc(t.tag)}</span>
-        <div class="vis"><svg class="mm" viewBox="0 0 200 54"><line x1="100" y1="27" x2="28" y2="10"/><line x1="100" y1="27" x2="172" y2="10"/><line x1="100" y1="27" x2="30" y2="46"/><line x1="100" y1="27" x2="170" y2="46"/><circle class="r" cx="100" cy="27" r="11"/><circle cx="28" cy="10" r="7"/><circle cx="172" cy="10" r="7"/><circle cx="30" cy="46" r="7"/><circle cx="170" cy="46" r="7"/></svg></div>
-        <h3>${esc(t.f1t)}</h3><p>${esc(t.f1p)}</p></div>
-      <div class="lpc lpr"><div class="vis"><div class="lpwk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="lpex">${esc(t.exam)}</span><h3>${esc(t.f2t)}</h3><p>${esc(t.f2p)}</p></div>
-      <div class="lpc lpr"><div class="vis"><div class="lpring"><svg viewBox="0 0 64 64"><defs><linearGradient id="lpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle class="bg" cx="32" cy="32" r="28"/><circle class="fg" cx="32" cy="32" r="28"/></svg><b>25:00</b></div></div><h3>${esc(t.f3t)}</h3><p>${esc(t.f3p)}</p></div>
-      <div class="lpc wide lpr"><div class="vis"><div class="lpav"><i style="background:#0d9488">م</i><i style="background:#a78bfa">س</i><i style="background:#f97316">ن</i><i style="background:#0284c7">ر</i></div><span class="lpstar">${esc(t.star)}</span></div><h3>${esc(t.f4t)}</h3><p>${esc(t.f4p)}</p></div>
-    </div>
-    <div class="lptrust">${t.trust.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
-    <div class="lpcta"><div class="row2"><button class="btn main" data-act="wlSignup">${esc(L().wlBtnUp)}</button><button class="btn ghost" data-act="wlGuest">${esc(L().skipBtn)}</button></div>
-      <div class="lk"><button class="linklike" data-act="wlLogin">${esc(L().wlHave)}</button></div></div>
-  </div></div>`; };
-  // timeline player: every element with data-at turns on when the demo has run that long. Re-reads the DOM each tick, so re-renders are safe.
-  let lpEl = null, lpT0 = 0, lpUser = 0, lpAdded = 0;
-  const LP_PEN = [[600, 50, 44], [1800, 19, 28], [2400, 78, 28], [3000, 17, 64], [3600, 82, 64], [4700, 42, 90], [5600, 66, 92], [6700, 50, 76], [8200, 70, 46]];
-  const LP_LOOP = 12500;
-  function lpTick() {
-    const el = document.getElementById('lpBoard');
-    if (!el) { lpEl = null; return; }
-    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (el !== lpEl) { lpEl = el; lpT0 = Date.now(); lpUser = 0; lpAdded = 0; if (!el.dataset.b) { el.dataset.b = 1; el.addEventListener('click', lpClick); } }
-    let ms = Date.now() - lpT0;
-    if (reduce) ms = 9000;
-    if (ms > LP_LOOP && !lpUser) { lpT0 = Date.now(); ms = 0; el.querySelectorAll('.u').forEach((n) => n.remove()); const ul = el.querySelector('#lpUL'); if (ul) ul.textContent = ''; }
-    el.querySelectorAll('[data-at]').forEach((n) => { n.classList.toggle('on', ms >= +n.dataset.at); });
-    const pen = el.querySelector('#lpPen');
-    if (pen) { let w = null; LP_PEN.forEach((p) => { if (ms >= p[0]) w = p; }); if (w && ms < 9500 && !lpUser) { pen.style.left = w[1] + '%'; pen.style.top = w[2] + '%'; pen.classList.add('on'); } else pen.classList.remove('on'); }
-    // scroll reveal
-    document.querySelectorAll('.lpr:not(.in)').forEach((n) => { if (n.getBoundingClientRect().top < innerHeight - 30) n.classList.add('in'); });
+  function wlpPanelHtml(t) {
+    const kids = [[14, 24], [14, 144], [222, 46], [222, 126]];
+    return `<article class="wlp-panel on" data-panel="ai">
+        <div class="wlp-ph"><span class="wlp-chip"><i aria-hidden="true">\u2726</i>${esc(t.tabs[0][2])}</span><span class="wlp-note">${esc(t.aiNote)}</span></div>
+        <div class="wlp-ai-grid">
+          <div class="wlp-photo" aria-hidden="true"><span class="wlp-pg-t">${esc(t.aiPhotoT)}</span>
+            <span class="wlp-pg-g">${'<i class="h"></i>'.repeat(4)}${Array.from({ length: 16 }, (_, i) => WLP_GRID_F.indexOf(i) >= 0 ? '<i class="f"></i>' : '<i></i>').join('')}</span>
+            <span class="wlp-scan"></span></div>
+          <div class="wlp-ai-col">
+            <div class="wlp-bubble"><p class="wlp-b-tx">${esc(t.aiB1a)}<b>${esc(t.aiB1b)}</b>${esc(t.aiB1c)}</p>
+              <ul class="wlp-rows">${wlpRowsHtml(t.aiRows)}</ul>
+              <span class="wlp-mini-btn">${esc(t.aiBtn)}</span></div>
+            <div class="wlp-bubble wlp-b2"><p class="wlp-b-tx">${esc(t.aiB2a)}<b>${esc(t.aiB2b)}</b>${esc(t.aiB2c)}</p>
+              <span class="wlp-chips2"><i class="on">${esc(t.aiYes)}</i><i>${esc(t.aiNo)}</i></span></div>
+          </div>
+        </div>
+        <p class="wlp-foot">${esc(t.aiFoot)}</p>
+      </article>
+      <article class="wlp-panel" data-panel="board">
+        <div class="wlp-ph"><span class="wlp-chip"><i aria-hidden="true">\u25c7</i>${esc(t.tabs[1][2])}</span><span class="wlp-note">${esc(t.bdNote)}</span></div>
+        <div class="wlp-board-wrap">
+          <svg class="wlp-map" viewBox="0 0 320 200" aria-hidden="true">
+            <path class="ln" d="M160 100 L96 40"/><path class="ln" d="M160 100 L96 160"/><path class="ln" d="M160 100 L226 62"/><path class="ln" d="M160 100 L226 142"/>
+            <rect class="n-root" x="108" y="80" width="104" height="40" rx="13"/><text class="t-root" x="160" y="105">${esc(t.bdRoot)}</text>
+            ${t.bdKids.map((k, i) => `<g class="kid k${i + 1}"><rect x="${kids[i][0]}" y="${kids[i][1]}" width="${i > 1 ? 84 : 86}" height="32" rx="10"/><text x="${kids[i][0] + (i > 1 ? 42 : 43)}" y="${kids[i][1] + 21}">${esc(k)}</text></g>`).join('')}
+          </svg>
+          <div class="wlp-board-side">
+            <ul class="wlp-chips">${t.bdChips.map((c) => `<li>${esc(c)}</li>`).join('')}<li class="pdf">${esc(t.bdPdf)}</li></ul>
+            <span class="wlp-tr"><b>${esc(t.bdTr)}</b> = ${esc(t.bdTrAr)}</span>
+          </div>
+        </div>
+        <p class="wlp-foot">${esc(t.bdFoot)}</p>
+      </article>
+      <article class="wlp-panel" data-panel="schedule">
+        <div class="wlp-ph"><span class="wlp-chip"><i aria-hidden="true">\u25a6</i>${esc(t.tabs[2][2])}</span><span class="wlp-note">${esc(t.scNote)}</span></div>
+        <div class="wlp-week" aria-hidden="true">${t.scDays.map((d) => `<span class="wlp-wd">${esc(d)}</span>`).join('')}${t.scCells.map((c) => `<span class="wlp-wk ${c[2]}">${c[0] ? `<b>${esc(c[0])}</b><em>${esc(c[1])}</em>` : ''}</span>`).join('')}</div>
+        <ul class="wlp-week-list" aria-hidden="true">${wlpRowsHtml(t.scList)}</ul>
+        <div class="wlp-exam"><div class="wlp-exam-n"><b>${esc(t.scExamN)}</b><span>${esc(t.scExamU)}</span></div>
+          <div class="wlp-exam-t"><b>${esc(t.scExamT)}</b><span class="wlp-ebar"><i style="width:60%"></i></span><em>${esc(t.scExamE)}</em></div></div>
+        <p class="wlp-foot">${esc(t.scFoot)}</p>
+      </article>
+      <article class="wlp-panel" data-panel="focus">
+        <div class="wlp-ph"><span class="wlp-chip"><i aria-hidden="true">\u25f7</i>${esc(t.tabs[3][2])}</span><span class="wlp-note">${esc(t.foNote)}</span></div>
+        <div class="wlp-focus-wrap">
+          <div class="wlp-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="r-bg" cx="60" cy="60" r="52"/><circle class="r-fg" cx="60" cy="60" r="52"/></svg>
+            <span class="wlp-r-n">${esc(t.foN)}</span><span class="wlp-r-l">${esc(t.foL)}</span></div>
+          <div class="wlp-focus-stats">
+            <p class="wlp-fs-1"><b>${esc(t.foS)}</b> ${esc(t.foM)}</p>
+            <ul class="wlp-fs-rows">${t.foRows.map((r) => `<li><span>${esc(r[0])}</span><b>${esc(r[1])}</b></li>`).join('')}</ul>
+            <span class="wlp-mini-btn">${esc(t.foBtn)}</span>
+          </div>
+        </div>
+        <p class="wlp-foot">${esc(t.foFoot)}</p>
+      </article>
+      <article class="wlp-panel" data-panel="badges">
+        <div class="wlp-ph"><span class="wlp-chip"><i aria-hidden="true">\u2605</i>${esc(t.tabs[4][2])}</span><span class="wlp-note">${esc(t.baNote)}</span></div>
+        <div class="wlp-badge-wrap">
+          <div class="wlp-b-stats">${t.baStats.map((s) => `<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>
+          <ul class="wlp-b-chips">${t.baChips.map((c) => `<li><i></i>${esc(c)}</li>`).join('')}</ul>
+          <div class="wlp-b-prog"><span>${esc(t.baProg)}</span><span class="wlp-ebar"><i style="width:33%"></i></span></div>
+          <div class="wlp-mini"><div class="wlp-mini-bar">${esc(t.baBar)}</div>
+            ${t.baLb.map((r, i) => `<span class="wlp-lb${i === 2 ? ' me' : ''}"><i>${esc(r[0])}</i><b>${esc(r[1])}</b><em>${esc(r[2])}</em></span>`).join('')}</div>
+        </div>
+        <p class="wlp-foot">${esc(t.baFoot)}</p>
+      </article>`;
   }
-  function lpClick(e) {
-    const el = document.getElementById('lpBoard'); if (!el || e.target.closest('.lprep')) return;
-    const r = el.getBoundingClientRect(), x = Math.min(92, Math.max(8, (e.clientX - r.left) / r.width * 100)), y = Math.min(90, Math.max(20, (e.clientY - r.top) / r.height * 100));
-    lpUser = 1; el.classList.add('user'); const h = el.querySelector('#lpHint'); if (h) h.classList.add('off');
-    const labels = lpT().user, txt = labels[lpAdded % labels.length]; lpAdded++;
-    const n = document.createElement('span'); n.className = 'lpn u'; n.style.left = x + '%'; n.style.top = y + '%'; n.textContent = txt; el.appendChild(n);
-    const ul = el.querySelector('#lpUL');
-    if (ul) { const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('x1', LP_POS.root[0]); ln.setAttribute('y1', LP_POS.root[1]); ln.setAttribute('x2', x); ln.setAttribute('y2', y); ln.setAttribute('class', 'on'); ln.style.stroke = 'rgba(148,163,184,.7)'; ln.style.strokeDashoffset = 0; ln.dataset.u = 1; ul.appendChild(ln); n._ln = ln; }
-    requestAnimationFrame(() => { n.classList.add('on'); });
-    const us = el.querySelectorAll('.lpn.u'); if (us.length > 6) { const o = us[0]; if (o._ln) o._ln.remove(); o.remove(); }
+  const welcomeHtml = () => {
+    const t = wlpT();
+    return `<div class="wlp" dir="${state.lang === 'en' ? 'ltr' : 'rtl'}">
+      <div class="wlp-bar"><div class="wlp-bar-in">
+        <div class="wlp-brand"><span class="wlp-logo">${BRAND_SVG()}</span><span class="wlp-brand-tx"><b>${esc(L().appTitle)}</b><i>${esc(t.tag)}</i></span></div>
+        <div class="wlp-bar-act">
+          <button class="wlp-lang" type="button" data-act="lang" aria-label="${state.lang === 'en' ? 'العربية' : 'English'}">${state.lang === 'en' ? 'ع' : 'EN'}</button>
+          <button class="wlp-btn wlp-btn-line" type="button" data-act="wlLogin">${esc(t.barSignin)}</button>
+        </div>
+      </div></div>
+      <div class="wlp-main"><div class="wlp-wrap">
+        <div class="wlp-hero">
+          <div class="wlp-copy">
+            <span class="wlp-kicker"><span class="wlp-dot" aria-hidden="true"></span>${esc(t.kicker)}</span>
+            <div class="wlp-h1">${esc(t.h1a)}<br><em>${esc(t.h1b)}</em>${esc(t.h1c)}</div>
+            <p class="wlp-sub">${esc(t.sub)}</p>
+            <div class="wlp-cta">
+              <button class="wlp-btn wlp-btn-primary" type="button" data-act="wlSignup">${esc(t.cta1)}</button>
+              <button class="wlp-btn wlp-btn-ghost" type="button" data-act="wlGuest">${esc(t.cta2)}</button>
+            </div>
+            <p class="wlp-have">${esc(t.have)} <button class="wlp-link" type="button" data-act="wlLogin">${esc(t.signin)}</button></p>
+            <div class="wlp-trust">${t.trust.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
+          </div>
+          <div class="wlp-preview">
+            <div class="wlp-stage"><span class="wlp-glow" aria-hidden="true"></span>${wlpPanelHtml(t)}</div>
+            <div class="wlp-pills" role="tablist" aria-label="${esc(t.stageLabel)}">${t.tabs.map((x, i) => `<button class="wlp-pill${i === 0 ? ' on' : ''}" type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-go="${x[0]}"><i aria-hidden="true">${x[1]}</i><span>${esc(x[2])}</span><span class="wlp-pbar"></span></button>`).join('')}</div>
+          </div>
+        </div>
+        <div class="wlp-steps">
+          <div class="wlp-steps-head"><p class="wlp-eyebrow">${esc(t.stEyebrow)}</p><div class="wlp-steps-h2">${esc(t.stH2)}</div></div>
+          <ol class="wlp-step-list">${t.st.map((s, i) => `<li><span class="wlp-num">${esc(t.nums[i])}</span><div><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div></li>`).join('')}</ol>
+        </div>
+      </div></div>
+    </div>`;
+  };
+  // The stage moves by itself: 7 s a panel, a tap holds the panel it chose for 14 s, a hidden tab
+  // stops the loop, and reduced motion never starts it (the first panel simply stays).
+  const WLP_DELAY = 7000, WLP_HOLD = 14000;
+  let wlpRoot = null, wlpTimer = null, wlpHold = 0;
+  function wlpReduce() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function wlpShow(name) {
+    const r = wlpRoot; if (!r) return;
+    r.querySelectorAll('.wlp-panel').forEach((p) => p.classList.toggle('on', p.getAttribute('data-panel') === name));
+    r.querySelectorAll('.wlp-pill').forEach((b) => { const on = b.getAttribute('data-go') === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   }
-  setInterval(lpTick, 200);
-  window.__v572 = { tick: lpTick, setMs: (ms) => { lpT0 = Date.now() - ms; lpTick(); }, user: () => lpUser };
+  function wlpStop() { if (wlpTimer) { clearInterval(wlpTimer); wlpTimer = null; } }
+  function wlpStart() {
+    wlpStop();
+    if (!wlpRoot || wlpReduce() || document.hidden) return;
+    wlpTimer = setInterval(() => {
+      if (!wlpRoot || !document.body.contains(wlpRoot)) { wlpStop(); wlpRoot = null; return; }
+      if (Date.now() < wlpHold) return;
+      const bs = Array.prototype.slice.call(wlpRoot.querySelectorAll('.wlp-pill'));
+      if (!bs.length) return;
+      const cur = bs.findIndex((b) => b.classList.contains('on'));
+      const nx = bs[(cur + 1) % bs.length];
+      if (nx) wlpShow(nx.getAttribute('data-go'));
+    }, WLP_DELAY);
+  }
+  function wlpClick(e) {
+    const b = e.target && e.target.closest ? e.target.closest('[data-go]') : null;
+    if (!b || !wlpRoot || !wlpRoot.contains(b)) return;
+    wlpShow(b.getAttribute('data-go'));
+    wlpHold = Date.now() + WLP_HOLD;
+  }
+  function wlpWire() {
+    const r = document.querySelector('#overlays .wlp');
+    if (!r) { wlpStop(); wlpRoot = null; return; }
+    if (r !== wlpRoot) { wlpRoot = r; wlpHold = 0; r.addEventListener('click', wlpClick); }
+    wlpStart();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) wlpStop(); else if (wlpRoot) wlpStart(); });
 
   function overlays() {
     if (window.SennyAI && window.SennyAI.overlay) { const sai = window.SennyAI.overlay(); if (sai) return sai; } // v57.129
@@ -10843,7 +11517,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       <button class="btn ghost" data-act="linkClose">${esc(L().closeBtn)}</button></div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="authGoogle" style="background:#fff;color:#1f2937;border:1px solid #dadce0">${GOOGLE_G54} ${esc(L().googleBtn)}</button></div></div></div>`;
     if (tourStep != null) return tourHtml();
-    if (unPrompt && session && !fr.username) return unPromptHtml(); // v50
+    if (unPrompt && session && !fr.username && state.profile.onboarded) return unPromptHtml(); // v50 (v57.146: step 1 asks for it during the first run)
     if (fabOpen) {
       const opts = state.subjects.map((s2) => `<option value="${s2.id}">${esc(s2.name)}</option>`).join('');
       return `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().addTaskTitle)}</b>
@@ -10864,39 +11538,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <div class="row" style="margin-top:12px"><button class="btn grow" data-act="fabAddDo">${esc(L().addTaskBtn)}</button>
         <button class="btn ghost" data-act="fabClose">${esc(L().closeBtn)}</button></div></div></div>`;
     }
-    if (!state.profile.onboarded) {
-      // v57.97: the step right after the name / university / year picker. Any university other
-      // than Cairo picks its year's subjects; Cairo gets the two photo imports. Skippable, and
-      // nothing but the subjects the student asked for is written.
-      if (onboardStep === 2) return uniId() === 'cu' ? onbCairoHtml() : onbSubjectsHtml();
-      if (onboardStep === 4) {
-        return `<div class="overlay"><div class="sheet wide"><b style="font-size:17px">${esc(L().onboardDaysTitle)}</b>
-          <p class="muted">${esc(L().onboardDaysSub)}</p>` + aiTtBoxHtml() + daysEditorHTML() +
-          `<div style="margin-top:12px"><button class="btn" data-act="onboardDaysDone" style="width:100%">${esc(L().onboardDaysBtn)}</button></div>
-          <div style="text-align:center;margin-top:8px"><button class="linklike" data-act="onboardDaysDone">${esc(L().onboardDaysSkip)}</button></div></div></div>`;
-      }
-      if (onboardStep === 3) {
-        return `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().onboardPaceTitle)}</b>
-          <p class="muted">${esc(L().onboardPaceSub)}</p>` + paceChipsHTML() +
-          `<div style="margin-top:12px"><button class="btn" data-act="paceDone" style="width:100%">${esc(L().paceBtn)}</button></div>
-          <div style="text-align:center;margin-top:8px"><button class="linklike" data-act="paceDone">${esc(L().paceSkip)}</button></div></div></div>`;
-      }
-      h += `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().welcomeTitle)}</b>
-        <p class="muted">${esc(L().welcomeSub)}</p>
-        <input id="oName" placeholder="${esc(L().yourNamePh)}" value="${esc(state.profile.name || '')}">
-        <div class="muted" style="margin:10px 0 6px">${esc(L().uniPickLbl)}</div>
-        <div class="yeargrid">` + unisAll().map((u) => `<button class="ypick ${state.profile.uni === u.id ? 'on' : ''}" data-act="pickUni" data-u="${esc(u.id)}">${esc(state.lang === 'en' ? u.en : u.ar)}</button>`).join('') + `</div>
-        <div class="muted sml" style="margin-top:6px">${esc(L().indieNote)}</div>
-        <div class="muted" style="margin:10px 0 6px">${esc(L().pickYear)}</div>
-        <div class="yeargrid">`;
-      L().years.forEach((y, i) => {
-        const locked = OPEN_YEARS.indexOf(i + 1) === -1;
-        h += `<button class="ypick ${state.profile.year === i + 1 ? 'on' : ''}${locked ? ' locked' : ''}" data-act="pickYear" data-y="${i + 1}"${locked ? ' disabled' : ''}>${locked ? '🔒 ' : ''}${esc(y)}</button>`;
-      });
-      h += `</div>${OPEN_YEARS.length < L().years.length ? `<div class="muted" style="margin-top:6px">${esc(L().yearLockNote)}</div>` : ''}<div class="muted sml" style="margin-top:6px">${esc(L().yearOnceNote)}</div>
-        <div style="margin-top:12px"><button class="btn" data-act="onboardStart" style="width:100%">${esc(L().startBtn)}</button></div></div></div>`;
-      return h;
-    }
+    if (!state.profile.onboarded) return onb6Html(); // v57.146: the six first-run steps
     if (focusLeaveNote && focusRun) {
       h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">${esc(L().focusLeaveT)}</b>
         <div class="muted" style="margin-top:6px">${esc(L().focusLeaveSub)}</div>
@@ -11894,6 +12536,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const prevScrTop = prevScr ? prevScr.scrollTop : 0;
     paintView(sharedData ? sharedView() : { day: viewDay, schedule: viewSchedule, exams: viewExams, subjects: viewSubjects, profile: viewProfile, friends: viewFriends, games: viewGames, team: () => (TS57.view === 'admin' ? viewTeamAdmin() : (TS57.view === 'room' ? viewRoom() : viewTeam())) }[tab]() + footerHtml()); // v57.22
     paintOverlays(sharedData ? '' : overlays()); // v57.22: only when the overlay really changed
+    wlpWire(); // v57.145: the first screen's stage only runs while that screen is on
     if (tourStep != null) { tourPosTries = 0; requestAnimationFrame(positionTour); }
     const newScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
     if (newScr && prevScrKey !== null) {
@@ -12263,6 +12906,70 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (nEl) state.profile.name = nEl.value.trim(); // re-render wipes the input
       state.profile.year = +t.dataset.y; save(); return render();
     }
+    /* ---- v57.146: the six first-run steps ---- */
+    if (a === 'onb6Start') {
+      const nm6 = (($('oName') || {}).value || '').trim();
+      const sec6 = (($('oSection') || {}).value || '').trim();
+      if (!state.profile.uni) state.profile.uni = 'cu'; // the year grid starts on Cairo
+      if (!nm6 || !state.profile.year) return alert(L().needProfile);
+      state.profile.name = nm6;
+      state.profile.section = sec6;
+      if (sec6) state.ttSection = sec6;
+      if (uniId() === 'cu' && !state.subjects.length) {
+        curMissing().forEach((c) => state.subjects.push({ id: uid(), name: curName(c), code: c.code, icon: c.icon || '', exam: null, tasks: [] }));
+      }
+      onb6Q().section = sec6;
+      save(); onb6Go(onb6Q().edit ? 6 : 1); return;
+    }
+    if (a === 'onb6Next') { onb6Go(Math.min(ONB6_STEPS, onboardStep + 1)); return; }
+    if (a === 'onb6Go') {
+      const n6 = Math.max(0, Math.min(ONB6_STEPS, +t.dataset.n || 0));
+      onb6Q().edit = n6 === ONB6_STEPS ? 0 : (t.dataset.e ? 1 : onb6Q().edit);
+      onb6Go(n6); return;
+    }
+    if (a === 'onb6User') { onb6UserSave(); return; }
+    if (a === 'onb6QDone') { onb6ReadQ(); onb6Go(onb6Q().edit ? 6 : 4); return; }
+    if (a === 'onb6Day') {
+      onb6ReadQ();
+      const s6 = onb6Q(), k6 = t.dataset.k || '', i6 = +t.dataset.i;
+      if (k6 === 'wo') { const at = s6.q.woDays.indexOf(i6); if (at === -1) s6.q.woDays.push(i6); else s6.q.woDays.splice(at, 1); }
+      else if (k6.indexOf('act:') === 0) {
+        const a6 = s6.q.acts.find((x) => x.k === k6.slice(4));
+        if (a6) { const at = a6.days.indexOf(i6); if (at === -1) a6.days.push(i6); else a6.days.splice(at, 1); }
+      }
+      return render();
+    }
+    if (a === 'onb6Act') {
+      onb6ReadQ();
+      const s6 = onb6Q(), k6 = t.dataset.k || '';
+      const at = s6.q.acts.findIndex((x) => x.k === k6);
+      if (at === -1) s6.q.acts.push({ k: k6, start: '16:00', dur: 2, days: [6, 1, 3] });
+      else s6.q.acts.splice(at, 1);
+      return render();
+    }
+    if (a === 'onb6ActDur') {
+      const s6 = onb6Q(), a6 = s6.q.acts.find((x) => x.k === (t.dataset.k || ''));
+      if (a6) { onb6ReadQ(); a6.dur = Math.max(1, Math.min(6, +t.value || 2)); }
+      return render();
+    }
+    if (a === 'onb6LecPick') {
+      const s6 = onb6Q(), c6 = t.dataset.c || '';
+      s6.lecOff = s6.lecOff || {};
+      if (t.checked === false) s6.lecOff[c6] = 1; else delete s6.lecOff[c6];
+      return render();
+    }
+    if (a === 'onb6LecUse') { onb6Q().lecMode = 'sheet'; onb6Go(6); return; }
+    if (a === 'onb6LecManual') { onb6Q().lecMode = 'manual'; return render(); }
+    if (a === 'onb6LecMore' || a === 'onb6LecLess') {
+      onb6ReadLec();
+      const s6 = onb6Q(), sid6 = t.dataset.s || '';
+      const list = (s6.manual[sid6] = s6.manual[sid6] || []);
+      if (a === 'onb6LecMore') { if (list.length < 40) list.push(''); } else if (list.length) list.pop();
+      return render();
+    }
+    if (a === 'onb6LecMic') { onb6Mic(t.dataset.s || '', +t.dataset.i); return; }
+    if (a === 'onb6LecDone') { onb6ReadLec(); onb6Q().lecMode = 'manual'; onb6Go(6); return; }
+    if (a === 'onb6Submit') { onb6Submit(); return; }
     if (a === 'onboardStart') {
       const name = ($('oName') || {}).value || '';
       if (!name.trim() || !state.profile.year || !state.profile.uni) return alert(L().needProfile); // v41: university too
