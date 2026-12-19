@@ -542,7 +542,9 @@
     try {
       H.blocksForDate(today).forEach(function (b) { fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '') ); });
     } catch (e) { /* ignore */ }
-    var tasks = [], seen = {};
+    /* v57.139: the exam's own weeks decide priority. A lecture inside them is marked, listed first,
+       and the rules below tell the model to place it before anything else in the same subject. */
+    var taskRows = [], seen = {};
     (st.subjects || []).forEach(function (s) {
       if (ids && ids.length && !want[String(s.id)]) return; // v57.137: only the subjects he ticked
       chosen.push(s.name);
@@ -554,9 +556,18 @@
         try { rem = Math.max(15, Math.round(H.Scheduler.taskRemainingMin(tk))); } catch (e) { rem = 45; }
         var ex = null;
         try { var exs = H.subjectExams(s).filter(function (x) { return x.date >= today; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); ex = exs[0] || null; } catch (e) { ex = null; }
-        tasks.push('- id=' + tk.id + ' | ' + s.name + ' | ' + tk.title + ' | فاضل ' + rem + ' دقيقة' + (ex ? ' | امتحان المادة ' + ex.date : ''));
+        var w1 = ex ? Number(ex.w1) || 0 : 0, w2 = ex ? Number(ex.w2) || 0 : 0;
+        var lo = w1 && w2 ? Math.min(w1, w2) : 0, hi = w1 && w2 ? Math.max(w1, w2) : 0;
+        var inEx = !!(lo && tk.week && tk.week >= lo && tk.week <= hi);
+        var line = '- id=' + tk.id + ' | ' + s.name + ' | ' + tk.title + ' | فاضل ' + rem + ' دقيقة' + (ex ? ' | امتحان المادة ' + ex.date : '');
+        if (inEx) line += ' | جوه أسابيع الامتحان (أ' + tk.week + ' من ' + lo + ' لـ ' + hi + ')';
+        else if (lo) line += ' | بره أسابيع الامتحان';
+        taskRows.push({ line: line, rank: inEx ? 0 : 1, week: Number(tk.week) || 0 });
       });
     });
+    taskRows.sort(function (a, b) { return (a.rank - b.rank) || (a.week - b.week); });
+    var tasks = taskRows.map(function (x) { return x.line; });
+    var anyInExam = taskRows.some(function (x) { return x.rank === 0; });
     var cap = 0;
     try { cap = Number((st.studyCap || {})[wd]) || 0; } catch (e) { cap = 0; }
     // v57.129.1: he sleeps. A plan that runs 01:00 to 05:00 is worse than no plan.
@@ -592,6 +603,7 @@
       '- ابدأ من الساعة الحالية أو بعدها، وكل حاجة تخلص قبل وقت نومه. ممنوع أي بلوك فوق الحاجات الثابتة أو جوه وقت النوم.',
       '- متحطش بلوك قبل النوم بأقل من ١٥ دقيقة.',
       '- الامتحان الأقرب الأول، وبعده المحاضرات اللي ناقصة. حط بريك ١٠-١٥ دقيقة بعد كل ٥٠-٦٠ دقيقة مذاكرة.',
+      anyInExam ? '- الأهم: المحاضرات المعلّمة «جوه أسابيع الامتحان» تيجي قبل أي محاضرة تانية في نفس المادة، ولو الوقت مكفي لبعضها بس، خد اللي جوه الامتحان.' : '',
       '- كل بلوك مذاكرة بين ٢٥ و٦٠ دقيقة. البريك مش أطول من ٢٠ دقيقة.',
       '- لو فاضل أقل من ٣٠ دقيقة قبل النوم، أو مفيش تاسكات، رجّع {"items":[]}.'
     ];

@@ -1836,6 +1836,17 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       });
 
     // 2) work items: lecture -> study then solving; clinic -> work; low confidence -> revision
+    // v57.139: inside a subject, a lecture that falls in the exam's weeks is placed first.
+    const rangeOf = {};
+    (state.subjects || []).forEach((sj) => {
+      const ex = nearestExam(sj, today);
+      const w1 = ex ? Number(ex.w1) || 0 : 0, w2 = ex ? Number(ex.w2) || 0 : 0;
+      if (w1 && w2) rangeOf[sj.id] = [Math.min(w1, w2), Math.max(w1, w2)]; // the module has no examRange
+    });
+    const inExam = (sid, t) => {
+      const r = rangeOf[sid];
+      return !!(r && t && t.week && t.week >= r[0] && t.week <= r[1]);
+    };
     const items = {};
     active.forEach((s) => {
       const list = [];
@@ -1850,6 +1861,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         } else if (t.confidence && t.confidence <= 2) {
           list.push({ t, rem: (t.studyH || 1) * 0.5, type: 'revise', due: s.examDate });
         }
+      });
+      // v57.139: what is inside the exam first, then by week, everything else keeps its order
+      list.sort((a, b) => {
+        const ia = inExam(s.id, a.t) ? 0 : 1, ib = inExam(s.id, b.t) ? 0 : 1;
+        if (ia !== ib) return ia - ib;
+        return (Number(a.t.week) || 0) - (Number(b.t.week) || 0);
       });
       items[s.id] = list;
     });
@@ -2210,24 +2227,28 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // Minutes per subject from real data only: focus sessions plus the hours of
   // tasks finished (the same numbers the dashboard shows).
-  function subjectMinutes(state, from) {
+  function subjectMinutes(state, from, to) {
     const out = {};
     (state.focusLog || []).forEach((f) => {
       if (!f || !f.subjectId) return;
       if (from && (!f.date || f.date < from)) return;
+      if (to && f.date > to) return; // v57.139: a period has an end too
       out[f.subjectId] = (out[f.subjectId] || 0) + (Number(f.minutes) || 0);
     });
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
       if (!t.done || !t.doneAt) return;
       if (from && t.doneAt < from) return;
+      if (to && t.doneAt > to) return;
       const m = Math.round(((Number(t.studyH) || 0) + (Number(t.solveH) || 0) + (Number(t.workH) || 0)) * 60);
       out[s.id] = (out[s.id] || 0) + m;
     }));
     return out;
   }
 
-  function subjectStats(state, today) {
-    const w = subjectMinutes(state, addDays(today, -6));
+  function subjectStats(state, today, range) {
+    const from = range && range.from ? range.from : addDays(today, -((weekday(today) + 1) % 7)); // v57.139: this week from Saturday
+    const to = range && range.to ? range.to : today;
+    const w = subjectMinutes(state, from, to);
     const all = subjectMinutes(state, null);
     const rows = (state.subjects || []).map((s) => {
       const ex = (nearestExam(s, today) || {}).date || null;
@@ -2258,7 +2279,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const busyMin = blocks.reduce((a, b) => a + Math.max(0, Math.min(b[1], 1440) - b[0]), 0);
     const heavy = busyMin >= 240;
     const wo = isWorkoutDay(state, today);
-    const perSubj = subjectMinutes(state, addDays(today, -6));
+    const perSubj = subjectMinutes(state, addDays(today, -((weekday(today) + 1) % 7))); // v57.139: this week
     const cands = [];
     (state.subjects || []).forEach((s) => {
       const ex = (nearestExam(s, today) || {}).date || null;
@@ -3146,6 +3167,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       exPastTag: 'عدّى', subjWord: 'المادة',
       kindLbl: 'النوع', natureLbl: 'الطبيعة', coveredLbl: 'عدد المحاضرات اللي داخلة',
       wkLbl: 'الأسابيع الداخلة (اختياري)', wkFrom: 'من أسبوع', wkTo: 'لأسبوع',
+      wkNoPh: 'الأسبوع', wkNoHint: 'رقم الأسبوع من ١ لـ ٥٠ (اختياري) — بيه الامتحان يعرف المحاضرات اللي جواه.',
       wkHint: 'لو عارف إن الامتحان من الأسبوع كذا لكذا، اكتبهم هنا ويفضلوا محفوظين. سيبهم فاضيين لو مش محدد.',
       wkTag: (a, b) => (a === b ? 'الأسبوع ' + a : 'الأسابيع ' + a + '–' + b),
       wkInside: (n) => (n === 1 ? 'محاضرة واحدة داخلة' : n + ' محاضرات داخلة'),
@@ -3323,7 +3345,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       ssWeek: 'الأسبوع ده',
       syncNote: 'المزامنة بقت بتدمج تعديلات الأجهزة مع بعض بدل ما تمسحها',
       dashTitle: 'لوحة تقدمك',
-      dashWeek: 'مذاكرة آخر ٧ أيام',
+      dashWeek: 'مذاكرة الأسبوع ده',
       dashPlan: 'المخطط',
       dashReady: 'جاهزيتك',
       dashTasksDone: 'من التاسكات',
@@ -3331,8 +3353,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dashDoneLec: 'محاضرة خلصت',
       dashFocusMin: 'دقيقة تركيز',
       dashStreak: 'يوم متواصل',
-      dashLast7: 'آخر ٧ أيام (بالدقائق)',
+      dashLast7: 'أسبوعك بالدقائق (من السبت)',
       dashHeat: 'انتظام المذاكرة - آخر ١٢ أسبوع',
+      anPeriodNote: 'الفترة اللي تختارها فوق هي اللي كل الكروت بتتحسب عليها، والأسبوع بيبدأ السبت.',
       dashLess: 'أقل',
       dashMore: 'أكتر',
       dashPgBtn: 'تتبع الأداء', dashPgSub: 'التحليل الذكي وتقدمك في مكان واحد', dashPgTitle: 'تتبع الأداء',
@@ -3857,6 +3880,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       exPastTag: 'Past', subjWord: 'Subject',
       kindLbl: 'Type', natureLbl: 'Nature', coveredLbl: 'Lectures covered',
       wkLbl: 'Weeks covered (optional)', wkFrom: 'From week', wkTo: 'To week',
+      wkNoPh: 'Week', wkNoHint: 'Week number, 1 to 50 (optional) - it is how an exam knows which lectures are inside it.',
       wkHint: 'If you know the exam runs from one week to another, put them here and they stay saved. Leave them empty if it is not decided.',
       wkTag: (a, b) => (a === b ? 'Week ' + a : 'Weeks ' + a + '–' + b),
       wkInside: (n) => (n === 1 ? '1 lecture inside' : n + ' lectures inside'),
@@ -4034,7 +4058,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       ssWeek: 'This week',
       syncNote: 'Sync now merges the edits from your devices instead of overwriting them',
       dashTitle: 'Your progress',
-      dashWeek: 'Last 7 days of studying',
+      dashWeek: 'Studied this week',
       dashPlan: 'planned',
       dashReady: 'Your readiness',
       dashTasksDone: 'of tasks',
@@ -4042,8 +4066,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       dashDoneLec: 'lectures done',
       dashFocusMin: 'focus minutes',
       dashStreak: 'day streak',
-      dashLast7: 'Last 7 days (minutes)',
+      dashLast7: 'This week in minutes (from Saturday)',
       dashHeat: 'Study consistency - last 12 weeks',
+      anPeriodNote: 'The period you pick at the top is what every card is measured over, and a week starts on Saturday.',
       dashLess: 'Less',
       dashMore: 'More',
       dashPgBtn: 'Performance', dashPgSub: 'Smart analysis and progress in one place', dashPgTitle: 'Performance tracking',
@@ -4908,6 +4933,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!s || !r) return [];
     return (s.tasks || []).filter((t) => t && t.kind !== 'clinic' && t.week && t.week >= r[0] && t.week <= r[1])
       .sort((p, q) => (p.week - q.week) || String(p.title).localeCompare(String(q.title)));
+  }
+  /* v57.139: the tasks that decide whether a subject is in trouble. When the exam that matters has
+     a week range, only the lectures inside it count - finish those and the subject is fine, even if
+     the rest of the subject is untouched. No range (or no weeks on the lectures) = every task, as before. */
+  function examScope(s, ex) {
+    const all = (s && s.tasks) || [];
+    const r = examRange(ex);
+    if (!r) return all;
+    const inside = examLectures(s, ex);
+    return inside.length ? inside : all;
   }
   // What every screen that used to show "the exam" shows now: nearest upcoming,
   // else the most recent one that has passed.
@@ -7225,6 +7260,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🎯 أسابيع الامتحان بقت تقود كل حاجة: لو حاطط للامتحان «من أسبوع / لأسبوع»، بلان اليوم و«اقترح جدول» بيدّوا الأولوية لمحاضرات اللي جوه الامتحان، و«في خطر» بيتحسب على المحاضرات الداخلة بس — خلصتهم يبقى المادة تمام حتى لو الباقي لسه.',
+        'جديد 📊 كل أرقامك الأسبوعية بقت من السبت ١٢ بالليل: حصاد أسبوعك، أعمدة الأسبوع، وإحصائيات المواد. واختار الفترة من فوق (يوم / أسبوع / شهر / كل) في «تتبع الأداء»، وكل كارت في الصفحة بيتبع اختيارك.',
+        'جديد ✏️ وإنت بتضيف محاضرة بإيدك، بقى فيه خانة رقم الأسبوع (١ لـ ٥٠) — بيه التطبيق يعرف المحاضرة داخلة في امتحان إيه.',
         'جديد 📅 على كل امتحان: خانة اختيارية «من أسبوع / لأسبوع» — تكتب إن الامتحان داخل من الأسبوع كام لكام، بتتحفظ مع الامتحان ومش محتاج تكتبها تاني، وبتظهر على الامتحان في تاب الامتحانات ومعاها المحاضرات اللي جواه. ولو انت مسؤول الدفعة، بقى فيه عمودين زيادة اختياريين في تاب الامتحانات في الشيت (F وG).',
         'جديد 🚫 «مش هحضرها»: جنب كل محاضرة في يومها زرارين — «هحضرها» و«مش هحضرها». لو دوست «مش هحضرها»، ساعة المحاضرة والمواصلات بتاعتها بتبقوا وقت فاضي في يومك، وبلان اليوم والاقتراح بيحطوا مذاكرة فيهم، وبترجع لوحدها الأسبوع الجاي. المحاضرة مش بتتمسح من جدولك.',
         'جديد 🌙 بلان اليوم بقى شغال بالليل كمان: لو صاحي بعد ميعاد نومك المسجل، بيعملك بلان لحد ميعاد النوم الجاي بدل ما يقولك مفيش وقت النهارده.',
@@ -7436,7 +7474,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "كل ما بياناتك أدق الخطة أحسن.",
           fix: "لو مسحت تاسك بالغلط مش بيرجع." },
         { i: "📅", t: "أسابيع الامتحان",
-          steps: ["وإنت بتضيف الامتحان أو بتعدّله، فيه خانة اختيارية «من أسبوع / لأسبوع». اكتب إن الامتحان داخل من الأسبوع كام لكام: بتتحفظ مع الامتحان نفسه، فمش هتحتاج تكتبها تاني، وبتظهر على الامتحان في تاب الامتحانات ومعاها عدد المحاضرات اللي جواه وأسماؤهم."],
+          steps: ["وإنت بتضيف الامتحان أو بتعدّله، فيه خانة اختيارية «من أسبوع / لأسبوع». اكتب إن الامتحان داخل من الأسبوع كام لكام: بتتحفظ مع الامتحان نفسه، فمش هتحتاج تكتبها تاني، وبتظهر على الامتحان في تاب الامتحانات ومعاها عدد المحاضرات اللي جواه وأسماؤهم.", "والأسابيع دي بتشتغل بعد كده لوحدها: بلان اليوم واقتراح الجدول بيدّوا الأولوية للمحاضرات اللي جوه الامتحان، و«في خطر» بيتحسب على المحاضرات الداخلة بس. رقم الأسبوع بتاع المحاضرة بتكتبه وإنت بتضيفها من صفحة المادة (١ لـ ٥٠)، أو بييجي معاها من شيت دفعتك."],
           why: "تعرف إيه اللي داخل بالظبط قبل ما تبدأ.",
           fix: "لو لسه مش متأكد سيبها فاضية — الامتحان شغال عادي من غيرها." },
         { i: "📝", t: "الامتحانات",
@@ -7474,6 +7512,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        "New 🎯 an exam's weeks now drive everything: when an exam has a week range, today's plan and «suggest the week» put the lectures inside it first, and «at risk» counts only those lectures - finish them and the subject is fine even if the rest is not.",
+        "New 📊 every weekly number starts on Saturday at midnight: your week's harvest, the week's bars and the subject stats. Pick the period at the top of Performance (day / week / month / all) and every card on the page follows it.",
+        "New ✏️ when you add a lecture by hand there is now a week number (1 to 50) - it is how the app knows which exam a lecture belongs to.",
         "New 📅 every exam can carry its weeks: an optional «From week / To week» that saves with the exam, shows on it in the Exams tab with the lectures inside it, and never needs typing twice. If you run your year's sheet, the exams tab takes two more optional columns (F and G).",
         "New 🚫 «I'm going / Not going»: every lecture on its day carries two buttons. Tap «Not going» and that hour - and its commute - becomes free time in your day, so today's plan and the auto suggestion can put study in it, and next week the lecture is back to normal. The lecture is never deleted from your timetable.",
         "New 🌙 today's plan works late at night too: if you are still awake after your recorded bedtime, it plans up to the next bedtime instead of telling you there is no time today.",
@@ -7686,7 +7727,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "The more accurate your data, the better the plan.",
           fix: "A deleted task does not come back." },
         { i: "📅", t: "The exam's weeks",
-          steps: ["When you add or edit an exam there is an optional «From week / To week». Put the weeks the exam covers: they save with the exam itself, so you never type them twice, and they show on the exam in the Exams tab together with the lectures inside it and their names."],
+          steps: ["When you add or edit an exam there is an optional «From week / To week». Put the weeks the exam covers: they save with the exam itself, so you never type them twice, and they show on the exam in the Exams tab together with the lectures inside it and their names.", "Those weeks then work on their own: today's plan and the week suggestion put the lectures inside the exam first, and «at risk» counts only those lectures. A lecture's week number is what you type when you add it from the subject page (1 to 50), or what comes with it from your year's sheet."],
           why: "You know exactly what is in it before you start.",
           fix: "Not sure yet? Leave them empty - the exam works exactly as before." },
         { i: "📝", t: "Exams",
@@ -8427,8 +8468,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
             <span id="est-${s.id}" class="estchip"></span>
             <select id="td-${s.id}" data-act="tdiff" data-s="${s.id}"><option value="0">${esc(L().estAuto)}</option>
               <option value="1">${esc(L().diff[0])}</option><option value="2">${esc(L().diff[1])}</option><option value="3">${esc(L().diff[2])}</option></select>
-            ${k === 'clinic' ? `<input id="tdue-${s.id}" type="date" title="${esc(L().duePh)}">` : ''}
-            <button class="btn" data-act="addTask" data-s="${s.id}">${esc(L().addTaskBtn)}</button></div>`;
+            ${k === 'clinic' ? `<input id="tdue-${s.id}" type="date" title="${esc(L().duePh)}">` : `<input id="tw-${s.id}" type="number" min="1" max="50" inputmode="numeric" placeholder="${esc(L().wkNoPh)}" title="${esc(L().wkNoPh)}" style="max-width:96px">`}
+            <button class="btn" data-act="addTask" data-s="${s.id}">${esc(L().addTaskBtn)}</button></div>
+          <div class="muted sml" style="margin-top:4px">${esc(k === 'clinic' ? '' : L().wkNoHint)}</div>`;
         const sugg = k === 'lecture' ? topicSugg(s).slice(0, 8) : [];
         if (sugg.length) {
           h += `<div class="muted" style="margin-top:8px">${esc(L().topicsTitle)}</div><div class="chips">` +
@@ -8960,9 +9002,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // per-subject completion and remaining minutes (progress % counts as partial)
     const rows = [];
     subs.forEach((s) => {
-      const tasks = (s.tasks || []);
+      const exObj = primaryExamOf(s);
+      const tasks = examScope(s, exObj); // v57.139: the exam's own weeks decide the scope
       if (!tasks.length) return;
-      const ex = (primaryExamOf(s) || {}).date || null;
+      const ex = (exObj || {}).date || null;
       const eff = tasks.reduce((a, t) => a + (t.done ? 1 : Math.min(99, Math.max(0, Number(t.progress) || 0)) / 100), 0);
       const comp = Math.round(eff / tasks.length * 100);
       const remMin = tasks.filter((t) => !t.done).reduce((a, t) => a + Math.max(0, Scheduler.taskRemainingMin(t)), 0);
@@ -9079,9 +9122,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return h + saTipCard(a) + anBestCard(a); // v57.134: the five old cards are gone
   }
 
-  function subjStatsHtml() {
+  function subjStatsHtml(range) {
     if (!state.subjects.length) return '';
-    const st = Scheduler.subjectStats(state, todayStr());
+    const st = Scheduler.subjectStats(state, todayStr(), range);
     if (!st.rows.length) return '';
     const max = Math.max(1, ...st.rows.map((r) => r.week));
     let h = `<div class="card"><b>📊 ${esc(L().ssTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().ssSub)}</div>`;
@@ -9181,27 +9224,36 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // v50: one computation, several cards - the old profile dashboard and the new
   // performance tracking page share them. Numbers are exactly what the old
   // dashboard computed (focusLog + finished tasks + the plan on the timeline).
-  function dashData(today) {
+  function dashData(today, range) {
     const perDay = {};
     (state.focusLog || []).forEach((f) => { if (f && f.date) perDay[f.date] = (perDay[f.date] || 0) + (f.minutes || 0); });
     state.subjects.forEach((s) => s.tasks.forEach((t) => {
       if (t.done && t.doneAt) perDay[t.doneAt] = (perDay[t.doneAt] || 0) + Math.round(((t.studyH || 0) + (t.solveH || 0) + (t.workH || 0)) * 60);
     }));
-    const last7 = [];
-    for (let i = 6; i >= 0; i--) { const d = Scheduler.addDays(today, -i); last7.push({ d, m: perDay[d] || 0 }); }
-    const weekMin = last7.reduce((a, x) => a + x.m, 0);
+    // v57.139: the days of the selected period - the current week from Saturday when nothing is chosen
+    const from = (range && range.from) ? range.from : Scheduler.weekKey(today);
+    const to = (range && range.to) ? range.to : today;
+    const days = [];
+    for (let d = from; d <= to; d = Scheduler.addDays(d, 1)) days.push({ d, m: perDay[d] || 0 });
+    const last7 = days;
+    const weekMin = days.reduce((a, x) => a + x.m, 0);
     // v29: the plan he made on the timeline (not the old automatic plan)
-    const planMin = last7.reduce((a, x) => a + planStat(x.d).min, 0);
+    const planMin = days.reduce((a, x) => a + planStat(x.d).min, 0);
     const weekPct = planMin > 0 ? Math.min(100, Math.round(weekMin / planMin * 100)) : (weekMin > 0 ? 100 : 0);
     // readiness: share of all tasks done, and days to the nearest exam
-    const totT = state.subjects.reduce((a, s) => a + s.tasks.length, 0);
-    const doneT = state.subjects.reduce((a, s) => a + s.tasks.filter((t) => t.done).length, 0);
+    // v57.139: readiness follows the same scope as the risk card - the exams' own weeks
+    let totT = 0, doneT = 0;
+    state.subjects.forEach((s) => {
+      const sc = examScope(s, primaryExamOf(s));
+      totT += sc.length;
+      doneT += sc.filter((t) => t.done).length;
+    });
     const readyPct = totT ? Math.round(doneT / totT * 100) : 0;
     const nx = Scheduler.nextExam(state, today);
     const sk = streakCalc(today);
     const lecDone = state.subjects.reduce((a, s) => a + s.tasks.filter((t) => t.done && t.kind === 'lecture').length, 0);
     const focusMin = (state.focusLog || []).reduce((a, f) => a + (f.minutes || 0), 0);
-    return { perDay, last7, weekMin, planMin, weekPct, totT, doneT, readyPct, nx, sk, lecDone, focusMin };
+    return { perDay, last7, days, weekMin, planMin, weekPct, totT, doneT, readyPct, nx, sk, lecDone, focusMin };
   }
   function dashRingsHtml(d, today) {
     const RR = 26, CC = 2 * Math.PI * RR;
@@ -9228,17 +9280,36 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="tile"><div class="tnum">${d.focusMin}</div><div class="muted sml">${esc(L().dashFocusMin)}</div></div>
       <div class="tile"><div class="tnum">${d.sk.cur}</div><div class="muted sml">${esc(L().dashStreak)}</div></div></div>`;
   }
-  // last-7-days bar chart (v18: simple bars, today highlighted)
+  // the week's bars. v57.139: each day's label sits under its own bar and its minutes above it,
+  // all inside one SVG, so a label can never drift away from the bar it belongs to.
+  /* v57.139: the bars follow the chosen period. A period of up to 31 days draws one bar per day with
+     its weekday under it; a longer one (a month, or everything) groups the days into weeks, and each
+     bar carries the day of the month it starts on. Minutes sit above every bar. */
   function dashBarsHtml(d, today) {
-    const W = 300, H = 84, maxM = Math.max(30, ...d.last7.map((x) => x.m));
-    const bw = 26, bgap = (W - 7 * bw) / 6;
-    const bars = d.last7.map((x, i) => {
-      const bh = Math.max(3, Math.round((x.m / maxM) * (H - 12)));
-      return `<rect x="${Math.round(i * (bw + bgap))}" y="${H - bh}" width="${bw}" height="${bh}" rx="6"${x.d === today ? '' : ' class="dim"'}><title>${x.m}</title></rect>`;
+    let buckets = (d.days || []).map((x) => ({ label: L().daysShort[Scheduler.weekday(x.d)], m: x.m, hot: x.d === today }));
+    if (buckets.length > 31) {
+      const grouped = [];
+      for (let i = 0; i < buckets.length; i += 7) {
+        const chunk = buckets.slice(i, i + 7);
+        const first = (d.days || [])[i];
+        grouped.push({ label: first ? String(+first.d.slice(8, 10)) : '', m: chunk.reduce((a, x) => a + x.m, 0), hot: chunk.some((x) => x.hot) });
+      }
+      buckets = grouped;
+    }
+    if (!buckets.length) buckets = [{ label: '', m: 0, hot: true }];
+    const W = 300, H = 96, n = buckets.length;
+    const maxM = Math.max(30, ...buckets.map((x) => x.m));
+    const bw = Math.max(4, Math.min(30, Math.floor((W - 6 * (n - 1)) / n)));
+    const gap = n > 1 ? (W - n * bw) / (n - 1) : 0;
+    const bars = buckets.map((x, i) => {
+      const bh = Math.max(3, Math.round((x.m / maxM) * (H - 34)));
+      const x0 = Math.round(i * (bw + gap)), cx = Math.round(x0 + bw / 2);
+      return `<rect x="${x0}" y="${H - 18 - bh}" width="${bw}" height="${bh}" rx="${Math.min(6, bw / 2)}"${x.hot ? '' : ' class="dim"'}><title>${x.m}</title></rect>`
+        + `<text x="${cx}" y="${H - 22 - bh}" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="${x.m ? '.8' : '.35'}">${x.m ? esc(fmtDur(x.m)) : '0'}</text>`
+        + `<text x="${cx}" y="${H - 4}" text-anchor="middle" font-size="${n > 14 ? 7.5 : 9.5}" fill="currentColor" opacity="${x.hot ? '1' : '.6'}">${esc(x.label)}</text>`;
     }).join('');
     return `<div class="card"><div class="muted">${esc(L().dashLast7)}</div>
-      <svg class="barch" viewBox="0 0 ${W} ${H}">${bars}</svg>
-      <div class="row" style="justify-content:space-between">${d.last7.map((x) => `<span class="muted sml">${esc(L().daysShort[Scheduler.weekday(x.d)])}</span>`).join('')}</div></div>`;
+      <svg class="barch" viewBox="0 0 ${W} ${H}">${bars}</svg></div>`;
   }
   // heatmap: last 12 weeks x 7 weekdays
   function dashHeatHtml(d, today) {
@@ -9616,9 +9687,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const per14 = Scheduler.subjectMinutes(state, Scheduler.addDays(today, -13));
     const rows = [];
     (state.subjects || []).forEach((s) => {
-      const tasks = s.tasks || [];
-      if (!tasks.length) return;
       const ex = primaryExamOf(s);
+      const tasks = examScope(s, ex); // v57.139: only the lectures inside the exam's weeks
+      if (!tasks.length) return;
       const exDate = ex && ex.date && ex.date >= today ? ex.date : null;
       const eff = tasks.reduce((a, tk) => a + (tk.done ? 1 : Math.min(99, Math.max(0, Number(tk.progress) || 0)) / 100), 0);
       const comp = Math.round((eff / tasks.length) * 100);
@@ -9659,18 +9730,21 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div style="margin-top:8px">${list}</div></div>`;
   }
 
-  function anWeekCard(today) {
+  function anWeekCard(today, range) {
     const t = AG();
-    const from = Scheduler.addDays(today, -6);
-    const thisMin = anMinutesBetween(from, today);
-    const prevMin = anMinutesBetween(Scheduler.addDays(today, -13), Scheduler.addDays(today, -7));
+    const from = (range && range.from) ? range.from : anWeekStart(today); // v57.139: the chosen period, or this week from Saturday
+    const to = (range && range.to) ? range.to : today;
+    const len = Math.max(1, Scheduler.diffDays(from, to) + 1);
+    const thisMin = anMinutesBetween(from, to);
+    const prevMin = anMinutesBetween(Scheduler.addDays(from, -len), Scheduler.addDays(from, -1));
     let doneN = 0;
-    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((tk) => { if (tk && tk.done && tk.doneAt && tk.doneAt >= from) doneN++; }));
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((tk) => { if (tk && tk.done && tk.doneAt && tk.doneAt >= from && tk.doneAt <= to) doneN++; }));
     let sk = { cur: 0 };
     try { sk = streakCalc(today) || sk; } catch (e) { /* ignore */ }
     let trend = '';
     if (prevMin > 0) trend = thisMin > prevMin * 1.05 ? t.trendUp : thisMin < prevMin * 0.95 ? t.trendDown : t.trendSame;
-    return `<div class="card"><div class="row"><b class="grow">${esc(t.c4)}</b><span class="tag">${esc(t.c4sat)}</span></div>
+    const tagTxt = (range && range.label) ? range.label : t.c4sat; // v57.139: the tag names the period
+    return `<div class="card"><div class="row"><b class="grow">${esc(t.c4)}</b><span class="tag">${esc(tagTxt)}</span></div>
       <div class="tilesrow" style="margin:12px 0 2px">
         <div class="tile"><div class="tnum">${esc(fmtDur(thisMin))}</div><div class="muted sml">${esc(t.c4min)}</div></div>
         <div class="tile"><div class="tnum">${doneN}</div><div class="muted sml">${esc(t.c4tasks)}</div></div>
@@ -9750,11 +9824,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="sml" style="margin-top:4px">${esc(perHour >= 6 ? t.c6good : t.c6low)}</div></div>`;
   }
 
-  function anDashHtml() {
+  function anDashHtml(r) {
     const today = todayStr();
     const t = AG();
-    const r = anRange();
-    return `<div class="secthead">✨ ${esc(t.head)}</div>` + anPeriodBar(r) + anPctCard(r) + anNeglectCard(r) + anReadyCard(today) + anWeekCard(today) + anActCard(r) + anBreakCard(r);
+    return `<div class="secthead">✨ ${esc(t.head)}</div>` + anPctCard(r) + anNeglectCard(r) + anReadyCard(today) + anWeekCard(today, r) + anActCard(r) + anBreakCard(r);
   }
 
   /* the weekly goal on a subject: minutes a week, optional, shown next to the
@@ -9797,17 +9870,20 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const a = smartAnalysis(state, today);
     let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="closeDash" title="${esc(L().backBtn)}">&#8592;</button><b class="grow" style="font-size:17px">📈 ${esc(L().dashPgTitle)}</b></div>`;
     if (!state.subjects.length) return h + `<div class="card"><div class="muted">${esc(L().saNoData)}</div></div>`;
+    const r0 = anRange(); // v57.139: the period is the first thing on the page and drives every card
+    h += anPeriodBar(r0);
+    h += `<div class="muted sml" style="margin:-4px 2px 10px">${esc(L().anPeriodNote)}</div>`;
     if (a.hasAny && a.tip) h += `<div class="card tipbanner"><b>${esc(L().saTipTitle)}</b><div style="margin-top:6px">${esc(saTipLine(a.tip))}</div></div>`;
     h += `<div class="secthead">🧠 ${esc(L().saTitle)}</div>`;
     if (!a.hasAny) h += `<div class="card"><div class="muted">${esc(L().saNoData)}</div><div class="muted sml" style="margin-top:4px">${esc(L().saSub)}</div></div>`;
     else {
       h += anBestCard(a); // v57.134: one light card instead of five (the tip banner is already above)
     }
-    h += anDashHtml();
+    h += anDashHtml(r0);
     h += `<div class="secthead">📊 ${esc(L().dashTitle)}</div>`;
-    const d = dashData(today);
+    const d = dashData(today, r0);
     h += dashRingsHtml(d, today) + dashStreakHtml(d) + dashTilesHtml(d) + dashBarsHtml(d, today) + dashHeatHtml(d, today);
-    h += subjStatsHtml();
+    h += subjStatsHtml(r0);
     h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="shareProg" style="width:100%">📤 ${esc(L().shareBtn)}</button></div>`;
     return h;
   }
@@ -12631,6 +12707,13 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const d = +$('td-' + s).value || 0;
       const task = mkTask(title, k, d || null);
       if (k === 'clinic') task.due = ($('tdue-' + s) || {}).value || null;
+      // v57.139: the week he types, kept between 1 and 50 - 67 comes back as 50
+      if (k !== 'clinic') {
+        const wkEl = $('tw-' + s);
+        const rawW = wkEl ? Math.round(Number(wkEl.value)) : 0;
+        if (isFinite(rawW) && rawW > 0) task.week = Math.max(1, Math.min(50, rawW));
+        else delete task.week;
+      }
       sj.tasks.push(task);
       const fb56 = (state.freeBoards || {})[s];
       if (fb56 && (fb56.next || fb56.mode === 'attach-next')) {
