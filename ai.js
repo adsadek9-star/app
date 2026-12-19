@@ -546,20 +546,22 @@
     var cap = 0;
     try { cap = Number((st.studyCap || {})[wd]) || 0; } catch (e) { cap = 0; }
     // v57.129.1: he sleeps. A plan that runs 01:00 to 05:00 is worse than no plan.
-    var sleepStart = '23:00';
-    try { if (st.sleep && st.sleep[wd]) sleepStart = st.sleep[wd]; } catch (e) { sleepStart = '23:00'; }
-    var sleepMin = H.Scheduler.hmToMin(sleepStart);
-    if (sleepMin == null) sleepMin = 23 * 60;
+    // v57.136: same clock as nightNow(), and a student who is awake inside his own sleep window
+    // is planned up to tonight's bedtime instead of being refused.
+    var bi = bedInfo();
+    var sleepMin = bi.sm;
     var wakeMin = (sleepMin + 360) % 1440;
     var night = sleepMin <= wakeMin
       ? (hm(sleepMin) + ' لـ ' + hm(wakeMin))
       : (hm(sleepMin) + ' لـ 24:00 و 00:00 لـ ' + hm(wakeMin));
-    // minutes until his bedtime, wrapping past midnight for a night owl (sleep 03:00, now 10:00 = 17h)
-    var leftMin = ((sleepMin - nowMin + 1440) % 1440);
+    // minutes until his next bedtime, wrapping past midnight for a night owl (sleep 03:00, now 10:00 = 17h)
+    var leftMin = bi.left;
+    var awakeInNight = bi.inside;
     var l = [
       'الطالب عايز خطة لليوم. دي بياناته الحقيقية:',
       dateWords(), 'الساعة دلوقتي: ' + hm(nowMin) + '.',
       'وقت نومه: ' + night + '. ممنوع أي بلوك جوه الوقت ده.',
+      awakeInNight ? ('هو صاحي دلوقتي الساعة ' + hm(nowMin) + ' جوه وقت نومه المسجل. النوم الجاي بتاعه الساعة ' + hm(sleepMin) + ': ابدأ من دلوقتي، وكل بلوك يخلص قبل ' + hm(sleepMin) + '.') : '',
       'فاضل قبل النوم: ' + Math.max(0, leftMin) + ' دقيقة.',
       'الحاجات الثابتة في يومه (محاضرات وسكشنات ومواصلات) ومينفعش تتحط فوقها:',
       fixed.length ? fixed.join('\n') : '(مفيش)',
@@ -998,18 +1000,25 @@
   }
   // v57.129.1: his night is not study time. At 01:00 the honest answer is "tomorrow",
   // and the app should not spend a model call to work that out.
-  function nightNow() {
+  // v57.136: only the half hour before his NEXT bedtime is off limits. The old six-hour blanket
+  // refused a student who was still awake at 4 AM with a 23:00 bedtime - and it told him
+  // «فاضل أقل من نص ساعة قبل النوم» while nineteen hours were left, which is what he hit.
+  function bedInfo() {
     const st = H.state();
     const wd = H.Scheduler.weekday(H.todayStr());
     let start = '23:00';
     try { if (st.sleep && st.sleep[wd]) start = st.sleep[wd]; } catch (e) { start = '23:00'; }
-    const sm = H.Scheduler.hmToMin(start);
-    if (sm == null) return false;
+    let sm = H.Scheduler.hmToMin(start);
+    if (sm == null) sm = 23 * 60;
     const d = new Date();
     const now = d.getHours() * 60 + d.getMinutes();
-    // the night runs six hours from the sleep start, wrapping past midnight
-    return ((now - sm + 1440) % 1440) < 360;
+    return {
+      sm: sm, now: now,
+      left: (sm - now + 1440) % 1440,          // minutes to his next bedtime
+      inside: ((now - sm + 1440) % 1440) < 360  // he is awake inside his own recorded sleep window
+    };
   }
+  function nightNow() { return bedInfo().left < 30; }
   function runPlan() {
     if (!left('plan')) { H.toast(t().noneSub); return; }
     if (nightNow()) { S.err = t().planNoTime; S.items = []; H.render(); return; }
