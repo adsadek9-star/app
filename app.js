@@ -9194,13 +9194,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   const AN_ACTS = ['study', 'listen', 'solve', 'review'];
   let anPeriod = 'week'; // 'day' | 'week' | 'month'
-  let anDay = '';        // a specific day he picked; empty = the period above
+  let anOff = 0;         // v57.135: how many steps back the period is (0 = the current one)
 
   function AG() {
     if (state.lang === 'en') return {
       head: 'More about your studying',
       pToday: 'Today', pWeek: 'Week', pMonth: 'Month', pAll: 'All', pPick: 'A specific day',
-      rDay: (d) => d, rWeek: (a, b) => `${a} → ${b} · since Saturday`, rMonth: (a, b) => `${a} → ${b} · last 30 days`, rAll: (a, b) => `${a} → ${b} · since you started`,
+      rDay: (d) => d, rWeek: (a, b) => `${a} → ${b} · since Saturday`, rWeekPast: (a, b) => `${a} → ${b}`, rMonth: (a, b) => `${a} → ${b} · last 30 days`, rAll: (a, b) => `${a} → ${b} · since you started`,
       c1: '✅ What you finished', c1sub: 'planned vs done',
       empty: 'Nothing planned in this period.',
       planLine: (p, d) => `You planned ${p} tasks and finished ${d}.`,
@@ -9230,8 +9230,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     };
     return {
       head: 'المزيد عن مذاكرتك',
-      pToday: 'النهاردة', pWeek: 'الأسبوع', pMonth: 'الشهر', pAll: 'الكل', pPick: 'يوم معين',
-      rDay: (d) => d, rWeek: (a, b) => `${a} → ${b} · من السبت`, rMonth: (a, b) => `${a} → ${b} · آخر 30 يوم`, rAll: (a, b) => `${a} → ${b} · من أول ما بدأت`,
+      pToday: 'اليوم', pWeek: 'الأسبوع', pMonth: 'الشهر', pAll: 'الكل', pPick: 'يوم معين',
+      rDay: (d) => d, rWeek: (a, b) => `${a} → ${b} · من السبت`, rWeekPast: (a, b) => `${a} → ${b}`, rMonth: (a, b) => `${a} → ${b} · آخر 30 يوم`, rAll: (a, b) => `${a} → ${b} · من أول ما بدأت`,
       c1: '✅ اللي خلّصته', c1sub: 'خططت مقابل نفّذت',
       empty: 'مفيش خطة في الفترة دي.',
       planLine: (p, d) => `خططت ${p} مهمة ونفّذت ${d}.`,
@@ -9284,30 +9284,38 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* the chosen span. Never past today: a picked day above today is ignored,
      and every window ends today. */
+  /* v57.135: the period is "today / this week / this month", and the arrows walk
+     back from there. Nothing can ever point at a day that has not happened yet:
+     the offset never goes below zero, and a window that ends today is capped at
+     today. The week still starts on Saturday 00:00. */
   function anRange() {
     const t = AG();
     const today = todayStr();
-    if (anDay && anDay <= today) {
-      const wd = Scheduler.weekday(anDay);
-      const name = ((L().daysFull || L().daysShort) || [])[wd] || '';
-      return { from: anDay, to: anDay, key: 'day', label: (name ? name + ' · ' : '') + anDM(anDay) };
-    }
-    if (anPeriod === 'day') {
-      const wd = Scheduler.weekday(today);
-      const name = ((L().daysFull || L().daysShort) || [])[wd] || '';
-      return { from: today, to: today, key: 'day', label: (name ? name + ' · ' : '') + anDM(today) };
-    }
+    const back = Math.max(0, Math.round(Number(anOff) || 0));
     if (anPeriod === 'all') {
       const first = anFirstDate();
-      return { from: first, to: today, key: 'all', label: t.rAll(anDM(first), anDM(today)) };
+      return { from: first, to: today, key: 'all', label: t.rAll(anDM(first), anDM(today)), canFwd: false };
+    }
+    if (anPeriod === 'day') {
+      const d = Scheduler.addDays(today, -back);
+      const wd = Scheduler.weekday(d);
+      const name = ((L().daysFull || L().daysShort) || [])[wd] || '';
+      return { from: d, to: d, key: 'day', label: (name ? name + ' · ' : '') + anDM(d), canFwd: back > 0 };
     }
     if (anPeriod === 'week') {
-      // v57.134: the week is Saturday 00:00 → today, never a rolling 7 days
-      const from = anWeekStart(today);
-      return { from: from, to: today, key: 'week', label: t.rWeek(anDM(from), anDM(today)) };
+      const start = Scheduler.addDays(anWeekStart(today), -7 * back);
+      const end = back > 0 ? Scheduler.addDays(start, 6) : today;
+      return { from: start, to: end, key: 'week', label: back > 0 ? t.rWeekPast(anDM(start), anDM(end)) : t.rWeek(anDM(start), anDM(end)), canFwd: back > 0 };
     }
-    const from = Scheduler.addDays(today, -29);
-    return { from: from, to: today, key: 'month', label: t.rMonth(anDM(from), anDM(today)) };
+    const base = new Date(today + 'T12:00:00');
+    const m = new Date(base.getFullYear(), base.getMonth() - back, 1);
+    const y = m.getFullYear(), mo = m.getMonth() + 1;
+    const p2 = (n) => (n < 10 ? '0' + n : '' + n);
+    const first = y + '-' + p2(mo) + '-01';
+    const lastDay = new Date(y, mo, 0).getDate();
+    const last = y + '-' + p2(mo) + '-' + p2(lastDay);
+    const end = back > 0 ? last : today;
+    return { from: first, to: end, key: 'month', label: (L().months[mo - 1] || '') + ' ' + y, canFwd: back > 0 };
   }
 
   /* the first day the app has anything recorded on: a session, a finished task or a plan */
@@ -9368,17 +9376,62 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   function anPeriodBar(r) {
     const t = AG();
-    const today = todayStr();
-    const on = (!anDay && anPeriod === 'day') || (anDay && anDay === today);
     const pill = (k, lb, active) => `<button class="${active ? 'on' : ''}" data-act="anPeriod" data-v="${k}" style="flex:1;padding:7px 4px;font-size:12px;white-space:nowrap">${esc(lb)}</button>`;
+    const arrow = (dir, off) => {
+      const dis = off ? '' : ' disabled';
+      return `<button type="button" class="btn ghost sm" data-act="anStep" data-d="${dir}"${dis} style="width:36px;height:32px;padding:0;font-size:15px;border-radius:11px;line-height:1;flex:none${off ? '' : ';opacity:.3'}">${dir < 0 ? '\u2192' : '\u2190'}</button>`;
+    };
+    const steps = anPeriod === 'all' ? '' : `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:nowrap">
+        ${arrow(-1, 1)}
+        <span class="grow" style="font-weight:900;font-size:13px;text-align:center;font-variant-numeric:tabular-nums">${esc(r.label)}</span>
+        ${arrow(1, r.canFwd)}
+      </div>`;
     return `<div class="card" style="padding:12px 14px">
-      <div class="pick" style="gap:4px">${pill('day', t.pToday, on)}${pill('week', t.pWeek, !anDay && anPeriod === 'week')}${pill('month', t.pMonth, !anDay && anPeriod === 'month')}${pill('all', t.pAll, !anDay && anPeriod === 'all')}</div>
-      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:nowrap">
-        <span class="grow sml" style="font-weight:700">📅 ${esc(t.pPick)}</span>
-        <input type="date" id="anDayPick" max="${today}" value="${esc(anDay)}" style="padding:6px 10px;font-size:12.5px;width:auto;min-width:0">
-      </div>
-      <div class="muted sml" style="margin-top:8px">${esc(r.label)}</div>
+      <div class="pick" style="gap:4px">${pill('day', t.pToday, anPeriod === 'day')}${pill('week', t.pWeek, anPeriod === 'week')}${pill('month', t.pMonth, anPeriod === 'month')}${pill('all', t.pAll, anPeriod === 'all')}</div>
+      ${steps}
     </div>`;
+  }
+
+  /* minutes per subject inside a closed range (focus sessions + finished tasks) */
+  function anSubjMinutes(from, to) {
+    const out = {};
+    (state.focusLog || []).forEach((f) => {
+      if (!f || !f.subjectId || !f.date || f.date < from || f.date > to) return;
+      out[f.subjectId] = (out[f.subjectId] || 0) + (Number(f.minutes) || 0);
+    });
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((tk) => {
+      if (!tk || !tk.done || !tk.doneAt || tk.doneAt < from || tk.doneAt > to) return;
+      out[s.id] = (out[s.id] || 0) + Math.round(((Number(tk.studyH) || 0) + (Number(tk.solveH) || 0) + (Number(tk.workH) || 0)) * 60);
+    }));
+    return out;
+  }
+
+  function anMinutesBetween(from, to) {
+    return Object.keys(anSubjMinutes(from, to)).reduce((a, k) => a + anSubjMinutes(from, to)[k], 0);
+  }
+
+  /* planned vs done: distinct tasks that sit in a day's plan inside the window */
+  function anPlanRange(from, to) {
+    const seen = {};
+    const out = { planned: 0, done: 0, bySubj: {} };
+    let d = from;
+    for (let i = 0; i < 400 && d <= to; i++) {
+      planBlocks(d).forEach((b) => {
+        if (!b || !b.taskId || b.from || b.type === 'break') return;
+        const k = b.subjectId + '|' + b.taskId;
+        if (seen[k]) return;
+        seen[k] = 1;
+        out.planned++;
+        const tk = taskOf(b.subjectId, b.taskId);
+        const isDone = !!(tk && tk.done);
+        if (isDone) out.done++;
+        const rr = out.bySubj[b.subjectId] || (out.bySubj[b.subjectId] = { planned: 0, done: 0 });
+        rr.planned++;
+        if (isDone) rr.done++;
+      });
+      d = Scheduler.addDays(d, 1);
+    }
+    return out;
   }
 
   function anPctCard(r) {
@@ -9637,18 +9690,6 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
     return h;
   }
-
-  /* the period bar: three fixed windows that end today, and a day picker that
-     the browser caps at today (and the handler clamps again) */
-  document.addEventListener('change', function (ev) {
-    const el = ev.target;
-    if (!el || el.id !== 'anDayPick') return;
-    const v = String(el.value || '');
-    const today = todayStr();
-    anDay = (v && v <= today) ? v : '';
-    if (anDay) anPeriod = 'day';
-    render();
-  });
 
   /* break minutes actually taken, credited to the session that produced them */
   function creditBreak(run) {
@@ -12322,7 +12363,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'favSet') { const sjF = subj(s); if (!sjF) return; const vF = Math.min(5, Math.max(1, Math.round(+t.dataset.v || 0))); if (sjF.fav === vF) delete sjF.fav; else sjF.fav = vF; save(); return render(); }
     if (a === 'goalSet') { const sjG = subj(s); if (!sjG) return; const vG = Math.max(0, Math.round(+t.dataset.v || 0)); if (vG > 0) sjG.goalMin = vG; else delete sjG.goalMin; save(); return render(); } // v57.133
-    if (a === 'anPeriod') { anPeriod = t.dataset.v || 'week'; anDay = ''; return render(); } // v57.133
+    if (a === 'anPeriod') { anPeriod = t.dataset.v || 'week'; anOff = 0; return render(); } // v57.135
+    if (a === 'anStep') { const dS = +t.dataset.d || 0; anOff = Math.max(0, (Number(anOff) || 0) + (dS < 0 ? 1 : -1)); return render(); } // v57.135
     if (a === 'pickFAct') { focusAct = AN_ACTS.indexOf(t.dataset.v) >= 0 ? t.dataset.v : 'study'; return render(); } // v57.133
     if (a === 'pickKind') { taskKind[s] = t.dataset.k; return render(); }
     if (a === 'pickDay') { dayViewDate = (t.dataset.d === todayStr()) ? null : t.dataset.d; return repaintDay(); } // v57.22: the panel only
