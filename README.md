@@ -7,7 +7,7 @@
 - Question bank: https://adsadek9-star.github.io/senny.qbank/
 - Instagram: [@senny.app](https://instagram.com/senny.app)
 - Contact: sennyapp.eg@gmail.com
-- Current release: **v57.111** (`VERSION = 'dsp-v57-111'` in `sw.js`)
+- Current release: **v57.140** (`VERSION = 'dsp-v57-140'` in `sw.js`)
 
 > سِنّي is an independent student project. It is not an official site of any university or faculty, and it is not connected to Cairo University or any other institution.
 
@@ -31,7 +31,14 @@ Six tabs plus a profile: يومي · الجدول · الامتحانات · ا�
 - **My Day**: a day timeline you fill from your own tasks, or let the app build for you. The plan stays editable, and a task you already added does not come back in the list.
 - **Schedule**: a week of seven days (Saturday to Friday), a fixed weekly day off plus dated days off, and a "suggest my week" button that plans the whole week. Subjects carry a 1 to 5 favourite rating that weighs the plan, with exams always first.
 - **Exams**: exam dates per subject, more than one per subject (theory, practical, oral), with date and time.
-- **Import from a photo**: for a college timetable or an exam schedule, the app writes a ready-made prompt. You paste it with your photo into any AI you already use and paste the answer back. Nothing is uploaded by سِنّي.
+- **Import from a photo**: the timetable and the exam schedule are imported by the app's own AI (below): you pick the photo, the app reads it and shows you the rows before anything is saved.
+
+**AI (سِنّي AI)**
+- Five features, each with its own daily limit per account: **جدول الكلية من صورة** (1/day), **جدول الامتحانات من صورة** (1/day), **موادك ومحاضراتك** (1/day), **أسبوعك بالكلام** (1/day), **بلان اليوم** (2/day).
+- The two photo features send the photo itself to the model; the two words features send what you typed or dictated; **بلان اليوم** sends the app's own data for today (fixed blocks, unfinished tasks with their remaining minutes, exam dates and their weeks, bedtime, break settings) and none of your own words.
+- Nothing is applied until you confirm the preview, and a reply that is not the expected JSON writes nothing at all - no partial import.
+- The model sits behind a Cloudflare Worker of its own (`sennyai.sennyapp-eg.workers.dev`), which holds the Google key as a secret. No API key is ever in this repo or on the device.
+- The app never keeps the photos or the words: the only thing stored is the daily usage counter on the device.
 
 **Study**
 - **Focus sessions**: a Pomodoro-style timer, an in-app focus lock (two taps to leave), and a "% of the lecture done" log after each session that carries into the next one.
@@ -47,7 +54,7 @@ Six tabs plus a profile: يومي · الجدول · الامتحانات · ا�
 
 **Games and progress**
 - **Games tab (الألعاب)**: Sudoku with five levels, notes and hints, as a break between sessions.
-- A study streak, a consistency heat map, and a "تتبع الأداء" dashboard with focus time, subjects to catch up, a readiness forecast and your best focus hour.
+- A study streak, a consistency heat map, and a "تتبع الأداء" dashboard with focus time, subjects to catch up, a readiness forecast and your best focus hour. The numbers behind it are stored on your account: focus sessions with their activity type (studying, solving, reviewing), each day's plan including break minutes, finished tasks, the streak, and every weekly figure counted from Saturday at midnight.
 - **Stars**: earned by studying and playing, spent on tooth characters and themes. Cosmetic only, never bought with money.
 - **Weekly prizes**: the top ten of each batch get stars credited automatically every Saturday.
 
@@ -75,7 +82,7 @@ If a step that must succeed fails, the account is kept and the app names exactly
 
 ## How it is built
 
-- **Four files, no build step.** `index.html` is the markup and the external tags, `styles.css` is all the CSS, `app.js` is all the app JavaScript, and `sw.js` is the service worker. No framework, no bundler. A change is a change to one of those files.
+- **Five files, no build step.** `index.html` is the markup and the external tags, `styles.css` is all the CSS, `app.js` is all the app JavaScript, `ai.js` is the AI features, and `sw.js` is the service worker. No framework, no bundler. A change is a change to one of those files.
 - **Firebase** (compat SDK 10.14.1, loaded from gstatic): Authentication for email/password, Google sign-in and anonymous guests; Firestore for sync, friends, leaderboards, challenges, stars and presence; Cloud Messaging for the daily notification. Project id `dental-student-planner`.
 - **A service worker** (`sw.js`) for offline and install, with two caches: the app shell, whose name changes with every release, and a library cache (pdf.js, tesseract.js and its language data) that never re-downloads.
 - **Google Sheets** for lecture and exam data: one sheet per academic year, shared as "anyone with the link can view", read as CSV.
@@ -91,6 +98,7 @@ app/
 ├── index.html                  markup and the external tags only
 ├── styles.css                  all the app CSS
 ├── app.js                      all the app JavaScript
+├── ai.js                       the five AI features (سِنّي AI)
 ├── sw.js                       service worker (offline + push)
 ├── manifest.webmanifest        install metadata
 ├── sheets.json                 links to the five year sheets
@@ -152,7 +160,7 @@ Two things worth knowing before you do:
 
 ## Data and third parties
 
-Account and sync data sit in Google Firebase. Lecture and exam data come from public Google Sheets. The dictionary is a local file with its own licence and credits (see `LICENSES.txt` and `senny-glossary.LICENCE.txt`). Nothing is sold, there are no ads, and there is no analytics or tracking SDK. `privacy.html` describes exactly what is stored, where, and who can see it.
+Account and sync data sit in Google Firebase. Lecture and exam data come from public Google Sheets. The AI features send their request to a Cloudflare Worker (`sennyai.sennyapp-eg.workers.dev`) that passes it to the Google Gemini API; the two photo features send the photo itself, the two words features send the text, and today's plan sends the app's own data for that day. The dictionary is a local file with its own licence and credits (see `LICENSES.txt` and `senny-glossary.LICENCE.txt`). Nothing is sold and there are no ads. Google Analytics counts visits (pages opened, device and browser type, approximate country - no name, no email, no study content). `privacy.html` describes exactly what is stored, what is sent, where, and who can see it.
 
 ## Feedback
 

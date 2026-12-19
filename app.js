@@ -9299,14 +9299,26 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!buckets.length) buckets = [{ label: '', m: 0, hot: true }];
     const W = 300, H = 96, n = buckets.length;
     const maxM = Math.max(30, ...buckets.map((x) => x.m));
-    const bw = Math.max(4, Math.min(30, Math.floor((W - 6 * (n - 1)) / n)));
+    const bw = Math.max(3, Math.min(30, Math.floor((W - 4 * (n - 1)) / n)));
     const gap = n > 1 ? (W - n * bw) / (n - 1) : 0;
+    /* v57.140: how much room each bar really has. When the bars get close together the weekday
+       is written short (من غير «ال») and only every other one is drawn, so two labels can never
+       sit on top of each other - a month or a whole year on a 390 screen stays readable. */
+    const step = bw + gap;
+    const shortLab = (s) => String(s || '').replace(/^ال/, '');
+    const narrow = step < 30;
+    const fsLab = step >= 30 ? 9.5 : (step >= 20 ? 8 : 6.5);
+    const everyLab = Math.max(1, Math.ceil((fsLab * (narrow ? 3.4 : 3.9)) / Math.max(step, 1)));
+    const everyMin = Math.max(1, Math.ceil(30 / Math.max(step, 1)));
     const bars = buckets.map((x, i) => {
       const bh = Math.max(3, Math.round((x.m / maxM) * (H - 34)));
       const x0 = Math.round(i * (bw + gap)), cx = Math.round(x0 + bw / 2);
+      const anch = i === 0 && everyLab > 1 ? 'start' : (i === n - 1 && everyLab > 1 ? 'end' : 'middle');
+      const showLab = i % everyLab === 0 || (i === n - 1 && n <= 2);
+      const showMin = x.m > 0 && i % everyMin === 0;
       return `<rect x="${x0}" y="${H - 18 - bh}" width="${bw}" height="${bh}" rx="${Math.min(6, bw / 2)}"${x.hot ? '' : ' class="dim"'}><title>${x.m}</title></rect>`
-        + `<text x="${cx}" y="${H - 22 - bh}" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="${x.m ? '.8' : '.35'}">${x.m ? esc(fmtDur(x.m)) : '0'}</text>`
-        + `<text x="${cx}" y="${H - 4}" text-anchor="middle" font-size="${n > 14 ? 7.5 : 9.5}" fill="currentColor" opacity="${x.hot ? '1' : '.6'}">${esc(x.label)}</text>`;
+        + (showMin || (everyMin === 1 && !x.m) ? `<text x="${cx}" y="${H - 22 - bh}" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="${x.m ? '.8' : '.35'}">${x.m ? esc(fmtDur(x.m)) : '0'}</text>` : '')
+        + (showLab ? `<text x="${cx}" y="${H - 4}" text-anchor="${anch}" font-size="${fsLab}" fill="currentColor" opacity="${x.hot ? '1' : '.6'}">${esc(narrow ? shortLab(x.label) : x.label)}</text>` : '');
     }).join('');
     return `<div class="card"><div class="muted">${esc(L().dashLast7)}</div>
       <svg class="barch" viewBox="0 0 ${W} ${H}">${bars}</svg></div>`;
