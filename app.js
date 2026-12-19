@@ -9241,6 +9241,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   }
 
   function onb6Go(n) {
+    /* v58.1: leaving step 0 keeps the section the student typed, so the photo sheet never asks for it again */
+    if (onboardStep === 0) {
+      try {
+        const s0 = ((($('oSection') || {}).value) || '').trim();
+        if (s0) { state.profile.section = s0; state.ttSection = s0; }
+      } catch (e) { /* the field is not on screen */ }
+    }
     onboardStep = n;
     save(); render();
   }

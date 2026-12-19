@@ -100,6 +100,7 @@
       oldBoxT: 'بقى بيعملها لوحده', oldBoxS: 'مش محتاج تنسخ برومبت ولا تلزق رد. ارفع الصورة والتطبيق يقراها ويرتّبها، وانت بتوافق قبل ما تنزل.',
       oldBoxBtn: 'افتح سِنّي AI',
       secLbl: 'سكشنك في الجدول', secHint: 'لو الجدول فيه أكتر من سكشن، اكتب رقمك وهنبعت سطوره بس.',
+      secEdit: 'تغيير', secFrom: 'من اللي كتبته في أول التطبيق — مش هنسألك تاني.',
       photoFirst: 'ارفع الصورة الأول.',
       wordsFirst: 'اكتب أو قول حاجة الأول.',
       planEmpty: 'مفيش تاسكات مفتوحة النهارده. ضيف محاضراتك الأول.',
@@ -173,6 +174,7 @@
       oldBoxT: 'It does it by itself now', oldBoxS: 'No more copying a prompt and pasting a reply. Upload the photo, the app reads it, and you approve before anything lands.',
       oldBoxBtn: 'Open Senny AI',
       secLbl: 'Your section', secHint: 'If the timetable has more than one section, type yours and only its rows are used.',
+      secEdit: 'Change', secFrom: 'From what you entered at the start - you will not be asked again.',
       photoFirst: 'Upload the photo first.',
       wordsFirst: 'Type or say something first.',
       planEmpty: 'No open tasks today. Add your lectures first.',
@@ -713,7 +715,7 @@
 
   /* ------------------------------------------------------------------ ui state */
   var S = { open: false, view: 'home', busy: '', err: '', text: '', file: null, img: '', rows: [], warn: [], skip: [], subs: [], items: [], match: {}, cfgMsg: '', mic: false, weak: false, pick: null }; // v57.137: pick = the subject picker before a plan
-  function resetFlow() { S.busy = ''; S.err = ''; S.pick = null; S.text = ''; S.file = null; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; }
+  function resetFlow() { S.busy = ''; S.err = ''; S.pick = null; S.text = ''; S.file = null; S.secEdit = false; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; }
   function openSheet(v) { S.open = true; S.view = v || 'home'; S.cfgMsg = ''; if (v && v !== 'cfg') resetFlow(); H.render(); }
   function closeSheet() { S.open = false; resetFlow(); H.render(); }
   function esc(s) { return H.esc(s == null ? '' : String(s)); }
@@ -854,7 +856,17 @@
     h += `<div class="muted sml" style="margin:2px 0 10px;line-height:1.6">${esc(kind === 'tt' ? s.ttS : s.exS)}</div>`;
     if (!left(kind) && !S.rows.length) return h + usedNote(kind);
     if (kind === 'tt') {
-      h += `<div class="sai-field"><label>${esc(s.secLbl)}</label><input id="saiSec" type="text" dir="auto" value="${esc(H.state().ttSection || '')}" placeholder="6"><div class="muted sml" style="margin-top:4px">${esc(s.secHint)}</div></div>`;
+      /* v58.1: the section is already known from the first screen (or an earlier sheet) - show it, do not ask again */
+      const secNow = String(H.state().ttSection || (H.state().profile && H.state().profile.section) || '').trim();
+      if (secNow && !S.secEdit) {
+        h += `<div class="sai-field"><label>${esc(s.secLbl)}</label>
+          <div class="row" style="gap:8px;align-items:center"><b class="grow" dir="auto" style="font-size:15px">${esc(secNow)}</b>
+          <button class="btn ghost" type="button" data-act="saiSecEdit" style="padding:6px 12px;font-size:12px">${esc(s.secEdit)}</button></div>
+          <div class="muted sml" style="margin-top:4px">${esc(s.secFrom)}</div>
+          <input id="saiSec" type="text" value="${esc(secNow)}" hidden></div>`;
+      } else {
+        h += `<div class="sai-field"><label>${esc(s.secLbl)}</label><input id="saiSec" type="text" dir="auto" value="${esc(secNow)}" placeholder="6"><div class="muted sml" style="margin-top:4px">${esc(s.secHint)}</div></div>`;
+      }
     }
     if (S.img) h += `<div class="row" style="gap:10px;align-items:center;margin-top:8px"><img class="aithumb" src="${S.img}" alt=""><span class="grow muted sml" dir="ltr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((S.file && S.file.name) || '')}</span></div>`;
     h += busyLine() + errLine();
@@ -1260,6 +1272,8 @@
     if (!el) return;
     const a = el.dataset.act || '';
     if (a.indexOf('sai') !== 0) return;
+    /* v58.1: the <label> forwards its click to this hidden file input; cancelling it killed the picker */
+    if (a === 'saiFile') return;
     e.preventDefault(); e.stopPropagation();
     const v = el.dataset.v || '', k = el.dataset.k || '';
     if (a === 'saiOpen') { openSheet(v || 'home'); return; }
@@ -1285,6 +1299,7 @@
     if (a === 'saiGen') { genPlan(); return; }
     if (a === 'saiApply') { doApply(k); return; }
     if (a === 'saiCancel') { resetFlow(); H.render(); return; }
+    if (a === 'saiSecEdit') { S.secEdit = true; H.render(); return; }
     if (a === 'saiMic') { micToggle(); return; }
     if (a === 'saiCfgSave') { cfgSave(); return; }
     if (a === 'saiCfgClear') { cfgClear(); return; }
