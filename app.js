@@ -3219,9 +3219,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       onbCairoTitle: 'ظبط جدولك',
       onbCairoSub: 'مرة واحدة بس: صوّر جدولك وجدول امتحاناتك، والباقي التطبيق يظبطه لوحده.',
       onbCairoTt: '📸 صوّر جدولك',
-      onbCairoTtSub: 'صورة جدول الكلية، والتطبيق يجهّزلك برومبت جاهز. تبعته للـ AI مع الصورة وتلزق رده، فينزل الجدول في أيامك.',
+      onbCairoTtSub: 'صورة جدول الكلية، والتطبيق يقراها بنفسه ويرتّب أسبوعك — وانت بتراجع وتوافق قبل ما أي حاجة تتنزل.',
       onbCairoEx: '📸 صوّر جدول امتحاناتك',
-      onbCairoExSub: 'نفس الطريقة: صورة جدول الامتحانات، وكل امتحان ينزل على تاريخه في تاب الامتحانات.',
+      onbCairoExSub: 'نفس الطريقة: صورة جدول الامتحانات، والتطبيق يقراها وكل امتحان ينزل على تاريخه في تاب الامتحانات بعد ما توافق.',
       loadCurBtn: 'حمّل مواد فرقتك',
       curAllAdded: 'كل مواد فرقتك اتضافت ✅',
       topicsTitle: 'عناوين مقترحة من المنهج المعتاد (تقديري، مش رسمي):',
@@ -3932,9 +3932,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       onbCairoTitle: 'Set up your timetable',
       onbCairoSub: 'Just once: photograph your timetable and your exam schedule, and the app does the rest.',
       onbCairoTt: '📸 Photograph your timetable',
-      onbCairoTtSub: 'A photo of your college timetable, and the app writes the prompt for you. Send it to an AI with the photo, paste the reply, and the timetable lands in your days.',
+      onbCairoTtSub: 'A photo of your college timetable: the app reads it itself and builds your week, and you review and confirm before anything is saved.',
       onbCairoEx: '📸 Photograph your exam schedule',
-      onbCairoExSub: 'Same way: a photo of the exam schedule, and every exam lands on its own date in the Exams tab.',
+      onbCairoExSub: 'Same way: a photo of the exam schedule. The app reads it, and every exam lands on its own date in the Exams tab once you confirm.',
       loadCurBtn: 'Load my year subjects',
       curAllAdded: 'All your year subjects are added ✅',
       topicsTitle: 'Suggested topics from the standard syllabus (estimated, not official):',
@@ -5693,6 +5693,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!fr.unsubF) {
       fr.unsubF = fbDb.collection('friendships').where('members', 'array-contains', me).limit(80).onSnapshot((snap) => {
         fr.list = snap.docs.map((d) => { const v = d.data() || {}; return { pair: d.id, other: (v.members || []).filter((m) => m !== me)[0] || '', status: v.status, from: v.from, mine: v.from === me, fromCode: String(v.fromCode || '') }; });
+        try { // v57.142: the achievement reads this number, so it must not depend on the Friends tab being open
+          const acc = fr.list.filter((f) => f && f.status === 'accepted').length;
+          if (acc !== (Number(state.friendsCount) || 0)) { state.friendsCount = acc; save(); }
+        } catch (e) { /* the list still renders */ }
         frRefreshUI();
         if (tab === 'friends') frFetchStats();
       }, (e) => { fr.err = frErrText(e); });
@@ -5845,6 +5849,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     fr.cheerAt[u] = Date.now();
     try {
       await fbDb.collection('cheers').doc(u + '_' + frMe()).set({ to: u, from: frMe(), kind: kind === 'fire' ? 'fire' : 'clap', at: window.firebase.firestore.FieldValue.serverTimestamp() });
+      try { if (Number(state.cheerSent) !== 1) { state.cheerSent = 1; save(); } } catch (e) { /* the cheer itself already went through */ } // v57.142: only after the write resolved
       toast(L().frCheerSent);
     } catch (e) { toast(/permission|denied/i.test(String((e && e.code) || e)) ? L().frCheerWait : frErrText(e)); }
   }
@@ -7260,6 +7265,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🏆 في الانجازات: شلنا «تنضم لأول تحدي» وحطينا مكانه «تبعت أول تشجيع لصاحبك» (⭐٥٠) — بيتحسب لما التشجيع يوصل لصاحبك فعلًا على السيرفر. وكمان «أول صاحب تضيفه» و«٥ أصحاب» بقوا بيتحسبوا من أصحابك على حسابك (كانوا بيقروا ٠ حتى لو عندك أصحاب)، ونص زرين الصور في «ظبط جدولك» بقى يقول اللي بيحصل فعلًا: التطبيق بيقرا الصورة بنفسه وانت بتوافق.',
+        'جديد 🏆 في الانجازات: شلنا «شاركت الريكاب» و«تستخدم ٥ أقسام مختلفة» لأنهم كانوا معلّقين ومش بيتحسبوا. مكانهم «تخلّص كل محاضرات مادة» (كل محاضرة في المادة تتعلّم «تم»، ٣ محاضرات على الأقل) وإنجاز تاني في فئة التحديات. الاتنين بيتحسبوا من بياناتك اللي على حسابك — ولو كنت مخلّص مادة قبل كده هتلاقيها اتحسبت لوحدها.',
         'جديد 🎯 أسابيع الامتحان بقت تقود كل حاجة: لو حاطط للامتحان «من أسبوع / لأسبوع»، بلان اليوم و«اقترح جدول» بيدّوا الأولوية لمحاضرات اللي جوه الامتحان، و«في خطر» بيتحسب على المحاضرات الداخلة بس — خلصتهم يبقى المادة تمام حتى لو الباقي لسه.',
         'جديد 📊 كل أرقامك الأسبوعية بقت من السبت ١٢ بالليل: حصاد أسبوعك، أعمدة الأسبوع، وإحصائيات المواد. واختار الفترة من فوق (يوم / أسبوع / شهر / كل) في «تتبع الأداء»، وكل كارت في الصفحة بيتبع اختيارك.',
         'جديد ✏️ وإنت بتضيف محاضرة بإيدك، بقى فيه خانة رقم الأسبوع (١ لـ ٥٠) — بيه التطبيق يعرف المحاضرة داخلة في امتحان إيه.',
@@ -7322,7 +7329,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           why: "مساحة أكبر للمذاكرة والبورد، ومن غير شريط المتصفح اللي بياخد من الشاشة.",
           fix: "الزرار بيظهر على اللابتوب بس: لو إنت على موبايل أو تابلت باللمس مش هتلاقيه، وده المقصود. ولو المتصفح رفض يفتح ملء الشاشة، دوس في أي حاجة في الصفحة وبعدين دوس ⛶ تاني — المتصفح بيطلب دوسة حقيقية منك.", },
         { i: "🧾", t: "أول دخول: موادك وجدولك",
-          steps: ["أول مرة تفتح التطبيق وتختار اسمك وجامعتك وسنتك: لو جامعتك مش جامعة القاهرة بتظهرلك شاشة «جهّز موادك» فيها أسامي مواد سنتك زي ما هي عند القاهرة، معلّمة كلها. شيل اللي مش عندك وسيب اللي بتاخده.", "تحت الليستة سطر مطوي «مواد السنة اللي بعدها» لو بتاخد مواد منها كمان، وتحته «أو اكتب مادتك» لو مادة اسمها مختلف عندك.", "دوس «ضيفهم لموادي» والمواد بتنزل في تاب المواد على طول. ولو مش عايز دلوقتي، دوس «بعدين» وتضيفهم وقت ما تحب من تاب المواد.", "ولو انت من جامعة القاهرة: بعد ما تختار سنتك بيظهرلك كارت «ظبط جدولك» فيه «صوّر جدولك» و«صوّر جدول امتحاناتك» - نفس الطريقة اللي في حسابك: التطبيق يجهّزلك برومبت، تبعته للـ AI مع الصورة، وتلزق رده."],
+          steps: ["أول مرة تفتح التطبيق وتختار اسمك وجامعتك وسنتك: لو جامعتك مش جامعة القاهرة بتظهرلك شاشة «جهّز موادك» فيها أسامي مواد سنتك زي ما هي عند القاهرة، معلّمة كلها. شيل اللي مش عندك وسيب اللي بتاخده.", "تحت الليستة سطر مطوي «مواد السنة اللي بعدها» لو بتاخد مواد منها كمان، وتحته «أو اكتب مادتك» لو مادة اسمها مختلف عندك.", "دوس «ضيفهم لموادي» والمواد بتنزل في تاب المواد على طول. ولو مش عايز دلوقتي، دوس «بعدين» وتضيفهم وقت ما تحب من تاب المواد.", "ولو انت من جامعة القاهرة: بعد ما تختار سنتك بيظهرلك كارت «ظبط جدولك» فيه «صوّر جدولك» و«صوّر جدول امتحاناتك» - التطبيق بيقرا الصورة بنفسه، وبتشوف النتيجة وتوافق عليها قبل ما تتنزل."],
           why: "أول دقيقة في التطبيق تبقى مفيدة بدل ما تبقى فاضية، وموادك وجدولك يظبطوا من غير شغل زيادة.",
           fix: "الشاشة دي بتظهر مرة واحدة بس أول دخول. بعدها تضيف موادك من تاب المواد زي العادي، وتغيّر جدولك من حسابك ثم جدولي. اللي مستخدم التطبيق من قبل مش هيشوفها خالص." },
         { i: "🖊", t: "كل البوردات في مكان واحد",
@@ -7512,6 +7519,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        "New 🏆 Achievements: «Join your first challenge» is gone and «Send your first cheer» (⭐50) took its place - it counts when the cheer actually reaches your friend on the server. «First friend added» and «5 friends» now count from the friends on your account (they read 0 even when you had friends), and the two photo buttons in «Set up your timetable» now say what really happens: the app reads the photo itself and you confirm.",
+        "New 🏆 Achievements: «Shared your Recap» and «Five different sections used» are gone - they were stuck and could never count. In their place: «Finish every lecture in a subject» (every lecture in one subject ticked done, three at least) and one more in the competition category. Both count from the data on your account - if you already finished a subject, it is already counted.",
         "New 🎯 an exam's weeks now drive everything: when an exam has a week range, today's plan and «suggest the week» put the lectures inside it first, and «at risk» counts only those lectures - finish them and the subject is fine even if the rest is not.",
         "New 📊 every weekly number starts on Saturday at midnight: your week's harvest, the week's bars and the subject stats. Pick the period at the top of Performance (day / week / month / all) and every card on the page follows it.",
         "New ✏️ when you add a lecture by hand there is now a week number (1 to 50) - it is how the app knows which exam a lecture belongs to.",
@@ -17147,8 +17156,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   ar:'أول صاحب تضيفه', aar:'صاحب قبل دعوتك وظهر في قايمتك', en:'First friend added', een:'A friend accepted and showed in your list'},
  {k:'a7', g:'Beginnings', ic:'trophy', c:'#34a396', s:75, u:0, n:3, of:5, ta:'سبعة على سبعة', te:'Seven for Seven',
   ar:'أول أسبوع تاخد فيه جايزة التحديات', aar:'تكمّل 5 من تحديات الأسبوع وتاخد الـ150', en:'First weekly challenge prize', een:'Finish 5 of the week\'s challenges and take the 150'},
- {k:'a8', g:'Beginnings', ic:'compass', c:'#34a396', s:75, u:0, n:3, of:5, ta:'لفّيت التطبيق', te:'Grand Tour',
-  ar:'تستخدم 5 أقسام مختلفة', aar:'بورد، جلسة تركيز، امتحان، صاحب، تتبع الأداء', en:'Five different sections used', een:'Board, focus session, exam, friend, performance dashboard'},
+ {k:'a8', g:'Beginnings', ic:'book', c:'#34a396', s:75, u:0, n:3, of:3, ta:'مادة كاملة', te:'Subject Cleared',
+  ar:'تخلّص كل محاضرات مادة', aar:'كل محاضرات مادة واحدة اتعلّمت «تم» (٣ محاضرات على الأقل)', en:'Finish every lecture in a subject', een:'Every lecture in one subject ticked done (3 or more)'},
 
  {k:'a9', g:'Streak', ic:'flame', c:'#c8785f', s:50, u:1, n:3, of:3, ta:'ولا غلطة', te:'Not a Miss',
   ar:'ستريك 3 أيام ورا بعض', aar:'3 أيام مذاكرة متواصلة', en:'3 days in a row', een:'Three straight study days'},
@@ -17208,8 +17217,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   ar:'الأول في دفعتك', aar:'رقم واحد في لوحة الشطار', en:'First in your batch', een:'Number one on the leaderboard'},
  {k:'a35', g:'Competition', ic:'users', c:'#3f7f7a', s:50, u:1, n:2, of:5, ta:'مع الشلة', te:'With the Crew',
   ar:'5 أصحاب', aar:'خمسة أصحاب في قايمتك', en:'5 friends', een:'Five friends in your list'},
- {k:'a36', g:'Competition', ic:'share', c:'#3f7f7a', s:50, u:1, n:0, of:1, ta:'نشرت', te:'Posted',
-  ar:'شاركت الريكاب', aar:'ضغطت مشاركة على كارت سِنّي ريكاب', en:'Shared your Recap', een:'You tapped share on a Senny Recap card'}
+ {k:'a36', g:'Competition', ic:'users', c:'#3f7f7a', s:50, u:1, n:0, of:1, ta:'شجّعت', te:'Cheered',
+  ar:'تبعت أول تشجيع لصاحبك', aar:'تشجيع واحد وصل لصاحبك على السيرفر', en:'Send your first cheer', een:'One cheer that reached your friend on the server'}
 ];
   const ACH_RINGC = { Beginnings: '#34a396', Streak: '#c8785f', Hours: '#6c86a8', Board: '#b59a63', Commitment: '#a97f92', Competition: '#3f7f7a' };
   const ACH_CATS = [
@@ -17248,7 +17257,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     try { if (typeof boardIdx57 !== 'undefined' && boardIdx57) return new Set(Object.keys(boardIdx57).map((k) => String(k).split('|')[0])).size; } catch (e) { /* ignore */ }
     return 0;
   };
-  const achFriends = () => { try { return (typeof fr !== 'undefined' && fr && Array.isArray(fr.list)) ? fr.list.length : 0; } catch (e) { return 0; } };
+  /* v57.142: this used to read fr.list only. That list is filled by a Firestore snapshot that runs when the
+     app boots AND the account is verified, so on a cold open - or on a device where the friends listener had
+     not answered yet - it was empty and a student with friends read 0. The accepted count is now kept in the
+     synced state as well, and whichever is bigger wins. */
+  const achFriends = () => {
+    let live = 0;
+    try { if (typeof fr !== 'undefined' && fr && Array.isArray(fr.list)) live = fr.list.filter((f) => f && f.status === 'accepted').length; } catch (e) { live = 0; }
+    const kept = Number(state.friendsCount) || 0;
+    return Math.max(live, kept);
+  };
   /* v57.126: the rank used to come only from a key written after the feature shipped, so an old member read 0.
      It now falls back to the weekly board history the app already stores, so a past top-10 counts. */
   /* v57.126: read the rank history straight from Firestore. The weekly board is stored per week, so the best
@@ -17290,6 +17308,17 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     } catch (e) { return 0; }
   };
   const achSections = () => { try { return (JSON.parse(localStorage.getItem(KEY + '.sections') || '[]') || []).length; } catch (e) { return 0; } };
+  /* v57.141: how many subjects are fully finished - every lecture in them ticked done, and at least three
+     lectures in the subject so a subject with one lecture is not a free pass. Reads the same synced data
+     the subject page shows, so it counts for anyone who already finished a subject before this version. */
+  const achSubjectsFinished = () => {
+    try {
+      return (state.subjects || []).filter((s) => {
+        const lc = (s.tasks || []).filter((t) => t && t.kind === 'lecture');
+        return lc.length >= 3 && lc.every((t) => t.done);
+      }).length;
+    } catch (e) { return 0; }
+  };
   const achShare = () => {
     try { if (localStorage.getItem(KEY + '.recapshare') === '1') return 1; } catch (e) { /* ignore */ }
     try { if (state.recapShared || state.sharedRecap || Number(state.shareCount || 0) > 0) return 1; } catch (e) { /* ignore */ }
@@ -17313,7 +17342,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       case 'a5': return exams > 0 ? 1 : 0;
       case 'a6': return achFriends() > 0 ? 1 : 0;
       case 'a7': return (state.weeks || []).length > 0 ? 1 : 0;
-      case 'a8': return achSections();
+      case 'a8': return achSubjectsFinished(); // v57.141: was achSections(), a key nothing ever wrote
       case 'a9': return best; // v57.126: was a 0/1 boolean with of:3, so it always showed 1/3 while 7/7 unlocked nothing
       case 'a10': return best;
       case 'a11': return best;
@@ -17358,7 +17387,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       case 'a33': { const r = achRank(); return r && r <= 3 ? 1 : 0; }
       case 'a34': { const r = achRank(); return r === 1 ? 1 : 0; }
       case 'a35': return achFriends();
-      case 'a36': return achShare();
+      case 'a36': return Number(state.cheerSent) === 1 ? 1 : 0; // v57.142: set only after the cheer document is written to the server
       default: return 0;
     }
   }
