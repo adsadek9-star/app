@@ -48,6 +48,13 @@
       weekPlanT: 'خطّط الأسبوع', weekPlanS: 'اختار المواد والمحاضرات اللي عايز تخلّصها الأسبوع ده، وهو يرتّبهم من النهارده لآخر الأسبوع ببريكات ووقت راحة.',
       weekPreviewT: 'أسبوعك هيبقى كده:', applyWEEKPLAN: 'حطّها في أسبوعي', replaceWeek: 'ده هيستبدل خطط الأيام اللي في الأسبوع ده.',
       weekEmpty: 'مفيش وقت فاضي كافٍ الأسبوع ده. جرّب تشيل شوية محاضرات.',
+      planNoSpace: 'مفيش وقت فاضي النهارده (اليوم مليان أو الوقت خلص). جرّب بكره أو شيل حاجة من يومك.',
+      retry: 'جرّب تاني',
+      extraTag: 'زيادة عن وقتك',
+      extraT: function (n) { return n === 1 ? 'سطر واحد زيادة عن وقت المذاكرة اللي حددته' : (n + ' سطور زيادة عن وقت المذاكرة اللي حددته'); },
+      extraS: 'حطيتهم كلهم زي ما طلبت، ومعلّمين «زيادة عن وقتك» — زوّد حد المذاكرة أو شيل شوية لو مش عايزهم.',
+      unplacedT: function (n) { return n === 1 ? 'محاضرة واحدة ملقيتلهاش مكان الأسبوع ده' : (n + ' محاضرات ملقيتلهم مكان الأسبوع ده'); },
+      dayFull: 'اليوم ده مليان — مفيش فيه ولا دقيقة فاضية.',
       pickGoWeek: 'اعمل خطة الأسبوع',
       localGo: 'رتّبهم بنفسك (من غير AI)',
       planOutT: 'خلصت بلانات الـ AI بتاعة النهارده.',
@@ -132,6 +139,13 @@
       weekPlanT: 'Plan my week', weekPlanS: 'Pick the subjects and lectures you want to get through this week, and it lays them out from today to the end of the week with breaks and rest.',
       weekPreviewT: 'Your week becomes:', applyWEEKPLAN: 'Put it in my week', replaceWeek: 'This replaces the plans of the days in this week.',
       weekEmpty: 'No enough free time this week. Try dropping a few lectures.',
+      planNoSpace: 'No free time today (the day is full or the time is gone). Try tomorrow, or drop something from your day.',
+      retry: 'Try again',
+      extraTag: 'over your limit',
+      extraT: function (n) { return n === 1 ? '1 block is over the study limit you set' : (n + ' blocks are over the study limit you set'); },
+      extraS: 'Everything you picked is in, marked «over your limit» - raise your study cap or drop a few if you do not want them.',
+      unplacedT: function (n) { return n === 1 ? '1 lecture found no room this week' : (n + ' lectures found no room this week'); },
+      dayFull: 'This day is full - not a free minute in it.',
       pickGoWeek: 'Build the week',
       localGo: 'Arrange them yourself (no AI)',
       planOutT: "Today's AI plans are used up.",
@@ -300,7 +314,7 @@
     };
     var ctl = null;
     try { ctl = new AbortController(); } catch (e) { ctl = null; }
-    var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { /* ignore */ } }, 90000);
+    var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { /* ignore */ } }, tier === 'plan' ? 45000 : 90000);
     return authHeaders()
       .then(function (auth) { return postGem(url, body, auth, ctl, tier); })
       .then(function (r) {
@@ -623,7 +637,7 @@
     var chosen = TL.chosen, tasks = TL.lines, anyInExam = TL.anyInExam;
     var fixed = [];
     try {
-      H.blocksForDate(today).forEach(function (b) { fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '')); });
+      H.blocksForDate(today).forEach(function (b) { if (!isSkipped(today, b)) fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '')); });
     } catch (e) { /* ignore */ }
     var cap = 0;
     try { cap = Number((st.studyCap || {})[wd]) || 0; } catch (e) { cap = 0; }
@@ -660,7 +674,8 @@
       '- الامتحان الأقرب الأول، وبعده المحاضرات اللي ناقصة. حط بريك ١٠-١٥ دقيقة بعد كل ٥٠-٦٠ دقيقة مذاكرة.',
       anyInExam ? '- الأهم: المحاضرات المعلّمة «جوه أسابيع الامتحان» تيجي قبل أي محاضرة تانية في نفس المادة، ولو الوقت مكفي لبعضها بس، خد اللي جوه الامتحان.' : '',
       '- كل بلوك مذاكرة بين ٢٥ و٦٠ دقيقة. البريك مش أطول من ٢٠ دقيقة.',
-      '- لو فاضل أقل من ٣٠ دقيقة قبل النوم، أو مفيش تاسكات، رجّع {"items":[]}.'
+      '- ممنوع ترجّع خطة فاضية لو فيه محاضرات مختارة. لو المحاضرات أكتر من الوقت المتاح، حطّهم كلهم بالترتيب (الأقرب للامتحان الأول) واكتب في why بتاع السطور الزيادة: «زيادة عن وقت المذاكرة».',
+      '- لو مفيش ولا دقيقة فاضية النهارده (اليوم مليان أو الوقت خلص)، رجّع {"items":[],"why":"مفيش وقت فاضي النهارده"}.'
     ];
     return l.filter(function (x) { return x !== ''; }).join('\n');
   }
@@ -692,7 +707,7 @@
       var sleep = String((st.sleep || {})[wd] || '23:00');
       var cap = Number((st.studyCap || {})[wd]) || 0;
       var fixed = [];
-      try { H.blocksForDate(d).forEach(function (b) { fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '')); }); } catch (e) { /* ignore */ }
+      try { H.blocksForDate(d).forEach(function (b) { if (!isSkipped(d, b)) fixed.push(hm(b.s) + '-' + hm(b.e) + ' ' + (b.label || '')); }); } catch (e) { /* ignore */ }
       return '- ' + d + ' (' + DAYS_AR[wd] + ')' + (d === today ? ' [النهارده]' : '') + ' | نوم ' + sleep + (cap ? ' | أقصى ' + cap + ' دقيقة' : '') + ' | ثابت: ' + (fixed.length ? fixed.join(' / ') : 'فاضي');
     });
     var fav = favLines();
@@ -718,7 +733,9 @@
       '- ممنوع أي بلوك فوق الحاجات الثابتة (المحاضرات والسكشنات) أو جوه وقت النوم، وكل بلوك يخلص قبل النوم بـ١٥ دقيقة على الأقل.',
       '- لو اليوم فيه حد أقصى لدقايق المذاكرة، متعديهوش. لو مفيش حد أقصى، خلي يومك بين ٦٠ و١٨٠ دقيقة مذاكرة.',
       '- الامتحان الأقرب الأول: المحاضرات اللي امتحانها أقرب تتحط في أول الأيام.',
-      '- لو مفيش وقت فاضي في يوم، سيبه فاضي (items: []).'
+      '- ممنوع تسيب محاضرة من غير ما تحاول تحطها. لو مفيش مكان ليها في أي يوم، حطّها في مفتاح "unplaced" بأسماء المحاضرات.',
+      '- لو المحاضرات أكتر من الوقت المتاح، حطّهم كلهم (الأقرب للامتحان في أول الأسبوع) واكتب في why للسطور اللي بعد حد المذاكرة: «زيادة عن وقت المذاكرة». ممنوع ترفض.',
+      '- لو يوم مفيش فيه ولا دقيقة فاضية، سيبه فاضي (items: []) — التطبيق بيقول للطالب إن اليوم ده مليان.'
     ];
     return l.filter(function (x) { return x !== ''; }).join('\n');
   }
@@ -751,21 +768,29 @@
         clean.push({ id: id, start: it.start, end: it.end, why: String(it.why || '').slice(0, 90), sm: sm, em: em });
       });
       clean.sort(function (a, b) { return a.sm - b.sm; });
-      var keep = [];
+      var busy = hardBusy(d);
+      var capD = Number((H.state().studyCap || {})[H.Scheduler.weekday(d)]) || 0;
+      var keep = [], usedD = 0;
       clean.forEach(function (b) {
         if (keep.length && b.sm < keep[keep.length - 1].em) return;
+        if (hitsHard(busy, b.sm, b.em)) return;              // sleep / fixed lecture / already planned
         keep.push(b);
       });
       var items2 = keep.map(function (b) {
         if (b.id === 'break') return { type: 'break', start: b.start, end: b.end };
         var m = map[b.id];
-        return { type: 'study', taskId: m.tid, subjectId: m.sid, title: m.title, subject: m.subject, start: b.start, end: b.end, why: b.why };
+        var it2 = { type: 'study', taskId: m.tid, subjectId: m.sid, title: m.title, subject: m.subject, start: b.start, end: b.end, why: b.why };
+        if (capD && usedD >= capD) it2.extra = 1;            // beyond his own daily study cap: kept, marked
+        usedD += b.em - b.sm;
+        return it2;
       });
       total += items2.length;
       out.push({ date: d, items: items2 });
     });
-    if (!total) return { ok: false, empty: true };
-    return { ok: true, days: out };
+    var unplaced = [];
+    Object.keys(map).forEach(function (id) { if (!used[id]) unplaced.push(map[id]); });
+    if (!total) return { ok: false, empty: true, unplaced: unplaced };
+    return { ok: true, days: out, unplaced: unplaced, extra: out.reduce(function (n, d) { return n + d.items.filter(function (b) { return b.extra; }).length; }, 0) };
   }
   function applyWEEK(days) {
     var st = H.state();
@@ -773,16 +798,32 @@
     var n = 0;
     (days || []).forEach(function (d) {
       st.plans[d.date] = (d.items || []).map(function (b) {
-        return b.type === 'break' ? { type: 'break', start: b.start, end: b.end } : { type: 'study', taskId: b.taskId, subjectId: b.subjectId, start: b.start, end: b.end };
+        return b.type === 'break' ? { type: 'break', start: b.start, end: b.end } : Object.assign({ type: 'study', taskId: b.taskId, subjectId: b.subjectId, start: b.start, end: b.end }, b.extra ? { extra: 1 } : {});
       });
       n += (d.items || []).length;
     });
     return n;
   }
+  function weekSummary() {
+    const s = t();
+    const extra = (S.wdays || []).reduce(function (n, d) { return n + (d.items || []).filter(function (b) { return b.extra; }).length; }, 0);
+    const un = S.unplaced || [];
+    let h = '';
+    if (extra) h += `<div class="sai-warn"><b>${esc(s.extraT(extra))}</b><div>${esc(s.extraS)}</div></div>`;
+    if (un.length) {
+      h += `<div class="sai-warn"><b>${esc(s.unplacedT(un.length))}</b><div>${esc(un.map(function (x) { return x.subject + ' · ' + x.title; }).join('، '))}</div></div>`;
+    }
+    return h;
+  }
   function weekPreview(days) {
     var h = '';
     (days || []).forEach(function (d) {
-      if (!d.items.length) return;
+      var wd0 = H.Scheduler.weekday(d.date);
+      if (!d.items.length) {
+        h += '<div class="muted" style="margin:10px 0 4px"><b>' + esc((H.L().days || [])[wd0] || d.date) + ' ' + esc(d.date.slice(5)) + '</b></div>';
+        h += '<div class="sai-note">' + esc(t().dayFull) + '</div>';
+        return;
+      }
       var wd = H.Scheduler.weekday(d.date);
       h += '<div class="muted" style="margin:10px 0 4px"><b>' + esc((H.L().days || [])[wd] || d.date) + ' ' + esc(d.date.slice(5)) + '</b></div>';
       h += planPreview(d.items);
@@ -800,7 +841,9 @@
       h += busyLine() + errLine();
     }
     if ((S.wdays || []).length) {
-      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(s.weekPreviewT)}</b></div>` + weekPreview(S.wdays);
+      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(s.weekPreviewT)}</b></div>`;
+      h += weekSummary();
+      h += weekPreview(S.wdays);
       h += `<div class="sai-note">${esc(s.replaceWeek)}</div>`;
       h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiApply" data-k="weekplan">${esc(s.applyWEEKPLAN)}</button>
         <button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
@@ -809,14 +852,14 @@
   }
   function runWeekPlan(ids, taskIds) {
     if (!left('plan')) { H.toast(t().noneSub); return; }
-    S.err = ''; S.pick = null; S.wdays = []; S.busy = 'think'; H.render();
+    S.err = ''; S.pick = null; S.wdays = []; S.unplaced = []; S.busy = 'think'; S.last = { mode: 'week', ids: ids, tids: taskIds }; H.render();
     askJSON(sysMsg(), weekPlanPrompt(ids, taskIds), 3500, null, 'plan').then((r) => {
       S.busy = '';
       if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
       const v = vWeek(r.obj);
-      if (!v.ok) { S.err = t().weekEmpty; H.render(); return; }
-      bump('plan'); H.save();
-      S.wdays = v.days;
+      if (!v.ok) { S.err = t().weekEmpty; S.unplaced = v.unplaced || []; H.render(); return; }
+      S.last = null; bump('plan'); H.save();
+      S.wdays = v.days; S.unplaced = v.unplaced || [];
       H.render();
     });
   }
@@ -969,6 +1012,59 @@
     if (!out.length) return { ok: false, empty: true };
     return { ok: true, subs: out, warn: warn };
   }
+  /* v58.6: nothing may land in sleep, on a fixed lecture/section, or on a block already
+     planned. These are hard walls, checked here and not left to the model. */
+  /* v58.6: the same «هحضرها / مش هحضرها» answer the app stores under state.attend[date],
+     keyed exactly like the app keys it. A lecture he is not attending is free time. */
+  function attendKeyOf(b) {
+    if (b && b.id) return String(b.id);
+    var sig = String((b && b.kind) || '') + '|' + String((b && b.start) || '') + '|' + String((b && b.end) || '') + '|' + String((b && b.label) || '');
+    var h = 5381;
+    for (var i = 0; i < sig.length; i++) h = ((h * 33) ^ sig.charCodeAt(i)) >>> 0;
+    return 'h' + h.toString(36);
+  }
+  function isSkipped(dateStr, b) {
+    try {
+      var m = (H.state().attend || {})[dateStr];
+      if (!m || typeof m !== 'object') return false;
+      var shaped = {
+        id: b && b.id,
+        kind: (b && b.kind) || 'class',
+        start: (b && b.start) || (b && b.s != null ? hm2(b.s) : ''),
+        end: (b && b.end) || (b && b.e != null ? hm2(b.e) : ''),
+        label: (b && b.label) || ''
+      };
+      return !!m[attendKeyOf(shaped)];
+    } catch (e) { return false; }
+  }
+  function hardBusy(dateStr) {
+    var list = [];
+    /* a day he took off is not a planning day at all */
+    try {
+      var st0 = H.state();
+      if ((st0.blocked || []).indexOf(dateStr) !== -1 || (st0.weekOff || []).indexOf(H.Scheduler.weekday(dateStr)) !== -1) return [[0, 1440]];
+    } catch (e) { /* ignore */ }
+    /* a lecture he said he will not attend is free time, not a wall */
+    try {
+      H.blocksForDate(dateStr).forEach(function (b) {
+        if (b && b.e > b.s && !isSkipped(dateStr, b)) list.push([b.s, b.e]);
+      });
+    } catch (e) { /* ignore */ }
+    var wd = H.Scheduler.weekday(dateStr);
+    var sm = H.Scheduler.hmToMin(String((H.state().sleep || {})[wd] || ''));
+    if (sm != null) {
+      var wake = (sm + 360) % 1440;
+      if (wake > sm) list.push([sm, wake]); else { list.push([sm, 1440]); list.push([0, wake]); }
+    }
+    ((H.state().plans || {})[dateStr] || []).forEach(function (b) {
+      var a = H.Scheduler.hmToMin(b.start), z = H.Scheduler.hmToMin(b.end);
+      if (a != null && z != null && z > a) list.push([a, z]);
+    });
+    return list;
+  }
+  function hitsHard(list, sm, em) {
+    return (list || []).some(function (w) { return sm < w[1] && em > w[0]; });
+  }
   function vPlan(obj) {
     var items = obj && obj.items;
     if (!Array.isArray(items)) return { ok: false, empty: true };
@@ -990,21 +1086,25 @@
       last = em;
     });
     out.sort(function (a, b) { return (hmToMin(a.start) || 0) - (hmToMin(b.start) || 0); });
-    // drop anything that overlaps what comes before it: the app's timeline must stay honest
-    var clean = [];
+    var today = H.todayStr();
+    var busy = hardBusy(today);
+    var cap = Number((H.state().studyCap || {})[H.Scheduler.weekday(today)]) || 0;
+    var clean = [], usedMin = 0;
     out.forEach(function (b) {
       var s = hmToMin(b.start), e = hmToMin(b.end);
+      if (s == null || e == null || e - s < 5) return;
       if (clean.length && s < (hmToMin(clean[clean.length - 1].end) || 0)) return;
-      if (e - s < 5) return;
+      if (hitsHard(busy, s, e)) return;                      // never inside sleep or a fixed block
+      if (b.type === 'study') { usedMin += e - s; if (cap && usedMin > cap) b.extra = 1; }
       clean.push(b);
     });
     if (!clean.length) return { ok: false, empty: true };
-    return { ok: true, items: clean };
+    return { ok: true, items: clean, extra: clean.filter(function (b) { return b.extra; }).length };
   }
 
   /* ------------------------------------------------------------------ ui state */
-  var S = { open: false, view: 'home', busy: '', err: '', text: '', file: null, img: '', rows: [], warn: [], skip: [], subs: [], items: [], match: {}, cfgMsg: '', mic: false, weak: false, pick: null, wdays: [] }; // v57.137: pick = the subject picker before a plan
-  function resetFlow() { S.busy = ''; S.err = ''; S.pick = null; S.text = ''; S.file = null; S.secEdit = false; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; S.wdays = []; }
+  var S = { open: false, view: 'home', busy: '', err: '', text: '', file: null, img: '', rows: [], warn: [], skip: [], subs: [], items: [], match: {}, cfgMsg: '', mic: false, weak: false, pick: null, wdays: [], unplaced: [], last: null }; // v57.137: pick = the subject picker before a plan
+  function resetFlow() { S.busy = ''; S.err = ''; S.pick = null; S.text = ''; S.file = null; S.secEdit = false; if (S.img) { try { URL.revokeObjectURL(S.img); } catch (e) { /* ignore */ } } S.img = ''; S.rows = []; S.warn = []; S.skip = []; S.subs = []; S.items = []; S.match = {}; S.weak = false; S.wdays = []; S.unplaced = []; S.last = null; }
   function openSheet(v) { S.open = true; S.view = v || 'home'; S.cfgMsg = ''; if (v && v !== 'cfg') resetFlow(); H.render(); }
   function closeSheet() { S.open = false; resetFlow(); H.render(); }
   function esc(s) { return H.esc(s == null ? '' : String(s)); }
@@ -1023,7 +1123,11 @@
     if (!S.busy) return '';
     return `<div class="sai-busy"><span class="sai-spin"></span>${esc(S.busy === 'ocr' ? t().ocrNow : t().thinkNow)}</div>`;
   }
-  function errLine() { return S.err ? `<div class="sai-err">${esc(S.err)}</div>` : ''; }
+  function errLine() {
+    if (!S.err) return '';
+    const retry = S.last ? `<button class="btn ghost sm" data-act="saiRetry" style="margin-top:8px">↻ ${esc(t().retry)}</button>` : '';
+    return `<div class="sai-err">${esc(S.err)}${retry}</div>`;
+  }
   function warnBox(list) {
     if (!list || !list.length) return '';
     return `<div class="sai-warn"><b>${esc(t().warnTitle)}</b>${list.map((w) => `<div>• ${esc(w.msg || w)}</div>`).join('')}</div>`;
@@ -1072,6 +1176,7 @@
       const isBreak = b.type === 'break';
       h += `<div class="airow"><span class="muted" dir="ltr">${esc(b.start)}–${esc(b.end)}</span>
         <span class="grow">${isBreak ? '☕ ' + esc((H.L().breakWord || 'بريك')) : esc(b.subject || '') + ' · ' + esc(b.title || '')}
+        ${b.extra ? `<span class="tag" style="margin-inline-start:6px">${esc(t().extraTag)}</span>` : ''}
         ${b.why ? `<br><span class="muted sml">${esc(b.why)}</span>` : ''}</span></div>`;
     });
     return h;
@@ -1300,7 +1405,10 @@
       h += busyLine() + errLine();
     }
     if (S.items.length) {
-      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(s.previewPLAN)}</b></div>` + planPreview(S.items);
+      const exN = S.items.filter(function (b) { return b.extra; }).length;
+      h += `<div class="muted" style="margin:12px 0 4px"><b>${esc(s.previewPLAN)}</b></div>`;
+      if (exN) h += `<div class="sai-warn"><b>${esc(s.extraT(exN))}</b><div>${esc(s.extraS)}</div></div>`;
+      h += planPreview(S.items);
       h += `<div class="sai-note">${esc(s.replaceDay)}</div>`;
       h += `<div class="row" style="margin-top:12px"><button class="btn grow" data-act="saiApply" data-k="plan">${esc(s.applyPLAN)}</button>
         <button class="btn ghost" data-act="saiCancel">${esc(s.cancel)}</button></div>`;
@@ -1458,12 +1566,13 @@
       (s.tasks || []).forEach((k) => { if (k && !k.done) any = true; });
     });
     if (!any) { S.err = t().planEmpty; H.render(); return; }
-    S.err = ''; S.pick = null; S.busy = 'think'; H.render();
+    S.err = ''; S.pick = null; S.busy = 'think'; S.last = { mode: 'day', ids: ids, tids: taskIds }; H.render();
     askJSON(sysMsg(), planPrompt(ids, taskIds), 2500, null, 'plan').then((r) => {
       S.busy = '';
       if (!r.ok) { S.err = errText(r.err, r.msg); H.render(); return; }
       const v = vPlan(r.obj);
-      if (!v.ok) { S.err = t().nothing; H.render(); return; }   // nightNow() already answered the "no time today" case
+      if (!v.ok) { S.err = t().planNoSpace; H.render(); return; }
+      S.last = null;
       bump('plan'); H.save();
       S.items = v.items;
       H.render();
@@ -1541,7 +1650,7 @@
     if (!st.plans || typeof st.plans !== 'object') st.plans = {};
     st.plans[today] = items.map((b) => (b.type === 'break'
       ? { type: 'break', start: b.start, end: b.end }
-      : { taskId: b.taskId, subjectId: b.subjectId, type: 'study', start: b.start, end: b.end }));
+      : Object.assign({ taskId: b.taskId, subjectId: b.subjectId, type: 'study', start: b.start, end: b.end }, b.extra ? { extra: 1 } : {})));
     return st.plans[today].length;
   }
   function doApply(kind) {
@@ -1660,6 +1769,13 @@
     if (a === 'saiGen') { genPlan('day'); return; }
     if (a === 'saiWeekRun') { genPlan('week'); return; }
     if (a === 'saiWeekPick') { S.pick = pickAllDefaults(); S.err = ''; H.render(); return; }
+    if (a === 'saiRetry') {
+      const last = S.last;
+      if (!last) return;
+      S.err = '';
+      if (last.mode === 'week') runWeekPlan(last.ids, last.tids); else runPlan(last.ids, last.tids);
+      return;
+    }
     if (a === 'saiLocalGo') { openLocal(el.dataset.k === 'week' ? 'week' : 'day'); return; }
     if (a === 'saiLocalRun') { // v58.4: the app's own planner, on the lectures he ticked
       const mode = el.dataset.k === 'week' ? 'week' : 'day';
@@ -1805,6 +1921,6 @@
     ttBox: function () { return oldBox('tt'); },
     exBox: function () { return oldBox('ex'); },
     open: openSheet, openWeek: openWeek, openDay: openDay, openLocal: openLocal,
-    __pure: { pickJSON: pickJSON, vRows: vRows, vSubs: vSubs, vPlan: vPlan, rowsPrompt: rowsPrompt, subPrompt: subPrompt, weekPrompt: weekPrompt, planPrompt: planPrompt, cfg: cfg, CAPS: CAPS, ttClean: ttClean, ttAddSubjects: ttAddSubjects }
+    __pure: { pickJSON: pickJSON, vRows: vRows, vSubs: vSubs, vPlan: vPlan, vWeek: vWeek, hardBusy: hardBusy, weekDates: weekDates, rowsPrompt: rowsPrompt, subPrompt: subPrompt, weekPrompt: weekPrompt, planPrompt: planPrompt, cfg: cfg, CAPS: CAPS, ttClean: ttClean, ttAddSubjects: ttAddSubjects }
   };
 })();
