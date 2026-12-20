@@ -13142,8 +13142,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'achBack') { window.AchUI.view.cat = ''; window.AchUI.view.look = false; return render(); }
     if (a === 'achLook') { window.AchUI.view.tab = String(t.dataset.v || 'th'); if (tab === 'profile') return render(); /* v57.126: inside the profile the three tabs switch in place */ window.AchUI.view.look = true; g40.view = 'ach'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } window.scrollTo(0, 0); return render(); }
     if (a === 'achRing') { state.profile.ring = String(t.dataset.v || ''); save(); return render(); }
-    if (a === 'achTag') { state.profile.tag = String(t.dataset.v || ''); save(); return render(); }
-    if (a === 'achSet') { state.profile.setTag = String(t.dataset.v || ''); save(); return render(); }
+    /* v58.6 fix: picking a tag clears the other slot, and «شيل» records an explicit "nothing" so the
+       team default cannot come back on its own. */
+    if (a === 'achTag') { const v = String(t.dataset.v || ''); state.profile.tag = v; state.profile.setTag = ''; state.profile.tagOff = !v; save(); return render(); }
+    if (a === 'achSet') { const v = String(t.dataset.v || ''); state.profile.setTag = v; state.profile.tag = ''; state.profile.tagOff = !v; save(); return render(); }
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
     if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.118: bundles tab
@@ -18347,12 +18349,23 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     if (v) return v;
     return achIsTeamNow() ? 'team' : '';
   };
-  const achEquippedTag = () => {
-    const v = String((state.profile && state.profile.tag) || '');
+  /* v58.6 fix: ONE active tag. `tag` and `setTag` were two separate slots, so a full-category set tag
+     and the team tag could both read «مفعّل» at the same moment, and «شيل» could not switch the team
+     tag off because an empty tag fell back to the team default. Now one value is the truth:
+     profile.tagOff = he chose to wear nothing, setTag wins over tag (it is the one the board already
+     showed, so nobody's look changes when this lands), and the team default only applies while he has
+     never chosen anything at all. */
+  const achTagOn = () => {
+    const p = (state && state.profile) || {};
+    if (p.tagOff) return '';
+    const set = String(p.setTag || '');
+    if (set) return set;
+    const v = String(p.tag || '');
     if (v) return v;
     return achIsTeamNow() ? 'team' : '';
   };
-  const achEquippedSet = () => String((state.profile && state.profile.setTag) || '');
+  const achEquippedTag = () => achTagOn();
+  const achEquippedSet = () => { const v = achTagOn(); return ACH_CATS.some((c) => c.k === v) ? v : ''; };
   const achById = (k) => ACH.filter((a) => a.k === k)[0] || null;
   const achCatObj = (k) => ACH_CATS.filter((x) => x.k === k)[0] || null;
   const achCatNameOf = (k) => { const c = achCatObj(k); return c ? (state.lang === 'en' ? c.en : c.ar) : ''; };
@@ -18439,33 +18452,38 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if (!owned.length) h += '<div class="muted sml" style="margin-top:8px">' + esc(T.setSub) + '</div>';
       h += '</div>';
     } else if (tab === 'tg') {
+      /* v58.6 fix: one tag at a time. The header row shows whichever tag is on (team, an achievement
+         tag or a full-category set tag), and every row below asks the same single question, so two
+         rows can never both read «مفعّل». */
       const done = achState().filter((r) => r.done);
-      const eqT = achEquippedTag();
-      const eqTRow = eqT === 'team' ? null : done.filter((r) => r.a.k === eqT)[0];
-      const eqTName = eqT === 'team' ? (state.lang === 'en' ? 'Team tag' : 'تاج الفريق')
-        : (eqTRow ? (state.lang === 'en' ? eqTRow.a.te : eqTRow.a.ta) : '');
+      const on = achTagOn();
+      const onRow = (on && on !== 'team') ? done.filter((r) => r.a.k === on)[0] : null;
+      const onCat = (on && !onRow) ? achCatObj(on) : null;
+      const onName = on === 'team' ? (state.lang === 'en' ? 'Team tag' : 'تاج الفريق')
+        : onCat ? (state.lang === 'en' ? onCat.en : onCat.ar)
+        : onRow ? (state.lang === 'en' ? onRow.a.te : onRow.a.ta) : '';
       h += '<div class="card"><div class="tgRow">' +
-        (eqT === 'team' ? '<span class="tsbadge">TEAM</span>'
-          : eqTRow ? tagNormalHtml(eqTName, eqTRow.a.c || achRingOf(eqTRow.a.g), eqTRow.a.ic, 10.5)
+        (on === 'team' ? '<span class="tsbadge">TEAM</span>'
+          : onCat ? tagSetHtml(onName, achRingOf(onCat.k), 'trophy', 11)
+          : onRow ? tagNormalHtml(onName, onRow.a.c || achRingOf(onRow.a.g), onRow.a.ic, 10.5)
           : '<span style="padding:6px 12px;border-radius:10px;border:2px dashed var(--line);color:var(--muted)">—</span>') +
-        '<span class="grow"><b>' + esc(eqT ? eqTName : T.none) + '</b></span>' +
-        (eqT ? '<button class="btn ghost sm" data-act="achTag" data-v="">' + esc(T.unq) + '</button>' : '') + '</div>';
+        '<span class="grow"><b>' + esc(on ? onName : T.none) + '</b></span>' +
+        (on ? '<button class="btn ghost sm" data-act="achTag" data-v="">' + esc(T.unq) + '</button>' : '') + '</div>';
       done.forEach((r) => {
         const c = r.a.c || achRingOf(r.a.g), name = state.lang === 'en' ? r.a.te : r.a.ta;
-        const on = achEquippedTag() === r.a.k;
+        const onR = on === r.a.k;
         h += '<div class="tgRow">' + tagNormalHtml(name, c, r.a.ic, 10.5) +
-          '<span class="grow"></span>' + (on ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achTag" data-v="' + esc(r.a.k) + '">' + esc(T.equip) + '</button>') + '</div>';
+          '<span class="grow"></span>' + (onR ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achTag" data-v="' + esc(r.a.k) + '">' + esc(T.equip) + '</button>') + '</div>';
       });
       if (isTeam) { try {
-        const onT = achEquippedTag() === 'team';
         h += '<div class="tgRow"><span class="tsbadge">TEAM</span>' +
           '<span class="grow"><b>' + (state.lang === 'en' ? 'Team tag' : 'تاج الفريق') + '</b></span>' +
-          (onT ? '<span class="muted sml">' + esc(T.eq || 'مستخدم') + '</span>' : '<button class="btn sm" data-act="achTag" data-v="team">' + esc(T.equip || 'استخدم') + '</button>') + '</div>';
+          (on === 'team' ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achTag" data-v="team">' + esc(T.equip) + '</button>') + '</div>';
       } catch (e) { /* the tag list still renders */ } }
       achCatState().filter((c) => c.full).forEach((c) => {
-        const col = achRingOf(c.c.k), on = achEquippedSet() === c.c.k;
+        const col = achRingOf(c.c.k), onC = on === c.c.k;
         h += '<div class="tgRow">' + tagSetHtml(state.lang === 'en' ? c.c.en : c.c.ar, col, 'trophy', 11) +
-          '<span class="grow"></span>' + (on ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achSet" data-v="' + esc(c.c.k) + '">' + esc(T.equip) + '</button>') + '</div>';
+          '<span class="grow"></span>' + (onC ? '<span class="muted sml">' + esc(T.eq) + '</span>' : '<button class="btn sm" data-act="achSet" data-v="' + esc(c.c.k) + '">' + esc(T.equip) + '</button>') + '</div>';
       });
       h += '</div>';
     } else {
@@ -20638,8 +20656,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       case 'achBack': window.AchUI.view.cat = ''; window.AchUI.view.look = false; return render();
       case 'achLook': window.AchUI.view.look = true; window.AchUI.view.tab = String(el.dataset.v || 'th'); g40.view = 'ach'; tab = 'games'; window.scrollTo(0, 0); return render();
       case 'achRing': state.profile.ring = String(el.dataset.v || ''); save(); return render();
-      case 'achTag': state.profile.tag = String(el.dataset.v || ''); save(); return render();
-      case 'achSet': state.profile.setTag = String(el.dataset.v || ''); save(); return render();
+      case 'achTag': { const v = String(el.dataset.v || ''); state.profile.tag = v; state.profile.setTag = ''; state.profile.tagOff = !v; save(); return render(); }
+      case 'achSet': { const v = String(el.dataset.v || ''); state.profile.setTag = v; state.profile.tag = ''; state.profile.tagOff = !v; save(); return render(); }
       case 'v6RoomCopy': { try { navigator.clipboard.writeText(el.dataset.c); } catch (er) { /* ignore */ } return toast(tt.rmCopied); }
       case 'v6RoomLeave': return roomLeave(el.dataset.c);
       case 'v6RoomJoin': {

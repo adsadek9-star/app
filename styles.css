@@ -2406,7 +2406,10 @@ html[data-th="rosegold"] .hunit{background:rgba(240,190,170,.08);border:1px soli
 .pmAddBlock .apseg button{padding:4px 7px;font-size:11px}
 .pmBtnSm{font-size:13px;padding:11px 8px;white-space:nowrap}
 
-.pmSaveWrap{position:fixed;bottom:76px;left:12px;right:12px;z-index:60}
+/* v58.6 fix: the save bar used to be fixed on top of the footer, so it covered «بنك الأسئلة» و
+   «عندك اقتراح أو مشكلة؟». It now holds its own place in the flow and still follows the list down
+   (sticky), so nothing ever sits under it. */
+.pmSaveWrap{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom, 0px));z-index:60;margin-top:14px}
 .pmSaveWrap .btn{width:100%;box-shadow:0 10px 24px -10px rgba(0,0,0,.7)}
 
 .pmSheetWrap{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end}
@@ -3267,8 +3270,10 @@ html[data-th="fourwk"] #tabs button.on svg{stroke:#1b1303}
 @media (prefers-reduced-motion: reduce){.ringspin,.tagshine{animation:none}}
 
 /* v57.126: the profile panels must never end under the fixed bottom nav (it hides the last card on a laptop) */
-.pmWrap{padding-bottom:calc(150px + env(safe-area-inset-bottom, 0px))}
-@media (min-width:900px){.pmWrap{padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))}}
+/* v58.6 fix: main already keeps 132px clear of the bottom nav, so the extra 150px here only opened a
+   big empty gap between the last card and the footer. The profile keeps its own small gap. */
+.pmWrap{padding-bottom:6px}
+@media (min-width:900px){.pmWrap{padding-bottom:6px}}
 
 /* v57.126: each tag / ring row keeps its own button on the far side (at desktop the old .row stacked them) */
 .tgRow{display:flex;align-items:center;gap:10px;margin-top:8px;width:100%;flex-wrap:nowrap}
