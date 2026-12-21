@@ -22027,10 +22027,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   function lang() { try { return state.lang === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
 
   /* ---------- what the game wears: his avatar and his theme, both from the app ---------- */
-  var FX_OF = { senny: 'bokeh', midnight: 'stars', sakura: 'petals', retro: 'scan', gold: 'stars',
-    desert: 'dust', winter: 'snow', neon: 'stars', galaxy: 'petals', ocean: 'bubbles',
-    paper: 'dust', glitch: 'scan', rosegold: 'petals', callig: 'dust' };
-  var LIGHT_TH = { sakura: 1, desert: 1, paper: 1, galaxy: 1 };
   function appAvatar() {
     try {
       var id = (state && state.profile && state.profile.avatar) || '';
@@ -22039,17 +22035,6 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       if (!a) { var list = (typeof AVATARS !== 'undefined' && AVATARS) || []; a = list[0] || null; }
       if (!a || !a.svg) return null;
       return { id: a.id, svg: a.svg };
-    } catch (e) { return null; }
-  }
-  function appTheme() {
-    try {
-      var root = document.documentElement;
-      var th = root.dataset.th || (state && state.skin) || 'senny';
-      var cs = getComputedStyle(root);
-      var g = function (n) { return (cs.getPropertyValue(n) || '').trim(); };
-      return { id: th, bg: g('--bg'), card: g('--card'), ink: g('--ink') || g('--fg'),
-        primary: g('--primary'), mint: g('--brand-mint') || g('--primary'),
-        fx: FX_OF[th] || 'bokeh', light: !!LIGHT_TH[th] };
     } catch (e) { return null; }
   }
   function toastSafe(msg) { try { if (typeof toast === 'function') toast(msg); } catch (e) { /* ignore */ } }
@@ -22122,8 +22107,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (overlay) return;
     overlay = document.createElement('div');
     overlay.id = 'snnyGameOverlay';
-    overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب الجير</b><span id="snnyGameStars"></span></div>' +
-      '<iframe id="snnyGameFrame" src="senny-game.html?v=58.9.1" allow="autoplay" title="حرب الجير"></iframe>';
+    overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب التسوس</b><span id="snnyGameStars"></span></div>' +
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=58.9.1" allow="autoplay" title="حرب التسوس"></iframe>';
     document.body.appendChild(overlay);
     frame = overlay.querySelector('#snnyGameFrame');
     overlay.querySelector('#snnyGameClose').addEventListener('click', function () { close(); });
@@ -22139,7 +22124,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       t: 'sg:init',
       payload: {
         lang: lang(), skins: skins(), equipped: g.skin || 'default',
-        avatar: appAvatar(), theme: appTheme(),
+        avatar: appAvatar(),
         run: run ? run.run : null, ach: g.ach, best: g.bestScore || 0,
         stars: (function () { try { return ST40.bal(); } catch (e) { return 0; } })()
       }
