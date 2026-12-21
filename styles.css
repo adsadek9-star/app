@@ -3668,3 +3668,10 @@ html[data-theme="light"] .wlp .wlp-eyebrow { color: #0d9488; }
 .onb6row .onb6nm { white-space: normal; overflow: visible; line-height: 1.45; }
 .onb6row { align-items: flex-start; }
 .onb6row input { margin-top: 2px; }
+
+/* ---- v58.7: revision (the review option in the free-time sheet and the «راجعتها» counter) ---- */
+.pickrow.revrow { border-style: dashed; border-color: rgba(45, 212, 191, .55); background: rgba(45, 212, 191, .07); margin-bottom: 2px; }
+.pickrow.revrow .revico, .sicon.revico { background: rgba(45, 212, 191, .18); }
+.btn.revbtn { background: rgba(45, 212, 191, .16); color: var(--primary); border: 1.5px solid rgba(45, 212, 191, .55); font-weight: 700; font-variant-numeric: tabular-nums; }
+.btn.revpill { min-width: 46px; padding: 4px 8px; font-variant-numeric: tabular-nums; opacity: .7; }
+.btn.revpill.has { opacity: 1; border-color: rgba(45, 212, 191, .5); color: var(--primary); }

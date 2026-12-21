@@ -2126,8 +2126,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   function dayTaskMap(state) {
     const per = {};
     (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => {
-      if (t && t.ptsAt) per[t.ptsAt] = Math.min(DAY_TASK_CAP, (per[t.ptsAt] || 0) + 1); // v41: daily cap
+      if (t && t.ptsAt) per[t.ptsAt] = (per[t.ptsAt] || 0) + 1;
     }));
+    /* v58.7: a paid revision is one more finished task on the day it paid, so the weekly board,
+       the 5-a-day cap, the streak and the challenges all read it right here - no second system. */
+    (state.revPts || []).forEach((r) => { const d = String((r && r.date) || ''); if (d) per[d] = (per[d] || 0) + 1; });
+    Object.keys(per).forEach((d) => { per[d] = Math.min(DAY_TASK_CAP, per[d]); }); // v41: daily cap
     return per;
   }
   function weekScore(state, today) {
@@ -2568,6 +2572,14 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           if (undone && undone >= doneAt) { win.done = false; delete win.doneAt; win.undoneAt = undone; }
           else { win.done = true; win.doneAt = doneAt; delete win.undoneAt; }
         }
+        /* v58.7: the revision counter merges by MAX, so a revision counted on the phone is never
+           wiped by a laptop that has not caught up; the last paid date keeps the later of the two. */
+        const rnA = Number(a.revN) || 0, rnB = Number(b.revN) || 0;
+        if (rnA || rnB) win.revN = Math.max(rnA, rnB);
+        const rpA = String(a.revPaid || ''), rpB = String(b.revPaid || '');
+        if (rpA || rpB) win.revPaid = rpA > rpB ? rpA : rpB;
+        const rlA = String(a.revLast || ''), rlB = String(b.revLast || '');
+        if (rlA || rlB) win.revLast = rlA > rlB ? rlA : rlB;
         return win;
       });
       out.exams = unionExams(sc.exams || [], sl.exams || [], goneUnion(sc.examsGone, sl.examsGone));
@@ -2674,6 +2686,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const out = clone(lNewer ? local : cloud);
 
     out.focusLog = unionById(cloud.focusLog, local.focusLog);
+    out.revPts = unionById(cloud.revPts, local.revPts); // v58.7: a paid revision can never be dropped by a merge
     out.gone = goneUnion(cloud.gone, local.gone);
     out.goneS = goneUnion(cloud.goneS, local.goneS);
     /* v23: a day switched off on one device must stay off, but a day switched
@@ -3243,6 +3256,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       examReviewTitle: 'مراجعة قبل الامتحان',
       doneBtn: 'خلصت',
       doneNew: 'خلصتها', doneWeek: 'خلصتها الأسبوع دا', doneBefore: 'كنت مخلصها',
+      revWord: 'مراجعة', revSub: 'راجع محاضرة خلصتها قبل كده، وبتتحسب مهمة',
+      revBtn: 'راجعتها', revBtnTitle: 'عدّها مرة كمان — النقط بتتحسب مرة كل أسبوعين',
+      revPickSub: 'اختار المادة اللي عايز تراجعها', revPickTask: 'اختار محاضرة خلصتها',
+      revNoSubs: 'لسه مفيش محاضرات خلصتها في أي مادة.', revNoTasks: 'لسه مفيش محاضرات خلصتها في المادة دي.',
+      revTimes: (n) => 'اتعدّت ' + n + ' مرة', revTimesNone: 'أول مرة تراجعها',
+      revStarted: 'جلسة مراجعة ١٠ دقايق بدأت',
+      revPaid: 'اتحسبت مراجعة — ١٠ نقط ✨', revWait: (n) => 'اتعدّت، والنقط جاية بعد ' + n + ' يوم',
       doneTodayTitle: 'خلصتها النهارده 💪',
       undoBtn: 'رجّعها',
       footNote: 'ده مش موقع رسمي، اتعمل بس للمساعدة والتسهيل على الطلاب. تطبيق مستقل، غير تابع لأي جامعة أو كلية.',
@@ -3956,6 +3976,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       examReviewTitle: 'Pre-exam review',
       doneBtn: 'Done',
       doneNew: 'Done', doneWeek: 'Finished this week', doneBefore: 'Already finished before',
+      revWord: 'Revision', revSub: 'Go back over a lecture you finished - it counts as a task',
+      revBtn: 'Revised', revBtnTitle: 'Count it again - points come once every two weeks',
+      revPickSub: 'Pick the subject to revise', revPickTask: 'Pick a lecture you finished',
+      revNoSubs: 'Nothing finished in any subject yet.', revNoTasks: 'Nothing finished in this subject yet.',
+      revTimes: (n) => 'Revised ' + n + (n === 1 ? ' time' : ' times'), revTimesNone: 'First revision',
+      revStarted: 'A 10-minute revision has started',
+      revPaid: 'Revision counted - 10 points ✨', revWait: (n) => 'Counted. Points come back in ' + n + ' day' + (n === 1 ? '' : 's'),
       doneTodayTitle: 'Done today 💪',
       undoBtn: 'Undo',
       footNote: 'This is not an official site. It is only here to help students and make things easier. Independent app, not affiliated with any university or faculty.',
@@ -4573,6 +4600,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     leaderboard: { on: true, showName: false, v32: 1 }, // v17: weekly leaderboard; v20: showName; v32: on for everyone
     workout: { days: [1, 3, 5, 6], log: {} }, // v20: workout weekdays (0=Sun, sorted) + days finished
     reviewLog: {},   // v20: taskId -> date of the last 10-minute review
+    revPts: [],      // v58.7: [{id, date, subjectId, taskId, kind, m, at}] one row per paid revision
     challenge: { code: '' }, // v20: weekly challenge room code
     gone: {}, goneS: {}, // v20: tombstones so a merge never resurrects deleted work
     remind: { on: false, time: '20:00', last: '' }, // v19: in-app study reminder
@@ -4677,6 +4705,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!state.busy || typeof state.busy !== 'object') state.busy = {};
     if (!state.busyOnce || typeof state.busyOnce !== 'object') state.busyOnce = {};
     if (!Array.isArray(state.focusLog)) state.focusLog = [];
+    if (!Array.isArray(state.revPts)) state.revPts = []; // v58.7
     try { const lc = localStorage.getItem(KEY + '.chleft'); if (lc) { state.challenges = (state.challenges || []).filter(function (c) { return String(c || '').toUpperCase() !== lc; }); } if (lc && state.challenge && String(state.challenge.code || '').toUpperCase() === lc) state.challenge = { code: '' }; } catch (e) { /* ignore */ } // v36 / v57.83
     if (!Array.isArray(state.challenges)) state.challenges = []; // v57.83: several challenge rooms at once
     if (!Array.isArray(state.blocked)) state.blocked = [];
@@ -7007,9 +7036,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const a = pMin(b.start), z = pMin(b.end);
     return `<div class="sess planline${t && t.done ? ' done' : ''}" style="border-inline-start-color:${colorOfS(sj)}">
       <span class="sicon" style="background:${colorOfS(sj)}22">${iconOf(sj)}</span>
-      <div class="grow"><b>${esc(sj.name || '')}</b>${title ? ' - ' + esc(title) : ''}${t && t.done ? ' \u2714' : ''}</div>
+      <div class="grow"><b>${esc(sj.name || '')}</b>${title ? ' - ' + esc(title) : ''}${b.rev ? ' <span class="muted sml">\u21BB ' + esc(L().revWord) + '</span>' : (t && t.done ? ' \u2714' : '')}</div>
       <span class="muted hrs" dir="ltr">${a != null && z != null ? esc(fmtClockRange(a, z)) : ''}</span>
-      ${t && !t.done ? studyBtn(b.subjectId, b.taskId) + doneBtns(b.subjectId, b.taskId, t, true) : ''}
+      ${b.rev ? revDoneBtn(b.subjectId, b.taskId) : (t && !t.done ? studyBtn(b.subjectId, b.taskId) + doneBtns(b.subjectId, b.taskId, t, true) : '')}
       <button class="btn ghost sm" data-act="planEdit" data-d="${d}" data-i="${i}" title="${esc(PT().editTitle)}">\u270E</button>
       <button class="btn ghost sm" data-act="planX" data-d="${d}" data-i="${i}" aria-label="x">\u2715</button></div>`;
   }
@@ -7071,9 +7100,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const title = t ? t.title : (b.title || (b.type === 'review' ? L().generalReview : ''));
     return `<div class="tcard${t && t.done ? ' done' : ''}" style="border-inline-start:3px solid ${colorOfS(sj)}">
       <span class="sicon" style="background:${colorOfS(sj)}22">${iconOf(sj)}</span>
-      <div class="tt"><b>${esc(sj.name || '')}${t && t.done ? ' \u2714' : ''}</b><span>${esc(title)}</span></div>
+      <div class="tt"><b>${esc(sj.name || '')}${b.rev ? ' \u21BB ' + esc(L().revWord) : (t && t.done ? ' \u2714' : '')}</b><span>${esc(title)}</span></div>
       <span class="dur" dir="ltr">${esc(range)}</span></div>
-      <div class="tacts">${t && !t.done ? studyBtn(b.subjectId, b.taskId) + doneBtns(b.subjectId, b.taskId, t, true) : ''}<span class="spacer"></span>
+      <div class="tacts">${b.rev ? revDoneBtn(b.subjectId, b.taskId) : (t && !t.done ? studyBtn(b.subjectId, b.taskId) + doneBtns(b.subjectId, b.taskId, t, true) : '')}<span class="spacer"></span>
       <button type="button" class="tmini" data-act="planEdit" data-d="${d}" data-i="${i}" title="${esc(PT().editTitle)}">\u270E</button>
       <button type="button" class="tmini" data-act="planX" data-d="${d}" data-i="${i}" aria-label="x">\u2715</button></div>`;
   }
@@ -7337,6 +7366,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد 🔁 «راجعتها»: في فتحة «وقت فاضي» بقى تحت «بريك» زرار «مراجعة» — تختار المادة وبعدها المحاضرة اللي خلصتها، وبتنزل في يومك وتفتح جلسة مراجعة ١٠ دقايق، ولما تخلص بتتحسب مهمة كاملة بالنقط والستريك ولوحة الشطار. وجنب كل محاضرة خلصتها في صفحة المادة فيه زرار «راجعتها» بيعدّ المراجعات، والنقط بتتحسب مرة كل أسبوعين.',
         'جديد 🛠 البلان بقى مايعَلّقش ومايرفضش: لو اخترت محاضرات أكتر من وقتك بيحطهم كلهم ويعلّم الزيادة «زيادة عن وقتك»، ولو الرد اتأخر بيظهر «جرّب تاني» والمحاولة الفاشلة مش بتتحسب من البلانات بتاعتك. ومابيحطش حاجة في وقت النوم ولا فوق محاضرة ثابتة، والمحاضرة اللي بتعلّمها «مش هحضرها» وقتها بيفضى للمذاكرة.',
         'جديد ✨ بلان النهارده بقى تختار فيه المحاضرات اللي عايز تخلّصها، مش المواد بس: تحت كل مادة بتعلّم المحاضرات الفاضلة، والبلان بيتبني على أقرب امتحان وموادك المفضلة وأداءك.',
         'جديد 📅 زرار «خطّط الأسبوع» في تاب الجدول: اختار موادك ومحاضراتك وهو يرتّب أسبوعك من النهارده لآخره ببريكات ووقت راحة، ويفضل لك بلانين AI في اليوم وبعدها ترتّب بنفسك من غير AI.',
@@ -7398,6 +7428,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'بتفيدك ازاي',
       fix: 'لو حاجة مش مظبوطة',
       topics: [
+        { i: "🔁", t: "المراجعة و«راجعتها»",
+          steps: ["في «وقت فاضي» في يومك: تحت «بريك» فيه زرار «مراجعة». دوس عليه، اختار المادة، وبعدها هتلاقي المحاضرات اللي خلصتها بس — اختار واحدة، وبتنزل في يومك وتفتح جلسة مراجعة ١٠ دقايق على طول.", "لما الجلسة تخلص (١٠ دقايق كاملة) المراجعة بتتحسب مهمة كاملة: ١٠ نقط، وبتدخل لوحة الشطار والستريك والتحديات، وبتتحسب من الـ٥ تاسكات بتوع اليوم.", "وجنب كل محاضرة خلصتها في صفحة المادة فيه زرار «راجعتها» بالعدد بتاعه: كل دوسة بتزوّد العدّاد. النقط بتتحسب مرة كل أسبوعين للمحاضرة الواحدة — العدّاد بيفضل يزيد، النقط بس هي اللي بتستنى."],
+          why: "المراجعة بتتحسب زي المذاكرة، ومحدش يقدر يعدّي على نفس المحاضرة عشرين مرة وياخد نقط.",
+          fix: "لو دوست «راجعتها» والنقط مش جاية، يبقى عدّى أقل من أسبوعين على آخر مرة اتحسبت فيها — العدّاد شغال عادي والنقط جاية بعد الميعاد." },
         { i: "✨", t: "سِنّي AI: جدولك ويومك من صورة أو كلام",
           steps: ["افتح «سِنّي AI» من كارت في «يومي»، أو من حسابك ثم جدولي (صورة الجدول وصورة الامتحانات).", "صورة جدول الكلية: اختار صورة الجدول، والتطبيق بيبعتها للموديل (Gemini) وهو بيقراها بنفسه، وبعدها بتشوف كل يوم وسطوره قبل ما تنزل. دوس «طبّق على أسبوعي» وبتتحط في أسبوعك على طول. لو الجدول فيه أكتر من سكشن، اكتب رقم سكشنك الأول.", "صورة جدول الامتحانات: نفس الطريقة، وكل امتحان بينزل على مادته وتاريخه. اللي مادته مش عندك بتختارها بنفسك أو تسيبه.", "موادك ومحاضراتك: اكتب أو اتكلم (زرار 🎙) وقول موادك والمحاضرات اللي تحتها وتواريخ الامتحانات مرة واحدة. راجع اللي طلع ودوس «ضيفهم لموادي».", "أسبوعك بالكلام: احكي أسبوعك عادي («السبت باثولوجي ٩ لـ ١١...») وهو يحوّله لبلوكات في أسبوعك.", "بلان النهارده: دوس زرار واحد، وهو بيرتّب من بياناتك انت (المحاضرات والتاسكات والامتحانات) ويحط بريكات. «حطّها في يومي» وتلاقيها في يومك."],
           why: "بتوفّر عليك ترتيب الجدول والأسبوع واليوم بإيدك، وكله بيعدي عليك قبل ما ينزل.",
@@ -7605,6 +7639,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New 🔁 A «Revised» button: in the free-time sheet, under «Break» there is now «Revision» - pick the subject, then a lecture you have already finished; it lands in your day and opens a 10-minute revision session, and finishing it counts as a full task in points, streak and the leaderboard. Next to every finished lecture on the subject page there is a ↻ counter that counts your revisions, and its points are paid once every two weeks.',
         'New 🛠 The plan no longer hangs or refuses: pick more lectures than your time holds and it places them all, marking the extra ones «over your limit»; a slow reply now shows «Try again» and a failed attempt does not count against your two plans. Nothing lands in sleep time or over a fixed lecture, and a lecture you mark «not attending» frees its time for study.',
         "New ✨ Today's plan now lets you pick the lectures you want to get through, not only the subject: under each subject tick the open lectures, and the plan is built on your nearest exam, your favourite subjects and your performance.",
         'New 📅 A «Plan my week» button in the Schedule tab: pick your subjects and lectures and it lays your week out from today to the end with breaks and rest, with two AI plans a day and the no-AI arranger after that.',
@@ -7667,6 +7702,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       why: 'Why it helps',
       fix: 'If something looks wrong',
       topics: [
+        { i: "🔁", t: "Revision and the «Revised» counter",
+          steps: ["In the free-time slot in your day: under «Break» there is a «Revision» button. Tap it, pick the subject, and you get only the lectures you have already finished - pick one and it lands in your day and starts a 10-minute revision session straight away.", "When the session finishes (the full 10 minutes) the revision counts as a full task: 10 points, and it goes into the leaderboard, the streak and the challenges, and it uses one of the 5 counted tasks of the day.", "Next to every finished lecture on the subject page there is a «Revised» button with its count: every tap raises the counter. The points are paid once every two weeks for the same lecture - the counter always goes up, only the points wait."],
+          why: "Revision counts like studying, and nobody can run over the same lecture twenty times for points.",
+          fix: "If you tap «Revised» and no points come, it is less than two weeks since the last payment - the counter still goes up and the points come back on their own." },
         { i: "✨", t: "Senny AI: your timetable and your day from a photo or words",
           steps: ["Open Senny AI from the card in My Day, or from your profile then My schedule (the timetable photo and the exam photo).", "College timetable photo: pick the picture; the app sends it to the model (Gemini), which reads it itself, and you see every day and its rows before anything lands. Tap \"Apply to my week\" and it is in your week. If the timetable covers more than one section, type your section first.", "Exam schedule photo: the same, and every exam lands on its subject and date. Any subject you do not have, you pick yourself or skip.", "Your subjects and lectures: type or tap 🎙 and say your subjects, their lectures and the exam dates once. Check what comes back and tap \"Add them to my subjects\".", "Your week in words: describe your week normally (\"Saturday pathology 9 to 11...\") and it becomes blocks in your week.", "Today's plan: one tap, and it sorts your own data (lectures, tasks, exams) with breaks. Tap \"Put it in my day\"."],
           why: "It saves you arranging the timetable, the week and the day by hand, and everything passes through you first.",
@@ -7955,15 +7994,25 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         <div class="pick" style="margin:6px 0 10px">${[15, 30, 45, 60, 120].map((m) => `<button data-act="planBreakDur" data-min="${m}">${esc(PT().brkLen(m))}</button>`).join('')}</div>
         <button class="btn ghost" data-act="planBreakBack" style="width:100%">\u2039 ${esc(PT().backList)}</button>`;
     } else if (!st.subId) {
-      h += `<button class="pickrow brkrow" data-act="planBreak"><span class="sicon brkico">\u2615</span><span class="grow"><b>${esc(PT().breakWord)}</b><br><span class="muted sml">${esc(PT().breakSub)}</span></span></button>`;
-      h += `<div class="muted sml" style="margin:10px 0 4px">${esc(PT().pickSubject)}</div>`;
-      const subs = state.subjects.filter((x) => (x.tasks || []).some((t) => !t.done && !usedKeys[x.id + '|' + t.id]));
+      /* v58.7: «مراجعة» sits under «بريك» in the same list. It opens the same subject picker, but
+         from there the sheet only offers what he has already ticked. */
+      if (st.rev) {
+        h += `<div class="row" style="margin-bottom:6px;gap:8px"><button class="btn ghost sm" data-act="planRevBack">\u2039 ${esc(PT().backList)}</button><b class="grow">\u21BB ${esc(L().revWord)}</b></div>
+          <div class="muted sml" style="margin-bottom:6px">${esc(L().revPickSub)}</div>`;
+      } else {
+        h += `<button class="pickrow brkrow" data-act="planBreak"><span class="sicon brkico">\u2615</span><span class="grow"><b>${esc(PT().breakWord)}</b><br><span class="muted sml">${esc(PT().breakSub)}</span></span></button>`;
+        h += `<button class="pickrow revrow" data-act="planReview"><span class="sicon revico">\u21BB</span><span class="grow"><b>${esc(L().revWord)}</b><br><span class="muted sml">${esc(L().revSub)}</span></span></button>`;
+        h += `<div class="muted sml" style="margin:10px 0 4px">${esc(PT().pickSubject)}</div>`;
+      }
+      const subs = st.rev
+        ? state.subjects.filter((x) => (x.tasks || []).some((t) => t.done))
+        : state.subjects.filter((x) => (x.tasks || []).some((t) => !t.done && !usedKeys[x.id + '|' + t.id]));
       if (!subs.length) {
-        const anyUsed = state.subjects.some((x) => (x.tasks || []).some((t) => !t.done && usedKeys[x.id + '|' + t.id]));
-        h += `<div class="muted">${esc(anyUsed ? PT().allWeekPlaced : PT().noTasks)}</div>`;
+        const anyUsed = !st.rev && state.subjects.some((x) => (x.tasks || []).some((t) => !t.done && usedKeys[x.id + '|' + t.id]));
+        h += `<div class="muted">${esc(st.rev ? L().revNoSubs : (anyUsed ? PT().allWeekPlaced : PT().noTasks))}</div>`;
       }
       subs.forEach((x) => {
-        const n = x.tasks.filter((t) => !t.done && !usedKeys[x.id + '|' + t.id]).length;
+        const n = st.rev ? x.tasks.filter((t) => t.done).length : x.tasks.filter((t) => !t.done && !usedKeys[x.id + '|' + t.id]).length;
         h += `<button class="pickrow" data-act="planSub" data-sub="${x.id}"><span class="sicon" style="background:${colorOfS(x)}22">${iconOf(x)}</span>
           <span class="grow">${esc(x.name)}</span><span class="muted sml">${n}</span></button>`;
       });
@@ -7977,7 +8026,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           <div class="pickrow on" data-pickedtask="${pickedT.id}"><span class="grow">${esc(pickedT.title)}</span><span class="muted sml">${esc(fmtDur(Scheduler.taskRemainingMin(pickedT)))}</span></div>`;
       } else {
         h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="planBack">\u2039</button><b class="grow">${esc(sj.name || '')}</b></div>
-        <div class="muted sml" style="margin-bottom:4px">${esc(PT().pickTask)}</div>`;
+        <div class="muted sml" style="margin-bottom:4px">${esc(st.rev ? L().revPickTask : PT().pickTask)}</div>`;
+        if (st.rev) { // v58.7: only what he has already finished, with how many times he has revised it
+          const doneT = (sj.tasks || []).filter((t) => t.done);
+          if (!doneT.length) h += `<div class="muted">${esc(L().revNoTasks)}</div>`;
+          doneT.forEach((t) => {
+            const rn = Number(t.revN) || 0;
+            h += `<button class="pickrow" data-act="planTask" data-task="${t.id}"><span class="grow">${esc(t.title)}<br><span class="muted sml">${esc(rn ? L().revTimes(rn) : L().revTimesNone)}</span></span>
+            <span class="muted sml">\u21BB</span></button>`;
+          });
+        } else {
         const openT = (sj.tasks || []).filter((t) => !t.done);
         const tasks = openT.filter((t) => !usedKeys[sj.id + '|' + t.id]);
         const hid = openT.length - tasks.length; // v57.41: tasks already placed on another day this week
@@ -7988,6 +8046,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           h += `<button class="pickrow${on ? ' on' : ''}" data-act="planTask" data-task="${t.id}"><span class="grow">${esc(t.title)}</span>
           <span class="muted sml">${esc(fmtDur(Scheduler.taskRemainingMin(t)))}</span></button>`;
         });
+        }
       }
     }
     if (editing) h += `<div style="margin-top:12px"><button class="btn ghost danger" data-act="planDel" style="width:100%">\uD83D\uDDD1 ${esc(PT().remove)}</button></div>`;
@@ -7997,6 +8056,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   function planApplyTask(tid) {
     const st = planSheet;
     if (!st) return render();
+    if (st.rev) return planApplyReview(tid); // v58.7: a revision is not a study block
     const d = st.date;
     const t = taskOf(st.subId, tid);
     if (!t) return render();
@@ -8053,6 +8113,38 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     sortPlan(d);
     save(); toast(PT().breakAdded);
     planSheet = { date: d, mode: 'edit', i: list.indexOf(block), subId: '', s: 0, e: 0 };
+    return render();
+  }
+
+  /* v58.7: a revision picked from «وقت فاضي». It lands in the day as a review block - its own
+     ↻, the lecture's name, and the «راجعتها» button instead of «خلصتها» - and the session starts
+     straight away as a revision: the same 10-minute review the «خطة المراجعة» card already runs,
+     with the revision flag on it so finishing it pays like a finished task. */
+  function planApplyReview(tid) {
+    const st = planSheet;
+    if (!st) return render();
+    const d = st.date;
+    const t = taskOf(st.subId, tid);
+    if (!t || !t.done) return render();
+    ensurePlanDay(d);
+    const list = state.plans[d];
+    if (st.mode === 'edit' && st.i >= 0 && list[st.i]) {
+      const b = list[st.i];
+      b.subjectId = st.subId; b.taskId = tid; b.type = 'review'; b.rev = 1;
+      planSheet = null; sortPlan(d); save(); toast(PT().changed); return render();
+    }
+    const room = findRoom(d, st.s, st.e, 10);
+    if (!room) { toast(PT().noRoom); return render(); }
+    if (Scheduler.commuteOn(state, d).some((w) => room.s < w.e && w.s < room.s + room.dur)) { toast(L().cmtBlocked); return render(); }
+    const block = { taskId: tid, subjectId: st.subId, type: 'review', rev: 1, start: pHM(room.s), end: pHM(room.s + room.dur) };
+    list.push(block);
+    sortPlan(d);
+    planSheet = null;
+    focusSel = { s: st.subId, l: tid };
+    focusAct = 'review';
+    focusRun = { subjectId: st.subId, taskId: tid, preset: 0, customMin: 10, review: true, rev: true, act: 'review', phase: 'focus', endsAt: Date.now() + 10 * 60000, remainMs: 0, paused: false, cycles: 0, activeMs: 0, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null };
+    focusOpen = false;
+    save(); persistFocus(); beep(); toast(L().revStarted);
     return render();
   }
 
@@ -8598,6 +8690,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           h += '<div class="lecitem">' + `<div class="lec ${t.done ? 'done' : ''}">${t.done ? `<input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" checked>` : ''}
             <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + studyBtn(s.id, t.id) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
+            ${t.done ? `<button class="btn ghost sm revpill${Number(t.revN) ? ' has' : ''}" data-act="revDone" data-s="${s.id}" data-l="${t.id}" title="${esc(L().revBtnTitle)}">\u21BB ${Number(t.revN) || 0}</button>` : ''}
             <button class="btn ghost sm" data-act="boardT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().boardBtn)}">🖊</button>
             <button class="btn ghost" data-act="delTask" data-s="${s.id}" data-l="${t.id}">x</button></div>` +
             (aiOpen === t.id ? aiPanel(s, t) : '') +
@@ -10621,6 +10714,13 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const len = focusMinOf(run);
     const e = focusEntry91();
     if (run.review && e && Number(e.am) >= len) { (state.reviewLog = state.reviewLog || {})[run.taskId] = todayStr(); } // v57.123: an early stop is not a finished review
+    /* v58.7: a finished revision pays like a finished task - once per session, and only when the
+       whole review was counted, so stopping halfway pays nothing. */
+    if (run.rev && !run.revDone && e && Number(e.am) >= len) {
+      run.revDone = 1;
+      const rr = creditRevision(run.subjectId, run.taskId);
+      if (rr.ok) { toast(rr.paid ? L().revPaid : L().revWait(rr.wait)); if (rr.paid) creditPushNow(); }
+    }
     if (e) {
       e.amFixed = 1; // the wall clock decided this session; nothing left to offer
       try { ST40.earn(Number(e.am) || 0); } catch (e2) { /* stars are best effort */ }
@@ -11605,7 +11705,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const t = taskOf(focusRun.subjectId, focusRun.taskId);
       const sj = subj(focusRun.subjectId);
       h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">${esc(L().focusTitle)}</b>
-        <div class="muted" style="margin-top:4px">${sj ? esc(sj.name) + (t ? ' - ' : '') : ''}${t ? esc(t.title) : ''}</div>
+        <div class="muted" style="margin-top:4px">${sj ? esc(sj.name) + (t ? ' - ' : '') : ''}${t ? esc(t.title) : ''}${focusRun.rev ? ' \u00b7 <span class="tag">\u21BB ' + esc(L().revWord) + '</span>' : ''}</div>
         <div class="fphase"><span class="tag" id="focusPhase">${esc(focusRun.phase === 'focus' ? L().focusPhaseFocus : focusRun.phase === 'break' ? L().focusPhaseBreak : L().focusPhaseReady)}</span>
         <span class="muted">${esc(L().focusCycles(focusRun.cycles || 0))}</span></div>
         <div class="ftimer" id="focusTimer" dir="ltr">--:--</div>
@@ -11761,6 +11861,35 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     delete t.noPts;
     if (!t.ptsAt) t.ptsAt = todayStr();
     return !wasDone;
+  }
+  /* v58.7: revision. «راجعتها» counts a lecture he already finished, and the count is his own
+     record of how many times he has been back over it. The points follow his rule: a task pays for
+     a revision once every two weeks, so the counter always goes up and only the payment waits. A
+     payment is one row in state.revPts, which dayTaskMap reads exactly like a finished task - same
+     TASK_PTS, same 5-a-day cap, same board, streak and challenges. */
+  const REV_GAP_DAYS = 14; // v58.7: a task pays for a revision once every two weeks (Ahmed, Dec 21)
+  function revWaitDays(t) {
+    const last = String((t && t.revPaid) || '');
+    if (!last) return 0;
+    const n = Math.round(Number(Scheduler.diffDays(last, todayStr())) || 0);
+    return Math.max(0, REV_GAP_DAYS - n);
+  }
+  function creditRevision(sid, tid) {
+    const t = taskOf(sid, tid);
+    if (!t) return { ok: false, paid: false, wait: 0 };
+    const wait = revWaitDays(t);
+    t.revN = (Number(t.revN) || 0) + 1;
+    t.revLast = todayStr();
+    if (wait > 0) return { ok: true, paid: false, wait: wait };
+    const min = Math.round(((Number(t.studyH) || 0) + (Number(t.solveH) || 0) + (Number(t.workH) || 0)) * 60);
+    (state.revPts = state.revPts || []).push({ id: uid(), date: todayStr(), subjectId: sid, taskId: tid, kind: t.kind || 'lecture', m: min, at: Date.now() });
+    t.revPaid = todayStr();
+    return { ok: true, paid: true, wait: 0 };
+  }
+  function revDoneBtn(sid, tid) {
+    const t = taskOf(sid, tid);
+    const n = Number(t && t.revN) || 0;
+    return `<button class="btn sm revbtn" data-act="revDone" data-s="${sid}" data-l="${tid}" title="${esc(L().revBtnTitle)}">\u21BB ${esc(L().revBtn)}${n ? ' \u00d7' + n : ''}</button>`;
   }
   function doneBtns(sid, lid, t, sm) {
     const c = sm ? ' sm' : '';
@@ -13392,7 +13521,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       ensurePlanDay(pd);
       const pb2 = (state.plans[pd] || [])[pi];
       if (!pb2) return render();
-      planSheet = { date: pd, mode: 'edit', i: pi, subId: pb2.subjectId || '', s: 0, e: 0 };
+      planSheet = { date: pd, mode: 'edit', i: pi, subId: pb2.subjectId || '', s: 0, e: 0, rev: !!pb2.rev }; // v58.7
       return render();
     }
     if (a === 'planClose') { planSheet = null; return render(); }
@@ -13411,6 +13540,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'freeKind') { const k = t.dataset.k === 'next' ? 'next' : 'stay'; const reg = freeReg56(); if (!reg[freeSheet56.subId]) reg[freeSheet56.subId] = {}; if (!reg[freeSheet56.subId][k]) { reg[freeSheet56.subId][k] = { createdAt: Date.now() }; save(); } return freeOpen56(freeSheet56.subId, k); }
     if (a === 'planTask') return planApplyTask(t.dataset.task);
     if (a === 'planBreak') { if (planSheet) planSheet.breakAsk = true; return render(); } // v57.41
+    if (a === 'planReview') { if (planSheet) { planSheet.rev = true; planSheet.subId = ''; planSheet.chg = false; } return render(); } // v58.7
+    if (a === 'planRevBack') { if (planSheet) { planSheet.rev = false; planSheet.subId = ''; planSheet.chg = false; } return render(); } // v58.7
     if (a === 'planBreakBack') { if (planSheet) planSheet.breakAsk = false; return render(); } // v57.41
     if (a === 'planBreakDur') return planApplyBreak(t.dataset.min); // v57.41
     if (a === 'planDur') return planSetDur(+t.dataset.min);
@@ -13583,6 +13714,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'delTask') { attDeleteMany((m) => m.taskId === l); boardDel56(l); const sj = subj(s); sj.tasks = sj.tasks.filter((x) => x.id !== l); save(); return render(); }
     if (a === 'done') { const x = taskOf(s, l); if (x) { if (t.dataset.c === '0') { x.done = true; x.doneAt = todayStr(); x.noPts = 1; } else { creditTaskDone(x); creditPushNow(); } mascotDoneAt = Date.now(); } save(); return render(); }
+    if (a === 'revDone') { // v58.7: the counter always goes up; the points wait their two weeks
+      const x = taskOf(s, l);
+      if (x) { const rr = creditRevision(s, l); if (rr.paid) creditPushNow(); toast(rr.ok ? (rr.paid ? L().revPaid : L().revWait(rr.wait)) : L().revNoTasks); mascotDoneAt = Date.now(); }
+      save(); return render();
+    }
     if (a === 'undone') { const x = taskOf(s, l); if (x) { x.done = false; delete x.doneAt; delete x.confidence; x.undoneAt = todayStr(); } save(); return render(); } // v57.120
   });
 
