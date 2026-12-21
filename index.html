@@ -1,3 +1,14 @@
+<!-- v58.8: a video on the board. The board header has a ▶ button that takes a link and drops it on
+     the board as an item of its own kind: { id, kind:'vid', prov, u, x, y, w, h, ar, lock } - the link
+     and where it sits, never the video. YouTube (watch, youtu.be, shorts), Telegram public posts,
+     Vimeo, Dailymotion, Facebook, TikTok and direct video links play in place; anything else, or a
+     video whose owner turned embedding off, becomes a link card that opens in the browser. The
+     thumbnail comes first and the player loads only on play, YouTube through youtube-nocookie with
+     playsinline. The video sits on its own layer over the paper canvas and the ink moved to a second
+     canvas above it, so the pen still draws over a playing video. A board saved before this build has
+     no such item, so every existing board opens exactly as it was. No Firestore rules change: nothing
+     new is written to the cloud. styles.css and app.js are asked for with ?v=58.8 and sw.js bumps to
+     dsp-v58.8, so the release takes over by itself. -->
 <!-- v57.128: fullscreen on the laptop only. One new control: a fourth ghost square in the header
      cluster, ⛶ «ملء الشاشة» / ⤡ «خروج من ملء الشاشة», shown only on a desktop-class pointer
      (720px or wider + fine pointer + hover + the Fullscreen API). Phones and touch tablets never
@@ -262,7 +273,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=58.7">
+<link rel="stylesheet" href="styles.css?v=58.8">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -310,8 +321,8 @@
 <div id="toast"></div>
 <div id="skinfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="khatfx" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="khatPat" width="300" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><text x="18" y="106" font-family="Amiri,serif" font-size="106" fill="#c9a24a" opacity=".55">ض</text><text x="158" y="88" font-family="Amiri,serif" font-size="78" fill="#c9a24a" opacity=".34">ع</text><text x="44" y="242" font-family="Amiri,serif" font-size="84" fill="#c9a24a" opacity=".30">م</text><text x="178" y="254" font-family="Amiri,serif" font-size="66" fill="#c9a24a" opacity=".44">ه</text><text x="250" y="170" font-family="Amiri,serif" font-size="58" fill="#c9a24a" opacity=".24">ن</text></pattern></defs><rect width="100%" height="100%" fill="url(#khatPat)"/></svg></div>
-<script src="ai.js?v=58.7"></script>
-<script src="app.js?v=58.7"></script>
+<script src="ai.js?v=58.8"></script>
+<script src="app.js?v=58.8"></script>
 
 </body>
 </html>

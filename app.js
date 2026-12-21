@@ -3708,6 +3708,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       boardPptxNote: 'ملف PowerPoint مش بيتفتح جوه البورد. حوّله PDF من الرابط ده الأول، وبعدها ارفع الـ PDF هنا عادي.',
       boardPptxLink: 'حوّل PowerPoint لـ PDF',
       boardPptxToast: 'ملف PowerPoint: حوّله PDF الأول من الرابط اللي في لوحة الملفات، وبعدها ارفعه تاني.',
+      /* v58.8: a video (or any link) on the board */
+      vdBtn: 'فيديو', vdTitle: 'فيديو على البورد',
+      vdHint: 'الصق لينك يوتيوب أو تليجرام أو فيميو أو ديلي موشن أو فيسبوك أو تيك توك، أو لينك فيديو مباشر (.mp4 أو .webm).',
+      vdPh: 'https://…', vdAdd: 'حط على البورد',
+      vdNote: 'البورد بيحفظ اللينك ومكانه بس، مش الفيديو، ومفيش حاجة بتتحمّل غير لما تدوس ▶.',
+      vdDetYt: 'فيديو يوتيوب', vdDetTg: 'بوست تليجرام', vdDetVim: 'فيديو فيميو', vdDetDm: 'فيديو ديلي موشن', vdDetFb: 'فيديو فيسبوك', vdDetTt: 'فيديو تيك توك', vdDetFile: 'فيديو مباشر',
+      vdDetLink: 'ده مش فيديو نقدر نشغّله جوه البورد — هيتحط كارت لينك بيفتح في المتصفح.',
+      vdDetBad: 'ده مش لينك صالح.', vdAdded: 'الفيديو اتحط على البورد', vdAddedLink: 'اتحط كارت لينك على البورد',
+      vdPlay: '▶ تشغيل', vdStop: '⏸ إيقاف', vdTouch: '🎬 البلاير', vdTouchOn: '🎬 البلاير شغال', vdOpen: '🔗 فتح',
+      vdErrEmbed: 'صاحب الفيديو قافل التضمين، فمش بيشتغل جوه التطبيق.', vdErrGone: 'الفيديو ده مش متاح (خاص أو اتحذف).',
+      vdErrPlay: 'الفيديو مش راضي يشتغل هنا.', vdErrPriv: 'ده بوست في قناة مقفولة أو شات خاص، ومش بينفع يتضمّن جوه التطبيق.',
+      vdOpenBtn: 'افتح في المتصفح', vdLinkCard: 'كارت لينك', vdDel: 'امسح',
       freeBoardBtn: '🖊 بورد حر', freeBoardTitle: 'البورد الحر', freeNextTitle: 'بورد المحاضرة الجاية',
       freeBoardSub: 'مساحة رسم حرة لكل مادة: بورد دائم يفضل معاك، وبورد بينتقل لأول محاضرة جديدة لوحدها.',
       freeBoardPick: 'البورد الحر لمادة إيه؟',
@@ -4431,6 +4443,18 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       boardPptxNote: 'PowerPoint files do not open inside the board. Convert it to PDF from this link first, then upload the PDF here.',
       boardPptxLink: 'Convert PowerPoint to PDF',
       boardPptxToast: 'PowerPoint file: convert it to PDF first (link in the files panel), then upload it again.',
+      /* v58.8: a video (or any link) on the board */
+      vdBtn: 'Video', vdTitle: 'Video on the board',
+      vdHint: 'Paste a YouTube, Telegram, Vimeo, Dailymotion, Facebook or TikTok link, or a direct video link (.mp4 or .webm).',
+      vdPh: 'https://…', vdAdd: 'Put it on the board',
+      vdNote: 'The board saves the link and where it sits, not the video, and nothing loads until you tap the play button.',
+      vdDetYt: 'A YouTube video', vdDetTg: 'A Telegram post', vdDetVim: 'A Vimeo video', vdDetDm: 'A Dailymotion video', vdDetFb: 'A Facebook video', vdDetTt: 'A TikTok video', vdDetFile: 'A direct video',
+      vdDetLink: 'This is not a video we can play inside the board - it goes on as a link card that opens in the browser.',
+      vdDetBad: 'That is not a valid link.', vdAdded: 'Video placed on the board', vdAddedLink: 'Link card placed on the board',
+      vdPlay: 'Play', vdStop: 'Stop', vdTouch: 'Player', vdTouchOn: 'Player has touch', vdOpen: 'Open',
+      vdErrEmbed: 'The owner turned embedding off, so it cannot play inside the app.', vdErrGone: 'This video is not available (private or removed).',
+      vdErrPlay: 'This video will not play here.', vdErrPriv: 'This is a locked channel or a private chat, which cannot be embedded in the app.',
+      vdOpenBtn: 'Open in the browser', vdLinkCard: 'Link card', vdDel: 'Remove',
       freeBoardBtn: '🖊 Free board', freeBoardTitle: 'Free board', freeNextTitle: 'Next-lecture board',
       freeBoardSub: 'A free drawing space for every subject: a permanent board that stays with you, and a board that moves onto the next new lecture by itself.',
       freeBoardPick: 'Free board for which subject?',
@@ -7372,6 +7396,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
+        'جديد ▶ فيديو جوه البورد: في هيدر البورد بقى فيه زرار ▶ جنب T — الصق لينك يوتيوب (watch أو youtu.be أو shorts) وهو بينزل على البورد كعنصر زي الصورة بالظبط: تحرّكه بأداة التحريك 🖐، تكبّره من الكورنر، تقفله 🔒، والقلم والماركر بيرسموا فوقه وهو شغال. الصورة المصغّرة بتظهر الأول والبلاير بيلود بس لما تدوس ▶، فالبورد اللي فيه كذا فيديو مش بيتقل. البورد بيحفظ اللينك ومكانه بس، مش الفيديو.',
+        'جديد 🔗 مش يوتيوب بس: تليجرام كمان (بوستات القنوات العامة) وفيميو وديلي موشن وفيسبوك وتيك توك ولينكات الفيديو المباشرة (.mp4 أو .webm). اللي مش بينفع يتشغّل جوه التطبيق بيتحط كارت لينك بيفتح في المتصفح، ولو صاحب الفيديو قافل التضمين أو الفيديو خاص التطبيق بيقولك السبب ويديك زرار تفتحه برة — مفيش بلاير مكسور.',
         'جديد 🔁 «راجعتها»: في فتحة «وقت فاضي» بقى تحت «بريك» زرار «مراجعة» — تختار المادة وبعدها المحاضرة اللي خلصتها، والبلوك بينزل في يومك زي أي بلوك تاسك: تختار طوله و«↑ قبل» و«↓ بعد» زي العادي. وفي البلوك زرارين: «ابدأ المراجعة» — تختار منه طول الجلسة ٢٥ أو ٥٠ دقيقة زي التركيز، وده غير طول البلوك — و«راجعتها» زي «خلصتها» في أي تاسك: تدوس عليه والمراجعة بتتحسب مهمة كاملة بالنقط والستريك ولوحة الشطار. وجنب كل محاضرة خلصتها في صفحة المادة نفس الزرار بيعدّ المراجعات، والنقط بتتحسب مرة كل أسبوعين.',
         'جديد 🛠 البلان بقى مايعَلّقش ومايرفضش: لو اخترت محاضرات أكتر من وقتك بيحطهم كلهم ويعلّم الزيادة «زيادة عن وقتك»، ولو الرد اتأخر بيظهر «جرّب تاني» والمحاولة الفاشلة مش بتتحسب من البلانات بتاعتك. ومابيحطش حاجة في وقت النوم ولا فوق محاضرة ثابتة، والمحاضرة اللي بتعلّمها «مش هحضرها» وقتها بيفضى للمذاكرة.',
         'جديد ✨ بلان النهارده بقى تختار فيه المحاضرات اللي عايز تخلّصها، مش المواد بس: تحت كل مادة بتعلّم المحاضرات الفاضلة، والبلان بيتبني على أقرب امتحان وموادك المفضلة وأداءك.',
@@ -7563,6 +7589,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["من سطر أي محاضرة دوس 🖊: البورد بيفتح بشريط أدوات تحت الشاشة: نقطة اللون، قلم ✒️، ماركر 🖍، مساحتين 🧽 و✖️، تحريك 🖐، وزرار الخريطة الذهنية 🧠. دوس على أي أداة تفتح مقاساتها وتقفل أول ما تختار (القلم والماركر بقى فيهم ٥ مقاسات من الأرفع للأتخن)، وزرار 📁 اللي فوق فيه خلفية الصفحة (مسطر أو نقط أو مربعات أو فاضي، مع 🌙/☀️) وملفات الـ PDF والصور.", "الصور وصفحات الـ PDF بتتحط على البورد، والقلم والماركر والمساحة والخريطة الذهنية كلهم بيشتغلوا فوقها مش تحتها. وعشان تحرك صورة أو تكبّرها أو تقفلها بـ 🔒 استخدم أداة التحريك 🖐 وبعدها المسها.", "تقدر تحرك اللوحة وتقرّب بأكتر من طريقة: اسحب بصباعين، أو استخدم أداة 🖐، أو على اللابتوب اضغط Ctrl ولف عجلة الماوس عشان تقرّب وتصغّر البورد نفسه (الشريط والأزرار بتفضل زي ما هي)، أو اضغط بكرة الماوس نفسها واسحب عشان تتحرك في الصفحة ولما تسيبها القلم بيرجع. كل حاجة بتتحفظ لوحدها على موبايلك.", "على اللابتوب أو لو وصّلت كيبورد: B قلم، M ماركر، E مساحة، H تحريك، N خريطة ذهنية، T مربع نص، و [ و ] بيصغّروا ويكبّروا المقاس. الاختصارات بتتجاهلك وانت بتكتب في مربع نص أو في أي خانة كتابة.", "زرار T اللي فوق بيضيف مربع نص بخط التطبيق عادي: تكتب فيه وتعدّله، وتحرّكه أو تمسحه من الشريط اللي بيظهر لما تلمسه بأداة التحريك 🖐. وفي عارض الـ PDF فيه زرار «حط كل الصفحات» بيوزّع كل صفحات الملف في شبكة مرة واحدة من الشمال لليمين وبعدين لتحت (لحد 20 صفحة). ولو حطيت ملف PowerPoint البورد هيقولك حوّله PDF الأول من رابط مجاني.", "ملفاتك اللي كنت رافعها قبل كده وملاحظاتك القديمة زي ما هي: الملفات بتظهر في قائمة الملفات، والملاحظة بتظهر للقراءة جوه البورد."],
           why: "كل شغلك على المحاضرة في مكان واحد: تكتب وتحدد وترسم على ملفاتها.",
           fix: "البورد بيتحفظ على جهازك: مسح بيانات المتصفح بيمسحه. ولقطة الـ PDF محتاجة نت أول مرة." },
+        { i: "▶", t: "فيديو على البورد (يوتيوب وتليجرام)",
+          steps: ["في هيدر البورد فيه زرار ▶ جنب T. دوس عليه، الصق اللينك، ودوس «حط على البورد». اللينك بينزل عنصر على البورد زي الصورة بالظبط: بيتحرك بأداة التحريك 🖐، بيتكبّر من الكورنر اللي تحت يمين، بيتقفل 🔒، وبيتمسح من 🗑.", "أول ما تحطه بتظهر الصورة المصغّرة بس، والبلاير بيلود لما تدوس ▶. عشان كده تقدر تحط كذا فيديو على نفس البورد من غير ما يتقل. والقلم والماركر والمساحة بيشتغلوا فوقه وهو شغال — تقدر تكتب على الفيديو نفسه.", "على الموبايل يوتيوب بياكل اللمسة، فلو عايز تشغّل أو توقف أو تغيّر الجودة دوس «🎬 البلاير» في الشريط اللي بيظهر لما تحدد الفيديو — ساعتها اللمس بيروح للبلاير، ودوس تاني ترجع القلم.", "بيشتغل كمان: تليجرام (بوستات القنوات العامة بس)، فيميو، ديلي موشن، فيسبوك، تيك توك، وأي لينك فيديو مباشر .mp4 أو .webm."],
+          why: "بتشرح على الفيديو نفسه بدل ما تسيبه وتفتح يوتيوب: الفيديو والقلم والورقة في بورد واحد.",
+          fix: "لو الفيديو مش راضي يشتغل: صاحبه قافل التضمين، أو الفيديو خاص أو اتحذف، أو مفيش نت — التطبيق بيقولك السبب ويديك زرار «افتح في المتصفح». والقناة المقفولة أو الشات الخاص في تليجرام مش بينفع يتضمّن، فبيتحط كارت لينك." },
         { i: "⚑", t: "يلا نتحدى (تحديات النقط)",
           steps: ["من تاب الأصدقاء دوس \"ابدأ التحدي\": اختار نوع النقط والهدف وصحابك، أو ابعت الكود لأي حد. أول واحد يوصل للهدف يكسب.", "التحدي الجديد بيبدأ من صفر: أي نقطة قبل بدايته مش بتحسب.", "النقط بتتحسب من دقايق المذاكرة اللي اتحسبت فعلًا ومن التاسكات اللي خلصتها (مش اللي معلّمها «خلصت قبل كده»)، وبتظهر في التحدي والبورد في نفس اللحظة.", "نتايج الغرفة بتتحدث كل شوية وانت في تاب الأصدقاء، وأول ما تفتح التاب بتتحدث على طول."],
           why: "هدف واضح وصحابك بيذاكروا معاك.",
@@ -7645,6 +7675,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
+        'New ▶ A video inside the board: the board header has a ▶ button beside T - paste a YouTube link (watch, youtu.be or shorts) and it lands on the board as an item exactly like an image: move it with the hand tool, resize it from the corner, lock it, and the pen and highlighter draw over it while it plays. The thumbnail comes first and the player only loads when you tap play, so a board with several videos stays light. The board saves the link and where it sits, never the video.',
+        'New 🔗 Not only YouTube: Telegram too (public channel posts), plus Vimeo, Dailymotion, Facebook, TikTok and direct video links (.mp4 or .webm). Anything that cannot play inside the app goes on as a link card that opens in the browser, and when the owner turned embedding off or the video is private the app says why and gives you a button to open it outside - never a broken frame.',
         'New 🔁 A «Revised» button: in the free-time sheet, under «Break» there is now «Revision» - pick the subject, then a lecture you have already finished, and the block lands in your day like any task block: you pick its length and move it earlier or later as usual. The block carries two buttons: «Start revision», which asks for the session length, 25 or 50 minutes like focus mode (not the block length), and «Revised», like «Finished this week» on a task - tap it and the revision counts as a full task in points, streak and the leaderboard. Next to every finished lecture on the subject page the same button counts your revisions, and its points are paid once every two weeks.',
         'New 🛠 The plan no longer hangs or refuses: pick more lectures than your time holds and it places them all, marking the extra ones «over your limit»; a slow reply now shows «Try again» and a failed attempt does not count against your two plans. Nothing lands in sleep time or over a fixed lecture, and a lecture you mark «not attending» frees its time for study.',
         "New ✨ Today's plan now lets you pick the lectures you want to get through, not only the subject: under each subject tick the open lectures, and the plan is built on your nearest exam, your favourite subjects and your performance.",
@@ -7837,6 +7869,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           steps: ["Tap 🖊 on any lecture row: the board opens with a bottom toolbar: the colour dot, pen ✒️, highlighter 🖍, two erasers 🧽 and ✖️, pan 🖐 and the mind map 🧠. Tap a tool to open its sizes and they close once you pick (the pen and highlighter now have five, from very thin to thick), and the 📁 button at the top holds the page background (lined, dots, grid or plain, with 🌙/☀️) and your PDFs and images.", "Images and PDF pages sit on the board, and the pen, highlighter, eraser and mind map all work on top of them, not under. To move, resize or lock an image with 🔒 use the pan tool 🖐 and then tap it.", "You can move and zoom the board more than one way: drag with two fingers, use the 🖐 tool, or on a laptop hold Ctrl and turn the mouse wheel to zoom the board itself (the toolbar and buttons keep their size), or hold the middle mouse button and drag to move the page, and the pen comes back when you let go. Everything auto-saves on your phone.", "On a laptop, or with a keyboard attached: B pen, M highlighter, E eraser, H hand, N mind map, T text box, and [ and ] step the size. The shortcuts are ignored while you type in a text box or any input.", "The T button at the top adds a text box in the app font, regular weight: type in it, edit it, and move or delete it from the strip that appears when you tap it with the hand tool 🖐. In the PDF viewer, \"Place all pages\" drops every page onto the board in a grid at once, left to right then down (up to 20 pages). If you add a PowerPoint file, the board tells you to convert it to PDF from a free link first.", "Files you uploaded before and your old notes are untouched: files show in the board's file list and the note shows read-only inside the board."],
           why: "All your work on a lecture in one place: write, highlight and draw over its files.",
           fix: "The board saves on your device: clearing browser data wipes it. The PDF viewer needs internet the first time." },
+        { i: "▶", t: "A video on the board (YouTube and Telegram)",
+          steps: ["The board header has a ▶ button beside T. Tap it, paste the link and tap «Put it on the board». The link lands on the board as an item exactly like an image: move it with the hand tool, resize it from the bottom-right corner, lock it, and remove it with the bin.", "What you see first is the thumbnail; the player loads when you tap play. So several videos can sit on one board without slowing it down. The pen, highlighter and eraser work over it while it plays - you can write on the video itself.", "On a phone YouTube takes the touch, so to play, pause or change quality tap «Player» in the strip that appears when you select the video - the touch goes to the player, and one more tap gives the pen back.", "It also takes Telegram (public channel posts only), Vimeo, Dailymotion, Facebook, TikTok and any direct video link (.mp4 or .webm)."],
+          why: "You explain on the video itself instead of leaving it and opening YouTube: the video, the pen and the page in one board.",
+          fix: "If a video will not play: the owner turned embedding off, the video is private or gone, or there is no connection - the app says which and gives you an «Open in the browser» button. A locked Telegram channel or a private chat cannot be embedded, so it goes on as a link card." },
         { i: "⚑", t: "Let's Challenge (point duels)",
           steps: ["In the Friends tab tap \"Start a challenge\": pick the point type, the target and your friends, or share the code with anyone. First to the target wins.", "A new challenge starts from zero: points earned before it began do not count.", "Points come from the study minutes that were actually counted and from tasks you finished (not ones marked done before), and they show in the challenge and on the board the moment you tap.", "Room results refresh every few minutes while you are on the Friends tab, and the moment you open it."],
           why: "A clear goal and friends studying with you.",
@@ -14798,6 +14834,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
   function boardClose56() {
     clearTimeout(boardSaveT56); boardSaveNow56();
+    bvdReset59(); // v58.8: stop every player and drop the layer state
     if (boardRoot56) { boardRoot56.remove(); boardRoot56 = null; }
     document.removeEventListener('keydown', boardKey56);
     boardOpen56 = null; boardDoc56 = null; boardSel56 = null; boardNode56 = null; boardUndo56 = []; boardRedo56 = []; boardHistLast56 = null;
@@ -14816,10 +14853,14 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         ${focusRun ? '<span class="b56chip" id="boardTimer56">--:--</span>' : ''}
         <button class="b56btn" data-b56="text" aria-label="${esc(L().boardText)}" title="${esc(L().boardText)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:16px;line-height:1;font-weight:800">T</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(L().boardText)}</span></button>
         <button class="b56btn" data-b56="gloss" aria-label="${esc(glL().btn)}" title="${esc(glL().btn)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:16px;line-height:1">🔤</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(glL().btn)}</span></button>
-        <button class="b56btn" data-b56="gear" aria-label="${esc(L().barFiles)}" title="${esc(L().barFiles)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:17px;line-height:1">📁</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(L().barFiles)}</span></button>
+        <button class="b56btn" data-b56="vid" title="${esc(L().vdBtn)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:15px;line-height:1">▶</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(L().vdBtn)}</span></button>
+        <button class="b56btn" data-b56="gear" aria-label="${esc(L().barFiles)}" aria-label="${esc(L().barFiles)}" title="${esc(L().barFiles)}" style="flex-direction:column;gap:1px;padding:0 8px"><span style="font-size:17px;line-height:1">📁</span><span style="font-size:8.5px;line-height:1;color:#9fb8b4">${esc(L().barFiles)}</span></button>
       </div>
       <div class="b56body">
         <canvas id="b56cv" class="b56cv"></canvas>
+        <div class="b56vid" id="b56vid"></div>
+        <canvas id="b56ink" class="b56ink"></canvas>
+        <div class="b56vsheet" id="b56vsheet"></div>
         <div class="b56saved" id="b56saved">${esc(L().boardSaved)}</div>
         <div class="b56gear" id="b56gear" style="display:none"></div>
         <div id="b56barwrap"></div>
@@ -14831,6 +14872,19 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if (!b) return;
       const a = b.dataset.b56;
       if (a === 'close') return boardClose56();
+      if (a === 'vid') { bvdSheet59(true); return; }
+      if (a === 'vx') { bvdSheet59(false); return; }
+      if (a === 'vadd') { bvdAddFromSheet59(); return; }
+      if (a === 'vplay') {
+        const box = b.closest('.b56v');
+        const vid = (box && box.dataset.id) || boardSel56 || '';
+        if (!bvdItem59(vid)) return;
+        const vui = bvdUI[vid];
+        if (vui && vui.mode === 'play') bvdStop59(vid); else bvdPlay59(vid);
+        boardSel56 = vid; draw56(); boardGearRender56(); return;
+      }
+      if (a === 'vtouch') { bvdTouch59(); return; }
+      if (a === 'vopen') { const pv = boardSelPlaced56(); if (pv && pv.kind === 'vid') bvdOpen59(pv); return; }
       if (a === 'gloss') { glOpen56(); return; }
       if (a === 'gear') { boardGear56 = !boardGear56; boardPop56 = null; boardGearRender56(); return; }
       if (a === 'text') { b56IPEClose56(true); boardTool56 = boardTool56 === 'text' ? 'pen' : 'text'; boardSel56 = null; boardTextSel56 = null; try { b56TextLayer56(); } catch (e) { /* ignore */ } boardGearRender56(); draw56(); return; }
@@ -15022,6 +15076,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     } else if (boardTextSel56) {
       const tsx = boardTexts56().find((x) => x.id === boardTextSel56);
       strip = `<div class="b56strip"><small>${esc(L().mmResizeHint)}</small><button data-b56="textedit">${esc(L().boardTextEdit)}</button><button data-b56="textdel">${esc(L().boardTextDel)}</button></div>`;
+    } else if (selImg && selImg.kind === 'vid') {
+      const vus = bvdUI[selImg.id] || { mode: 'poster', pt: false };
+      strip = `<div class="b56strip"><button data-b56="vplay">${vus.mode === 'play' ? esc(L().vdStop) : esc(L().vdPlay)}</button><button data-b56="vtouch"${vus.mode === 'play' ? '' : ' disabled'}>${vus.pt ? esc(L().vdTouchOn) : esc(L().vdTouch)}</button><button data-b56="vopen">${esc(L().vdOpen)}</button><button data-b56="lock">${selImg.lock ? '🔓' : '🔒'} ${esc(L().boardLockT)}</button><button data-b56="delimg">🗑 ${esc(L().vdDel)}</button></div>`;
     } else if (selImg) {
       strip = `<div class="b56strip"><button data-b56="lock">${selImg.lock ? '🔓' : '🔒'} ${esc(L().boardLockT)}</button><button data-b56="delimg">🗑 ${esc(L().boardDelImg)}</button></div>`;
     }
@@ -15308,6 +15365,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     // v56.6: images and PDF pages go down FIRST, then the mind map, then the ink, so the pen,
     // highlighter and map all sit on top of a placed page instead of disappearing under it.
     boardDoc56.placed.forEach((p) => {
+      if (p.kind === 'vid') return; // v58.8: a video is its own layer over the paper, not ink
       const img = boardImg56[p.blobId];
       const sp = w2s56(p.x, p.y);
       const w = p.w * boardView56.k * dpr, h = p.h * boardView56.k * dpr;
@@ -15341,29 +15399,36 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       }
       c.restore();
     });
+    /* v58.8: the ink rides on its own transparent canvas above the video layer, so a playing video
+       never hides a stroke. The same drawInk56 paints it, at the same coordinates and the same dpr -
+       only the canvas changed. The selection frames, the live stroke and the corner handles come with
+       it, so they still sit above the ink exactly as they did. */
+    const inkL = b56InkStart56();
+    const ic = inkL ? inkL.c : c, idp = inkL ? inkL.dpr : dpr;
     // v56.7: vector ink, sharp at any zoom, only the strokes on screen
-    drawInk56(c, dpr, tl, br);
+    drawInk56(ic, idp, tl, br);
     // selection frame for placed images, above the ink so it stays visible
     boardDoc56.placed.forEach((p) => {
       if (boardSel56 !== p.id) return;
       const sp = w2s56(p.x, p.y);
-      const w = p.w * boardView56.k * dpr, h = p.h * boardView56.k * dpr;
-      c.strokeStyle = bAcc56(); c.setLineDash([6, 4]); c.lineWidth = 2;
-      c.strokeRect(sp.x * dpr - 2, sp.y * dpr - 2, w + 4, h + 4); c.setLineDash([]);
-      if (!p.lock) { c.fillStyle = bAcc56(); c.fillRect(sp.x * dpr + w - 12, sp.y * dpr + h - 12, 14, 14); }
-      if (p.lock) { c.font = `${12 * dpr}px sans-serif`; c.fillText('🔒', sp.x * dpr + w - 16 * dpr, sp.y * dpr + 14 * dpr); }
+      const w = p.w * boardView56.k * idp, h = p.h * boardView56.k * idp;
+      ic.strokeStyle = bAcc56(); ic.setLineDash([6, 4]); ic.lineWidth = 2;
+      ic.strokeRect(sp.x * idp - 2, sp.y * idp - 2, w + 4, h + 4); ic.setLineDash([]);
+      if (!p.lock) { ic.fillStyle = bAcc56(); ic.fillRect(sp.x * idp + w - 12, sp.y * idp + h - 12, 14, 14); }
+      if (p.lock) { ic.font = `${12 * idp}px sans-serif`; ic.fillText('🔒', sp.x * idp + w - 16 * idp, sp.y * idp + 14 * idp); }
     });
     // live stroke
     if (boardLive56 && boardLive56.pts.length > 1) {
       const st = boardLive56;
-      c.strokeStyle = st.c; c.globalAlpha = st.t === 'hi' ? 0.45 : 1; c.lineWidth = st.w * (st.t === 'hi' ? 3 : 1) * boardView56.k * dpr;
-      c.lineCap = 'round'; c.lineJoin = 'round';
-      c.beginPath();
-      const p0 = w2s56(st.pts[0][0], st.pts[0][1]); c.moveTo(p0.x * dpr, p0.y * dpr);
-      for (let i = 1; i < st.pts.length; i++) { const p = w2s56(st.pts[i][0], st.pts[i][1]); c.lineTo(p.x * dpr, p.y * dpr); }
-      c.stroke(); c.globalAlpha = 1;
+      ic.strokeStyle = st.c; ic.globalAlpha = st.t === 'hi' ? 0.45 : 1; ic.lineWidth = st.w * (st.t === 'hi' ? 3 : 1) * boardView56.k * idp;
+      ic.lineCap = 'round'; ic.lineJoin = 'round';
+      ic.beginPath();
+      const p0 = w2s56(st.pts[0][0], st.pts[0][1]); ic.moveTo(p0.x * idp, p0.y * idp);
+      for (let i = 1; i < st.pts.length; i++) { const p = w2s56(st.pts[i][0], st.pts[i][1]); ic.lineTo(p.x * idp, p.y * idp); }
+      ic.stroke(); ic.globalAlpha = 1;
     }
-    b56Handles56(); // v57.72: the four corner handles of the selected text box or placed page
+    b56Handles56(ic, idp); // v57.72: the four corner handles of the selected text box or placed page
+    bvdSync59(); // v58.8: keep every video under the same pan and zoom as the paper
   }
 
   // ===== v56.5: mind map inside the board (nodes live in the same board doc: boardDoc56.mm = { nodes: [...] }) =====
@@ -15542,10 +15607,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     for (let i = 0; i < 4; i++) if (Math.abs(px - cs[i][0]) <= R && Math.abs(py - cs[i][1]) <= R) return { box: b, corner: i };
     return null;
   }
-  function b56Handles56() {
+  function b56Handles56(ctx, dprIn) { // v58.8: draws on the canvas it is handed (the ink layer)
     const b = b56SelBox56(); if (!b) return;
     const cv = boardRoot56 && boardRoot56.querySelector('#b56cv'); if (!cv) return;
-    const dpr = b56dpr(), c = cv.getContext('2d'), size = 15 * dpr, half = size / 2;
+    const dpr = dprIn || b56dpr(), c = ctx || cv.getContext('2d'), size = 15 * dpr, half = size / 2;
     c.save();
     b56Corners56(b).forEach((pt) => {
       c.beginPath(); c.rect(Math.round(pt[0] * dpr - half), Math.round(pt[1] * dpr - half), size, size);
@@ -16074,7 +16139,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   }
   async function b56OcrRun56() {
     if (ocrBusy56 || !boardDoc56) return;
-    const need = (boardDoc56.placed || []).filter((p) => p && !(p.txt && p.txt.length) && !p.ocrTried);
+    const need = (boardDoc56.placed || []).filter((p) => p && p.kind !== 'vid' && !(p.txt && p.txt.length) && !p.ocrTried);
     if (!need.length) return;
     ocrBusy56 = true;
     try {
@@ -16201,6 +16266,386 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     boardPdfView56(null);
     toast(total > cap ? L().boardPdfAllCap(cap, total) : L().boardPdfAllDone(n));
   }
+
+  // ===== v58.8: a video on the board =====
+  /* A placed item of a new kind: { id, kind:'vid', prov, u, x, y, w, h, ar, lock }.
+     The board saves the link and where it sits, never the video. A board saved before this build has
+     no such item, so every existing board opens exactly as it was, and an older build simply ignores
+     one. The player is a DOM layer over the paper canvas, and the ink has its own canvas above that,
+     so the pen keeps drawing over a playing video. Nothing loads until he taps play: the thumbnail
+     (or a plain card when the provider gives us none) comes first, so four videos on one board cost
+     nothing until they are watched. */
+  const bvdUI = {}, bvdEls = {};   // per item, this session only: { mode, pt, err, player }
+  const bvdLayer = () => (boardRoot56 && boardRoot56.querySelector('#b56vid'));
+  const bvdItem59 = (id) => ((boardDoc56 && boardDoc56.placed) || []).find((x) => x && x.id === id && x.kind === 'vid') || null;
+  const bvdHost59 = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return String(u || ''); } };
+
+  /* what a link is. Every provider answers with the same shape, so nothing else has to ask twice:
+     prov (or 'link' when it cannot play inside the app), open (the page for the browser), embed (the
+     player url), poster (a thumbnail when the provider offers one) and ar (the shape it wants). */
+  function bvdParse59(raw) {
+    const t = String(raw || '').trim();
+    if (!t) return null;
+    let u;
+    try { u = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol) || !u.hostname || u.hostname.indexOf('.') < 0) return null;
+    const h = u.hostname.replace(/^(www|m|mobile)\./, '').toLowerCase();
+    const path = u.pathname || '/';
+    const q = u.searchParams;
+    if (h === 'youtube.com' || h === 'youtu.be' || h === 'youtube-nocookie.com') {
+      let id = '';
+      if (h === 'youtu.be') id = path.slice(1).split('/')[0];
+      else if (path === '/watch') id = q.get('v') || '';
+      else { const m = /^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/.exec(path); if (m) id = m[2]; }
+      if (!/^[A-Za-z0-9_-]{6,}$/.test(id || '')) return { prov: 'link', open: u.href, label: 'YouTube' };
+      const vertical = /^\/shorts\//.test(path);
+      return { prov: 'youtube', id, open: 'https://www.youtube.com/watch?v=' + id, poster: 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg', ar: vertical ? 9 / 16 : 16 / 9, label: 'YouTube' };
+    }
+    if (h === 't.me' || h === 'telegram.me' || h === 'telegram.dog') {
+      const m = /^\/([A-Za-z][A-Za-z0-9_]{3,})\/(\d+)/.exec(path);
+      if (!m) return { prov: 'link', open: u.href, label: 'Telegram', why: 'priv' };
+      return { prov: 'telegram', id: m[1] + '/' + m[2], open: 'https://t.me/' + m[1] + '/' + m[2], embed: 'https://t.me/' + m[1] + '/' + m[2] + '?embed=1', ar: 4 / 3, label: 'Telegram' };
+    }
+    if (h === 'vimeo.com' || h === 'player.vimeo.com') {
+      const m = /\/(\d{5,})/.exec(path);
+      if (!m) return { prov: 'link', open: u.href, label: 'Vimeo' };
+      return { prov: 'vimeo', id: m[1], open: 'https://vimeo.com/' + m[1], embed: 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1&playsinline=1', poster: 'https://vumbnail.com/' + m[1] + '.jpg', ar: 16 / 9, label: 'Vimeo' };
+    }
+    if (h === 'dailymotion.com' || h === 'dai.ly') {
+      const m = h === 'dai.ly' ? /^\/([A-Za-z0-9]+)/.exec(path) : /\/video\/([A-Za-z0-9]+)/.exec(path);
+      if (!m) return { prov: 'link', open: u.href, label: 'Dailymotion' };
+      return { prov: 'dailymotion', id: m[1], open: 'https://www.dailymotion.com/video/' + m[1], embed: 'https://www.dailymotion.com/embed/video/' + m[1] + '?autoplay=1', poster: 'https://www.dailymotion.com/thumbnail/video/' + m[1], ar: 16 / 9, label: 'Dailymotion' };
+    }
+    if (h === 'facebook.com' || h === 'fb.watch' || h === 'fb.com') {
+      if (!/\/(videos?|reel|watch)\//.test(path) && h !== 'fb.watch') return { prov: 'link', open: u.href, label: 'Facebook' };
+      return { prov: 'facebook', open: u.href, embed: 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u.href) + '&show_text=false&autoplay=1', ar: 16 / 9, label: 'Facebook' };
+    }
+    if (h === 'tiktok.com') {
+      const m = /\/video\/(\d+)/.exec(path);
+      if (!m) return { prov: 'link', open: u.href, label: 'TikTok' };
+      return { prov: 'tiktok', id: m[1], open: u.href, embed: 'https://www.tiktok.com/embed/v2/' + m[1], ar: 9 / 16, label: 'TikTok' };
+    }
+    if (/\.(mp4|webm|ogv|ogg|m4v|mov)$/i.test(path)) return { prov: 'file', open: u.href, ar: 16 / 9, label: 'Video' };
+    return { prov: 'link', open: u.href, label: h || 'Link' };
+  }
+
+  function bvdEl59(it) {
+    let el = bvdEls[it.id];
+    if (el && el.isConnected) return el;
+    const layer = bvdLayer();
+    if (!layer) return null;
+    el = document.createElement('div');
+    el.className = 'b56v';
+    el.dataset.id = it.id;
+    el.innerHTML = '<div class="ch"></div><div class="py"></div>';
+    el.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG') t.style.display = 'none'; }, true);
+    layer.appendChild(el);
+    bvdEls[it.id] = el;
+    return el;
+  }
+
+  /* one element, three faces: the poster (thumbnail + play), the player, or a card that says why it
+     cannot play here and opens it in the browser. The player is never rebuilt for a selection or a
+     lock - only when the face itself changes. */
+  function bvdPaint59(it) {
+    const el = bvdEl59(it);
+    if (!el) return;
+    const ui = bvdUI[it.id] || (bvdUI[it.id] = { mode: 'poster', pt: false, err: '', player: null });
+    const p = bvdParse59(it.u) || { prov: 'link', open: it.u, label: L().vdLinkCard };
+    if (p.prov === 'link' && ui.mode !== 'fail') ui.mode = 'link';
+    const ch = el.querySelector('.ch'), py = el.querySelector('.py');
+    if (!ch || !py) return;
+    const key = [ui.mode, ui.pt ? 1 : 0, ui.err, boardSel56 === it.id ? 1 : 0].join('|');
+    el.classList.toggle('sel', boardSel56 === it.id);
+    py.style.display = ui.mode === 'play' ? 'block' : 'none';
+    py.style.pointerEvents = (ui.mode === 'play' && ui.pt) ? 'auto' : 'none';
+    if (el.dataset.k === key) return;
+    el.dataset.k = key;
+    if (ui.mode === 'play') {
+      ch.innerHTML = '<a class="op" href="' + esc(p.open || it.u) + '" target="_blank" rel="noopener" aria-label="' + esc(L().vdOpenBtn) + '">\u2197</a>';
+      return;
+    }
+    if (ui.mode === 'link' || ui.mode === 'fail') {
+      const why = ui.mode === 'fail' ? (ui.err || L().vdErrPlay) : (p.why === 'priv' ? L().vdErrPriv : L().vdDetLink);
+      const ico = ui.mode === 'fail' ? '\u26a0\ufe0f' : (p.prov === 'telegram' ? '\u2708\ufe0f' : '\ud83d\udd17');
+      ch.innerHTML = '<div class="lc"><span class="ico">' + ico + '</span><b>' + esc(p.label || L().vdLinkCard) + '</b>' +
+        '<span class="u">' + esc(bvdHost59(it.u)) + '</span><span class="why">' + esc(why) + '</span>' +
+        '<a href="' + esc(p.open || it.u) + '" target="_blank" rel="noopener">' + esc(L().vdOpenBtn) + ' \u2197</a></div>';
+      return;
+    }
+    ch.innerHTML = (p.poster ? '<img class="p" src="' + esc(p.poster) + '" alt="" loading="lazy">' : '') +
+      '<div class="ph' + (p.poster ? ' onimg' : '') + '"><span class="ico">' + (p.prov === 'telegram' ? '\u2708\ufe0f' : '\u25b6') + '</span><span class="nm">' + esc(p.label || '') + '</span></div>' +
+      '<button class="pl" type="button" data-b56="vplay" aria-label="' + esc(L().vdPlay) + '">\u25b6</button>' +
+      '<span class="tag">' + esc(p.label || '') + '</span>';
+  }
+
+  /* the layer follows the same pan and zoom as the paper: every item is placed in world coordinates
+     and multiplied by the board's own scale, so a video sits exactly where it was left. */
+  function bvdSync59() {
+    const layer = bvdLayer();
+    if (!layer || !boardDoc56) return;
+    const v = boardView56, k = v.k;
+    const cv = boardRoot56 && boardRoot56.querySelector('#b56cv');
+    const W = cv ? cv.clientWidth : 0, H = cv ? cv.clientHeight : 0;
+    const items = (boardDoc56.placed || []).filter((p) => p && p.kind === 'vid');
+    const keep = {};
+    items.forEach((it) => {
+      keep[it.id] = 1;
+      const el = bvdEl59(it);
+      if (!el) return;
+      const x = (it.x - v.x) * k, y = (it.y - v.y) * k, w = it.w * k, h = it.h * k;
+      const off = !!(W && H) && (x + w < -60 || y + h < -60 || x > W + 60 || y > H + 60);
+      el.style.display = off ? 'none' : 'block';
+      if (off) return;
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.style.width = Math.max(24, w) + 'px'; el.style.height = Math.max(24, h) + 'px';
+      el.style.borderRadius = Math.max(2, Math.min(14, 12 * k)) + 'px';
+      el.style.setProperty('--vs', String(Math.min(1.15, Math.max(0.66, h / 240)))); // v58.8: a small card shrinks its own words
+      el.classList.toggle('tiny', h < 150); // v58.8: and a very small one drops the small print
+      const ui = bvdUI[it.id];
+      if (ui && ui.player && ui.player.setSize && ui.mode === 'play') {
+        const pw = Math.round(Math.max(24, w)), ph = Math.round(Math.max(24, h));
+        if (ui.pw !== pw || ui.ph !== ph) { ui.pw = pw; ui.ph = ph; try { ui.player.setSize(pw, ph); } catch (e) { /* player not ready */ } }
+      }
+      bvdPaint59(it);
+    });
+    Object.keys(bvdEls).forEach((id) => {
+      if (keep[id]) return;
+      const el = bvdEls[id];
+      if (el) el.remove();
+      delete bvdEls[id];
+      const ui = bvdUI[id];
+      if (ui && ui.player) { try { ui.player.destroy(); } catch (e) { /* already gone */ } }
+      delete bvdUI[id];
+    });
+  }
+
+  let bvdYtApi59 = null;
+  function bvdYtLoad59() { // the IFrame API is fetched once, only when a YouTube video is played
+    if (bvdYtApi59) return bvdYtApi59;
+    bvdYtApi59 = new Promise((res) => {
+      if (window.YT && window.YT.Player) return res(true);
+      let done = false;
+      const fin = (ok) => { if (done) return; done = true; res(ok); };
+      const tm = setTimeout(() => fin(!!(window.YT && window.YT.Player)), 5000);
+      window.onYouTubeIframeAPIReady = () => { clearTimeout(tm); fin(true); };
+      const sc = document.createElement('script');
+      sc.src = 'https://www.youtube.com/iframe_api';
+      sc.onerror = () => { clearTimeout(tm); fin(false); };
+      document.head.appendChild(sc);
+    });
+    return bvdYtApi59;
+  }
+
+  function bvdPlay59(id) {
+    const it = bvdItem59(id);
+    if (!it) return;
+    const p = bvdParse59(it.u);
+    if (!p || p.prov === 'link') return;
+    const ui = bvdUI[id] || (bvdUI[id] = { mode: 'poster', pt: false, err: '', player: null });
+    const el = bvdEl59(it);
+    if (!el) return;
+    const py = el.querySelector('.py');
+    if (!py) return;
+    if (ui.player) { try { ui.player.destroy(); } catch (e) { /* already gone */ } ui.player = null; }
+    py.innerHTML = '';
+    ui.mode = 'play'; ui.err = ''; ui.pt = false;
+    if (p.prov === 'file') {
+      const vd = document.createElement('video');
+      vd.src = it.u; vd.controls = true; vd.preload = 'metadata';
+      vd.setAttribute('playsinline', ''); vd.setAttribute('webkit-playsinline', '');
+      vd.addEventListener('error', () => bvdFail59(id, L().vdErrPlay));
+      py.appendChild(vd);
+      try { const pr = vd.play(); if (pr && pr.catch) pr.catch(() => { /* a tap will start it */ }); } catch (e) { /* ignore */ }
+    } else if (p.prov === 'youtube') {
+      bvdYt59(it, p, py);
+    } else {
+      const f = document.createElement('iframe');
+      f.src = p.embed;
+      f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      py.appendChild(f);
+    }
+    el.dataset.k = '';
+    bvdPaint59(it);
+    bvdSync59();
+  }
+
+  async function bvdYt59(it, p, py) {
+    const ok = await bvdYtLoad59();
+    const ui = bvdUI[it.id];
+    if (!ui || ui.mode !== 'play' || !py.isConnected) return;
+    if (!ok || !window.YT || !window.YT.Player) { // the API never arrived: a plain frame still plays
+      const f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + p.id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+      f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      py.appendChild(f);
+      return;
+    }
+    const box = document.createElement('div');
+    box.className = 'yt';
+    py.appendChild(box);
+    /* the player is created at the size of the box it sits in, and told again on every resize, so it
+       never lays the video out for its own default 640x360. */
+    const r0 = bvdEls[it.id] ? bvdEls[it.id].getBoundingClientRect() : { width: 320, height: 180 };
+    const w0 = Math.max(80, Math.round(r0.width)), h0 = Math.max(45, Math.round(r0.height));
+    ui.pw = w0; ui.ph = h0;
+    try {
+      ui.player = new window.YT.Player(box, {
+        videoId: p.id,
+        width: w0, height: h0,
+        host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, origin: (location.protocol + '//' + location.host) },
+        events: {
+          /* the player starts at YouTube's own default size, so it is told the box it really sits in
+             as soon as it is ready - otherwise a phone gets a 156x88 video inside a 312x175 box. */
+          onReady: () => {
+            const el = bvdEls[it.id];
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            ui.pw = Math.round(r.width); ui.ph = Math.round(r.height);
+            try { ui.player.setSize(ui.pw, ui.ph); } catch (e) { /* not ready after all */ }
+          },
+          /* the one thing a plain frame cannot tell us: YouTube says here that the owner turned
+             embedding off (101 / 150), that the video is private or gone (100), or that it broke. */
+          onError: (e) => {
+            const c = e && e.data;
+            bvdFail59(it.id, c === 100 ? L().vdErrGone : ((c === 101 || c === 150) ? L().vdErrEmbed : L().vdErrPlay));
+          },
+        },
+      });
+    } catch (e) { bvdFail59(it.id, L().vdErrPlay); }
+  }
+
+  function bvdFail59(id, why) {
+    const ui = bvdUI[id];
+    if (!ui) return;
+    ui.mode = 'fail'; ui.err = why || L().vdErrPlay; ui.pt = false;
+    if (ui.player) { try { ui.player.destroy(); } catch (e) { /* already gone */ } ui.player = null; }
+    const el = bvdEls[id];
+    if (el) { const py = el.querySelector('.py'); if (py) py.innerHTML = ''; el.dataset.k = ''; }
+    const it = bvdItem59(id);
+    if (it) bvdPaint59(it);
+    if (boardSel56 === id) boardGearRender56();
+  }
+
+  function bvdStop59(id) {
+    const ui = bvdUI[id];
+    if (!ui) return;
+    if (ui.player) { try { ui.player.destroy(); } catch (e) { /* already gone */ } ui.player = null; }
+    ui.mode = 'poster'; ui.pt = false; ui.err = '';
+    const el = bvdEls[id];
+    if (el) { const py = el.querySelector('.py'); if (py) py.innerHTML = ''; el.dataset.k = ''; }
+    const it = bvdItem59(id);
+    if (it) bvdPaint59(it);
+  }
+
+  function bvdToggle59() {
+    const it = boardSelPlaced56();
+    if (!it || it.kind !== 'vid') return;
+    const ui = bvdUI[it.id];
+    if (ui && ui.mode === 'play') bvdStop59(it.id); else bvdPlay59(it.id);
+    draw56(); boardGearRender56();
+  }
+  function bvdTouch59() {
+    const it = boardSelPlaced56();
+    if (!it || it.kind !== 'vid') return;
+    const ui = bvdUI[it.id] || (bvdUI[it.id] = { mode: 'poster', pt: false, err: '', player: null });
+    ui.pt = !ui.pt;
+    const el = bvdEls[it.id];
+    if (el) el.dataset.k = '';
+    bvdPaint59(it);
+    boardGearRender56();
+  }
+  function bvdOpen59(it) { try { window.open(it.u, '_blank', 'noopener'); } catch (e) { /* blocked popup */ } }
+
+  function bvdReset59() {
+    Object.keys(bvdUI).forEach((id) => {
+      const ui = bvdUI[id];
+      if (ui && ui.player) { try { ui.player.destroy(); } catch (e) { /* already gone */ } }
+      delete bvdUI[id];
+    });
+    Object.keys(bvdEls).forEach((id) => { delete bvdEls[id]; });
+  }
+
+  /* the link box in the header: paste, see what it will become, put it on the board */
+  function bvdSheet59(open) {
+    const host = boardRoot56 && boardRoot56.querySelector('#b56vsheet');
+    if (!host) return;
+    if (!open) { host.style.display = 'none'; host.innerHTML = ''; return; }
+    host.style.display = 'flex';
+    host.innerHTML = '<div class="box"><div class="row"><b class="grow" style="font-size:16px">\u25b6 ' + esc(L().vdTitle) + '</b>' +
+      '<button class="btn ghost sm" data-b56="vx" aria-label="' + esc(L().closeBtn) + '">\u2715</button></div>' +
+      '<div class="muted sml" style="margin:4px 0 10px">' + esc(L().vdHint) + '</div>' +
+      '<input id="b56vin" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(L().vdPh) + '">' +
+      '<div class="det" id="b56vdet"></div>' +
+      '<button class="btn" data-b56="vadd" style="width:100%;margin-top:8px">' + esc(L().vdAdd) + '</button>' +
+      '<div class="muted sml" style="margin-top:8px">' + esc(L().vdNote) + '</div></div>';
+    const inp = host.querySelector('#b56vin'), det = host.querySelector('#b56vdet');
+    if (!inp || !det) return;
+    const upd = () => {
+      const val = inp.value.trim();
+      if (!val) { det.textContent = ''; det.className = 'det'; return; }
+      const p = bvdParse59(val);
+      if (!p) { det.textContent = L().vdDetBad; det.className = 'det warn'; return; }
+      if (p.prov === 'link') { det.textContent = p.why === 'priv' ? L().vdErrPriv : L().vdDetLink; det.className = 'det warn'; return; }
+      det.textContent = { youtube: L().vdDetYt, telegram: L().vdDetTg, vimeo: L().vdDetVim, dailymotion: L().vdDetDm, facebook: L().vdDetFb, tiktok: L().vdDetTt, file: L().vdDetFile }[p.prov] || L().vdLinkCard;
+      det.className = 'det ok';
+    };
+    inp.addEventListener('input', upd);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); bvdAddFromSheet59(); } });
+    setTimeout(() => { try { inp.focus(); } catch (e) { /* ignore */ } }, 80);
+  }
+
+  function bvdAdd59(raw, at) {
+    if (!boardDoc56) return null;
+    const p = bvdParse59(raw);
+    if (!p) { toast(L().vdDetBad); return null; }
+    const cv = boardRoot56 && boardRoot56.querySelector('#b56cv');
+    const cw = cv ? cv.clientWidth : 360, chh = cv ? cv.clientHeight : 640;
+    const vw = cw / boardView56.k;
+    const w = Math.max(150, Math.min(380, vw * 0.8));
+    const ar = p.ar || 16 / 9;
+    const h = w / ar;
+    const c = at || s2w56(cw / 2, chh / 2);
+    const n = ((boardDoc56.placed || []).filter((x) => x && x.kind === 'vid')).length;
+    const id = 'bv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const it = { id, kind: 'vid', prov: p.prov, u: p.open || String(raw).trim(), x: c.x - w / 2 + n * 20, y: c.y - h / 2 + n * 20, w, h, ar, lock: false };
+    boardDoc56.placed.push(it);
+    bvdUI[id] = { mode: p.prov === 'link' ? 'link' : 'poster', pt: false, err: '', player: null };
+    boardSel56 = id; boardTextSel56 = null; boardNode56 = null;
+    boardSaveSoon56(); draw56(); boardGearRender56();
+    return it;
+  }
+
+  function bvdAddFromSheet59() {
+    const host = boardRoot56 && boardRoot56.querySelector('#b56vsheet');
+    const inp = host && host.querySelector('#b56vin');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) return;
+    const p = bvdParse59(val);
+    if (!p) { toast(L().vdDetBad); return; }
+    bvdSheet59(false);
+    bvdAdd59(val);
+    toast(p.prov === 'link' ? L().vdAddedLink : L().vdAdded);
+  }
+
+  /* the ink canvas: cleared and redrawn on every frame, exactly like the paper canvas it sits on */
+  function b56InkStart56() {
+    const cv = boardRoot56 && boardRoot56.querySelector('#b56ink');
+    if (!cv) return null;
+    const dpr = b56dpr();
+    const W = cv.clientWidth * dpr, H = cv.clientHeight * dpr;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const c = cv.getContext('2d');
+    c.clearRect(0, 0, W, H);
+    return { c, dpr };
+  }
+  window.__bvd59 = { parse: bvdParse59, add: bvdAdd59, play: bvdPlay59, stop: bvdStop59, fail: bvdFail59, touch: bvdTouch59, sync: bvdSync59, ui: bvdUI, sheet: bvdSheet59, open: (s, l) => boardOpenUI56(s, l) };
+  // ===== end v58.8 =====
 
   // ===== v57.0: dental and medical glossary box inside the Board (offline, no AI, no machine translation) =====
   // Data lives in ONE file (senny-glossary.json, next to index.html). It is fetched only when the box is opened, then kept
