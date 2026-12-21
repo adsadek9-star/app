@@ -240,7 +240,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 
 /* v58.9.1: the boss bar is a 5px hairline on the very top edge - no card, no label,
    nothing sitting over the field while he plays */
-#bossWrap{position:absolute;left:0;right:0;top:0;width:100%;margin:0;padding:0;height:5px;
+#bossWrap{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px));width:100%;margin:0;padding:0;height:5px;
   border-radius:0;background:rgba(0,0,0,.26);border:0;box-shadow:none;backdrop-filter:none;overflow:hidden}
 #bossBar{height:5px;border-radius:0;background:transparent}
 #bossLbl{display:none}
@@ -357,7 +357,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
       <div><div class="k">قتلت</div><div class="v num" id="winKills">0</div></div>
     </div>
     <div class="btns">
-      <button class="btn" id="winAgain">من الأول</button>
+      <button class="btn" id="winEndless">وضع مالا نهاية</button>
+      <button class="btn ghost" id="winAgain">من الأول</button>
       <button class="btn ghost" id="winShare">شارك</button>
     </div>
   </div>
@@ -458,7 +459,7 @@ const S = {
   charge: 0, t: 0, shake: 0, best: +(localStorage.getItem('gearwar.best') || 0),
   banner: 0, bannerText: '', bannerSub: '', muted: false, invuln: 0,
   fire: 0, grow: 0, deathT: 0, waveGap: 0, plan: null,
-  paste: 0, contra: 0, shield: 0, stun: 0, slow: 1, dmg: 0, rateMul: 1, spdMul: 1, heat: 0, overheat: 0, dodgeCd: 0, heatMul: 1, dark: 0, oneHit: false, acidT: 0,
+  paste: 0, contra: 0, shield: 0, stun: 0, slow: 1, dmg: 0, rateMul: 1, spdMul: 1, heat: 0, overheat: 0, dodgeCd: 0, heatMul: 1, dark: 0, oneHit: false, acidT: 0, laser: null, brushQ: 0, brushT: 0, heatBonus: 0, heartT: 0, endless: false,
   dropCd: 0, bossNo: 0, musStep: 0, musT: 0, reward: '', paused: false, count: 0, pauseAuto: false
 };
 const player = { x: 0, y: 0, tx: 0, w: 92, fireT: 0, bob: 0, alive: true, look: 0, blink: 0, moving: 0 };
@@ -502,6 +503,8 @@ function sfx(kind) {
   if (kind === 'p_fluor') { f0 = 1000; f1 = 500; dur = .24; vol = .055; type = 'triangle'; }
   if (kind === 'stun') { f0 = 180; f1 = 60; dur = .3; vol = .09; type = 'square'; }
   if (kind === 'laser') { f0 = 1900; f1 = 240; dur = .14; vol = .028; type = 'sawtooth'; }
+  if (kind === 'laserBig') { f0 = 70; f1 = 1300; dur = .55; vol = .09; type = 'sawtooth'; }
+  if (kind === 'acid') { f0 = 320; f1 = 90; dur = .3; vol = .07; type = 'square'; }
   if (kind === 'reward') { f0 = 500; f1 = 1000; dur = .3; vol = .07; type = 'sine'; }
   if (kind === 'poison') { f0 = 260; f1 = 140; dur = .16; vol = .05; type = 'sawtooth'; }
   o.type = type; o.frequency.setValueAtTime(f0, t0);
@@ -790,13 +793,15 @@ const TUNE = {
   hardTypesFrom: 2,            /* hard enemy types from wave 2 */
   heartsFromBossesOnly: true,
   dropCooldown: 9,             /* fewer free gifts */
-  bossHp: { 5: 40, 10: 52, 15: 68, 20: 88, 25: 114, 30: 149, 35: 193, 40: 251, 45: 326, 50: 500 },
+  bossHp: { 5: 60, 10: 78, 15: 102, 20: 132, 25: 171, 30: 224, 35: 290, 40: 377, 45: 489, 50: 750 },   /* his numbers x1.5: he says they die too fast */
   bossPhases: 3,               /* the king gets 4 */
   dmgWaveScale: .10,           /* +10% shot damage per wave, so late bosses are not walls */
-  bossCoreMul: 1.7,            /* the core takes extra damage: the fight is aim, not attrition */
+  bossCoreMul: 1.35,           /* the core takes extra damage: the fight is aim, not attrition */
   crystalArmourEvery: 4.2,     /* crystal: 1.0s armoured every 4.2s (was 3.0s) */
-  overheatAfter: 4.5,          /* seconds of continuous fire before the brush locks */
+  overheatAfter: 5.5,          /* seconds of continuous fire before the brush locks */
   overheatLock: 2,             /* seconds you cannot fire after overheating */
+  choiceSpdFloor: .55,         /* boss reward: movement never drops below this */
+  choiceHeatCap: 2.6,          /* boss reward: heat build-up never gets past this */
   comboDmg: .12,               /* +12% shot damage per combo step */
   dodgeCharge: 1 / 3,          /* a last-moment dodge grants a third of a charge */
   eliteFrom: 8,                /* elite enemies from wave 8 */
@@ -805,20 +810,38 @@ const TUNE = {
   acidEvery: 6.5,              /* seconds between puddles */
   acidWarn: .9,                /* warning before it burns */
   darkWaves: 7,                /* every 7th wave is dark */
-  oneHitFrom: 20               /* one-hit mode unlocks from wave 20 */
+  oneHitFrom: 20,              /* one-hit mode unlocks from wave 20 */
+  /* the counter: one continuous laser for its whole duration */
+  abilityLaser: { 1: { dur: .8, w: 26, dmg: 1.3 }, 2: { dur: 1.1, w: 34, dmg: 1.9 }, 3: { dur: 1.5, w: 46, dmg: 2.7 } },
+  /* brushes: x1..x11 (x11 = ten upgrades over the base shot) */
+  brushMax: 10,
+  brushPerWave: 1.6,           /* about ten brushes over six or seven waves */
+  brushDmg: [1, 1, 1.1, 1.2, 1.35, 1.5, 1.7, 1.95, 2.25, 2.6, 3.1],   /* per brush level */
+  brushSpread: [0, 10, 14, 18, 21, 24, 27, 30, 33, 36, 39],          /* half-angle in degrees */
+  /* the cooling drop: +1s of fire before the brush heats, up to 5 of them */
+  coolAdd: 1,
+  coolMax: 5,
+  coolDropChance: .34,         /* chance that a drop is a cooling pack */
+  heartPity: 20                /* if you are hurt, a heart is forced at least this often */
 };
 const BOSSES = {
-  5:  { name: 'الجير الكبير', shape: 'star',    hp: 40,  ability: 'minions' },
-  10: { name: 'كيس التسوس',   shape: 'blob',    hp: 52,  ability: 'jump_poison' },
-  15: { name: 'بلورة السكر',  shape: 'crystal', hp: 68,  ability: 'armor_shards' },
-  20: { name: 'ناب التسوس',   shape: 'fang',    hp: 88,  ability: 'dive' },
-  25: { name: 'ملكة البلاك',  shape: 'queen',   hp: 114, ability: 'plates' },
-  30: { name: 'وحش الحمض',    shape: 'acid',    hp: 149, ability: 'acid_laser' },
-  35: { name: 'التوأم',       shape: 'twin',    hp: 193, ability: 'twin' },
-  40: { name: 'خرّاج اللثة',  shape: 'abscess', hp: 251, ability: 'walls' },
-  45: { name: 'الظل',         shape: 'shadow',  hp: 326, ability: 'mimic' },
-  50: { name: 'ملك التسوس',   shape: 'king',    hp: 500, ability: 'all' }
+  5:  { name: 'الجير الكبير', shape: 'star',    ability: 'minions' },
+  10: { name: 'كيس التسوس',   shape: 'blob',    ability: 'jump_poison' },
+  15: { name: 'بلورة السكر',  shape: 'crystal', ability: 'armor_shards' },
+  20: { name: 'ناب التسوس',   shape: 'fang',    ability: 'dive' },
+  25: { name: 'ملكة البلاك',  shape: 'queen',   ability: 'plates' },
+  30: { name: 'وحش الحمض',    shape: 'acid',    ability: 'acid_laser' },
+  35: { name: 'التوأم',       shape: 'twin',    ability: 'twin' },
+  40: { name: 'خرّاج اللثة',  shape: 'abscess', ability: 'walls' },
+  45: { name: 'الظل',         shape: 'shadow',  ability: 'mimic' },
+  50: { name: 'ملك التسوس',   shape: 'king',    ability: 'all' }
 };
+function bossHpFor(w) {
+  const t = TUNE.bossHp;
+  if (t[w]) return t[w];
+  /* endless: past wave 50 the bosses keep climbing */
+  return Math.round(750 * Math.pow(1.12, Math.max(0, (w - 50) / 5)));
+}
 const CONF = {
   germ: { r: 19, spd: 62, col: '#FF6F61', colD: '#C2413A', pts: 10 },
   fast: { r: 14, spd: 108, col: '#FDA4AF', colD: '#DB2777', pts: 15 },
@@ -915,26 +938,37 @@ function bossLabel() {
     ' · نقطة ' + Math.min(b.phase + 1, b.phases) + '/' + b.phases;
 }
 function spawnBoss(w) {
-  const isFinal = w >= 50;
+  /* only wave 50 ends the game; past it (endless) the bosses keep coming */
+  const isFinal = w === 50;
   S.bossNo++;
   const r = isFinal ? clamp(W * .27, 84, 118) : clamp(W * .16, 46, 72);
   /* v58.9.1: his boss roster. The hp column is the boss total, split across its phases,
      so the bar moves through his 30% steps and the number is exactly what he wrote. */
-  const def = BOSSES[w] || BOSSES[50];
+  const keys = Object.keys(BOSSES).map(Number).sort((a, b) => a - b);
+  /* endless: the ten bosses come round again, with the hp curve still climbing */
+  const def = BOSSES[w] || (w > 50
+    ? BOSSES[keys[(((Math.floor(w / 5) - 1) % keys.length) + keys.length) % keys.length]]
+    : BOSSES[keys.filter(k => k <= w).pop() || 50]);
   const phases = def.shape === 'king' ? 4 : TUNE.bossPhases;
-  const hp = Math.max(1, Math.ceil(def.hp / phases));
+  const hp = Math.max(1, Math.ceil(bossHpFor(w) / phases));
   boss = {
-    type: 'boss', final: isFinal, x: (vents[0] || { x: W / 2 }).x, y: (vents[0] || { y: 4, r: 30 }).y + (vents[0] || { r: 30 }).r - r * .5, r,
+    type: 'boss', final: isFinal, enter: 1.7, x: (vents[0] || { x: W / 2 }).x, y: (vents[0] || { y: 4, r: 30 }).y + (vents[0] || { r: 30 }).r - r * .5, r,
     phase: 0, phases, wpHp: hp, wpMax: hp,
     offs: isFinal ? [[-.62, .56], [.62, .56], [0, .88], [-.28, .78]] : [[-.60, .62], [.60, .62], [0, .86]],
     wp: { x: 0, y: 0, r: r * .34 },
     spd: 26, vy: 62, ph: 0, hitT: 0, dropT: 2.4, born: 0,
-    shape: def.shape, name: def.name, ability: def.ability, hpTotal: def.hp, twinSide: 1, wallT: 0,
+    shape: def.shape, name: def.name, ability: def.ability, hpTotal: bossHpFor(w), twinSide: 1, wallT: 0, enter: 1.7,
     enraged: false, actT: 2.2, charge: 0, shielded: false, dive: false, dvy: 0, dvx: 0, lane: 0, act: 0,
     col: isFinal ? '#D9B273' : '#E7C08A', colD: isFinal ? '#54320F' : '#7A5A34', pts: 300
   };
   document.getElementById('bossWrap').classList.add('on');
-  bossBarShown = -1; setBossBar(100);
+  bossBarShown = -1; setBossBar(0);
+  /* v58.9.1: the boss arrives - it drops in from above with its own entrance */
+  boss.y = -boss.r * 2.2;
+  boss.shielded = true;
+  shake(10); flashT = .5; sfx('crack');
+  pop(W * .5, H * .30, (def.name || 'الزعيم') + ' وصل', '#FFD9A0', 26);
+  ring(W * .5, H * .34, 'rgba(255,217,160,.85)', Math.min(W, H) * .45);
   bossLabel();
 }
 const TRAP_CONF = {
@@ -953,15 +987,21 @@ function spawnTrap(kind, x) {
   });
 }
 const DROP_TABLE = [
-  { until: 10, pool: ['brush', 'brush', 'fluor'] },
-  { until: 25, pool: ['brush', 'paste', 'fluor', 'brush'] },
-  { until: 99, pool: ['brush', 'paste', 'contra', 'wash', 'fluor'] }
+  { until: 10, pool: ['brush', 'brush', 'fluor', 'heart', 'heart'] },
+  { until: 25, pool: ['brush', 'paste', 'fluor', 'heart', 'heart'] },
+  { until: 99, pool: ['brush', 'paste', 'contra', 'wash', 'fluor', 'heart'] }
 ];
 function dropItem(x, y, kind) {
   if (!kind && S.dropCd > 0) return;
-  const pool = (DROP_TABLE.find(d => S.wave < d.until) || DROP_TABLE[2]).pool;
+  let pool = (DROP_TABLE.find(d => S.wave < d.until) || DROP_TABLE[2]).pool;
+  /* v58.9.1: hearts are back and they are reliable. While you are carrying damage a heart
+     is forced every TUNE.heartPity seconds no matter what else the table would give. */
+  if (S.stage > 0 && S.heartT <= 0) pool = ['heart'];
+  else if (S.wave >= 3 && Math.random() < TUNE.coolDropChance) pool = ['cool'];
   const k = kind || pick(pool);
+  if (k === 'heart') S.heartT = TUNE.heartPity;
   if (!kind) S.dropCd = TUNE.dropCooldown;
+  if (S.heartT > 0) S.heartT -= 0;
   items.push({ kind: k, x, y, vy: 118, ph: rnd(0, TAU), born: 0 });
 }
 
@@ -1035,6 +1075,12 @@ function updateWaveProg() {
 /* ---------- waves ---------- */
 function wavePlan(w) {
   const isBoss = w % 5 === 0;
+  /* endless: past 50 the crowd and the bosses keep climbing, no ceiling */
+  if (w > 50) {
+    const k = w - 50;
+    return { boss: isBoss, final: false, count: Math.min(20 + k, 50), gap: Math.max(.18, .26 - k * .004),
+             spd: 3.15 + k * .05, hp: 7 + Math.floor(k / 5), fast: true, tank: true, double: true };
+  }
   /* v58.9.1 difficulty: the pressure comes from speed, spawn density and mixing,
      not from health. Health stays low enough that a clean hit still kills, so the
      fight is about aim and movement, not about soaking bullets. */
@@ -1053,6 +1099,7 @@ const WAVE_LINES = ['البكتيريا طلعت من فتحة اللثة', 'ش�
 const WAVE_LINES_BOSS = ['ملك التسوس نفسه', 'الجير الكبير طلع', 'ده مش بكتيريا عادية'];
 
 function startWave(n) {
+  S.brushQ = TUNE.brushPerWave; S.brushT = 2.4;
   S.dark = (n % TUNE.darkWaves === 0 && n < 50) ? 1 : 0;
   S.wave = n;
   const p = wavePlan(n); S.plan = p;
@@ -1061,7 +1108,7 @@ function startWave(n) {
   if (p.boss) { spawnBoss(n); spawnQ = p.final ? 0 : Math.min(8, Math.round(p.count * .35)); }
   S.bannerText = p.final ? 'الموجة 50' : 'الموجة ' + n;
   S.bannerSub = p.final ? 'ملك التسوس · آخر معركة' : (p.boss ? pick(WAVE_LINES_BOSS) : pick(WAVE_LINES));
-  S.banner = 1.15;
+  S.banner = p.boss ? 0 : 1.15;
   sfx('wave');
   document.getElementById('waveNum').textContent = n;
 }
@@ -1072,7 +1119,12 @@ function resetGame() {
   S.shake = 0; S.invuln = 0; S.fire = 0; S.grow = 0; S.deathT = 0; S.waveGap = 0;
   S.paste = 0; S.contra = 0; S.shield = 0; S.stun = 0; S.slow = 1; S.dmg = 0;
   S.rateMul = 1; S.spdMul = 1; S.dropCd = 0; S.bossNo = 0; S.reward = ''; S.musT = 0; S.musStep = 0;
+  /* in-run upgrades must not leak into the next run (one-hit stays: it is the mode toggle
+     on the game-over screen, not something the run hands out) */
+  S.heat = 0; S.overheat = 0; S.heatMul = 1; S.heatBonus = 0; S.brushQ = 0; S.brushT = 0;
+  S.dark = 0; S.acidT = 0; S.heartT = 0; S.dodgeCd = 0; S.laser = null; S.banner = 0;
   poisons = []; bubbles = []; dots = []; plates = []; acidBeams = []; pools = [];
+  S.endless = false;
   player.alive = true; player.fireT = 0; player.moving = 0;
   layout(); player.x = player.tx = W / 2;
   initBokeh();
@@ -1183,6 +1235,7 @@ function paintHUDNow() {
   if (S.contra > 0) html += '<div class="chip contra"><i></i>كونترا <b>' + Math.ceil(S.contra) + '</b></div>';
   if (S.shield > 0) html += '<div class="chip fluor"><i></i>فلوريد <b>' + Math.ceil(S.shield) + '</b></div>';
   if (S.grow > 0) html += '<div class="chip grow"><i></i>ضخم <b>' + Math.ceil(S.grow) + '</b></div>';
+  if (S.heatBonus > 0) html += '<div class="chip cool"><i></i>تبريد <b>+' + S.heatBonus + 'ث</b></div>';
   chips.innerHTML = html;
 }
 
@@ -1225,13 +1278,24 @@ function fireLaser() {
 
 function fireShot() {
   if (S.contra > 0) { fireLaser(); return; }
-  const lvl = Math.min(3, S.fire);
-  const spread = [[0], [-10, 10], [-17, 0, 17], [-26, -13, 0, 13, 26]][lvl];
+  const lvl = Math.min(TUNE.brushMax, S.fire);
+  /* v58.9.1: every brush level keeps a shot going straight up. An even fan used to
+     split the shots either side of the middle with none in the centre, so a small enemy
+     directly above could be missed by every bullet - that was the wave-4 stall. */
+  const spread = [0];
+  {
+    const n = lvl + 1, half = TUNE.brushSpread[lvl] || 0;
+    const step = half / Math.max(1, Math.ceil((n - 1) / 2));
+    for (let k = 1; spread.length < n; k++) {
+      spread.push(step * k);
+      if (spread.length < n) spread.push(-step * k);
+    }
+  }
   const comboMul = 1 + (S.combo - 1) * TUNE.comboDmg;
-  const dmg = (1 + S.dmg + (S.grow > 0 ? 1 : 0) + (S.paste > 0 ? 1 : 0)) * (1 + S.wave * TUNE.dmgWaveScale) * comboMul;
+  const dmg = (TUNE.brushDmg[Math.min(TUNE.brushMax, S.fire)] + S.dmg + (S.grow > 0 ? 1 : 0) + (S.paste > 0 ? 1 : 0)) * (1 + S.wave * TUNE.dmgWaveScale) * comboMul;
   const r = (S.grow > 0 ? 9.5 : 6.4) * (S.paste > 0 ? 1.3 : 1);
   /* v58.9.1: the shot changes with the power you carry, not just its size. */
-  const col = S.paste > 0 ? '#93C5FD' : (lvl >= 3 ? '#FF9E8A' : (lvl === 2 ? '#A7F3E0' : '#5EEAD4'));
+  const col = S.paste > 0 ? '#93C5FD' : (lvl >= 8 ? '#FDE68A' : (lvl >= 6 ? '#FF9E8A' : (lvl >= 4 ? '#FDA4AF' : (lvl >= 2 ? '#A7F3E0' : '#5EEAD4'))));
   for (const deg of spread) {
     const a = deg * Math.PI / 180;
     bullets.push({
@@ -1313,7 +1377,7 @@ function killBoss() {
   pop(b.x, b.y, '+' + bonus * S.combo, '#FDA4AF', 26);
   burst(b.x, b.y, b.col, 40, 520); burst(b.x, b.y, '#FF6F61', 26, 360); burst(b.x, b.y, '#EAFFFB', 18, 300);
   ring(b.x, b.y, 'rgba(231,192,138,.85)', 260);
-  S.charge = Math.min(1, S.charge + .5);
+  S.charge = Math.min(3, S.charge + .5);   /* banked charges go up to 3, never clamped to 1 */
   /* v58.9.1: hearts come from bosses only now, so a boss kill heals a stage. */
   if (TUNE.heartsFromBossesOnly && S.stage > 0) {
     S.stage--; paintHUD();
@@ -1391,48 +1455,47 @@ function useAbility() {
   if (S.mode !== 'play' || !player.alive || S.paused || S.charge < 1) return;
   const lvl = Math.min(3, Math.floor(S.charge));
   S.charge = Math.max(0, S.charge - lvl);
-  flashT = 1; vibrate(lvl === 3 ? 90 : 40);
+  vibrate(lvl === 3 ? 90 : 40);
   const ab = document.getElementById('ability');
   ab.classList.add('fire'); setTimeout(() => ab.classList.remove('fire'), 170);
-  if (lvl === 1) {
-    sfx('flash'); shake(9);
-    ring(player.x, player.y, 'rgba(94,234,212,.9)', 180);
-    hurtAll(player.x, player.y, 180, 2);
-    pop(player.x, player.y - player.w * .55, 'شحنة ×1', '#5EEAD4', 20);
-  } else if (lvl === 2) {
-    sfx('flash'); shake(15);
-    ring(player.x, player.y, 'rgba(234,255,251,.9)', 290);
-    ring(player.x, player.y, 'rgba(94,234,212,.65)', 200);
-    hurtAll(player.x, player.y, 290, 3);
-    for (let i = 0; i < 8; i++) {
-      const a = i / 8 * TAU;
-      bullets.push({ x: player.x, y: player.y - 24, vx: Math.cos(a) * 540, vy: Math.sin(a) * 540, r: 7, dmg: 2 });
-    }
-    pop(player.x, player.y - player.w * .55, 'شحنة ×2!', '#EAFFFB', 23);
-  } else {
-    /* v58.9.1: a full charge hits hard - it does not delete the wave. */
-    sfx('flash'); sfx('crack'); shake(24); S.slow = .35;
-    flashT = .6;
+  /* v58.9.1: the counter is ONE continuous laser for its whole duration - it is not a
+     ring, not a burst of bullets, and it is not pulsed. It pierces everything in its
+     path, from the tooth to the top of the screen, for as long as it lasts. */
+  const cfg = TUNE.abilityLaser[lvl];
+  S.laser = { t: cfg.dur, life: cfg.dur, w: cfg.w, dmg: cfg.dmg, tick: 0, lvl };
+  flashT = .8; shake(lvl * 6);
+  sfx('laserBig'); sfx('flash');
+  pop(player.x, player.y - player.w * .62, 'كونتر ×' + lvl, '#EAFFFB', 22);
+  paintHUD();
+}
+
+function laserTick(dt) {
+  const L = S.laser;
+  if (!L) return;
+  L.t -= dt;
+  L.tick -= dt;
+  const y0 = player.y - player.w * .40;
+  if (L.tick <= 0) {
+    L.tick = .08;
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
-      e.hp -= 6 + S.wave * .4; e.hitT = .3;
-      burst(e.x, e.y, '#FFD9A0', 4, 180);
-      if (e.hp <= 0) killEnemy(i, true);
+      if (e.hidden) continue;
+      if (Math.abs(e.x - player.x) < L.w + e.r) {
+        e.hp -= L.dmg; e.hitT = .16;
+        burst(e.x, e.y, '#EAFFFB', 2, 130);
+        if (e.hp <= 0) killEnemy(i);
+      }
     }
-    for (let i = traps.length - 1; i >= 0; i--) { burst(traps[i].x, traps[i].y, '#FDA4AF', 8, 210); traps.splice(i, 1); }
-    if (boss) {
-      boss.wpHp -= 8 + S.wave * .2; boss.hitT = .4;
+    for (let i = traps.length - 1; i >= 0; i--) { if (Math.abs(traps[i].x - player.x) < L.w) { burst(traps[i].x, traps[i].y, '#FFE3E6', 6, 200); traps.splice(i, 1); } }
+    for (let i = poisons.length - 1; i >= 0; i--) { if (Math.abs(poisons[i].x - player.x) < L.w) { burst(poisons[i].x, poisons[i].y, '#7BD389', 6, 160); poisons.splice(i, 1); } }
+    if (boss && Math.abs(boss.wp.x - player.x) < L.w + boss.wp.r) {
+      boss.wpHp -= L.dmg * .55; boss.hitT = .16;
       setBossBar(boss.wpHp / boss.wpMax * 100);
+      burst(boss.wp.x, boss.wp.y, '#EAFFFB', 3, 160);
       if (boss.wpHp <= 0) breakWeakPoint();
     }
-    for (let i = 0; i < 12; i++) {
-      const a = i / 12 * TAU;
-      bullets.push({ x: player.x, y: player.y - 24, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, r: 8, dmg: 3 });
-    }
-    ring(player.x, player.y, 'rgba(255,217,160,.95)', Math.max(W, H) * .75);
-    pop(W * .5, H * .40, 'مسح كامل!', '#FFD9A0', 30);
   }
-  paintHUD();
+  if (L.t <= 0) S.laser = null;
 }
 
 function update(dt) {
@@ -1470,6 +1533,12 @@ function update(dt) {
   }
   if (S.mode !== 'play' || !player.alive) return;
 
+  /* keyboard steering: A/D or arrows move the tooth directly */
+  if (KEYS.left || KEYS.right) {
+    const kdir = (KEYS.right ? 1 : 0) - (KEYS.left ? 1 : 0);
+    player.tx = clamp(player.tx + kdir * 620 * dt * (S.onPlate ? .66 : 1), player.w * .44, W - player.w * .44);
+    player.moving = .16;
+  }
   player.x = lerp(player.x, player.tx, Math.min(1, dt * 16 * S.spdMul * (S.stun > 0 ? .35 : 1) * (S.onPlate ? .66 : 1)));
   let wallIn = 0;
   if (boss && boss.ability === 'walls' && boss.wallT > 0) wallIn = Math.min(W * .16, 64);
@@ -1484,9 +1553,11 @@ function update(dt) {
   player.fireT -= dt;
   if (S.overheat > 0) S.overheat -= dt;
   if (S.dodgeCd > 0) S.dodgeCd -= dt;
+  if (S.heartT > 0) S.heartT -= dt;
   /* v58.9.1: the brush heats up. Hold forever and it locks for two seconds. */
   const firingNow = player.touching && S.stun <= 0 && S.overheat <= 0;
-  if (firingNow) S.heat = Math.min(1, S.heat + dt * (S.heatMul || 1) / TUNE.overheatAfter);
+  const heatWindow = TUNE.overheatAfter + (S.heatBonus || 0);
+  if (firingNow) S.heat = Math.min(1, S.heat + dt * (S.heatMul || 1) / heatWindow);
   else S.heat = Math.max(0, S.heat - dt / 2.2);
   if (S.heat >= 1 && S.overheat <= 0) {
     S.overheat = TUNE.overheatLock; S.heat = 0;
@@ -1513,6 +1584,11 @@ function update(dt) {
     }
   }
   if (S.wave >= 2) { trapT -= dt; if (trapT <= 0) { trapT = Math.max(.8, 3.2 - S.wave * .22); spawnTrap(); } }
+  /* v58.9.1: the brushes are guaranteed to show up - about ten across six or seven waves */
+  if (S.brushQ > 0 && S.mode === 'play') {
+    S.brushT -= dt;
+    if (S.brushT <= 0) { S.brushT = 8.5; S.brushQ--; dropItem(rnd(40, W - 40), -20, 'brush'); }
+  }
 
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
@@ -1526,13 +1602,17 @@ function update(dt) {
     if (b.y < -30 || b.x < -20 || b.x > W + 20) bullets.splice(i, 1);
   }
   for (let i = beams.length - 1; i >= 0; i--) { beams[i].t -= dt; if (beams[i].t <= 0) beams.splice(i, 1); }
+  laserTick(dt);
   for (let i = plates.length - 1; i >= 0; i--) { plates[i].life -= dt; if (plates[i].life <= 0) plates.splice(i, 1); }
   /* v58.9.1: acid puddles under your feet - a short warning, then it burns */
-  if (S.wave >= TUNE.acidPuddleFrom && S.mode === 'play') {
+  if (S.wave >= TUNE.acidPuddleFrom && S.mode === 'play' && !boss) {
     S.acidT -= dt;
     if (S.acidT <= 0) {
       S.acidT = TUNE.acidEvery;
-      pools.push({ x: clamp(player.x + rnd(-70, 70), 30, W - 30), y: rnd(H * .45, H * .86), r: rnd(30, 46), life: 4.2, warn: TUNE.acidWarn, tick: 0 });
+      const px2 = clamp(player.x + rnd(-60, 60), 26, W - 26);
+      pools.push({ x: px2, y: rnd(H * .45, H * .86), r: rnd(18, 26), life: 4.2, warn: TUNE.acidWarn, tick: 0 });
+      sfx('acid'); shake(4); flashT = Math.max(flashT, .35);
+      ring(px2, H * .58, 'rgba(163,230,53,.9)', 130);
     }
   }
   for (let i = pools.length - 1; i >= 0; i--) {
@@ -1553,12 +1633,14 @@ function update(dt) {
     const e = enemies[i];
     e.born += dt;
     if (e.hitT > 0) e.hitT -= dt;
+    if (e.healT > 0) e.healT -= dt;
     const dx = player.x - e.x, dy = (player.y + player.w * .05) - e.y;
     const d = Math.hypot(dx, dy) || 1;
     if (e.type === 'shooter') {
       const hover = e.y > H * .40;
       e.vy = lerp(e.vy, hover ? 0 : e.spd, Math.min(1, dt * 2.2));
-      e.vx = lerp(e.vx, Math.sin(S.t * 1.1 + e.ph) * 60, Math.min(1, dt * 1.4));
+      const drift = hover ? clamp((player.x - e.x) * .35, -46, 46) : 0;
+      e.vx = lerp(e.vx, Math.sin(S.t * 1.1 + e.ph) * 60 + drift, Math.min(1, dt * 1.4));
       e.shotT -= dt;
       if (e.shotT <= 0 && e.y > 30) {
         e.shotT = rnd(2.4, 3.6);
@@ -1590,7 +1672,13 @@ function update(dt) {
         e.healT = 2.6;
         let best = null, bd2 = 1e9;
         for (const o of enemies) { if (o === e || o.hp >= o.maxhp) continue; const q = Math.hypot(o.x - e.x, o.y - e.y); if (q < bd2) { bd2 = q; best = o; } }
-        if (best && bd2 < 220) { best.hp = Math.min(best.maxhp, best.hp + 1); ring(best.x, best.y, 'rgba(134,239,172,.85)', best.r * 2); sfx('p_heart'); }
+        if (best && bd2 < 220) {
+          best.hp = Math.min(best.maxhp, best.hp + 1);
+          best.healT = .45;
+          ring(best.x, best.y, 'rgba(134,239,172,.95)', best.r * 2.4);
+          pop(best.x, best.y - best.r, 'علاج', '#86EFAC', 15);
+          sfx('p_heart');
+        }
       }
     } else if (e.type === 'spider') {
       /* tartar spider: shoots a thread that pins you until it dies */
@@ -1624,7 +1712,7 @@ function update(dt) {
     } else if (e.type === 'thief') {
       /* the thief steals a dropped gift and runs; kill it and you get it back */
       let tgt = null, td = 1e9;
-      if (!e.carry) for (const it of items) { const q = Math.hypot(it.x - e.x, it.y - e.y); if (q < td) { td = q; tgt = it; } }
+      if (!e.carry) for (const it of items) { if (it.born < .35) continue; const q = Math.hypot(it.x - e.x, it.y - e.y); if (q < td) { td = q; tgt = it; } }
       if (e.carry) {
         e.vy = -e.spd * 1.5; e.vx = lerp(e.vx, 0, Math.min(1, dt * 2));
       } else if (tgt) {
@@ -1654,6 +1742,16 @@ function update(dt) {
     }
     e.x += (e.vx + Math.sin(S.t * 2.6 + e.ph) * 16) * dt;
     e.y += e.vy * dt;
+    /* v58.9.1: no enemy may wander off the field. The doctor used to run away from the
+       player forever (x reached -15000) and the wave could never end - a soft lock.
+       The thief is the one exception: it escapes upward on purpose, so it is removed. */
+    if (e.type === 'thief' && e.y < -50) { enemies.splice(i, 1); continue; }
+    if (e.type !== 'thief') {
+      if (e.x < 26) { e.x = 26; e.vx = Math.abs(e.vx) * .5; }
+      if (e.x > W - 26) { e.x = W - 26; e.vx = -Math.abs(e.vx) * .5; }
+      if (e.y < 42) { e.y = 42; e.vy = Math.abs(e.vy) * .5; }
+      if (e.y > H - 46) { e.y = H - 46; e.vy = -Math.abs(e.vy) * .5; }
+    }
 
     /* v58.9.1: nothing may sit where the shots cannot reach it. Every enemy is held on a
        ring outside the tooth - it can never slip under the muzzle or behind the sprite -
@@ -1812,7 +1910,15 @@ function update(dt) {
     const targetY = b.final ? H * .40 : H * .34;
     const rage = b.enraged ? .62 : 1;
     const rage2 = b.enraged ? 1.7 : 1;
-    if (b.frozen) { /* test/debug: hold position */ }
+    if (b.enter > 0) {
+      /* the entrance: slow drop, invulnerable, bar filling as it comes down */
+      b.enter -= dt;
+      const k = 1 - Math.max(0, b.enter) / 1.7;
+      b.y = -b.r * 2.2 + (targetY + b.r * 2.2) * Math.min(1, k * k * (3 - 2 * k));
+      setBossBar(k * 100);
+      if (b.enter <= 0) { b.shielded = false; b.y = targetY; setBossBar(100); shake(14); sfx('wave'); }
+    }
+    else if (b.frozen) { /* test/debug: hold position */ }
     else if (b.y < targetY) b.y += b.vy * dt;
     else {
       b.actT -= dt;
@@ -1973,15 +2079,15 @@ function update(dt) {
     S.bannerText = 'خلصت الموجة'; S.bannerSub = 'لسه في كتير جاي'; S.banner = 1.2;
     addScore(50 * S.wave);
   }
-  if (waveDone) { S.waveGap -= dt; if (S.waveGap <= 0) { waveDone = false; if (S.wave < 50) startWave(S.wave + 1); } }
+  if (waveDone) { S.waveGap -= dt; if (S.waveGap <= 0) { waveDone = false; if (S.wave < 50 || S.endless) startWave(S.wave + 1); } }
 }
 
 function collect(it) {
   const ty = player.y - player.w * .55;
   if (it.kind === 'brush') {
     sfx('p_brush');
-    if (S.fire < 3) { S.fire++; pop(player.x, ty, 'فرشاة ×' + (S.fire + 1), '#FF6F61', 20); }
-    else if (S.dmg < 2) { S.dmg++; pop(player.x, ty, 'قوة +', '#FF6F61', 20); }
+    if (S.fire < TUNE.brushMax) { S.fire++; pop(player.x, ty, 'فرشاة ×' + (S.fire + 1), '#FF6F61', 20); }
+    else if (S.dmg < 3) { S.dmg++; pop(player.x, ty, 'قوة +', '#FF6F61', 20); }
     else { addScore(120); pop(player.x, ty, '+120', '#FDA4AF', 18); }
   } else if (it.kind === 'paste') {
     sfx('p_paste'); S.paste = 10; pop(player.x, ty, 'معجون ١٠ث', '#FFB4A8', 20);
@@ -1989,6 +2095,13 @@ function collect(it) {
     sfx('p_contra'); S.contra = 8; pop(player.x, ty, 'كونترا!', '#5EEAD4', 22);
   } else if (it.kind === 'wash') {
     sfx('p_wash'); screenWash(1); pop(player.x, ty, 'غسول!', '#EAFFFB', 24);
+  } else if (it.kind === 'cool') {
+    sfx('p_fluor');
+    if (S.heatBonus < TUNE.coolMax) {
+      S.heatBonus = Math.min(TUNE.coolMax, S.heatBonus + TUNE.coolAdd);
+      S.heat = Math.max(0, S.heat - .35);
+      pop(player.x, ty, 'تبريد +' + S.heatBonus + 'ث', '#7DD3FC', 20);
+    } else { addScore(120); pop(player.x, ty, '+120', '#7DD3FC', 18); }
   } else if (it.kind === 'fluor') {
     sfx('p_fluor'); S.shield = 5; pop(player.x, ty, 'فلوريد ٥ث', '#93E7E0', 20);
   } else {
@@ -2069,6 +2182,7 @@ function drawEnemy(e) {
   g.addColorStop(.55, e.col); g.addColorStop(1, e.colD);
   ctx.beginPath(); ctx.ellipse(0, 0, r, r * sq, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
   if (e.hitT > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (e.hitT * .85).toFixed(2) + ')'; ctx.fill(); }
+  if (e.healT > 0) { ctx.fillStyle = 'rgba(134,239,172,' + (e.healT * .9).toFixed(2) + ')'; ctx.fill(); }
   const ey = -r * .12, ex = r * .34, er = Math.max(2.4, r * .17);
   ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.arc(-ex, ey, er, 0, TAU); ctx.arc(ex, ey, er, 0, TAU); ctx.fill();
@@ -2437,8 +2551,8 @@ function drawContra() {
 }
 function drawItem(it) {
   const bob = Math.sin(S.t * 4 + it.ph) * 2.2;
-  const accent = { brush: '#FF6F61', paste: '#FDA4AF', contra: '#5EEAD4', wash: '#93E7E0', heart: '#FF8A9A', fluor: '#A7F3E8' }[it.kind] || '#5EEAD4';
-  const label = { brush: 'فرشاة', paste: 'معجون', contra: 'كونترا', wash: 'غسول', heart: 'قلب', fluor: 'فلوريد' }[it.kind] || '';
+  const accent = { brush: '#FF6F61', paste: '#FDA4AF', contra: '#5EEAD4', wash: '#93E7E0', heart: '#FF8A9A', fluor: '#A7F3E8', cool: '#7DD3FC' }[it.kind] || '#5EEAD4';
+  const label = { brush: 'فرشاة', paste: 'معجون', contra: 'كونترا', wash: 'غسول', heart: 'قلب', fluor: 'فلوريد', cool: 'تبريد' }[it.kind] || '';
   const solid = it.kind === 'brush' || it.kind === 'paste' || it.kind === 'contra';
   ctx.save(); ctx.translate(it.x, it.y + bob);
   const halo = ctx.createRadialGradient(0, 0, 3, 0, 0, 30);
@@ -2450,7 +2564,17 @@ function drawItem(it) {
     ctx.shadowBlur = 0;
     ctx.lineWidth = 2; ctx.strokeStyle = accent; ctx.stroke();
   }
-  if (it.kind === 'brush') drawBrush();
+  if (it.kind === 'cool') {
+    /* a cooling pack: a little ice bottle with a snowflake */
+    ctx.fillStyle = '#7DD3FC';
+    rr(-9, -4, 18, 20, 5); ctx.fill();
+    ctx.fillStyle = '#E0F2FE'; rr(-6, -12, 12, 9, 3); ctx.fill();
+    ctx.strokeStyle = '#0EA5E9'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(0, 11);
+    ctx.moveTo(-4.5, 3.5); ctx.lineTo(4.5, 8.5);
+    ctx.moveTo(4.5, 3.5); ctx.lineTo(-4.5, 8.5); ctx.stroke();
+  }
+  else if (it.kind === 'brush') drawBrush();
   else if (it.kind === 'paste') drawPaste();
   else if (it.kind === 'contra') drawContra();
   else if (it.kind === 'wash') {
@@ -2553,6 +2677,26 @@ function drawFX() {
     const dg = ctx.createRadialGradient(player.x, player.y, Math.min(W, H) * .21, player.x, player.y, Math.min(W, H) * .68);
     dg.addColorStop(0, 'rgba(4,10,12,0)'); dg.addColorStop(.55, 'rgba(4,10,12,.45)'); dg.addColorStop(1, 'rgba(4,10,12,.86)');
     ctx.fillStyle = dg; ctx.fillRect(0, 0, W, H);
+  }
+  if (S.laser) {
+    const L = S.laser, y0 = player.y - player.w * .40;
+    const k = Math.min(1, L.t / .18), flick = .88 + .12 * Math.sin(S.t * 60);
+    const w = L.w * flick;
+    const lg = ctx.createLinearGradient(player.x - w, 0, player.x + w, 0);
+    lg.addColorStop(0, 'rgba(94,234,212,0)');
+    lg.addColorStop(.30, 'rgba(167,243,240,.85)');
+    lg.addColorStop(.5, 'rgba(255,255,255,1)');
+    lg.addColorStop(.70, 'rgba(167,243,240,.85)');
+    lg.addColorStop(1, 'rgba(94,234,212,0)');
+    ctx.globalAlpha = k;
+    ctx.fillStyle = lg; ctx.fillRect(player.x - w, 0, w * 2, y0);
+    ctx.fillStyle = 'rgba(255,255,255,.98)';
+    ctx.fillRect(player.x - w * .22, 0, w * .44, y0);
+    /* muzzle flare at the base */
+    const fg = ctx.createRadialGradient(player.x, y0, 2, player.x, y0, w * 2.1);
+    fg.addColorStop(0, 'rgba(255,255,255,1)'); fg.addColorStop(.4, 'rgba(94,234,212,.85)'); fg.addColorStop(1, 'rgba(94,234,212,0)');
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(player.x, y0, w * 2.1, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
   }
   for (const bm of beams) {
     const k = Math.max(0, bm.t / bm.life), w = bm.w * (.7 + .3 * k);
@@ -2684,8 +2828,10 @@ function showChoice() {
   document.getElementById('choiceScreen').classList.remove('hide');
 }
 function pickChoice(which) {
-  if (which === 'a') { S.dmg += 1; S.spdMul *= .82; pop(player.x, player.y - player.w * .6, 'قوة + حركة أبطأ', '#FF6F61', 19); }
-  else { S.rateMul *= .84; S.heatMul = (S.heatMul || 1) * 1.25; pop(player.x, player.y - player.w * .6, 'ضرب أسرع · سخونة أسرع', '#FB923C', 19); }
+  /* the cost of a reward stops compounding after a few picks: nine of the same boss
+     reward used to leave the tooth at 17% speed or firing 30% of the time */
+  if (which === 'a') { S.dmg += 1; S.spdMul = Math.max(TUNE.choiceSpdFloor, S.spdMul * .82); pop(player.x, player.y - player.w * .6, 'قوة + حركة أبطأ', '#FF6F61', 19); }
+  else { S.rateMul *= .84; S.heatMul = Math.min(TUNE.choiceHeatCap, (S.heatMul || 1) * 1.25); pop(player.x, player.y - player.w * .6, 'ضرب أسرع · سخونة أسرع', '#FB923C', 19); }
   document.getElementById('choiceScreen').classList.add('hide');
   S.paused = false; S.count = 1.2;
   document.getElementById('countDown').classList.add('on');
@@ -2707,23 +2853,31 @@ window.addEventListener('pointerdown', e => {
   player.touching = true; player.tx = e.clientX; player.moving = .16; ac();
 }, { passive: true });
 window.addEventListener('pointermove', e => {
-  if (!player.touching || S.mode !== 'play' || S.paused) return;
+  /* a mouse aims without holding the button; a finger still has to be down */
+  if ((!player.touching && e.pointerType !== 'mouse') || S.mode !== 'play' || S.paused) return;
   if (Math.abs(e.clientX - player.tx) > .4) player.moving = .16;
   player.tx = e.clientX;
   document.getElementById('hint').classList.remove('on');
 }, { passive: true });
 window.addEventListener('pointerup', () => { player.touching = false; }, { passive: true });
 window.addEventListener('pointercancel', () => { player.touching = false; }, { passive: true });
+const KEYS = { left: false, right: false };
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'a' || k === 'arrowleft') KEYS.left = false;
+  if (k === 'd' || k === 'arrowright') KEYS.right = false;
+});
 window.addEventListener('keydown', e => {
   if (S.mode !== 'play') return;
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-    player.touching = true; player.moving = .16;
-    player.tx = clamp(player.tx + (e.key === 'ArrowLeft' ? -44 : 44), 0, W);
-  }
+  /* v58.9.1: laptop controls - A/D or the arrows move, the mouse aims and holds fire,
+     Space fires the counter, P pauses. */
+  const k = e.key.toLowerCase();
+  if (k === 'a' || k === 'arrowleft') { KEYS.left = true; player.moving = .16; }
+  if (k === 'd' || k === 'arrowright') { KEYS.right = true; player.moving = .16; }
+  if (k === 'w' || k === 's') { /* vertical is fixed in this game */ }
   if (e.key === ' ') { e.preventDefault(); useAbility(); }
-  if (e.key === 'p' || e.key === 'P') { S.paused ? resumeGame() : pauseGame(false); }
+  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { S.paused ? resumeGame() : pauseGame(false); }
 });
-window.addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') player.touching = false; });
 
 /* ---------- flow / wiring ---------- */
 let hintT = null;
@@ -2776,6 +2930,14 @@ async function shareScore(e) {
 document.getElementById('shareBtn').addEventListener('click', shareScore);
 document.getElementById('winShare').addEventListener('click', shareScore);
 document.getElementById('winAgain').addEventListener('click', () => { ac(); startGame(); });
+document.getElementById('winEndless').addEventListener('click', () => {
+  ac();
+  document.getElementById('winScreen').classList.add('hide');
+  S.endless = true; S.mode = 'play';
+  player.alive = true; S.stage = 0; S.deathT = 0;
+  document.getElementById('ability').classList.remove('hide');
+  startWave(S.wave + 1);
+});
 
 document.title = GAME_TITLE + ' · سِنّي';
 document.getElementById('titleMain').textContent = GAME_TITLE;
@@ -2837,13 +2999,13 @@ if (QS.has('sim')) {
     pauseGame(true); out.pauseAuto = S.paused === true;
     S.paused = false; document.getElementById('pauseScreen').classList.add('hide');
     enemies.length = 0; enemies.push(makeEnemy('germ', W * .3, H * .3, 1), makeEnemy('fast', W * .7, H * .5, 1));
-    S.charge = 3.2; const preN = enemies.length; const preHp = enemies.map(e => e.hp); useAbility(); out.wipe = Math.abs(S.charge - .2) < 1e-6 && enemies.every((e, i) => !e || e.hp < preHp[i]); out.dbg = [preN, enemies.length, +S.charge.toFixed(3), S.mode, player.alive];
+    S.charge = 3.2; const preN = enemies.length; const preHp = enemies.map(e => e.hp); useAbility(); out.wipe = Math.abs(S.charge - .2) < 1e-6 && !!S.laser; out.dbg = [preN, enemies.length, +S.charge.toFixed(3), S.mode, player.alive];
     try { const pc = portrait('germ', 48, 2); const pb = portraitBoss('king', 48, 2); out.portraits = pc.width === 96 && pb.width === 96; } catch (e) { out.portraits = false; }
     try { renderProgress(); out.progress = document.querySelectorAll('#progGrid .mon').length === 24; } catch (e) { out.progress = false; }
     localStorage.setItem('gearwar.best', '777');
     out.store = localStorage.getItem('gearwar.best') === '777';
     startGame(); startWave(5);
-    boss.frozen = true; boss.y = H * .35; boss.x = W / 2; boss.born = 1;
+    boss.frozen = true; boss.y = H * .35; boss.x = W / 2; boss.born = 1; boss.enter = 0; boss.shielded = false;
     update(1 / 60);
     const hp0 = boss.wpHp;
     bullets.push({ x: boss.x, y: boss.wp.y, vx: 0, vy: -1, r: 6, dmg: 1 });
@@ -3057,7 +3219,7 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
 (function () {
   var P = window.parent;
   var cfg = { lang: 'ar', skins: [], equipped: 'default', run: null, ach: {}, best: 0, stars: 0 };
-  var skinImg = null, skinId = 'default', ended = false;
+  var skinImg = null, skinId = 'default', ended = false, readySent = false;
 
   function send(t, p) { try { P.postMessage(Object.assign({ t: t }, p || {}), '*'); } catch (e) { } }
   function $id(x) { return document.getElementById(x); }
@@ -3068,6 +3230,9 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
       v: 1, wave: S.wave, score: S.score, kills: S.kills, stage: S.stage, charge: S.charge,
       fire: S.fire, paste: S.paste, contra: S.contra, shield: S.shield, grow: S.grow,
       combo: S.combo, comboT: S.comboT, bossNo: S.bossNo, dropCd: S.dropCd, reward: S.reward,
+      endless: S.endless, oneHit: S.oneHit, dark: S.dark, heat: S.heat, overheat: S.overheat,
+      heatMul: S.heatMul, heatBonus: S.heatBonus, brushQ: S.brushQ, brushT: S.brushT,
+      acidT: S.acidT, heartT: S.heartT, dodgeCd: S.dodgeCd, muted: S.muted,
       dmg: S.dmg, rateMul: S.rateMul, spdMul: S.spdMul, plan: S.plan, waveGap: S.waveGap,
       px: player.x, ptx: player.tx, t: S.t,
       spawnQ: spawnQ, spawnT: spawnT, spawnGap: spawnGap, trapT: trapT,
@@ -3076,7 +3241,7 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
       items: items.map(function (o) { return Object.assign({}, o); }),
       bullets: bullets.map(function (o) { return Object.assign({}, o); }),
       boss: boss ? JSON.parse(JSON.stringify(boss)) : null,
-      skin: skinId
+      choice: choiceOpen(), skin: skinId
     };
   }
   function saveNow() {
@@ -3085,6 +3250,7 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     send('sg:save', { run: packRun() });
   }
   function clearRun() { send('sg:clear'); }
+  function choiceOpen() { var e = $id('choiceScreen'); return !!(e && !e.classList.contains('hide')); }
 
   function unpackRun(r) {
     if (!r || r.v !== 1) return false;
@@ -3093,6 +3259,11 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     S.fire = r.fire; S.paste = r.paste; S.contra = r.contra; S.shield = r.shield; S.grow = r.grow;
     S.combo = r.combo; S.comboT = r.comboT; S.bossNo = r.bossNo; S.dropCd = r.dropCd; S.reward = r.reward || '';
     S.dmg = r.dmg; S.rateMul = r.rateMul; S.spdMul = r.spdMul; S.plan = r.plan; S.waveGap = r.waveGap;
+    S.endless = !!r.endless; S.oneHit = !!r.oneHit; S.dark = r.dark || 0;
+    S.heat = r.heat || 0; S.overheat = r.overheat || 0; S.heatMul = r.heatMul || 1;
+    S.heatBonus = r.heatBonus || 0; S.brushQ = r.brushQ || 0; S.brushT = r.brushT || 0;
+    S.acidT = r.acidT || 0; S.heartT = r.heartT || 0; S.dodgeCd = r.dodgeCd || 0;
+    S.muted = !!r.muted;
     S.t = r.t || 0; S.banner = 0; S.hintT = 0; S.deathT = 0; S.shake = 0; S.slow = 1; S.stun = 0;
     player.x = r.px; player.tx = r.ptx; player.touching = false; player.alive = true; player.fireT = 0; player.moving = 0;
     spawnQ = r.spawnQ; spawnT = r.spawnT; spawnGap = r.spawnGap; trapT = r.trapT;
@@ -3106,6 +3277,8 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     $id('bossWrap').classList.toggle('on', !!boss);
     if (boss) bossLabel();
     paintHUD(); paintCond();
+    /* a reward that was on screen when the run was saved is offered again */
+    if (r.choice) { try { showChoice(); } catch (e5) { } }
     return true;
   }
 
@@ -3298,10 +3471,15 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
   var _start = startGame;
   startGame = function () { ended = false; clearRun(); _start(); };
 
+  /* the reward screen also pauses the game, so it needs its own save: closing the app
+     on that screen used to lose the run and the reward */
+  var _choice = showChoice;
+  showChoice = function () { _choice(); saveNow(); };
+
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S.mode === 'play' && !S.paused) { _pause(true); saveNow(); }
+    if (document.hidden && S.mode === 'play') { if (!S.paused) _pause(true); saveNow(); }
   });
-  window.addEventListener('pagehide', function () { if (S.mode === 'play') { _pause(true); saveNow(); } });
+  window.addEventListener('pagehide', function () { if (S.mode === 'play') { if (!S.paused) _pause(true); saveNow(); } });
 
   /* ---------- the two buttons the app needs inside the game ---------- */
   function addButtons() {
@@ -3366,7 +3544,6 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     document.getElementById('bestStart').textContent = S.best || 0;
     addButtons();
     if (cfg.run) showResume(cfg.run);
-    send('sg:ready');
   }
 
   window.addEventListener('message', function (e) {
@@ -3376,7 +3553,7 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     else if (d.t === 'sg:avatar') applyAvatar(d.id, d.svg);
     else if (d.t === 'sg:stars') { cfg.stars = d.stars; }
   });
-  send('sg:ready');
+  if (!readySent) { readySent = true; send('sg:ready'); }
 })();
 
 </script>

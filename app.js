@@ -22048,6 +22048,12 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   }
   function saveGame(g) { write(GAME_KEY, g); }
 
+  /* v58.9.1: the read on open is gone. The device copy is the truth; the cloud copy is
+     only fetched when this device has never seen the account before, which cuts the
+     Firestore reads per session to zero on every normal open. */
+  function hasLocalCopy() {
+    try { var g = read(GAME_KEY, null); return !!(g && g.uid === me()); } catch (e) { return false; }
+  }
   function pullAccount() {
     var g = localGame();
     try {
@@ -22067,18 +22073,61 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     } catch (e) { /* ignore */ }
   }
 
+  function pushPayload(g) {
+    return {
+      bestWave: Math.max(0, Math.min(9999, g.bestWave | 0)),
+      bestScore: Math.max(0, g.bestScore | 0),
+      totalKills: Math.max(0, g.totalKills | 0),
+      runs: Math.max(0, g.runs | 0),
+      ach: (g.ach || []).slice(0, 40),
+      skin: String(g.skin || 'default').slice(0, 24),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+  }
+  /* v58.9.1: a plain set() let a device with an older local copy write its lower
+     bestWave/bestScore over a newer one from another device. Every number here only
+     ever goes up, so the cloud copy is merged with max() in a transaction, and the
+     device heals its own copy from whatever the cloud knew better. Offline there is
+     no transaction to run, so the queued set() still records the run. */
   function pushAccount(g) {
     try {
       if (!(session && session.email && fbDb && session.uid)) return;
-      fbDb.collection('game').doc(session.uid).set({
-        bestWave: Math.max(0, Math.min(50, g.bestWave | 0)),
-        bestScore: Math.max(0, g.bestScore | 0),
-        totalKills: Math.max(0, g.totalKills | 0),
-        runs: Math.max(0, g.runs | 0),
-        ach: g.ach.slice(0, 40),
-        skin: String(g.skin || 'default').slice(0, 24),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }).catch(function () { /* queued by the SDK, or offline: retried next run */ });
+      var ref = fbDb.collection('game').doc(session.uid);
+      var payload = pushPayload(g);
+      var offline = false;
+      try { offline = (typeof navigator !== 'undefined' && navigator.onLine === false); } catch (e0) { offline = false; }
+      if (offline || typeof fbDb.runTransaction !== 'function') {
+        ref.set(payload).catch(function () { /* queued by the SDK: retried when the network is back */ });
+        return;
+      }
+      fbDb.runTransaction(function (tx) {
+        return tx.get(ref).then(function (snap) {
+          var d = (snap && snap.exists && snap.data()) || {};
+          payload.bestWave = Math.max(payload.bestWave, +d.bestWave || 0);
+          payload.bestScore = Math.max(payload.bestScore, +d.bestScore || 0);
+          payload.totalKills = Math.max(payload.totalKills, +d.totalKills || 0);
+          payload.runs = Math.max(payload.runs, +d.runs || 0);
+          if (Array.isArray(d.ach)) {
+            var ach = payload.ach.slice();
+            d.ach.forEach(function (k) { if (ach.indexOf(k) < 0) ach.push(k); });
+            payload.ach = ach.slice(0, 40);
+          }
+          tx.set(ref, payload);
+        });
+      }).then(function () {
+        /* the cloud may have been ahead of this device: pull the higher numbers back */
+        try {
+          var g2 = localGame(), changed = false;
+          if (payload.bestWave > (g2.bestWave | 0)) { g2.bestWave = payload.bestWave; changed = true; }
+          if (payload.bestScore > (g2.bestScore | 0)) { g2.bestScore = payload.bestScore; changed = true; }
+          if (payload.totalKills > (g2.totalKills | 0)) { g2.totalKills = payload.totalKills; changed = true; }
+          if (payload.runs > (g2.runs | 0)) { g2.runs = payload.runs; changed = true; }
+          if (Array.isArray(payload.ach)) payload.ach.forEach(function (k) { if (g2.ach.indexOf(k) < 0) { g2.ach.push(k); changed = true; } });
+          if (changed) { saveGame(g2); if (frameReady) pushInit(); }
+        } catch (e3) { /* the write itself landed */ }
+      }).catch(function () {
+        try { ref.set(pushPayload(localGame())).catch(function () { }); } catch (e4) { }
+      });
     } catch (e) { /* ignore */ }
   }
 
@@ -22136,7 +22185,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     closeCb = cb || null;
     overlay.classList.add('on');
     document.documentElement.style.overflow = 'hidden';
-    pullAccount();
+    if (!hasLocalCopy()) pullAccount();
     if (frameReady) pushInit();
   }
   function close() {
