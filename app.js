@@ -3256,12 +3256,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       examReviewTitle: 'مراجعة قبل الامتحان',
       doneBtn: 'خلصت',
       doneNew: 'خلصتها', doneWeek: 'خلصتها الأسبوع دا', doneBefore: 'كنت مخلصها',
-      revWord: 'مراجعة', revSub: 'راجع محاضرة خلصتها قبل كده، وبتتحسب مهمة',
-      revBtn: 'راجعتها', revBtnTitle: 'عدّها مرة كمان — النقط بتتحسب مرة كل أسبوعين',
+      revWord: 'مراجعة', revSubLbl: 'راجع محاضرة خلصتها قبل كده، وبتتحسب مهمة',
+      revDoneLbl: 'راجعتها', revBtnTitle: 'عدّها مرة كمان — النقط بتتحسب مرة كل أسبوعين',
       revPickSub: 'اختار المادة اللي عايز تراجعها', revPickTask: 'اختار محاضرة خلصتها',
       revNoSubs: 'لسه مفيش محاضرات خلصتها في أي مادة.', revNoTasks: 'لسه مفيش محاضرات خلصتها في المادة دي.',
       revTimes: (n) => 'اتعدّت ' + n + ' مرة', revTimesNone: 'أول مرة تراجعها',
-      revStarted: 'جلسة مراجعة ١٠ دقايق بدأت',
+      revStarted: (m) => 'جلسة مراجعة ' + m + ' دقيقة بدأت', revLenHint: 'اختار طول المراجعة', revCounts: 'بتتحسب مهمة كاملة',
       revPaid: 'اتحسبت مراجعة — ١٠ نقط ✨', revWait: (n) => 'اتعدّت، والنقط جاية بعد ' + n + ' يوم',
       doneTodayTitle: 'خلصتها النهارده 💪',
       undoBtn: 'رجّعها',
@@ -3976,12 +3976,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       examReviewTitle: 'Pre-exam review',
       doneBtn: 'Done',
       doneNew: 'Done', doneWeek: 'Finished this week', doneBefore: 'Already finished before',
-      revWord: 'Revision', revSub: 'Go back over a lecture you finished - it counts as a task',
-      revBtn: 'Revised', revBtnTitle: 'Count it again - points come once every two weeks',
+      revWord: 'Revision', revSubLbl: 'Go back over a lecture you finished - it counts as a task',
+      revDoneLbl: 'Revised', revBtnTitle: 'Count it again - points come once every two weeks',
       revPickSub: 'Pick the subject to revise', revPickTask: 'Pick a lecture you finished',
       revNoSubs: 'Nothing finished in any subject yet.', revNoTasks: 'Nothing finished in this subject yet.',
       revTimes: (n) => 'Revised ' + n + (n === 1 ? ' time' : ' times'), revTimesNone: 'First revision',
-      revStarted: 'A 10-minute revision has started',
+      revStarted: (m) => 'A ' + m + '-minute revision has started', revLenHint: 'Pick how long the revision is', revCounts: 'Counts as a full task',
       revPaid: 'Revision counted - 10 points ✨', revWait: (n) => 'Counted. Points come back in ' + n + ' day' + (n === 1 ? '' : 's'),
       doneTodayTitle: 'Done today 💪',
       undoBtn: 'Undo',
@@ -4866,7 +4866,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   // focus mode runtime (the running session is also persisted locally, not synced)
   const FKEY = KEY + '.focus';
-  let focusOpen = false, focusSel = null, focusPreset = 0, focusRun = null, beepCtx = null, focusPctAsk = null, focusUnlockArmAt = 0, focusLeaveNote = false;
+  let focusOpen = false, focusSel = null, focusPreset = 0, focusRun = null, beepCtx = null, focusPctAsk = null, focusUnlockArmAt = 0, focusLeaveNote = false, focusRev = false, revSlot = null; // v58.7: focusRev = the sheet is picking the length of a revision
   let focusAsk91 = null; // v57.92: a finished session that measured short may offer the missing minutes, once
   let focusAct = 'study'; // v57.133: what he says he is doing in this session (study by default)
   let dayViewDate = null, fabOpen = false, fabKind = 'lecture', noteOpen = null; // v19
@@ -7366,7 +7366,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير',
       latestList: [
-        'جديد 🔁 «راجعتها»: في فتحة «وقت فاضي» بقى تحت «بريك» زرار «مراجعة» — تختار المادة وبعدها المحاضرة اللي خلصتها، وبتنزل في يومك وتفتح جلسة مراجعة ١٠ دقايق، ولما تخلص بتتحسب مهمة كاملة بالنقط والستريك ولوحة الشطار. وجنب كل محاضرة خلصتها في صفحة المادة فيه زرار «راجعتها» بيعدّ المراجعات، والنقط بتتحسب مرة كل أسبوعين.',
+        'جديد 🔁 «راجعتها»: في فتحة «وقت فاضي» بقى تحت «بريك» زرار «مراجعة» — تختار المادة وبعدها المحاضرة اللي خلصتها، وبتنزل في يومك، وتختار طولها زي أي جلسة تركيز (٢٥ أو ٥٠)، ولما تخلص بتتحسب مهمة كاملة بالنقط والستريك ولوحة الشطار. وجنب كل محاضرة خلصتها في صفحة المادة فيه زرار «راجعتها» بيعدّ المراجعات، والنقط بتتحسب مرة كل أسبوعين.',
         'جديد 🛠 البلان بقى مايعَلّقش ومايرفضش: لو اخترت محاضرات أكتر من وقتك بيحطهم كلهم ويعلّم الزيادة «زيادة عن وقتك»، ولو الرد اتأخر بيظهر «جرّب تاني» والمحاولة الفاشلة مش بتتحسب من البلانات بتاعتك. ومابيحطش حاجة في وقت النوم ولا فوق محاضرة ثابتة، والمحاضرة اللي بتعلّمها «مش هحضرها» وقتها بيفضى للمذاكرة.',
         'جديد ✨ بلان النهارده بقى تختار فيه المحاضرات اللي عايز تخلّصها، مش المواد بس: تحت كل مادة بتعلّم المحاضرات الفاضلة، والبلان بيتبني على أقرب امتحان وموادك المفضلة وأداءك.',
         'جديد 📅 زرار «خطّط الأسبوع» في تاب الجدول: اختار موادك ومحاضراتك وهو يرتّب أسبوعك من النهارده لآخره ببريكات ووقت راحة، ويفضل لك بلانين AI في اليوم وبعدها ترتّب بنفسك من غير AI.',
@@ -7429,7 +7429,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       fix: 'لو حاجة مش مظبوطة',
       topics: [
         { i: "🔁", t: "المراجعة و«راجعتها»",
-          steps: ["في «وقت فاضي» في يومك: تحت «بريك» فيه زرار «مراجعة». دوس عليه، اختار المادة، وبعدها هتلاقي المحاضرات اللي خلصتها بس — اختار واحدة، وبتنزل في يومك وتفتح جلسة مراجعة ١٠ دقايق على طول.", "لما الجلسة تخلص (١٠ دقايق كاملة) المراجعة بتتحسب مهمة كاملة: ١٠ نقط، وبتدخل لوحة الشطار والستريك والتحديات، وبتتحسب من الـ٥ تاسكات بتوع اليوم.", "وجنب كل محاضرة خلصتها في صفحة المادة فيه زرار «راجعتها» بالعدد بتاعه: كل دوسة بتزوّد العدّاد. النقط بتتحسب مرة كل أسبوعين للمحاضرة الواحدة — العدّاد بيفضل يزيد، النقط بس هي اللي بتستنى."],
+          steps: ["في «وقت فاضي» في يومك: تحت «بريك» فيه زرار «مراجعة». دوس عليه، اختار المادة، وبعدها هتلاقي المحاضرات اللي خلصتها بس — اختار واحدة، وبعدها اختار طول المراجعة (٢٥ أو ٥٠ دقيقة زي أي جلسة تركيز)، وهي بتنزل في يومك بالطول اللي اخترته.", "لما الجلسة تخلص المراجعة بتتحسب مهمة كاملة: ١٠ نقط، وبتدخل لوحة الشطار والستريك والتحديات، وبتتحسب من الـ٥ تاسكات بتوع اليوم.", "وجنب كل محاضرة خلصتها في صفحة المادة فيه زرار «راجعتها» بالعدد بتاعه: كل دوسة بتزوّد العدّاد. النقط بتتحسب مرة كل أسبوعين للمحاضرة الواحدة — العدّاد بيفضل يزيد، النقط بس هي اللي بتستنى."],
           why: "المراجعة بتتحسب زي المذاكرة، ومحدش يقدر يعدّي على نفس المحاضرة عشرين مرة وياخد نقط.",
           fix: "لو دوست «راجعتها» والنقط مش جاية، يبقى عدّى أقل من أسبوعين على آخر مرة اتحسبت فيها — العدّاد شغال عادي والنقط جاية بعد الميعاد." },
         { i: "✨", t: "سِنّي AI: جدولك ويومك من صورة أو كلام",
@@ -7639,7 +7639,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsBtn2: 'WhatsApp channel',
       latest: 'Latest changes',
       latestList: [
-        'New 🔁 A «Revised» button: in the free-time sheet, under «Break» there is now «Revision» - pick the subject, then a lecture you have already finished; it lands in your day and opens a 10-minute revision session, and finishing it counts as a full task in points, streak and the leaderboard. Next to every finished lecture on the subject page there is a ↻ counter that counts your revisions, and its points are paid once every two weeks.',
+        'New 🔁 A «Revised» button: in the free-time sheet, under «Break» there is now «Revision» - pick the subject, then a lecture you have already finished; it lands in your day, you pick its length like any focus session (25 or 50), and finishing it counts as a full task in points, streak and the leaderboard. Next to every finished lecture on the subject page there is a ↻ counter that counts your revisions, and its points are paid once every two weeks.',
         'New 🛠 The plan no longer hangs or refuses: pick more lectures than your time holds and it places them all, marking the extra ones «over your limit»; a slow reply now shows «Try again» and a failed attempt does not count against your two plans. Nothing lands in sleep time or over a fixed lecture, and a lecture you mark «not attending» frees its time for study.',
         "New ✨ Today's plan now lets you pick the lectures you want to get through, not only the subject: under each subject tick the open lectures, and the plan is built on your nearest exam, your favourite subjects and your performance.",
         'New 📅 A «Plan my week» button in the Schedule tab: pick your subjects and lectures and it lays your week out from today to the end with breaks and rest, with two AI plans a day and the no-AI arranger after that.',
@@ -7703,7 +7703,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       fix: 'If something looks wrong',
       topics: [
         { i: "🔁", t: "Revision and the «Revised» counter",
-          steps: ["In the free-time slot in your day: under «Break» there is a «Revision» button. Tap it, pick the subject, and you get only the lectures you have already finished - pick one and it lands in your day and starts a 10-minute revision session straight away.", "When the session finishes (the full 10 minutes) the revision counts as a full task: 10 points, and it goes into the leaderboard, the streak and the challenges, and it uses one of the 5 counted tasks of the day.", "Next to every finished lecture on the subject page there is a «Revised» button with its count: every tap raises the counter. The points are paid once every two weeks for the same lecture - the counter always goes up, only the points wait."],
+          steps: ["In the free-time slot in your day: under «Break» there is a «Revision» button. Tap it, pick the subject, and you get only the lectures you have already finished - pick one, then pick the length (25 or 50 minutes, like any focus session) and it lands in your day at that length.", "When the session finishes the revision counts as a full task: 10 points, and it goes into the leaderboard, the streak and the challenges, and it uses one of the 5 counted tasks of the day.", "Next to every finished lecture on the subject page there is a «Revised» button with its count: every tap raises the counter. The points are paid once every two weeks for the same lecture - the counter always goes up, only the points wait."],
           why: "Revision counts like studying, and nobody can run over the same lecture twenty times for points.",
           fix: "If you tap «Revised» and no points come, it is less than two weeks since the last payment - the counter still goes up and the points come back on their own." },
         { i: "✨", t: "Senny AI: your timetable and your day from a photo or words",
@@ -8001,7 +8001,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
           <div class="muted sml" style="margin-bottom:6px">${esc(L().revPickSub)}</div>`;
       } else {
         h += `<button class="pickrow brkrow" data-act="planBreak"><span class="sicon brkico">\u2615</span><span class="grow"><b>${esc(PT().breakWord)}</b><br><span class="muted sml">${esc(PT().breakSub)}</span></span></button>`;
-        h += `<button class="pickrow revrow" data-act="planReview"><span class="sicon revico">\u21BB</span><span class="grow"><b>${esc(L().revWord)}</b><br><span class="muted sml">${esc(L().revSub)}</span></span></button>`;
+        h += `<button class="pickrow revrow" data-act="planReview"><span class="sicon revico">\u21BB</span><span class="grow"><b>${esc(L().revWord)}</b><br><span class="muted sml">${esc(L().revSubLbl)}</span></span></button>`;
         h += `<div class="muted sml" style="margin:10px 0 4px">${esc(PT().pickSubject)}</div>`;
       }
       const subs = st.rev
@@ -8116,36 +8116,45 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     return render();
   }
 
-  /* v58.7: a revision picked from «وقت فاضي». It lands in the day as a review block - its own
-     ↻, the lecture's name, and the «راجعتها» button instead of «خلصتها» - and the session starts
-     straight away as a revision: the same 10-minute review the «خطة المراجعة» card already runs,
-     with the revision flag on it so finishing it pays like a finished task. */
+  /* v58.7: a revision picked from «وقت فاضي». He picks the length himself - the same 25 or 50
+     minute session the focus sheet already offers - and the session carries the revision flag, so
+     finishing it pays like a finished task. The block lands in the day at the length he chose. */
   function planApplyReview(tid) {
     const st = planSheet;
     if (!st) return render();
-    const d = st.date;
     const t = taskOf(st.subId, tid);
     if (!t || !t.done) return render();
+    if (st.mode === 'edit' && st.i >= 0 && ((state.plans || {})[st.date] || [])[st.i]) {
+      const b = state.plans[st.date][st.i];
+      b.subjectId = st.subId; b.taskId = tid; b.type = 'review'; b.rev = 1;
+      planSheet = null; sortPlan(st.date); save(); toast(PT().changed); return render();
+    }
+    revSlot = { date: st.date, s: st.s, e: st.e }; // v58.7: the free slot he tapped, kept while he picks the length
+    planSheet = null;                              // the add sheet has to close: the overlays show one sheet at a time
+    focusSel = { s: st.subId, l: tid };
+    focusRev = true;
+    focusAct = 'review';
+    focusPreset = 0;
+    focusOpen = true;
+    return render();
+  }
+
+  // v58.7: the block that matches the length he picked. Returns false when the slot cannot hold it.
+  function planAddRevBlock() {
+    const st = revSlot;
+    if (!st || !focusSel) return false;
+    const t = taskOf(focusSel.s, focusSel.l);
+    if (!t) return false;
+    const d = st.date;
     ensurePlanDay(d);
     const list = state.plans[d];
-    if (st.mode === 'edit' && st.i >= 0 && list[st.i]) {
-      const b = list[st.i];
-      b.subjectId = st.subId; b.taskId = tid; b.type = 'review'; b.rev = 1;
-      planSheet = null; sortPlan(d); save(); toast(PT().changed); return render();
-    }
-    const room = findRoom(d, st.s, st.e, 10);
-    if (!room) { toast(PT().noRoom); return render(); }
-    if (Scheduler.commuteOn(state, d).some((w) => room.s < w.e && w.s < room.s + room.dur)) { toast(L().cmtBlocked); return render(); }
-    const block = { taskId: tid, subjectId: st.subId, type: 'review', rev: 1, start: pHM(room.s), end: pHM(room.s + room.dur) };
-    list.push(block);
+    const want = (Scheduler.FOCUS_PRESETS[focusPreset] || Scheduler.FOCUS_PRESETS[0]).focusMin;
+    const room = findRoom(d, st.s, st.e, want);
+    if (!room) { toast(PT().noRoom); return false; }
+    if (Scheduler.commuteOn(state, d).some((w) => room.s < w.e && w.s < room.s + room.dur)) { toast(L().cmtBlocked); return false; }
+    list.push({ taskId: t.id, subjectId: focusSel.s, type: 'review', rev: 1, start: pHM(room.s), end: pHM(room.s + room.dur) });
     sortPlan(d);
-    planSheet = null;
-    focusSel = { s: st.subId, l: tid };
-    focusAct = 'review';
-    focusRun = { subjectId: st.subId, taskId: tid, preset: 0, customMin: 10, review: true, rev: true, act: 'review', phase: 'focus', endsAt: Date.now() + 10 * 60000, remainMs: 0, paused: false, cycles: 0, activeMs: 0, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null };
-    focusOpen = false;
-    save(); persistFocus(); beep(); toast(L().revStarted);
-    return render();
+    return true;
   }
 
   function planSetDur(min) {
@@ -10694,7 +10703,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     if (!focusRun || !(add > 0)) return;
     const len = focusMinOf(focusRun);
     const t = taskOf(focusRun.subjectId, focusRun.taskId);
-    if (t) { const rem98 = Scheduler.taskRemainingMin(t); Scheduler.deductFromTask(t, add); if (rem98 > 0 && Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400); } // v57.98: only on the crossing
+    if (t && !focusRun.rev) { const rem98 = Scheduler.taskRemainingMin(t); Scheduler.deductFromTask(t, add); if (rem98 > 0 && Scheduler.taskRemainingMin(t) <= 0) setTimeout(() => toast(L().focusTaskDone), 2400); } // v57.98: only on the crossing; v58.7: a revision is not new study on the lecture
     let e = focusEntry91();
     if (!e) {
       e = { id: uid(), taskId: focusRun.taskId, subjectId: focusRun.subjectId, date: (focusRun.date91 || todayStr()), minutes: len, am: 0, at: Date.now(), src: 'focus', wall: 0, act: (AN_ACTS.indexOf(focusRun.act) >= 0 ? focusRun.act : 'study') };
@@ -11725,6 +11734,19 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
           <div class="row" style="margin-top:8px;gap:8px"><button class="btn grow" data-act="focusAskYes">${esc(L().focusAskYes91(focusAsk91.allow))}</button><button class="btn ghost grow" data-act="focusAskNo">${esc(L().focusAskNo91)}</button></div></div>` : ''}
         <div class="muted sml" style="margin-top:6px">${esc(L().focusDnd)}</div></div></div>`;
       }
+    } else if (focusOpen && focusRev) {
+      /* v58.7: the revision sheet. Same length choice as any focus session - 25 or 50 minutes -
+         and the session stays a revision, so it pays like a finished task when it completes. */
+      const rt = focusSel ? taskOf(focusSel.s, focusSel.l) : null;
+      const rsj = focusSel ? subj(focusSel.s) : null;
+      h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">\u21BB ${esc(L().revWord)}</b>
+        <div class="muted" style="margin-top:4px">${rsj ? esc(rsj.name) + (rt ? ' - ' : '') : ''}${rt ? esc(rt.title) : ''}</div>
+        <div class="row" style="margin-top:6px"><span class="tag">${esc(L().revCounts)}</span>${rt && Number(rt.revN) ? `<span class="muted sml">${esc(L().revTimes(Number(rt.revN)))}</span>` : `<span class="muted sml">${esc(L().revTimesNone)}</span>`}</div>
+        <div class="muted" style="margin:12px 0 6px">${esc(L().revLenHint)}</div>
+        <div class="pick">${Scheduler.FOCUS_PRESETS.map((pr, i) => `<button class="${focusPreset === i ? 'on' : ''}" data-act="pickFPreset" data-i="${i}">\uD83C\uDF45 ${esc(L().presetLabel(pr.focusMin, pr.breakMin))}</button>`).join('')}</div>
+        <div class="row" style="margin-top:14px;gap:8px"><button class="btn grow" data-act="focusBegin">${esc(L().focusBegin)}</button>
+        <button class="btn ghost" data-act="focusClose">${esc(L().focusCancel)}</button></div>
+        <div class="muted sml" style="margin-top:8px">${esc(L().revSubLbl)}</div></div></div>`;
     } else if (focusOpen) {
       // v26: only what is on today's plan (in plan order); a task he picked with its own play button stays in the list
       const open = [];
@@ -11889,7 +11911,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function revDoneBtn(sid, tid) {
     const t = taskOf(sid, tid);
     const n = Number(t && t.revN) || 0;
-    return `<button class="btn sm revbtn" data-act="revDone" data-s="${sid}" data-l="${tid}" title="${esc(L().revBtnTitle)}">\u21BB ${esc(L().revBtn)}${n ? ' \u00d7' + n : ''}</button>`;
+    return `<button class="btn sm revbtn" data-act="revDone" data-s="${sid}" data-l="${tid}" title="${esc(L().revBtnTitle)}">\u21BB ${esc(L().revDoneLbl)}${n ? ' \u00d7' + n : ''}</button>`;
   }
   function doneBtns(sid, lid, t, sm) {
     const c = sm ? ' sm' : '';
@@ -12891,13 +12913,17 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'focusOpen') { focusOpen = true; focusAct = 'study'; return render(); } // v57.133
     if (a === 'focusTask') { focusSel = { s, l }; focusOpen = true; focusAct = 'study'; return render(); } // v57.133
     if (a === 'focusAddPlan') { focusOpen = false; tab = 'schedule'; schedOff = 0; schedDate = todayStr(); window.scrollTo(0, 0); return render(); }
-    if (a === 'focusClose') { focusOpen = false; return render(); }
+    if (a === 'focusClose') { focusOpen = false; focusRev = false; revSlot = null; return render(); } // v58.7
     if (a === 'pickFTask') { focusSel = { s, l }; return render(); }
     if (a === 'pickFPreset') { focusPreset = +t.dataset.i || 0; return render(); }
     if (a === 'focusBegin') {
       if (!focusSel || !taskOf(focusSel.s, focusSel.l)) return render();
-      focusRun = { subjectId: focusSel.s, taskId: focusSel.l, preset: focusPreset, act: focusAct, phase: 'focus', endsAt: Date.now() + Scheduler.FOCUS_PRESETS[focusPreset].focusMin * 60000, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null, remainMs: 0, paused: false, cycles: 0, activeMs: 0 }; focusAsk91 = null;
-      focusOpen = false; persistFocus(); beep(); return render();
+      if (focusRev && !planAddRevBlock()) return render(); // v58.7: no room, no session
+      const revRun = focusRev;
+      focusRun = { subjectId: focusSel.s, taskId: focusSel.l, preset: focusPreset, act: focusAct, review: !!revRun, rev: !!revRun, phase: 'focus', endsAt: Date.now() + Scheduler.FOCUS_PRESETS[focusPreset].focusMin * 60000, startedAt: Date.now(), lastSeen: Date.now(), creditedMin: 0, entryId: null, remainMs: 0, paused: false, cycles: 0, activeMs: 0 }; focusAsk91 = null;
+      focusOpen = false; focusRev = false; planSheet = null; revSlot = null;
+      if (revRun) { save(); toast(L().revStarted(Scheduler.FOCUS_PRESETS[focusPreset].focusMin)); }
+      persistFocus(); beep(); return render();
     }
     if (a === 'focusNext') {
       if (!focusRun) return render();
