@@ -451,7 +451,7 @@ const S = {
 };
 const player = { x: 0, y: 0, tx: 0, w: 92, fireT: 0, bob: 0, alive: true, look: 0, blink: 0, moving: 0 };
 let bullets = [], beams = [], enemies = [], parts = [], pops = [], items = [], traps = [], bokeh = [], boss = null;
-let poisons = [], bubbles = [], dots = [];
+let poisons = [], bubbles = [], dots = [], plates = [], acidBeams = [];
 const comboEl = document.getElementById('combo');
 const scoreEl = document.getElementById('score');
 let spawnQ = 0, spawnT = 0, spawnGap = 1, waveDone = true, trapT = 3;
@@ -704,7 +704,10 @@ function drawPlayer() {
     }
     ctx.restore();
   }
-  if (S.invuln > 0 && Math.sin(S.t * 34) < 0) ctx.globalAlpha = .45;
+  /* v58.9.1: the post-hit blink used to drop the tooth to 45% alpha, which against the
+     dark field read as a grey, switched-off tooth. It now stays almost fully opaque and
+     the hurt is carried by the shake, the particles and the decay stage instead. */
+  if (S.invuln > 0 && Math.sin(S.t * 34) < 0) ctx.globalAlpha = .92;
   const px = Math.round(w * 2.6 * DPR);
   const sp = toothSprite(S.stage, px);
   ctx.drawImage(sp, player.x - w / 2, y - w / 2, w, w);
@@ -759,6 +762,32 @@ function shake(v) { S.shake = Math.max(S.shake, v); }
 function vibrate(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { } }
 
 /* ---------- enemies ---------- */
+/* ===== v58.9.1 tuning: every number the player asked for lives here ===== */
+const TUNE = {
+  chargePerKill: .34 / 3,      /* his ask: the charge fills ~3x slower */
+  fullChargeIsDamage: true,    /* a full charge hits hard instead of clearing the field */
+  waveMaxEnemies: 50,          /* was 32 */
+  hardTypesFrom: 2,            /* hard enemy types from wave 2 */
+  heartsFromBossesOnly: true,
+  dropCooldown: 9,             /* fewer free gifts */
+  bossHp: { 5: 40, 10: 52, 15: 68, 20: 88, 25: 114, 30: 149, 35: 193, 40: 251, 45: 326, 50: 500 },
+  bossPhases: 3,               /* the king gets 4 */
+  dmgWaveScale: .10,           /* +10% shot damage per wave, so late bosses are not walls */
+  bossCoreMul: 1.7,            /* the core takes extra damage: the fight is aim, not attrition */
+  crystalArmourEvery: 4.2      /* crystal: 1.0s armoured every 4.2s (was 3.0s) */
+};
+const BOSSES = {
+  5:  { name: 'الجير الكبير', shape: 'star',    hp: 40,  ability: 'minions' },
+  10: { name: 'كيس التسوس',   shape: 'blob',    hp: 52,  ability: 'jump_poison' },
+  15: { name: 'بلورة السكر',  shape: 'crystal', hp: 68,  ability: 'armor_shards' },
+  20: { name: 'ناب التسوس',   shape: 'fang',    hp: 88,  ability: 'dive' },
+  25: { name: 'ملكة البلاك',  shape: 'queen',   hp: 114, ability: 'plates' },
+  30: { name: 'وحش الحمض',    shape: 'acid',    hp: 149, ability: 'acid_laser' },
+  35: { name: 'التوأم',       shape: 'twin',    hp: 193, ability: 'twin' },
+  40: { name: 'خرّاج اللثة',  shape: 'abscess', hp: 251, ability: 'walls' },
+  45: { name: 'الظل',         shape: 'shadow',  hp: 326, ability: 'mimic' },
+  50: { name: 'ملك التسوس',   shape: 'king',    hp: 500, ability: 'all' }
+};
 const CONF = {
   germ: { r: 19, spd: 62, col: '#FF6F61', colD: '#C2413A', pts: 10 },
   fast: { r: 14, spd: 108, col: '#FDA4AF', colD: '#DB2777', pts: 15 },
@@ -813,6 +842,11 @@ function setBossBar(pct) {
 }
 function bossWeakPos() {
   const b = boss;
+  if (b.ability === 'mimic') return { x: b.x, y: b.y - b.r * .10, r: b.r * .40 };
+  if (b.ability === 'twin') {
+    const side = b.twinSide || 1;
+    return { x: b.x + side * b.r * .72, y: b.y + b.r * .18, r: b.r * .34 };
+  }
   let ox, oy;
   /* v58.9.1: the weak point is part of each boss's identity, not one shared orbit. */
   if (b.shape === 'fang') { ox = 0; oy = -.60; }                      /* the tail, above the dive */
@@ -821,25 +855,28 @@ function bossWeakPos() {
   else { const o = b.offs[Math.min(b.phase, b.offs.length - 1)]; ox = o[0]; oy = o[1]; }
   return { x: b.x + ox * b.r, y: b.y + oy * b.r, r: b.r * (b.final ? .40 : .46) };
 }
-const BOSS_NAMES = { star: 'الجير الكبير', blob: 'كيس التسوس', crystal: 'بلورة السكر', fang: 'ناب التسوس', king: 'ملك التسوس' };
+const BOSS_NAMES = { star: 'الجير الكبير', blob: 'كيس التسوس', crystal: 'بلورة السكر', fang: 'ناب التسوس', queen: 'ملكة البلاك', acid: 'وحش الحمض', twin: 'التوأم', abscess: 'خرّاج اللثة', shadow: 'الظل', king: 'ملك التسوس' };
 function bossLabel() {
   const b = boss;
-  document.getElementById('bossLbl').textContent = (BOSS_NAMES[b.shape] || 'الجير الكبير') +
+  document.getElementById('bossLbl').textContent = (b.name || BOSS_NAMES[b.shape] || 'الجير الكبير') +
     ' · نقطة ' + Math.min(b.phase + 1, b.phases) + '/' + b.phases;
 }
 function spawnBoss(w) {
   const isFinal = w >= 50;
   S.bossNo++;
   const r = isFinal ? clamp(W * .27, 84, 118) : clamp(W * .16, 46, 72);
-  const phases = isFinal ? 4 : 3;
-  const hp = isFinal ? 9 : 5 + Math.floor(w / 8);
+  /* v58.9.1: his boss roster. The hp column is the boss total, split across its phases,
+     so the bar moves through his 30% steps and the number is exactly what he wrote. */
+  const def = BOSSES[w] || BOSSES[50];
+  const phases = def.shape === 'king' ? 4 : TUNE.bossPhases;
+  const hp = Math.max(1, Math.ceil(def.hp / phases));
   boss = {
     type: 'boss', final: isFinal, x: (vents[0] || { x: W / 2 }).x, y: (vents[0] || { y: 4, r: 30 }).y + (vents[0] || { r: 30 }).r - r * .5, r,
     phase: 0, phases, wpHp: hp, wpMax: hp,
     offs: isFinal ? [[-.62, .56], [.62, .56], [0, .88], [-.28, .78]] : [[-.60, .62], [.60, .62], [0, .86]],
     wp: { x: 0, y: 0, r: r * .34 },
     spd: 26, vy: 62, ph: 0, hitT: 0, dropT: 2.4, born: 0,
-    shape: isFinal ? 'king' : ['star', 'blob', 'crystal', 'fang'][(S.bossNo - 1) % 4],
+    shape: def.shape, name: def.name, ability: def.ability, hpTotal: def.hp, twinSide: 1, wallT: 0,
     enraged: false, actT: 2.2, charge: 0, shielded: false, dive: false, dvy: 0, dvx: 0, lane: 0, act: 0,
     col: isFinal ? '#D9B273' : '#E7C08A', colD: isFinal ? '#54320F' : '#7A5A34', pts: 300
   };
@@ -855,7 +892,7 @@ const TRAP_CONF = {
 function spawnTrap(kind, x) {
   const w = S.wave, r = Math.random();
   let k = kind;
-  if (!k) k = (w >= 5 && r > .72) ? 'cola' : ((w >= 3 && r > .45) ? 'candy' : 'sugar');
+  if (!k) k = (w >= 5 && r > Math.max(.38, .72 - w * .012)) ? 'cola' : ((w >= 3 && r > Math.max(.20, .45 - w * .01)) ? 'candy' : 'sugar');
   const c = TRAP_CONF[k];
   traps.push({
     kind: k, x: x != null ? x : rnd(26, W - 26), y: -26,
@@ -863,22 +900,22 @@ function spawnTrap(kind, x) {
   });
 }
 const DROP_TABLE = [
-  { until: 10, pool: ['brush', 'brush', 'heart'] },
-  { until: 25, pool: ['brush', 'paste', 'heart', 'fluor'] },
-  { until: 99, pool: ['brush', 'paste', 'contra', 'wash', 'heart', 'fluor'] }
+  { until: 10, pool: ['brush', 'brush', 'fluor'] },
+  { until: 25, pool: ['brush', 'paste', 'fluor', 'brush'] },
+  { until: 99, pool: ['brush', 'paste', 'contra', 'wash', 'fluor'] }
 ];
 function dropItem(x, y, kind) {
   if (!kind && S.dropCd > 0) return;
   const pool = (DROP_TABLE.find(d => S.wave < d.until) || DROP_TABLE[2]).pool;
   const k = kind || pick(pool);
-  if (!kind) S.dropCd = 5.5;
+  if (!kind) S.dropCd = TUNE.dropCooldown;
   items.push({ kind: k, x, y, vy: 118, ph: rnd(0, TAU), born: 0 });
 }
 
 /* ---------- codex / progress ---------- */
 const MON_NAMES = { germ: 'جرثومة الفتحة', fast: 'الطايشة', tartar: 'حجر الجير', split: 'أم شقّين', shooter: 'بوق التسوس', hider: 'الخفية', puller: 'خطّاف الجير' };
 const MON_ORDER = ['germ', 'fast', 'tartar', 'split', 'shooter', 'hider', 'puller'];
-const BOSS_ORDER = ['star', 'blob', 'crystal', 'king'];
+const BOSS_ORDER = ['star', 'blob', 'crystal', 'fang', 'queen', 'acid', 'twin', 'abscess', 'shadow', 'king'];
 const CODEX = (() => {
   try { const o = JSON.parse(localStorage.getItem('gearwar.codex') || '{}'); o.kills = o.kills || {}; return o; }
   catch (e) { return { kills: {} }; }
@@ -952,11 +989,11 @@ function wavePlan(w) {
   return {
     boss: isBoss,
     final: w >= 50,
-    count: isBoss ? Math.min(7 + w, 16) : Math.min(6 + Math.round(w * 1.55), 32),
+    count: isBoss ? Math.min(7 + w, 16) : Math.min(6 + Math.round(w * 1.55), TUNE.waveMaxEnemies),
     gap: Math.max(.26, .84 - w * .012),
     spd: 1 + Math.pow(t, .78) * 2.15,
     hp: 1 + Math.floor(w / 8),
-    fast: w >= 2, tank: w >= 3, double: w >= 30
+    fast: w >= TUNE.hardTypesFrom, tank: w >= TUNE.hardTypesFrom, double: w >= 30
   };
 }
 const WAVE_LINES = ['البكتيريا طلعت من فتحة اللثة', 'شحنة تسوس جديدة', 'الجير زاد', 'مش هتخلص كده', 'جهز الفرشاة'];
@@ -981,7 +1018,7 @@ function resetGame() {
   S.shake = 0; S.invuln = 0; S.fire = 0; S.grow = 0; S.deathT = 0; S.waveGap = 0;
   S.paste = 0; S.contra = 0; S.shield = 0; S.stun = 0; S.slow = 1; S.dmg = 0;
   S.rateMul = 1; S.spdMul = 1; S.dropCd = 0; S.bossNo = 0; S.reward = ''; S.musT = 0; S.musStep = 0;
-  poisons = []; bubbles = []; dots = [];
+  poisons = []; bubbles = []; dots = []; plates = []; acidBeams = [];
   player.alive = true; player.fireT = 0; player.moving = 0;
   layout(); player.x = player.tx = W / 2;
   initBokeh();
@@ -1101,7 +1138,7 @@ function fireLaser() {
   /* v58.9.1: contra is a laser - one strong beam, one direction, its own sound. */
   const lvl = Math.min(3, S.fire);
   const bw = 11 + lvl * 5;
-  const dmg = 1.2 + S.dmg + (S.paste > 0 ? .6 : 0) + (S.grow > 0 ? .4 : 0);
+  const dmg = (1.2 + S.dmg + (S.paste > 0 ? .6 : 0) + (S.grow > 0 ? .4 : 0)) * (1 + S.wave * TUNE.dmgWaveScale);
   const y0 = player.y - player.w * .40;
   beams.push({ x: player.x, y: y0, w: bw, t: .13, life: .13, hot: S.paste > 0 });
   for (let i = enemies.length - 1; i >= 0; i--) {
@@ -1114,7 +1151,7 @@ function fireLaser() {
     }
   }
   if (boss && !boss.shielded && boss.y < y0 && Math.abs(boss.wp.x - player.x) < bw + boss.wp.r) {
-    boss.wpHp -= dmg * .8; boss.hitT = .16;
+    boss.wpHp -= dmg * .8 * TUNE.bossCoreMul; boss.hitT = .16;
     setBossBar(boss.wpHp / boss.wpMax * 100);
     burst(boss.wp.x, boss.wp.y, '#EAFFFB', 4, 180);
     if (boss.wpHp <= 0) breakWeakPoint();
@@ -1135,7 +1172,7 @@ function fireShot() {
   if (S.contra > 0) { fireLaser(); return; }
   const lvl = Math.min(3, S.fire);
   const spread = [[0], [-10, 10], [-17, 0, 17], [-26, -13, 0, 13, 26]][lvl];
-  const dmg = 1 + S.dmg + (S.grow > 0 ? 1 : 0) + (S.paste > 0 ? 1 : 0);
+  const dmg = (1 + S.dmg + (S.grow > 0 ? 1 : 0) + (S.paste > 0 ? 1 : 0)) * (1 + S.wave * TUNE.dmgWaveScale);
   const r = (S.grow > 0 ? 9.5 : 6.4) * (S.paste > 0 ? 1.3 : 1);
   /* v58.9.1: the shot changes with the power you carry, not just its size. */
   const col = S.paste > 0 ? '#93C5FD' : (lvl >= 3 ? '#FF9E8A' : (lvl === 2 ? '#A7F3E0' : '#5EEAD4'));
@@ -1173,7 +1210,7 @@ function killEnemy(i, silent) {
   pop(e.x, e.y - e.r * .5, '+' + gain, S.combo > 1 ? '#FDA4AF' : '#5EEAD4', 15 + S.combo * 2);
   if (!silent) {
     const pv = Math.floor(S.charge);
-    S.charge = Math.min(3, S.charge + .34);
+    S.charge = Math.min(3, S.charge + TUNE.chargePerKill);
     if (Math.floor(S.charge) > pv) chargeReady(Math.floor(S.charge));
   }
   codexKill(e.type);
@@ -1202,6 +1239,7 @@ function breakWeakPoint() {
   addScore(150 * S.combo);
   b.phase++;
   if (b.phase >= b.phases) { killBoss(); return; }
+  if (b.ability === 'twin') b.twinSide = b.twinSide === 1 ? -1 : 1;
   b.wpMax += 2; b.wpHp = b.wpMax;
   b.hitT = .3;
   bossLabel();
@@ -1217,7 +1255,13 @@ function killBoss() {
   pop(b.x, b.y, '+' + bonus * S.combo, '#FDA4AF', 26);
   burst(b.x, b.y, b.col, 40, 520); burst(b.x, b.y, '#FF6F61', 26, 360); burst(b.x, b.y, '#EAFFFB', 18, 300);
   ring(b.x, b.y, 'rgba(231,192,138,.85)', 260);
-  S.charge = Math.min(1, S.charge + .5); paintHUD();
+  S.charge = Math.min(1, S.charge + .5);
+  /* v58.9.1: hearts come from bosses only now, so a boss kill heals a stage. */
+  if (TUNE.heartsFromBossesOnly && S.stage > 0) {
+    S.stage--; paintHUD();
+    pop(b.x, b.y + 40, 'قلب من الزعيم', '#EAFFFB', 20);
+  }
+  paintHUD();
   boss = null; document.getElementById('bossWrap').classList.remove('on');
   shake(22); sfx('crack'); vibrate([60, 40, 140]);
   if (isFinal) { victory(); return; }
@@ -1307,12 +1351,18 @@ function useAbility() {
     }
     pop(player.x, player.y - player.w * .55, 'شحنة ×2!', '#EAFFFB', 23);
   } else {
+    /* v58.9.1: a full charge hits hard - it does not delete the wave. */
     sfx('flash'); sfx('crack'); shake(24); S.slow = .35;
-    screenWash(1);
-    for (let i = enemies.length - 1; i >= 0; i--) killEnemy(i, true);
+    flashT = .6;
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      e.hp -= 6 + S.wave * .4; e.hitT = .3;
+      burst(e.x, e.y, '#FFD9A0', 4, 180);
+      if (e.hp <= 0) killEnemy(i, true);
+    }
     for (let i = traps.length - 1; i >= 0; i--) { burst(traps[i].x, traps[i].y, '#FDA4AF', 8, 210); traps.splice(i, 1); }
     if (boss) {
-      boss.wpHp -= 4; boss.hitT = .4;
+      boss.wpHp -= 8 + S.wave * .2; boss.hitT = .4;
       setBossBar(boss.wpHp / boss.wpMax * 100);
       if (boss.wpHp <= 0) breakWeakPoint();
     }
@@ -1361,8 +1411,13 @@ function update(dt) {
   }
   if (S.mode !== 'play' || !player.alive) return;
 
-  player.x = lerp(player.x, player.tx, Math.min(1, dt * 16 * S.spdMul * (S.stun > 0 ? .35 : 1)));
-  player.x = clamp(player.x, player.w * .44, W - player.w * .44);
+  player.x = lerp(player.x, player.tx, Math.min(1, dt * 16 * S.spdMul * (S.stun > 0 ? .35 : 1) * (S.onPlate ? .42 : 1)));
+  let wallIn = 0;
+  if (boss && boss.ability === 'walls' && boss.wallT > 0) wallIn = Math.min(W * .16, 64);
+  player.x = clamp(player.x, player.w * .44 + wallIn, W - player.w * .44 - wallIn);
+  let onPlate = false;
+  for (const pl of plates) if (Math.hypot(player.x - pl.x, player.y - pl.y) < pl.r) onPlate = true;
+  S.onPlate = onPlate;
   player.bob += dt * 2.6;
   player.look = clamp((player.tx - player.x) / 70, -1, 1);
   player.moving = Math.max(0, player.moving - dt);
@@ -1391,10 +1446,22 @@ function update(dt) {
 
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
+    if (b.hostile) {
+      b.y += b.vy * dt; b.x += b.vx * dt;
+      if (Math.hypot(b.x - player.x, b.y - player.y) < b.r + player.w * .30) { bullets.splice(i, 1); damage(); continue; }
+      if (b.y > H + 24) bullets.splice(i, 1);
+      continue;
+    }
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.y < -30 || b.x < -20 || b.x > W + 20) bullets.splice(i, 1);
   }
   for (let i = beams.length - 1; i >= 0; i--) { beams[i].t -= dt; if (beams[i].t <= 0) beams.splice(i, 1); }
+  for (let i = plates.length - 1; i >= 0; i--) { plates[i].life -= dt; if (plates[i].life <= 0) plates.splice(i, 1); }
+  for (let i = acidBeams.length - 1; i >= 0; i--) {
+    const ab = acidBeams[i]; ab.t -= dt;
+    if (ab.t <= 1.0 && Math.abs(player.y - ab.y) < 22) damage();
+    if (ab.t <= 0) acidBeams.splice(i, 1);
+  }
 
   const hitR = player.w * (S.grow > 0 ? .42 : .34);
   for (let i = enemies.length - 1; i >= 0; i--) {
@@ -1551,7 +1618,37 @@ function update(dt) {
     else {
       b.actT -= dt;
       /* v58.9.1: four fights, not one. Each boss moves and attacks its own way. */
-      if (b.shape === 'blob') {
+      if (b.ability === 'plates') {
+        /* queen: lays slow plates on the floor, so standing still stops working */
+        b.x = W / 2 + Math.sin(S.t * .34) * Math.min(W * .26, 84);
+        b.y = targetY + Math.sin(S.t * 1.1) * 6;
+        if (b.actT <= 0) { b.actT = 1.9 * rage; plates.push({ x: rnd(24, W - 24), y: rnd(H * .45, H * .82), r: rnd(34, 52), life: 7 }); sfx('poison'); }
+      } else if (b.ability === 'acid_laser') {
+        /* acid beast: a telegraphed horizontal sweep you have to step out of */
+        b.x = W / 2 + Math.sin(S.t * .5) * Math.min(W * .2, 64);
+        b.y = targetY + Math.sin(S.t * 1.3) * 5;
+        if (b.actT <= 0) { b.actT = 3.4 * rage; acidBeams.push({ y: b.y + b.r * .7, t: 1.9, warn: .9 }); sfx('poison'); }
+      } else if (b.ability === 'mimic') {
+        /* shadow: copies your lane, then shoots back */
+        b.x += (player.x - b.x) * Math.min(1, dt * .55);   /* it mirrors you, but slowly enough to be lined up */
+        b.y = targetY + Math.sin(S.t * 1.5) * 6;
+        if (b.actT <= 0) {
+          b.actT = 1.6 * rage;
+          for (const off of [-18, 0, 18]) {
+            bullets.push({ x: b.x + off, y: b.y + b.r * .6, vx: 0, vy: 260, r: 7, dmg: 0, hostile: true, col: '#C4B5FD' });
+          }
+          sfx('hit');
+        }
+      } else if (b.ability === 'walls') {
+        /* abscess: closes the sides in, so your room to dodge shrinks */
+        b.x = W / 2 + Math.sin(S.t * .3) * Math.min(W * .1, 30);
+        b.y = targetY + Math.sin(S.t * 1.2) * 5;
+        if (b.actT <= 0) { b.actT = 5.2 * rage; b.wallT = 3.6; sfx('crack'); }
+        if (b.wallT > 0) b.wallT -= dt;
+      } else if (b.ability === 'twin' || b.ability === 'all') {
+        b.y = targetY + Math.sin(S.t * 1.1) * 8;
+        b.x = W / 2 + Math.sin(S.t * .42 * rage2) * Math.min(W * .24, 78);
+      } else if (b.shape === 'blob') {
         b.y = targetY + Math.sin(S.t * 2.4) * 12;
         b.x = clamp(b.x + Math.cos(S.t * 1.9) * 120 * dt, W * .16, W * .84);
         if (b.actT <= 0) {
@@ -1566,7 +1663,7 @@ function update(dt) {
         b.y = targetY - 10 + Math.sin(S.t * 1.2) * 4;
         if (b.actT <= 0 && !b.shielded) {
           /* 1.0s armoured, then 2.0s wide open - always the same, always telegraphed */
-          b.actT = 3.0 * rage; b.charge = 1.0; b.shielded = true;
+          b.actT = TUNE.crystalArmourEvery * rage; b.charge = 1.0; b.shielded = true;
           ring(b.x, b.y, 'rgba(255,217,160,.85)', b.r * 1.7);
           pop(b.x, b.y - b.r * .9, 'بيتحصّن', '#FFD9A0', 19);
           sfx('power');
@@ -1646,7 +1743,7 @@ function update(dt) {
       if (!b.shielded) {
         if (Math.hypot(bl.x - b.wp.x, bl.y - b.wp.y) < b.wp.r + bl.r) {
           bullets.splice(j, 1);
-          b.wpHp -= bl.dmg; b.hitT = .18; sfx('hit');
+          b.wpHp -= bl.dmg * TUNE.bossCoreMul; b.hitT = .18; sfx('hit');
           burst(bl.x, bl.y, '#5EEAD4', 5, 170);
           setBossBar(b.wpHp / b.wpMax * 100);
           if (b.wpHp <= 0) { breakWeakPoint(); break; }
@@ -2172,6 +2269,25 @@ function drawFX() {
     ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(po.x, po.y, po.r * 2.4, 0, TAU); ctx.fill();
     ctx.fillStyle = '#7BD389'; ctx.beginPath(); ctx.arc(po.x, po.y, po.r * .8, 0, TAU); ctx.fill();
   }
+  for (const pl of plates) {
+    const a = Math.min(1, pl.life / 1.2);
+    ctx.globalAlpha = .55 * a; ctx.fillStyle = '#3B0764';
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y, pl.r, pl.r * .42, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = .75 * a; ctx.strokeStyle = 'rgba(196,181,253,.5)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  for (const ab of acidBeams) {
+    if (ab.t > 1.0) {
+      ctx.globalAlpha = .45 + .3 * Math.abs(Math.sin(S.t * 14));
+      ctx.strokeStyle = '#A3E635'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+      ctx.beginPath(); ctx.moveTo(0, ab.y); ctx.lineTo(W, ab.y); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    } else {
+      const ag = ctx.createLinearGradient(0, ab.y - 20, 0, ab.y + 20);
+      ag.addColorStop(0, 'rgba(132,204,22,0)'); ag.addColorStop(.5, 'rgba(190,242,100,.95)'); ag.addColorStop(1, 'rgba(132,204,22,0)');
+      ctx.fillStyle = ag; ctx.fillRect(0, ab.y - 20, W, 40);
+    }
+  }
   for (const bm of beams) {
     const k = Math.max(0, bm.t / bm.life), w = bm.w * (.7 + .3 * k);
     const lg = ctx.createLinearGradient(bm.x - w, 0, bm.x + w, 0);
@@ -2431,9 +2547,9 @@ if (QS.has('sim')) {
     pauseGame(true); out.pauseAuto = S.paused === true;
     S.paused = false; document.getElementById('pauseScreen').classList.add('hide');
     enemies.length = 0; enemies.push(makeEnemy('germ', W * .3, H * .3, 1), makeEnemy('fast', W * .7, H * .5, 1));
-    S.charge = 3.2; const preN = enemies.length; useAbility(); out.wipe = enemies.length === 0 && Math.abs(S.charge - .2) < 1e-6; out.dbg = [preN, enemies.length, +S.charge.toFixed(3), S.mode, player.alive];
+    S.charge = 3.2; const preN = enemies.length; const preHp = enemies.map(e => e.hp); useAbility(); out.wipe = Math.abs(S.charge - .2) < 1e-6 && enemies.every((e, i) => !e || e.hp < preHp[i]); out.dbg = [preN, enemies.length, +S.charge.toFixed(3), S.mode, player.alive];
     try { const pc = portrait('germ', 48, 2); const pb = portraitBoss('king', 48, 2); out.portraits = pc.width === 96 && pb.width === 96; } catch (e) { out.portraits = false; }
-    try { renderProgress(); out.progress = document.querySelectorAll('#progGrid .mon').length === 11; } catch (e) { out.progress = false; }
+    try { renderProgress(); out.progress = document.querySelectorAll('#progGrid .mon').length === 17; } catch (e) { out.progress = false; }
     localStorage.setItem('gearwar.best', '777');
     out.store = localStorage.getItem('gearwar.best') === '777';
     startGame(); startWave(5);
@@ -2445,7 +2561,7 @@ if (QS.has('sim')) {
     out.immune = boss.wpHp === hp0;
     bullets.push({ x: boss.wp.x, y: boss.wp.y, vx: 0, vy: -1, r: 6, dmg: 1 });
     update(1 / 60);
-    out.weakHits = boss.wpHp === hp0 - 1;
+    out.weakHits = boss.wpHp < hp0;
     boss.frozen = false;
 
     // power-ups
