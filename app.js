@@ -13373,7 +13373,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       g40.view = 'store'; g40.storeTab = 'c'; prevTab = tab; tab = 'games'; window.scrollTo(0, 0); return render();
     }
     if (a === 'gHub') { g40.view = 'sudoku'; return render(); }
-    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ach' || v40v === 'ch') ? v40v : 'sudoku'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } return render(); } // v57.126: gView now also switches to the games tab, so a button on يومي can open it
+    if (a === 'gView') { const v40v = t.dataset.v; g40.view = (v40v === 'store' || v40v === 'subj' || v40v === 'ach' || v40v === 'ch' || v40v === 'game') ? v40v : 'sudoku'; if (tab !== 'games') { prevTab = tab; tab = 'games'; } return render(); } // v57.126: gView now also switches to the games tab, so a button on يومي can open it
     /* v57.122: the achievements screens live in this dispatcher (the one that already handles gView) */
     /* v57.126: the «افتح التحديات» card lives on يومي, so its click is handled here (this dispatcher owns the
        main tab); the v6 switch never saw it. */
@@ -19389,13 +19389,14 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
 
   function viewGames() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || g40.view === 'ch') ? g40.view : 'sudoku'; // v57.122
+    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || g40.view === 'ch' || g40.view === 'game') ? g40.view : 'sudoku'; // v57.122
     let h = `<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:18px">🎮 ${esc(L().tabs.games)}</b>${starChip()}${window.snTkChip ? window.snTkChip() : ''}</div>`;
     h += `<div class="gtabs">
       <button class="gtab${v === 'sudoku' ? ' on' : ''}" data-act="gView" data-v="sudoku">🔢 ${esc(T.tabSud)}</button>
       <button class="gtab${v === 'ach' ? ' on' : ''}" data-act="gView" data-v="ach">🏆 ${esc(state.lang === 'en' ? 'Achievements' : 'الانجازات')}</button>
       <button class="gtab sq${v === 'store' ? ' on' : ''}" data-act="gView" data-v="store" title="${esc(T.storeBtn)}" aria-label="${esc(T.storeBtn)}">🛍️</button>
     </div>`;
+    if (v === 'game') return h + (window.snnyGameScreen ? window.snnyGameScreen() : '');
     if (v === 'store') return h + storeHtml();
     if (v === 'ach') return h + achScreenHtml(); // v57.122: الانجازات
     if (v === 'ch') return h + (window.__v6 ? window.__v6.ch() : ''); // v57.126: reachable from My Day
@@ -19865,13 +19866,15 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   /* ---------- الألعاب: play-time hero and the game tabs as one row ---------- */
   viewGames = function () {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || g40.view === 'ch') ? g40.view : 'sudoku'; // v57.126: 'ch' is reachable from the يومي card
+    const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || g40.view === 'ch' || g40.view === 'game') ? g40.view : 'sudoku'; // v57.126: 'ch' is reachable from the يومي card
     let h = '<div class="row" style="margin-bottom:10px;align-items:center"><b class="grow" style="font-size:19px">🎮 ' + esc(L().tabs.games) + '</b>' + starChip() + (window.snTkChip ? window.snTkChip() : '') + '</div>';
-    h += '<div class="seg">' +
+    h += '<div class="seg" style="grid-template-columns:1fr 1fr 1fr 46px">' +
       '<button class="' + (v === 'sudoku' ? 'on' : '') + '" data-act="gView" data-v="sudoku">🔢 ' + esc(T.tabSud) + '</button>' +
+      '<button class="' + (v === 'game' ? 'on' : '') + '" data-act="gView" data-v="game">\uD83E\uDDB7 \u062D\u0631\u0628 \u0627\u0644\u062A\u0633\u0648\u0633</button>' +
       '<button class="' + (v === 'ach' ? 'on' : '') + '" data-act="gView" data-v="ach">🏆 ' + esc(state.lang === 'en' ? 'Achievements' : 'الانجازات') + '</button>' +
       '<button class="' + (v === 'store' ? 'on' : '') + '" data-act="gView" data-v="store" title="' + esc(T.storeBtn) + '" aria-label="' + esc(T.storeBtn) + '">🛍️</button>' +
       '</div>';
+    if (v === 'game') return h + (window.snnyGameScreen ? window.snnyGameScreen() : '');
     if (v === 'store') return h + storeHtml();
     if (v === 'ach') return h + achScreenHtml(); // v57.122: الانجازات
     if (v === 'ch') return h + (window.__v6 ? window.__v6.ch() : ''); // v57.126: opened from the يومي card
@@ -19882,7 +19885,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const p = GB40.parts(), av = p.hp + p.sp, tot = GB40.HOUR_SEC + GB40.studyEarned();
     const left = function (n) { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
-    let h = (window.snnyGameCard ? window.snnyGameCard() : '') + '<div class="phero"><div class="plbl">🎮 ' + esc(T.breakTitle) + '</div>' +
+    let h = '<div class="phero"><div class="plbl">🎮 ' + esc(T.breakTitle) + '</div>' +
       '<div class="pbig">' + left(av) + '</div>' +
       '<div class="pmeta">' + esc(T.rule) + '</div>' +
       '<div class="gbar" style="margin-top:10px"><i style="width:' + (tot ? Math.min(100, 100 * av / tot) : 0) + '%"></i></div>' +
@@ -22003,7 +22006,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   }, 6000);
 })();
 
-/* ================= v58.9 · حرب الجير — the game inside سِنّي =================
+/* ================= v58.9 · حرب التسوس — the game inside سِنّي =================
    One overlay, one iframe (senny-game.html), and nothing else in the app is touched.
    Rules this block obeys:
    - No Firestore read while playing. One optional read when the game is opened (the account's
@@ -22094,8 +22097,8 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (overlay) return;
     overlay = document.createElement('div');
     overlay.id = 'snnyGameOverlay';
-    overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب الجير</b><span id="snnyGameStars"></span></div>' +
-      '<iframe id="snnyGameFrame" src="senny-game.html?v=58.9.1" allow="autoplay" title="حرب الجير"></iframe>';
+    overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب التسوس</b><span id="snnyGameStars"></span></div>' +
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=58.9" allow="autoplay" title="حرب التسوس"></iframe>';
     document.body.appendChild(overlay);
     frame = overlay.querySelector('#snnyGameFrame');
     overlay.querySelector('#snnyGameClose').addEventListener('click', function () { close(); });
@@ -22180,17 +22183,22 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   window.SennyGame = { open: open, close: close, isOpen: function () { return !!(overlay && overlay.classList.contains('on')); }, onEnd: onEnd };
 
   /* the card in the Games tab, and its click (the app's own data-act switch does not know this one) */
-  window.snnyGameCard = function () {
+  window.snnyGameScreen = function () {
     var g = localGame();
     var run = read(RUN_KEY, null);
     var hasRun = !!(run && run.uid === me());
-    var best = g.bestWave || 0;
-    return '<div class="card" id="snnyGameCard"><div class="row" style="align-items:center;gap:10px">' +
-      '<div style="font-size:32px;line-height:1">🦷</div><div class="grow"><b style="font-size:16px">حرب الجير</b>' +
-      '<div class="muted sml" style="margin-top:2px">دوس وخلّي صباعك — السنّ بيضرب. 50 موجة، وبوس كل 5.</div></div></div>' +
-      (best ? '<div class="muted sml" style="margin-top:8px">أعلى موجة: <b>' + best + '</b> · إنجازات: <b>' + (g.ach || []).length + '</b></div>' : '') +
-      (hasRun ? '<div class="muted sml" style="margin-top:6px;color:#5EEAD4">عندك جولة مكمّلة — هتلاقيها جوه</div>' : '') +
-      '<button class="btn" data-act="snnyGame" style="margin-top:10px;width:100%">' + (hasRun ? 'كمّل الجولة' : 'العب') + '</button></div>';
+    var best = g.bestWave || 0, bestScore = g.bestScore || 0, achN = (g.ach || []).length;
+    var h = '<div class="phero"><div class="plbl">\uD83E\uDDB7 \u062D\u0631\u0628 \u0627\u0644\u062A\u0633\u0648\u0633</div>' +
+      '<div class="pbig">' + best + '</div>' +
+      '<div class="pmeta">\u0623\u0639\u0644\u0649 \u0645\u0648\u062C\u0629 \u0648\u0635\u0644\u062A\u0647\u0627' + (bestScore ? ' \u00b7 \u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629 ' + bestScore : '') + '</div>' +
+      '<div class="pstat"><div><span>\u0627\u0644\u0645\u0648\u062C\u0629</span><b>' + best + '</b></div>' +
+      '<div><span>\u0625\u0646\u062C\u0627\u0632\u0627\u062A</span><b>' + achN + '</b></div>' +
+      '<div><span>\u062C\u0648\u0644\u0627\u062A</span><b>' + (g.runs || 0) + '</b></div></div></div>';
+    h += '<div class="card" id="snnyGameCard"><b style="font-size:16px">\u0627\u0644\u0637\u0631\u064A\u0642\u0629</b>' +
+      '<div class="muted sml" style="margin-top:4px">\u062F\u0648\u0633 \u0648\u062E\u0644\u0651\u064A \u0635\u0628\u0627\u0639\u0643 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u2014 \u0627\u0644\u0633\u0646\u0651 \u0628\u064A\u0636\u0631\u0628. 50 \u0645\u0648\u062C\u0629\u060C \u0648\u0628\u0648\u0633 \u0643\u0644 5.</div>' +
+      (hasRun ? '<div class="muted sml" style="margin-top:8px;color:#5EEAD4">\u0639\u0646\u062F\u0643 \u062C\u0648\u0644\u0629 \u0645\u0643\u0645\u0651\u0644\u0629 \u2014 \u0627\u0644\u0645\u0648\u062C\u0629 ' + ((run.run && run.run.wave) || 0) + ' \u00b7 ' + ((run.run && run.run.score) || 0) + ' \u0646\u0642\u0637\u0629</div>' : '') +
+      '<button class="btn" data-act="snnyGame" style="margin-top:12px;width:100%">' + (hasRun ? '\u0643\u0645\u0651\u0644 \u0627\u0644\u062C\u0648\u0644\u0629' : '\u0627\u0644\u0639\u0628') + '</button></div>';
+    return h;
   };
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-act="snnyGame"]') : null;
