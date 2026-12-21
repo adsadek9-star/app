@@ -819,7 +819,7 @@ function bossWeakPos() {
   else if (b.shape === 'blob') { ox = b.phase % 2 ? .60 : -.60; oy = .52; }  /* swaps side each phase */
   else if (b.shape === 'crystal') { ox = 0; oy = -.10; }               /* dead centre, only when open */
   else { const o = b.offs[Math.min(b.phase, b.offs.length - 1)]; ox = o[0]; oy = o[1]; }
-  return { x: b.x + ox * b.r, y: b.y + oy * b.r, r: b.r * (b.final ? .34 : .40) };
+  return { x: b.x + ox * b.r, y: b.y + oy * b.r, r: b.r * (b.final ? .40 : .46) };
 }
 const BOSS_NAMES = { star: 'الجير الكبير', blob: 'كيس التسوس', crystal: 'بلورة السكر', fang: 'ناب التسوس', king: 'ملك التسوس' };
 function bossLabel() {
@@ -832,7 +832,7 @@ function spawnBoss(w) {
   S.bossNo++;
   const r = isFinal ? clamp(W * .27, 84, 118) : clamp(W * .16, 46, 72);
   const phases = isFinal ? 4 : 3;
-  const hp = isFinal ? 10 : 6 + Math.floor(w / 4);
+  const hp = isFinal ? 9 : 5 + Math.floor(w / 8);
   boss = {
     type: 'boss', final: isFinal, x: (vents[0] || { x: W / 2 }).x, y: (vents[0] || { y: 4, r: 30 }).y + (vents[0] || { r: 30 }).r - r * .5, r,
     phase: 0, phases, wpHp: hp, wpMax: hp,
@@ -1565,8 +1565,11 @@ function update(dt) {
         b.x = W / 2 + Math.sin(S.t * .38) * Math.min(W * .18, 58);
         b.y = targetY - 10 + Math.sin(S.t * 1.2) * 4;
         if (b.actT <= 0 && !b.shielded) {
-          b.actT = 2.6 * rage; b.charge = 1.15; b.shielded = true;
-          ring(b.x, b.y, 'rgba(255,217,160,.75)', b.r * 1.5); sfx('power');
+          /* 1.0s armoured, then 2.0s wide open - always the same, always telegraphed */
+          b.actT = 3.0 * rage; b.charge = 1.0; b.shielded = true;
+          ring(b.x, b.y, 'rgba(255,217,160,.85)', b.r * 1.7);
+          pop(b.x, b.y - b.r * .9, 'بيتحصّن', '#FFD9A0', 19);
+          sfx('power');
         }
       } else if (b.shape === 'fang') {
         if (b.dive) {
@@ -1587,10 +1590,10 @@ function update(dt) {
         if (b.actT <= 0) {
           b.act = (b.act + 1) % 4;
           if (b.act === 1 || b.act === 3) {
-            b.charge = 1.6; b.shielded = true;
-            pop(b.x, b.y - b.r * .9, 'بيتحصّن!', '#FFD9A0', 20); sfx('power');
+            b.charge = 1.1; b.shielded = true;
+            pop(b.x, b.y - b.r * .9, 'بيتحصّن', '#FFD9A0', 20); sfx('power');
           }
-          b.actT = (b.act === 1 || b.act === 3 ? 3.2 : 2.2) * rage;
+          b.actT = (b.act === 1 || b.act === 3 ? 3.4 : 2.2) * rage;
         }
       } else {
         b.y = targetY + Math.sin(S.t * 1.4) * 6;
@@ -1636,19 +1639,24 @@ function update(dt) {
     }
     for (let j = bullets.length - 1; j >= 0; j--) {
       const bl = bullets[j];
-      if (!b.shielded && Math.hypot(bl.x - b.wp.x, bl.y - b.wp.y) < b.wp.r + bl.r) {
-        bullets.splice(j, 1);
-        b.wpHp -= bl.dmg; b.hitT = .18; sfx('hit');
-        burst(bl.x, bl.y, '#5EEAD4', 5, 170);
-        setBossBar(b.wpHp / b.wpMax * 100);
-        if (b.wpHp <= 0) { breakWeakPoint(); break; }
+      /* v58.9.1: while the weak point is exposed it is the ONLY thing that stops a
+         bullet - the body lets shots pass through. Before this, the body swallowed
+         every shot at its edge, so a weak point sitting inside the body (the crystal)
+         could never be hit at all: 12 seconds of perfect aim did zero damage. */
+      if (!b.shielded) {
+        if (Math.hypot(bl.x - b.wp.x, bl.y - b.wp.y) < b.wp.r + bl.r) {
+          bullets.splice(j, 1);
+          b.wpHp -= bl.dmg; b.hitT = .18; sfx('hit');
+          burst(bl.x, bl.y, '#5EEAD4', 5, 170);
+          setBossBar(b.wpHp / b.wpMax * 100);
+          if (b.wpHp <= 0) { breakWeakPoint(); break; }
+        }
         continue;
       }
       if (Math.hypot(bl.x - b.x, bl.y - b.y) < b.r + bl.r) {
         bullets.splice(j, 1);
         burst(bl.x, bl.y, '#93AAB0', 4, 130);
         ring(bl.x, bl.y, 'rgba(147,170,176,.45)', 24);
-        if (Math.random() < .16) pop(bl.x, bl.y - 14, 'مش هنا', '#C9D8D6', 15);
         sfx('hit');
       }
     }
