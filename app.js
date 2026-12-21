@@ -3258,6 +3258,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       doneNew: 'خلصتها', doneWeek: 'خلصتها الأسبوع دا', doneBefore: 'كنت مخلصها',
       revWord: 'مراجعة', revSubLbl: 'راجع محاضرة خلصتها قبل كده، وبتتحسب مهمة',
       revStartLbl: 'ابدأ المراجعة', revSessDone: 'خلصت المراجعة — دوس «راجعتها» تحت البلوك',
+      revHidden: (n) => 'فيه ' + n + ' محاضرة من المادة دي متحطة مراجعة في الأسبوع دا، فمش ظاهرة هنا.',
+      revAllPlaced: 'كل المحاضرات اللي خلصتها متحطة مراجعة في الأسبوع دا. شيل بلوك من يومه الأول لو عايز تراجعها في يوم تاني.',
       revDoneLbl: 'راجعتها', revBtnTitle: 'عدّها مرة كمان — النقط بتتحسب مرة كل أسبوعين',
       revPickSub: 'اختار المادة اللي عايز تراجعها', revPickTask: 'اختار محاضرة خلصتها',
       revNoSubs: 'لسه مفيش محاضرات خلصتها في أي مادة.', revNoTasks: 'لسه مفيش محاضرات خلصتها في المادة دي.',
@@ -3979,6 +3981,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       doneNew: 'Done', doneWeek: 'Finished this week', doneBefore: 'Already finished before',
       revWord: 'Revision', revSubLbl: 'Go back over a lecture you finished - it counts as a task',
       revStartLbl: 'Start revision', revSessDone: 'Revision done - tap «Revised» under the block',
+      revHidden: (n) => n + ' lecture' + (n === 1 ? ' is' : 's are') + ' already down as a revision this week, so ' + (n === 1 ? 'it is' : 'they are') + ' not listed here.',
+      revAllPlaced: 'Every lecture you finished is already down as a revision this week. Remove a block from its day first to revise it on another day.',
       revDoneLbl: 'Revised', revBtnTitle: 'Count it again - points come once every two weeks',
       revPickSub: 'Pick the subject to revise', revPickTask: 'Pick a lecture you finished',
       revNoSubs: 'Nothing finished in any subject yet.', revNoTasks: 'Nothing finished in this subject yet.',
@@ -7431,7 +7435,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       fix: 'لو حاجة مش مظبوطة',
       topics: [
         { i: "🔁", t: "المراجعة و«راجعتها»",
-          steps: ["في «وقت فاضي» في يومك: تحت «بريك» فيه زرار «مراجعة». دوس عليه، اختار المادة، وبعدها هتلاقي المحاضرات اللي خلصتها بس — اختار واحدة، والبلوك بينزل في يومك زي أي بلوك تاسك: نفس شاشة الطول (٣٠/٤٥/٦٠/٩٠/١٢٠)، و«↑ قبل» و«↓ بعد»، والرجوع للّيستة.", "في البلوك زرارين زي أي بلوك تاسك: «ابدأ المراجعة» و«راجعتها». «ابدأ المراجعة» بيسألك طول الجلسة ٢٥ أو ٥٠ دقيقة زي التركيز — وده حاجة تانية غير طول البلوك — والجلسة بتفضل متعلّمة إنها مراجعة.", "«راجعتها» بتحسب المراجعة مهمة كاملة: ١٠ نقط، وبتدخل لوحة الشطار والستريك والتحديات، وبتتحسب من الـ٥ تاسكات بتوع اليوم. ونفس الزرار موجود جنب كل محاضرة خلصتها في صفحة المادة بالعدد بتاعه، والنقط بتتحسب مرة كل أسبوعين — العدّاد بيفضل يزيد، النقط بس هي اللي بتستنى."],
+          steps: ["في «وقت فاضي» في يومك: تحت «بريك» فيه زرار «مراجعة». دوس عليه، اختار المادة، وبعدها هتلاقي المحاضرات اللي خلصتها بس — اختار واحدة، والبلوك بينزل في يومك زي أي بلوك تاسك: نفس شاشة الطول (٣٠/٤٥/٦٠/٩٠/١٢٠)، و«↑ قبل» و«↓ بعد»، والرجوع للّيستة. والمحاضرة اللي حططتها مراجعة في الأسبوع مش بتظهر في الليستة تاني، لحد ما تشيل البلوك بتاعها أو يعدّي يومه.", "في البلوك زرارين زي أي بلوك تاسك: «ابدأ المراجعة» و«راجعتها». «ابدأ المراجعة» بيسألك طول الجلسة ٢٥ أو ٥٠ دقيقة زي التركيز — وده حاجة تانية غير طول البلوك — والجلسة بتفضل متعلّمة إنها مراجعة.", "«راجعتها» بتحسب المراجعة مهمة كاملة: ١٠ نقط، وبتدخل لوحة الشطار والستريك والتحديات، وبتتحسب من الـ٥ تاسكات بتوع اليوم. ونفس الزرار موجود جنب كل محاضرة خلصتها في صفحة المادة بالعدد بتاعه، والنقط بتتحسب مرة كل أسبوعين — العدّاد بيفضل يزيد، النقط بس هي اللي بتستنى."],
           why: "المراجعة بتتحسب زي المذاكرة، ومحدش يقدر يعدّي على نفس المحاضرة عشرين مرة وياخد نقط.",
           fix: "لو دوست «راجعتها» والنقط مش جاية، يبقى عدّى أقل من أسبوعين على آخر مرة اتحسبت فيها — العدّاد شغال عادي والنقط جاية بعد الميعاد." },
         { i: "✨", t: "سِنّي AI: جدولك ويومك من صورة أو كلام",
@@ -7705,7 +7709,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       fix: 'If something looks wrong',
       topics: [
         { i: "🔁", t: "Revision and the «Revised» counter",
-          steps: ["In the free-time slot in your day: under «Break» there is a «Revision» button. Tap it, pick the subject, and you get only the lectures you have already finished - pick one and the block lands in your day like any task block: the same length options (30/45/60/90/120), the same up and down, the same way back to the list.", "The block carries two buttons, the way a task block does: «Start revision» and «Revised». «Start revision» asks for the session length, 25 or 50 minutes like focus mode - a separate thing from the block length - and the session stays flagged as a revision.", "«Revised» counts the revision as a full task: 10 points, into the leaderboard, the streak and the challenges, and it uses one of the 5 counted tasks of the day. The same button sits next to every finished lecture on the subject page with its count, and the points are paid once every two weeks for the same lecture - the counter always goes up, only the points wait."],
+          steps: ["In the free-time slot in your day: under «Break» there is a «Revision» button. Tap it, pick the subject, and you get only the lectures you have already finished - pick one and the block lands in your day like any task block: the same length options (30/45/60/90/120), the same up and down, the same way back to the list. A lecture you already put down as a revision this week stops showing in the list, until you remove its block or its day passes.", "The block carries two buttons, the way a task block does: «Start revision» and «Revised». «Start revision» asks for the session length, 25 or 50 minutes like focus mode - a separate thing from the block length - and the session stays flagged as a revision.", "«Revised» counts the revision as a full task: 10 points, into the leaderboard, the streak and the challenges, and it uses one of the 5 counted tasks of the day. The same button sits next to every finished lecture on the subject page with its count, and the points are paid once every two weeks for the same lecture - the counter always goes up, only the points wait."],
           why: "Revision counts like studying, and nobody can run over the same lecture twenty times for points.",
           fix: "If you tap «Revised» and no points come, it is less than two weeks since the last payment - the counter still goes up and the points come back on their own." },
         { i: "✨", t: "Senny AI: your timetable and your day from a photo or words",
@@ -7950,6 +7954,26 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   // Friday, the one the leaderboard and the study hours already use. A day that has
   // passed gives its unfinished tasks back: a block on a past day only keeps its task
   // out of the list when the task is done or the block was already carried forward.
+  /* v58.7: the lectures already put down as a revision this week, so the review picker offers only
+     what is still free. Same shape as weekPlacedKeys, with one difference: a revision block on a day
+     that has passed frees its lecture again, whether or not the lecture is finished - a revision is
+     always about a finished lecture, so the task rule ("missed and not done") would never free it.
+     Removing the block frees it at once, because the block is gone from the week. */
+  function revPlacedKeys(d) {
+    const today = todayStr();
+    const w0 = Scheduler.addDays(d, -((Scheduler.weekday(d) + 1) % 7)); // Saturday
+    const out = {};
+    for (let i = 0; i < 7; i++) {
+      const k = Scheduler.addDays(w0, i);
+      ((state.plans && state.plans[k]) || []).forEach((b) => {
+        if (!b || !b.taskId || !b.subjectId) return;
+        if (k < today && !b.movedTo) return; // that day is gone: the lecture can be picked again
+        out[b.subjectId + '|' + b.taskId] = 1;
+      });
+    }
+    return out;
+  }
+
   function weekPlacedKeys(d) {
     const today = todayStr();
     const w0 = Scheduler.addDays(d, -((Scheduler.weekday(d) + 1) % 7)); // Saturday
@@ -7977,6 +8001,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const isBrk = !!(cur && cur.type === 'break'); // v57.41
     const usedKeys = weekPlacedKeys(d); // v57.41: a task already on a day this week stays out of the picker
     if (editing && cur.taskId && cur.subjectId) delete usedKeys[cur.subjectId + '|' + cur.taskId]; // the block being edited keeps its own task selectable
+    const revUsed = revPlacedKeys(d); // v58.7: same for a lecture already down as a revision
+    if (editing && cur.taskId && cur.subjectId) delete revUsed[cur.subjectId + '|' + cur.taskId]; // the block being edited keeps its own lecture
     const a = editing ? pMin(cur.start) : st.s;
     const z = editing ? pMin(cur.end) : st.e;
     const sheetTitle = editing ? (isBrk ? PT().editBreak : PT().editTitle) : (st.breakAsk ? PT().breakPick : PT().addTitle);
@@ -8007,14 +8033,16 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
         h += `<div class="muted sml" style="margin:10px 0 4px">${esc(PT().pickSubject)}</div>`;
       }
       const subs = st.rev
-        ? state.subjects.filter((x) => (x.tasks || []).some((t) => t.done))
+        ? state.subjects.filter((x) => (x.tasks || []).some((t) => t.done && !revUsed[x.id + '|' + t.id]))
         : state.subjects.filter((x) => (x.tasks || []).some((t) => !t.done && !usedKeys[x.id + '|' + t.id]));
       if (!subs.length) {
-        const anyUsed = !st.rev && state.subjects.some((x) => (x.tasks || []).some((t) => !t.done && usedKeys[x.id + '|' + t.id]));
-        h += `<div class="muted">${esc(st.rev ? L().revNoSubs : (anyUsed ? PT().allWeekPlaced : PT().noTasks))}</div>`;
+        const anyUsed = st.rev
+          ? state.subjects.some((x) => (x.tasks || []).some((t) => t.done && revUsed[x.id + '|' + t.id]))
+          : state.subjects.some((x) => (x.tasks || []).some((t) => !t.done && usedKeys[x.id + '|' + t.id]));
+        h += `<div class="muted">${esc(st.rev ? (anyUsed ? L().revAllPlaced : L().revNoSubs) : (anyUsed ? PT().allWeekPlaced : PT().noTasks))}</div>`;
       }
       subs.forEach((x) => {
-        const n = st.rev ? x.tasks.filter((t) => t.done).length : x.tasks.filter((t) => !t.done && !usedKeys[x.id + '|' + t.id]).length;
+        const n = st.rev ? x.tasks.filter((t) => t.done && !revUsed[x.id + '|' + t.id]).length : x.tasks.filter((t) => !t.done && !usedKeys[x.id + '|' + t.id]).length;
         h += `<button class="pickrow" data-act="planSub" data-sub="${x.id}"><span class="sicon" style="background:${colorOfS(x)}22">${iconOf(x)}</span>
           <span class="grow">${esc(x.name)}</span><span class="muted sml">${n}</span></button>`;
       });
@@ -8029,9 +8057,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       } else {
         h += `<div class="row" style="margin-bottom:4px"><button class="btn ghost sm" data-act="planBack">\u2039</button><b class="grow">${esc(sj.name || '')}</b></div>
         <div class="muted sml" style="margin-bottom:4px">${esc(st.rev ? L().revPickTask : PT().pickTask)}</div>`;
-        if (st.rev) { // v58.7: only what he has already finished, with how many times he has revised it
-          const doneT = (sj.tasks || []).filter((t) => t.done);
-          if (!doneT.length) h += `<div class="muted">${esc(L().revNoTasks)}</div>`;
+        if (st.rev) { // v58.7: only what he has already finished and has not put down as a revision yet
+          const doneAll = (sj.tasks || []).filter((t) => t.done);
+          const doneT = doneAll.filter((t) => !revUsed[sj.id + '|' + t.id]);
+          const hidR = doneAll.length - doneT.length; // already a revision block on another day this week
+          if (!doneT.length) h += `<div class="muted">${esc(hidR ? L().revHidden(hidR) : L().revNoTasks)}</div>`;
+          else if (hidR) h += `<div class="muted sml" style="margin-bottom:6px">${esc(L().revHidden(hidR))}</div>`;
           doneT.forEach((t) => {
             const rn = Number(t.revN) || 0;
             h += `<button class="pickrow" data-act="planTask" data-task="${t.id}"><span class="grow">${esc(t.title)}<br><span class="muted sml">${esc(rn ? L().revTimes(rn) : L().revTimesNone)}</span></span>
