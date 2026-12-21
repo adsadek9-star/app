@@ -19386,6 +19386,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const p = GB40.parts(), av = p.hp + p.sp, tot = GB40.HOUR_SEC + GB40.studyEarned();
     const left = (n) => { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
     let h = `<div class="muted sml" style="margin-bottom:10px">${esc(T.earnNote)}${(session && session.email) ? '' : ' ' + esc(T.guestStars)}</div>`;
+    h += (window.snnyGameCard ? window.snnyGameCard() : '');
     h += `<div class="card"><b>${esc(T.breakTitle)}</b><div class="muted sml" style="margin-top:4px">${esc(T.rule)}</div>
       <div class="gbar"><i style="width:${tot ? Math.min(100, 100 * av / tot) : 0}%"></i></div>
       <div class="alw">
@@ -22014,4 +22015,201 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       });
     } catch (e) { /* ignore */ }
   }, 6000);
+})();
+
+/* ================= v58.9 · حرب الجير — the game inside سِنّي =================
+   One overlay, one iframe (senny-game.html), and nothing else in the app is touched.
+   Rules this block obeys:
+   - No Firestore read while playing. One optional read when the game is opened (the account's
+     best wave), and one write when a run ends (the game document + the stars credit).
+   - The run itself is saved on the device the moment the game pauses or the app is hidden,
+     so it comes back with no connection at all.
+   - Stars are paid once a day through the wallet's own claimOnce path, so they can only go up.
+   ============================================================================ */
+(function () {
+  var RUN_KEY = 'snny.run.v1', GAME_KEY = 'snny.game.v1';
+  var overlay = null, frame = null, frameReady = false, pendingInit = null, closeCb = null;
+
+  function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+  function me() { try { return (session && session.uid) || 'guest'; } catch (e) { return 'guest'; } }
+  function dayStr() {
+    var d = new Date(Date.now() + 7200000);
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+  }
+  function lang() { try { return state.lang === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
+  function toastSafe(msg) { try { if (typeof toast === 'function') toast(msg); } catch (e) { /* ignore */ } }
+
+  /* ---------- the account copy (best wave, achievements, skins) ---------- */
+  function localGame() {
+    var g = read(GAME_KEY, null);
+    if (!g || g.uid !== me()) { g = { uid: me(), bestWave: 0, bestScore: 0, totalKills: 0, runs: 0, ach: [], skin: 'default' }; }
+    if (!Array.isArray(g.ach)) g.ach = [];
+    return g;
+  }
+  function saveGame(g) { write(GAME_KEY, g); }
+
+  function pullAccount() {
+    var g = localGame();
+    try {
+      if (!(session && session.email && fbDb && session.uid)) return;
+      fbDb.collection('game').doc(session.uid).get().then(function (snap) {
+        if (!snap || !snap.exists) return;
+        var d = snap.data() || {};
+        g.bestWave = Math.max(g.bestWave || 0, +d.bestWave || 0);
+        g.bestScore = Math.max(g.bestScore || 0, +d.bestScore || 0);
+        g.totalKills = Math.max(g.totalKills || 0, +d.totalKills || 0);
+        g.runs = Math.max(g.runs || 0, +d.runs || 0);
+        if (Array.isArray(d.ach)) d.ach.forEach(function (k) { if (g.ach.indexOf(k) < 0) g.ach.push(k); });
+        if (d.skin) g.skin = d.skin;
+        saveGame(g);
+        if (frameReady) pushInit();
+      }).catch(function () { /* offline: the device copy is the truth */ });
+    } catch (e) { /* ignore */ }
+  }
+
+  function pushAccount(g) {
+    try {
+      if (!(session && session.email && fbDb && session.uid)) return;
+      fbDb.collection('game').doc(session.uid).set({
+        bestWave: Math.max(0, Math.min(50, g.bestWave | 0)),
+        bestScore: Math.max(0, g.bestScore | 0),
+        totalKills: Math.max(0, g.totalKills | 0),
+        runs: Math.max(0, g.runs | 0),
+        ach: g.ach.slice(0, 40),
+        skin: String(g.skin || 'default').slice(0, 24),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(function () { /* queued by the SDK, or offline: retried next run */ });
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- skins: the avatars this account already owns ---------- */
+  function skins() {
+    var out = [{ id: 'default', name: 'السنّة الأصلية', svg: '' }];
+    try {
+      var list = (typeof AVATARS !== 'undefined' && AVATARS) || window.AVATARS || [];
+      var owned = [];
+      try { owned = (ST40 && ST40.raw && ST40.raw().owned) || []; } catch (e) { owned = []; }
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i]; if (!a || !a.id || !a.svg) continue;
+        var free = !a.price && !a.stars;
+        var has = free || owned.indexOf('char_' + a.id) >= 0;
+        if (!has) continue;
+        var svg = a.svg;
+        try { if (typeof avatarSvg === 'function') svg = avatarSvg(a.id) || svg; } catch (e2) { }
+        out.push({ id: a.id, name: a.name || a.id, svg: svg });
+      }
+    } catch (e) { /* only the default tooth */ }
+    return out.slice(0, 26);
+  }
+
+  /* ---------- open / close ---------- */
+  function build() {
+    if (overlay) return;
+    overlay = document.createElement('div');
+    overlay.id = 'snnyGameOverlay';
+    overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب الجير</b><span id="snnyGameStars"></span></div>' +
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=58.9" allow="autoplay" title="حرب الجير"></iframe>';
+    document.body.appendChild(overlay);
+    frame = overlay.querySelector('#snnyGameFrame');
+    overlay.querySelector('#snnyGameClose').addEventListener('click', function () { close(); });
+    window.addEventListener('message', onMsg);
+  }
+
+  function pushInit() {
+    if (!frame || !frame.contentWindow) return;
+    var g = localGame();
+    var run = read(RUN_KEY, null);
+    if (run && run.uid !== me()) run = null;
+    frame.contentWindow.postMessage({
+      t: 'sg:init',
+      payload: {
+        lang: lang(), skins: skins(), equipped: g.skin || 'default',
+        run: run ? run.run : null, ach: g.ach, best: g.bestScore || 0,
+        stars: (function () { try { return ST40.bal(); } catch (e) { return 0; } })()
+      }
+    }, '*');
+  }
+
+  function open(cb) {
+    build();
+    closeCb = cb || null;
+    overlay.classList.add('on');
+    document.documentElement.style.overflow = 'hidden';
+    pullAccount();
+    if (frameReady) pushInit();
+  }
+  function close() {
+    if (overlay) overlay.classList.remove('on');
+    document.documentElement.style.overflow = '';
+    if (closeCb) { try { closeCb(); } catch (e) { } closeCb = null; }
+    try { if (typeof render === 'function') render(); } catch (e) { }
+  }
+
+  /* ---------- run end: the one write, and the stars ---------- */
+  function onEnd(d) {
+    var g = localGame(), res = d.run || {}, ach = Array.isArray(d.ach) ? d.ach : [];
+    var fresh = [];
+    ach.forEach(function (k) { if (g.ach.indexOf(k) < 0) { g.ach.push(k); fresh.push(k); } });
+    g.bestWave = Math.max(g.bestWave || 0, +res.wave || 0);
+    g.bestScore = Math.max(g.bestScore || 0, +res.score || 0);
+    g.totalKills = (g.totalKills || 0) + (+res.kills || 0);
+    g.runs = (g.runs || 0) + 1;
+    if (d.skin) g.skin = d.skin;
+    saveGame(g);
+    try { localStorage.removeItem(RUN_KEY); } catch (e) { }
+    pushAccount(g);
+
+    var paid = 0, blocks = Math.max(0, Math.min(5, Math.floor((+res.wave || 0) / 10)));
+    var want = blocks * 50;
+    if (want > 0) {
+      try { paid = ST40.claimOnce('game_' + dayStr(), Math.min(250, want)) || 0; } catch (e) { paid = 0; }
+      if (paid > 0) { try { ST40.flush(); } catch (e2) { } }
+    }
+    var msg = 'الموجة ' + (+res.wave || 0) + ' · ' + (+res.score || 0) + ' نقطة';
+    if (paid > 0) msg += ' · +' + paid + ' نجمة';
+    else if (want > 0) msg += ' · نجوم اللعبة اتصرفت النهارده';
+    if (fresh.length) msg += ' · إنجاز جديد';
+    toastSafe(msg);
+    updateStarsChip();
+  }
+
+  function updateStarsChip() {
+    var el = overlay && overlay.querySelector('#snnyGameStars');
+    if (!el) return;
+    try { el.textContent = '⭐ ' + ST40.bal(); } catch (e) { el.textContent = ''; }
+  }
+
+  function onMsg(e) {
+    var d = e.data || {};
+    if (!d || !d.t || String(d.t).indexOf('sg:') !== 0) return;
+    if (d.t === 'sg:ready') { frameReady = true; pushInit(); updateStarsChip(); return; }
+    if (d.t === 'sg:save') { write(RUN_KEY, { uid: me(), at: Date.now(), run: d.run }); return; }
+    if (d.t === 'sg:clear') { try { localStorage.removeItem(RUN_KEY); } catch (e2) { } return; }
+    if (d.t === 'sg:end') { onEnd(d); return; }
+    if (d.t === 'sg:close') { close(); return; }
+    if (d.t === 'sg:equip') { var g = localGame(); g.skin = String(d.id || 'default'); saveGame(g); pushAccount(g); return; }
+  }
+
+  window.SennyGame = { open: open, close: close, isOpen: function () { return !!(overlay && overlay.classList.contains('on')); }, onEnd: onEnd };
+
+  /* the card in the Games tab, and its click (the app's own data-act switch does not know this one) */
+  window.snnyGameCard = function () {
+    var g = localGame();
+    var run = read(RUN_KEY, null);
+    var hasRun = !!(run && run.uid === me());
+    var best = g.bestWave || 0;
+    return '<div class="card" id="snnyGameCard"><div class="row" style="align-items:center;gap:10px">' +
+      '<div style="font-size:32px;line-height:1">🦷</div><div class="grow"><b style="font-size:16px">حرب الجير</b>' +
+      '<div class="muted sml" style="margin-top:2px">دوس وخلّي صباعك — السنّ بيضرب. 50 موجة، وبوس كل 5.</div></div></div>' +
+      (best ? '<div class="muted sml" style="margin-top:8px">أعلى موجة: <b>' + best + '</b> · إنجازات: <b>' + (g.ach || []).length + '</b></div>' : '') +
+      (hasRun ? '<div class="muted sml" style="margin-top:6px;color:#5EEAD4">عندك جولة مكمّلة — هتلاقيها جوه</div>' : '') +
+      '<button class="btn" data-act="snnyGame" style="margin-top:10px;width:100%">' + (hasRun ? 'كمّل الجولة' : 'العب') + '</button></div>';
+  };
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-act="snnyGame"]') : null;
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    open();
+  }, true);
 })();

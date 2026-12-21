@@ -39,13 +39,13 @@
 
    To release: change VERSION below and the ?v= on the two files in index.html.
    Nothing else needs touching. */
-const VERSION = 'dsp-v58.8'; // v58.6 fix release: same app version, new cache name so an app left open reloads itself
+const VERSION = 'dsp-v58.9'; // v58.9: the in-app game release; a new cache name so an app left open reloads itself
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores
 // index.html as well, which keeps the offline fallback below working.
 // v57.127: the two big files carry the release in their URL, exactly as index.html asks for them.
-const SHELL = ['index.html', 'styles.css?v=58.6', 'app.js?v=58.6', 'ai.js?v=58.6', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+const SHELL = ['index.html', 'styles.css?v=58.9', 'app.js?v=58.9', 'ai.js?v=58.9', 'senny-game.html?v=58.9', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 const LIB = [
   './lib/pdf.min.js',
   './lib/pdf.worker.min.js',

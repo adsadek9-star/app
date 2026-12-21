@@ -3718,3 +3718,15 @@ html[data-theme="light"] .wlp .wlp-eyebrow { color: #0d9488; }
 @media (min-width:760px) { .b56vsheet { align-items:center; } .b56vsheet .box { border-radius:18px; } }
 /* the board header gained one button in v58.8, so a narrow phone gets its title back */
 @media (max-width:430px) { .b56top { gap:5px; } .b56top .b56btn { padding:0 6px; } .b56tt b { font-size:14.5px; } }
+
+/* ===== v58.9 · حرب الجير — the full-screen game overlay ===== */
+#snnyGameOverlay{position:fixed;inset:0;z-index:9999;background:#0B1416;display:none;flex-direction:column}
+#snnyGameOverlay.on{display:flex}
+#snnyGameBar{height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#0F1B1E;
+  border-bottom:1px solid rgba(45,212,191,.18);flex:0 0 auto}
+#snnyGameBar b{font-size:14px;color:#E7F1F0}
+#snnyGameStars{margin-inline-start:auto;font-family:Manrope,sans-serif;font-weight:800;color:#5EEAD4;font-size:13px}
+#snnyGameClose{width:32px;height:32px;border-radius:10px;border:1px solid rgba(147,170,176,.25);
+  background:rgba(20,34,38,.9);color:#E7F1F0;font-size:15px;cursor:pointer}
+#snnyGameFrame{flex:1 1 auto;width:100%;border:0;background:#0B1416;display:block}
+#snnyGameCard{border:1px solid rgba(94,234,212,.28);background:linear-gradient(160deg,rgba(13,148,136,.14),rgba(11,20,22,.5))}
