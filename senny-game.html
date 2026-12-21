@@ -1161,6 +1161,18 @@ function fireShot() {
       vx: Math.sin(a) * 900, vy: -Math.cos(a) * 900, r, dmg, pierce: S.contra > 0
     });
   }
+  /* v58.9.1: the muzzle sits above the tooth and the shots only fly up, so a safety net:
+     anything within reach of the tooth takes the shot too, at any angle. */
+  const reach = player.w * .46 + 34;
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    if (e.type === 'hider' && e.hidden) continue;
+    if (Math.hypot(e.x - player.x, e.y - player.y) <= reach + e.r) {
+      e.hp -= dmg; e.hitT = .2;
+      burst(e.x, e.y + e.r * .3, '#5EEAD4', 3, 130);
+      if (e.hp <= 0) killEnemy(i); else sfx('hit');
+    }
+  }
   muzzle = 1;
   sfx('shoot');
 }
@@ -1424,6 +1436,22 @@ function update(dt) {
     e.x += (e.vx + Math.sin(S.t * 2.6 + e.ph) * 16) * dt;
     e.y += e.vy * dt;
 
+    /* v58.9.1: nothing may sit where the shots cannot reach it. Every enemy is held on a
+       ring outside the tooth - it can never slip under the muzzle or behind the sprite -
+       and it bites from that ring after a short wind-up, so the player always has a
+       fair chance to kill it there. */
+    const RING = player.w * .46 + e.r;
+    let ddx = e.x - player.x, ddy = e.y - (player.y + player.w * .05);
+    let dd = Math.hypot(ddx, ddy) || 1;
+    if (dd < RING) {
+      const k = RING / dd;
+      e.x = player.x + ddx * k;
+      e.y = (player.y + player.w * .05) + ddy * k;
+      ddx = e.x - player.x; ddy = e.y - (player.y + player.w * .05);
+      dd = RING;
+      e.vx *= .25; e.vy *= .25;
+    }
+
     let gone = false;
     for (let j = bullets.length - 1; j >= 0; j--) {
       const b = bullets[j];
@@ -1440,13 +1468,16 @@ function update(dt) {
       }
     }
     if (gone) continue;
-    if (d < hitR + e.r * .62) {
-      enemies.splice(i, 1);
-      burst(e.x, e.y, e.col, 16, 300);
-      ring(e.x, e.y, 'rgba(255,111,97,.7)', 70);
-      damage();
-      continue;
-    }
+    if (dd <= RING + 3) {
+      e.ringT = (e.ringT || 0) + dt;
+      if (e.ringT >= .55) {
+        enemies.splice(i, 1);
+        burst(e.x, e.y, e.col, 16, 300);
+        ring(e.x, e.y, 'rgba(255,111,97,.7)', 70);
+        damage();
+        continue;
+      }
+    } else e.ringT = 0;
   }
 
   for (let i = poisons.length - 1; i >= 0; i--) {
