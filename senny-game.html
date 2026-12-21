@@ -793,7 +793,11 @@ const TUNE = {
   hardTypesFrom: 2,            /* hard enemy types from wave 2 */
   heartsFromBossesOnly: true,
   dropCooldown: 9,             /* fewer free gifts */
-  bossHp: { 5: 60, 10: 78, 15: 102, 20: 132, 25: 171, 30: 224, 35: 290, 40: 377, 45: 489, 50: 750 },   /* his numbers x1.5: he says they die too fast */
+  bossHp: { 5: 132, 10: 172, 15: 224, 20: 290, 25: 376, 30: 493, 35: 638, 40: 829, 45: 1076, 50: 1650 },   /* his numbers x3.3: "increase their difficulty by 10" */
+  bossStripEvery: 11,          /* seconds between a boss taking one of your power-ups away */
+  bossHitMul: 2,               /* a boss hit costs two heart stages, not one */
+  enemyHpPerWave: .35,         /* normal enemies: 1 + w^1.15 * .35 */
+  enemyHpExp: 1.15,
   bossPhases: 3,               /* the king gets 4 */
   dmgWaveScale: .10,           /* +10% shot damage per wave, so late bosses are not walls */
   bossCoreMul: 1.35,           /* the core takes extra damage: the fight is aim, not attrition */
@@ -812,10 +816,11 @@ const TUNE = {
   darkWaves: 7,                /* every 7th wave is dark */
   oneHitFrom: 20,              /* one-hit mode unlocks from wave 20 */
   /* the counter: one continuous laser for its whole duration */
-  abilityLaser: { 1: { dur: .8, w: 26, dmg: 1.3 }, 2: { dur: 1.1, w: 34, dmg: 1.9 }, 3: { dur: 1.5, w: 46, dmg: 2.7 } },
+  abilityLaser: { 1: { dur: .8, w: 46, dmg: 1.3 }, 2: { dur: 1.1, w: 54, dmg: 1.9 }, 3: { dur: 1.5, w: 64, dmg: 2.7 } },
+  laserWidthMul: 1,            /* one knob for the beam's width: widen the beam without a rebuild */
   /* brushes: x1..x11 (x11 = ten upgrades over the base shot) */
   brushMax: 10,
-  brushPerWave: 1.6,           /* about ten brushes over six or seven waves */
+  brushPerWave: .28,           /* v58.9.2: about ten brushes across a whole 50-wave run, not six waves */
   brushDmg: [1, 1, 1.1, 1.2, 1.35, 1.5, 1.7, 1.95, 2.25, 2.6, 3.1],   /* per brush level */
   brushSpread: [0, 10, 14, 18, 21, 24, 27, 30, 33, 36, 39],          /* half-angle in degrees */
   /* the cooling drop: +1s of fire before the brush heats, up to 5 of them */
@@ -987,9 +992,11 @@ function spawnTrap(kind, x) {
   });
 }
 const DROP_TABLE = [
-  { until: 10, pool: ['brush', 'brush', 'fluor', 'heart', 'heart'] },
-  { until: 25, pool: ['brush', 'paste', 'fluor', 'heart', 'heart'] },
-  { until: 99, pool: ['brush', 'paste', 'contra', 'wash', 'fluor', 'heart'] }
+  /* v58.9.2: brushes left the general drop table - they now come only from the paced timer,
+     about ten across a full run, so x10 is earned rather than handed out by wave 6 */
+  { until: 10, pool: ['fluor', 'heart', 'heart', 'paste'] },
+  { until: 25, pool: ['paste', 'fluor', 'heart', 'heart'] },
+  { until: 99, pool: ['paste', 'contra', 'wash', 'fluor', 'heart'] }
 ];
 function dropItem(x, y, kind) {
   if (!kind && S.dropCd > 0) return;
@@ -1079,7 +1086,7 @@ function wavePlan(w) {
   if (w > 50) {
     const k = w - 50;
     return { boss: isBoss, final: false, count: Math.min(20 + k, 50), gap: Math.max(.18, .26 - k * .004),
-             spd: 3.15 + k * .05, hp: 7 + Math.floor(k / 5), fast: true, tank: true, double: true };
+             spd: 3.15 + k * .05, hp: 32 + Math.floor(k * .8), fast: true, tank: true, double: true };
   }
   /* v58.9.1 difficulty: the pressure comes from speed, spawn density and mixing,
      not from health. Health stays low enough that a clean hit still kills, so the
@@ -1091,7 +1098,7 @@ function wavePlan(w) {
     count: isBoss ? Math.min(7 + w, 16) : Math.min(6 + Math.round(w * 1.55), TUNE.waveMaxEnemies),
     gap: Math.max(.26, .84 - w * .012),
     spd: 1 + Math.pow(t, .78) * 2.15,
-    hp: 1 + Math.floor(w / 8),
+    hp: 1 + Math.floor(Math.pow(w, TUNE.enemyHpExp) * TUNE.enemyHpPerWave),
     fast: w >= TUNE.hardTypesFrom, tank: w >= TUNE.hardTypesFrom, double: w >= 30
   };
 }
@@ -1099,7 +1106,7 @@ const WAVE_LINES = ['البكتيريا طلعت من فتحة اللثة', 'ش�
 const WAVE_LINES_BOSS = ['ملك التسوس نفسه', 'الجير الكبير طلع', 'ده مش بكتيريا عادية'];
 
 function startWave(n) {
-  S.brushQ = TUNE.brushPerWave; S.brushT = 2.4;
+  S.brushQ += TUNE.brushPerWave; S.brushT = Math.min(S.brushT > 0 ? S.brushT : 2.4, 2.4);
   S.dark = (n % TUNE.darkWaves === 0 && n < 50) ? 1 : 0;
   S.wave = n;
   const p = wavePlan(n); S.plan = p;
@@ -1150,8 +1157,9 @@ function paintCond() {
   el.classList.remove('s0', 's1', 's2', 's3'); el.classList.add('s' + st);
 }
 
-function damage() {
+function damage(power) {
   if (S.invuln > 0 || !player.alive || S.mode !== 'play') return;
+  const hit = Math.max(1, Math.round(power || 1));
   if (S.shield > 0) {
     S.shield = 0; paintHUD(); shake(8); sfx('hit');
     ring(player.x, player.y, 'rgba(167,243,232,.95)', 110);
@@ -1159,7 +1167,7 @@ function damage() {
     return;
   }
   if (S.oneHit) S.stage = 2;   /* one-hit mode: any touch is the last one */
-  S.stage++;
+  S.stage += hit;
   S.invuln = 1.5;
   if (S.fire > 0) S.fire = Math.max(0, S.fire - 1);
   paintHUD();
@@ -1368,6 +1376,21 @@ function breakWeakPoint() {
   bossBarShown = -1; setBossBar(100);
 }
 
+/* v58.9.2: he wants the bosses to take things away from the player. Every bossStripEvery
+   seconds a live boss removes ONE of your power-ups, strongest first, and says so. A heart is
+   only ever taken when it cannot be the killing blow. */
+function bossStrip() {
+  if (!boss || boss.enter > 0 || S.mode !== 'play') return;
+  const ty = player.y - player.w * .6;
+  if (S.shield > 0) { S.shield = 0; pop(player.x, ty, 'الزعيم شال الفلوريد!', '#A7F3E8', 19); }
+  else if (S.fire > 0) { S.fire--; pop(player.x, ty, 'الزعيم شال فرشاة!', '#FF6F61', 19); }
+  else if (S.heatBonus > 0) { S.heatBonus--; pop(player.x, ty, 'الزعيم شال التبريد!', '#7DD3FC', 19); }
+  else if (S.paste > 0) { S.paste = 0; pop(player.x, ty, 'الزعيم شال المعجون!', '#FFB4A8', 19); }
+  else if (S.stage < 2) { S.stage++; pop(player.x, ty, 'الزعيم كسر مرحلة!', '#FDA4AF', 19); }
+  else return;
+  paintHUD(); paintCond(); shake(9); sfx('crack'); vibrate(40);
+}
+
 function killBoss() {
   const b = boss, isFinal = b.final;
   CODEX.bossKills = CODEX.bossKills || {}; CODEX.bossKills[b.shape] = (CODEX.bossKills[b.shape] || 0) + 1;
@@ -1462,7 +1485,7 @@ function useAbility() {
      ring, not a burst of bullets, and it is not pulsed. It pierces everything in its
      path, from the tooth to the top of the screen, for as long as it lasts. */
   const cfg = TUNE.abilityLaser[lvl];
-  S.laser = { t: cfg.dur, life: cfg.dur, w: cfg.w, dmg: cfg.dmg, tick: 0, lvl };
+  S.laser = { t: cfg.dur, life: cfg.dur, w: cfg.w * (TUNE.laserWidthMul || 1), dmg: cfg.dmg, tick: 0, lvl };
   flashT = .8; shake(lvl * 6);
   sfx('laserBig'); sfx('flash');
   pop(player.x, player.y - player.w * .62, 'كونتر ×' + lvl, '#EAFFFB', 22);
@@ -1486,8 +1509,8 @@ function laserTick(dt) {
         if (e.hp <= 0) killEnemy(i);
       }
     }
-    for (let i = traps.length - 1; i >= 0; i--) { if (Math.abs(traps[i].x - player.x) < L.w) { burst(traps[i].x, traps[i].y, '#FFE3E6', 6, 200); traps.splice(i, 1); } }
-    for (let i = poisons.length - 1; i >= 0; i--) { if (Math.abs(poisons[i].x - player.x) < L.w) { burst(poisons[i].x, poisons[i].y, '#7BD389', 6, 160); poisons.splice(i, 1); } }
+    for (let i = traps.length - 1; i >= 0; i--) { const tr = traps[i]; if (Math.abs(tr.x - player.x) < L.w + (tr.s || 0) * .8) { burst(tr.x, tr.y, '#FFE3E6', 8, 220); addScore(10 * S.combo); traps.splice(i, 1); } }
+    for (let i = poisons.length - 1; i >= 0; i--) { if (Math.abs(poisons[i].x - player.x) < L.w + 8) { burst(poisons[i].x, poisons[i].y, '#7BD389', 6, 160); poisons.splice(i, 1); } }
     if (boss && Math.abs(boss.wp.x - player.x) < L.w + boss.wp.r) {
       boss.wpHp -= L.dmg * .55; boss.hitT = .16;
       setBossBar(boss.wpHp / boss.wpMax * 100);
@@ -1619,12 +1642,12 @@ function update(dt) {
     const pl = pools[i]; pl.life -= dt;
     if (pl.warn > 0) { pl.warn -= dt; continue; }
     pl.tick -= dt;
-    if (Math.hypot(player.x - pl.x, player.y - pl.y) < pl.r * .8 && pl.tick <= 0) { pl.tick = 1.1; damage(); }
+    if (Math.hypot(player.x - pl.x, player.y - pl.y) < pl.r * .8 && pl.tick <= 0) { pl.tick = 1.1; damage(TUNE.bossHitMul); }
     if (pl.life <= 0) pools.splice(i, 1);
   }
   for (let i = acidBeams.length - 1; i >= 0; i--) {
     const ab = acidBeams[i]; ab.t -= dt;
-    if (ab.t <= 1.0 && Math.abs(player.y - ab.y) < 22) damage();
+    if (ab.t <= 1.0 && Math.abs(player.y - ab.y) < 22) damage(TUNE.bossHitMul);
     if (ab.t <= 0) acidBeams.splice(i, 1);
   }
 
@@ -1921,6 +1944,8 @@ function update(dt) {
     else if (b.frozen) { /* test/debug: hold position */ }
     else if (b.y < targetY) b.y += b.vy * dt;
     else {
+      b.stripT = (b.stripT == null ? TUNE.bossStripEvery : b.stripT) - dt;
+      if (b.stripT <= 0) { b.stripT = TUNE.bossStripEvery; bossStrip(); }
       b.actT -= dt;
       /* v58.9.1: four fights, not one. Each boss moves and attacks its own way. */
       if (b.ability === 'plates') {
@@ -2020,7 +2045,7 @@ function update(dt) {
       pop(b.x, b.y - b.r * .8, 'الوحش اتجنن!', '#FF6F61', 22);
     }
     /* a diving boss hurts on contact */
-    if (b.shape === 'fang' && b.dive && Math.hypot(player.x - b.x, player.y - b.y) < b.r * .8 + player.w * .3) damage();
+    if (b.shape === 'fang' && b.dive && Math.hypot(player.x - b.x, player.y - b.y) < b.r * .8 + player.w * .3) damage(TUNE.bossHitMul);
 
     b.dropT -= dt;
     if (b.dropT <= 0 && b.y > 30) {
@@ -2680,8 +2705,7 @@ function drawFX() {
   }
   if (S.laser) {
     const L = S.laser, y0 = player.y - player.w * .40;
-    const k = Math.min(1, L.t / .18), flick = .88 + .12 * Math.sin(S.t * 60);
-    const w = L.w * flick;
+    const k = Math.min(1, L.t / .18), w = L.w;   /* v58.9.2: steady - no thickness wobble */
     const lg = ctx.createLinearGradient(player.x - w, 0, player.x + w, 0);
     lg.addColorStop(0, 'rgba(94,234,212,0)');
     lg.addColorStop(.30, 'rgba(167,243,240,.85)');
@@ -2691,7 +2715,7 @@ function drawFX() {
     ctx.globalAlpha = k;
     ctx.fillStyle = lg; ctx.fillRect(player.x - w, 0, w * 2, y0);
     ctx.fillStyle = 'rgba(255,255,255,.98)';
-    ctx.fillRect(player.x - w * .22, 0, w * .44, y0);
+    ctx.fillRect(player.x - w * .30, 0, w * .60, y0);
     /* muzzle flare at the base */
     const fg = ctx.createRadialGradient(player.x, y0, 2, player.x, y0, w * 2.1);
     fg.addColorStop(0, 'rgba(255,255,255,1)'); fg.addColorStop(.4, 'rgba(94,234,212,.85)'); fg.addColorStop(1, 'rgba(94,234,212,0)');
