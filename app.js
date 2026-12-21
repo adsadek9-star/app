@@ -19381,26 +19381,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     return `<div class="row" style="margin-top:10px;gap:6px;align-items:center;flex-wrap:wrap"><span class="grow sml">⭐ ${esc(T.frStarsLbl)}</span><button class="btn ${on ? '' : 'ghost'} sm" data-act="frStarsSet" data-v="1">${esc(T.frStarsOn)}</button><button class="btn ${on ? 'ghost' : ''} sm" data-act="frStarsSet" data-v="0">${esc(T.frStarsOff)}</button></div><div class="muted sml" style="margin-top:4px">${esc(T.frStarsD)}</div>`;
   };
 
-  function gamesHubHtml() {
-    const T = T40[state.lang === 'en' ? 'en' : 'ar'];
-    const p = GB40.parts(), av = p.hp + p.sp, tot = GB40.HOUR_SEC + GB40.studyEarned();
-    const left = (n) => { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
-    let h = `<div class="muted sml" style="margin-bottom:10px">${esc(T.earnNote)}${(session && session.email) ? '' : ' ' + esc(T.guestStars)}</div>`;
-    h += (window.snnyGameCard ? window.snnyGameCard() : '');
-    h += `<div class="card"><b>${esc(T.breakTitle)}</b><div class="muted sml" style="margin-top:4px">${esc(T.rule)}</div>
-      <div class="gbar"><i style="width:${tot ? Math.min(100, 100 * av / tot) : 0}%"></i></div>
-      <div class="alw">
-        <div><span>${esc(T.clockL)}</span><b>${left(p.hp)} / 5:00</b></div>
-        <div><span>${esc(T.studyL)}</span><b>${left(p.sp)}</b></div>
-        <div><span>${esc(T.usedL)}</span><b>${left(GB40.usedToday())}</b></div>
-        <div class="tot"><span>${esc(T.leftL)}</span><b>${left(av)}</b></div>
-      </div>
-      <div class="row" style="margin-top:10px"><button class="btn grow" data-act="gSudoku"${av < 30 ? ' disabled' : ''}>${esc(T.play)}</button>
-      <button class="btn ghost" data-act="gSudokuHow">${esc(T.howBtn)}</button></div>
-      ${av < 30 ? `<div class="muted sml lock" style="margin-top:8px">${esc(T.lock)}</div>` : ''}</div>`;
-    h += `<div class="card"><b>${esc(T.ecoT)}</b><table class="tbl">${T.eco.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table><div class="muted sml" style="margin-top:6px">${esc(T.lbNote)}</div></div>`;
-    return h;
-  }
+  /* v58.9.1: this declaration is DEAD on purpose. gamesHubHtml is reassigned further down
+     in this file to the "phero" version (search: gamesHubHtml = function). The name is
+     hoisted, so the binding has to stay, but no second implementation lives here any more:
+     that duplicate is exactly why the game card went missing in 58.9. */
+  function gamesHubHtml() { return ''; }
+
   function viewGames() {
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const v = (g40.view === 'store' || g40.view === 'subj' || g40.view === 'ach' || g40.view === 'ch') ? g40.view : 'sudoku'; // v57.122
@@ -19896,7 +19882,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const T = T40[state.lang === 'en' ? 'en' : 'ar'];
     const p = GB40.parts(), av = p.hp + p.sp, tot = GB40.HOUR_SEC + GB40.studyEarned();
     const left = function (n) { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
-    let h = '<div class="phero"><div class="plbl">🎮 ' + esc(T.breakTitle) + '</div>' +
+    let h = (window.snnyGameCard ? window.snnyGameCard() : '') + '<div class="phero"><div class="plbl">🎮 ' + esc(T.breakTitle) + '</div>' +
       '<div class="pbig">' + left(av) + '</div>' +
       '<div class="pmeta">' + esc(T.rule) + '</div>' +
       '<div class="gbar" style="margin-top:10px"><i style="width:' + (tot ? Math.min(100, 100 * av / tot) : 0) + '%"></i></div>' +
@@ -22109,7 +22095,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     overlay = document.createElement('div');
     overlay.id = 'snnyGameOverlay';
     overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب الجير</b><span id="snnyGameStars"></span></div>' +
-      '<iframe id="snnyGameFrame" src="senny-game.html?v=58.9" allow="autoplay" title="حرب الجير"></iframe>';
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=58.9.1" allow="autoplay" title="حرب الجير"></iframe>';
     document.body.appendChild(overlay);
     frame = overlay.querySelector('#snnyGameFrame');
     overlay.querySelector('#snnyGameClose').addEventListener('click', function () { close(); });
