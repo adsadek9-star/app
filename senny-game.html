@@ -367,6 +367,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
     <canvas id="overTooth" width="320" height="320" style="width:104px;height:104px"></canvas>
     <div style="font-size:31px;font-weight:900;color:#fff">الضرس وقع</div>
     <div style="font-size:13px;color:var(--coral-l);margin-top:-6px">التسوس وصل للب</div>
+    <div id="killerLine" style="font-size:15px;font-weight:800;color:#FFD9A0;margin-top:8px;line-height:1.5">—</div>
+    <div id="tipLine" style="font-size:12.5px;color:#93AAB0;margin-top:2px;max-width:300px;line-height:1.5">—</div>
     <div class="bigscore num" id="finalScore">0</div>
     <div class="scoreRow">
       <div><div class="k">أحسن نتيجة</div><div class="v num" id="bestScore">0</div></div>
@@ -400,10 +402,9 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
     <div class="sheet">
       <div class="sheetHead">
         <div class="sheetTitle">اختار مكافأة</div>
-        <div class="sheetSub">كل واحدة ليها تمن</div>
+        <div class="sheetSub">واحدة من تلاتة · كل واحدة ليها تمن</div>
       </div>
-      <button class="btn" id="chA">قوة أعلى · حركة أبطأ</button>
-      <button class="btn ghost" id="chB">ضرب أسرع · سخونة أسرع</button>
+      <div id="choiceCards"></div>
     </div>
   </div>
 
@@ -459,7 +460,8 @@ const S = {
   charge: 0, t: 0, shake: 0, best: +(localStorage.getItem('gearwar.best') || 0),
   banner: 0, bannerText: '', bannerSub: '', muted: false, invuln: 0,
   fire: 0, grow: 0, deathT: 0, waveGap: 0, plan: null,
-  paste: 0, contra: 0, shield: 0, stun: 0, slow: 1, dmg: 0, rateMul: 1, spdMul: 1, heat: 0, overheat: 0, dodgeCd: 0, heatMul: 1, dark: 0, oneHit: false, acidT: 0, laser: null, brushQ: 0, brushT: 0, heatBonus: 0, heartT: 0, endless: false,
+  paste: 0, contra: 0, shield: 0, stun: 0, slow: 1, dmg: 0, rateMul: 1, spdMul: 1, heat: 0, overheat: 0, dodgeCd: 0, heatMul: 1, dark: 0, oneHit: false, acidT: 0, laser: null, brushQ: 0, brushT: 0, heatBonus: 0, heartT: 0, endless: false, pierce: 0, boom: 0, cards: null, killer: '',
+  canalT: 0, canalGx: 0, canalGy: 0, canalLives: 0, aliveEvent: '', aliveT: 0, aliveNext: 0,
   dropCd: 0, bossNo: 0, musStep: 0, musT: 0, reward: '', paused: false, count: 0, pauseAuto: false
 };
 const player = { x: 0, y: 0, tx: 0, w: 92, fireT: 0, bob: 0, alive: true, look: 0, blink: 0, moving: 0 };
@@ -818,6 +820,11 @@ const TUNE = {
   /* the counter: one continuous laser for its whole duration */
   abilityLaser: { 1: { dur: .8, w: 46, dmg: 1.3 }, 2: { dur: 1.1, w: 54, dmg: 1.9 }, 3: { dur: 1.5, w: 64, dmg: 2.7 } },
   laserWidthMul: 1,            /* one knob for the beam's width: widen the beam without a rebuild */
+  canalSecs: 15,               /* v58.9.3: last chance inside the tooth */
+  canalIntroSecs: 2.4,         /* v58.9.3: the rules card before the 15 seconds start */
+  nemesisHp: 4,                /* +hp for every time the personal germ has beaten him */
+  aliveEvery: 24,              /* seconds between the tooth's own random events */
+  aliveDur: 5,
   /* brushes: x1..x11 (x11 = ten upgrades over the base shot) */
   brushMax: 10,
   brushPerWave: .28,           /* v58.9.2: about ten brushes across a whole 50-wave run, not six waves */
@@ -1107,6 +1114,7 @@ const WAVE_LINES_BOSS = ['ملك التسوس نفسه', 'الجير الكبي�
 
 function startWave(n) {
   S.brushQ += TUNE.brushPerWave; S.brushT = Math.min(S.brushT > 0 ? S.brushT : 2.4, 2.4);
+  try { spawnNemesis(n); } catch (e) { }
   S.dark = (n % TUNE.darkWaves === 0 && n < 50) ? 1 : 0;
   S.wave = n;
   const p = wavePlan(n); S.plan = p;
@@ -1130,6 +1138,7 @@ function resetGame() {
      on the game-over screen, not something the run hands out) */
   S.heat = 0; S.overheat = 0; S.heatMul = 1; S.heatBonus = 0; S.brushQ = 0; S.brushT = 0;
   S.dark = 0; S.acidT = 0; S.heartT = 0; S.dodgeCd = 0; S.laser = null; S.banner = 0;
+  S.pierce = 0; S.boom = 0; S.cards = null; S.killer = '';
   poisons = []; bubbles = []; dots = []; plates = []; acidBeams = []; pools = [];
   S.endless = false;
   player.alive = true; player.fireT = 0; player.moving = 0;
@@ -1157,9 +1166,10 @@ function paintCond() {
   el.classList.remove('s0', 's1', 's2', 's3'); el.classList.add('s' + st);
 }
 
-function damage(power) {
+function damage(power, by) {
   if (S.invuln > 0 || !player.alive || S.mode !== 'play') return;
   const hit = Math.max(1, Math.round(power || 1));
+  if (by) S.killer = by;
   if (S.shield > 0) {
     S.shield = 0; paintHUD(); shake(8); sfx('hit');
     ring(player.x, player.y, 'rgba(167,243,232,.95)', 110);
@@ -1167,6 +1177,8 @@ function damage(power) {
     return;
   }
   if (S.oneHit) S.stage = 2;   /* one-hit mode: any touch is the last one */
+  /* v58.9.3: reaching the pulp is not the end any more - he gets 15 seconds inside the canal */
+  if (S.stage + hit >= 3) { enterCanal(by); return; }
   S.stage += hit;
   S.invuln = 1.5;
   if (S.fire > 0) S.fire = Math.max(0, S.fire - 1);
@@ -1186,7 +1198,201 @@ function damage(power) {
   }
 }
 
+const KILLER_NAMES = {
+  germ: 'جرثومة', fast: 'جرثومة سريعة', tartar: 'الجير', split: 'الجرثومة المتفرّعة',
+  shooter: 'الرامية', hider: 'المستخبية', puller: 'الساحبة', bomber: 'المتفجرة',
+  doc: 'دكتورة التسوس', spider: 'خيط العنكبوت', mirror: 'المرايا', digger: 'الحفّارة',
+  thief: 'الحرامي', shield: 'المتدرّعة', plate: 'لوح التسوس', acid: 'الحمض',
+  sweet: 'حلاوة ساقعة', cola: 'الكولا',
+  boss: 'الزعيم', bomberBoom: 'انفجار المتفجرة'
+};
+const DEATH_TIPS = [
+  'خلّي ضهرك للحيطة واستخدم الكونتر لما الشحنة تكمل.',
+  'الفروش بتظهر واحدة واحدة - التقطها قبل ما تخلص الموجة.',
+  'لو الجير اتجمع، حرّك بسرعة؛ الضربة الواحدة بتكسر مرحلة.',
+  'الشحنة بتزيد مع كل قتلة - ابدأ بالجراثيم الصغيرة.',
+  'الزعيم بياخد منك حاجة كل شوية، فخلي عندك احتياطي.'
+];
+function killerLine() {
+  const name = KILLER_NAMES[S.killer] || 'التسوس';
+  const r = S.wave % 5;
+  const toBoss = r === 0 ? 5 : 5 - r;
+  return 'قتلك: ' + name + ' · فاضلك ' + (toBoss === 1 ? 'موجة واحدة' : toBoss + ' موجات') + ' على الزعيم';
+}
+/* ===== v58.9.3: الجرثومة الشخصية - the germ that beat him comes back ===== */
+const NEM_KEY = 'gearwar.nemesis';
+const NEM_NAMES = ['أبو تسوس', 'الجير الأسود', 'الجرثومة الشرسة', 'سيد التسوس', 'الوحش الصغير', 'قرصة'];
+function nemesisLoad() {
+  try {
+    const o = JSON.parse(localStorage.getItem(NEM_KEY) || 'null');
+    if (o && o.name) return o;
+  } catch (e) { }
+  const o = { name: pick(NEM_NAMES), type: 'germ', kills: 0, wave: 0 };
+  try { localStorage.setItem(NEM_KEY, JSON.stringify(o)); } catch (e) { }
+  return o;
+}
+function nemesisSave(o) { try { localStorage.setItem(NEM_KEY, JSON.stringify(o)); } catch (e) { } }
+function nemesisRecord(killer) {
+  const o = nemesisLoad();
+  o.kills = (o.kills || 0) + 1;
+  o.wave = S.wave;
+  if (killer && KILLER_NAMES[killer]) o.type = killer;
+  nemesisSave(o);
+  return o;
+}
+function spawnNemesis(w) {
+  const o = nemesisLoad();
+  if (!o.kills || w < 3) return;
+  const type = NEM_TYPE_OK(o.type) ? o.type : 'germ';
+  const e = makeEnemy(type, rnd(W * .2, W * .8), H * .22, 1);
+  e.nemesis = true; e.name = o.name;
+  e.hp = e.maxhp = e.hp + TUNE.nemesisHp * Math.min(6, o.kills);
+  e.r *= 1.18; e.pts = 400;
+  enemies.push(e);
+  pop(e.x, e.y - e.r * 2.2, o.name + ': رجعت أقوى!', '#FF6F61', 19);
+  sfx('power'); shake(6);
+}
+function NEM_TYPE_OK(t) { return !!(t && MON_ORDER.indexOf(t) >= 0); }
+
+/* ===== v58.9.3: الجذر - last chance inside the tooth ===== */
+function enterCanal(by) {
+  S.stage = 2;
+  S.mode = 'canalIntro';
+  S.canalIntroT = TUNE.canalIntroSecs;
+  S.canalT = TUNE.canalSecs;
+  S.canalGx = rnd(W * .22, W * .78);
+  S.canalGy = H * .42;
+  S.canalVx = (Math.random() < .5 ? -1 : 1) * rnd(120, 190);
+  S.canalKiller = by || 'germ';
+  S.canalLives = 3; S.canalShots = [];
+  player.touching = false;
+  player.x = W / 2; player.tx = W / 2;
+  /* the field is cleared on the first canal tick, not here: this runs from inside the
+     enemy loop, and emptying the array under it left the loop reading undefined */
+  S.canalPending = true;
+  if (S.laser) S.laser = null;
+  S.invuln = 0; S.stun = 0; S.heat = 0; S.overheat = 0;
+  shake(20); sfx('crack'); vibrate([40, 60, 40]);
+  pop(W / 2, H * .30, 'دخلت الجذر! الحق الجرثومة', '#FFD9A0', 22);
+  paintHUD(); paintCond();
+}
+/* v58.9.3: THREE shots, one per press. A hit on any of them brings him back;
+   spend all three and miss and the run is over. */
+function canalShoot() {
+  if (S.mode !== 'canal' || S.canalLives <= 0) return;
+  S.canalLives--;
+  S.canalShots.push({ x: player.x, y: player.y - player.w * .45, vy: -820 });
+  sfx('laser'); shake(5); vibrate(30);
+  pop(player.x, player.y - player.w * .8, S.canalLives > 0 ? ('فاضل ' + S.canalLives) : 'دي آخر طلقة!', '#EAFFFB', 18);
+}
+function canalUpdate(dt) {
+  if (S.mode === 'canalIntro') {
+    S.canalIntroT -= dt;
+    if (S.canalIntroT <= 0) {
+      S.mode = 'canal'; S.canalT = TUNE.canalSecs;
+      pop(W / 2, H * .30, 'يلا! صوّب واضرب', '#FFD9A0', 20);
+    }
+    return;
+  }
+  if (S.canalPending) {
+    S.canalPending = false;
+    enemies.length = 0; bullets.length = 0; traps.length = 0; pools.length = 0; plates.length = 0;
+  }
+  S.canalT -= dt;
+  S.canalGx += S.canalVx * dt;
+  if (S.canalGx < W * .16) { S.canalGx = W * .16; S.canalVx = Math.abs(S.canalVx); }
+  if (S.canalGx > W * .84) { S.canalGx = W * .84; S.canalVx = -Math.abs(S.canalVx); }
+  S.canalGy = H * .42 + Math.sin(S.t * 3.1) * H * .05;
+  const rr = player.w * .17;
+  for (let i = S.canalShots.length - 1; i >= 0; i--) {
+    const sh = S.canalShots[i];
+    sh.y += sh.vy * dt;
+    if (Math.abs(sh.x - S.canalGx) < rr + 12 && Math.abs(sh.y - S.canalGy) < rr + 14) {
+      /* any of the three that lands brings him back */
+      S.mode = 'play'; S.canalT = 0; S.canalShots.length = 0; S.stage = 2; S.invuln = 2.2;
+      addScore(1200); pop(player.x, player.y - player.w * .6, 'جبتها! رجعت', '#5EEAD4', 24);
+      ring(S.canalGx, S.canalGy, 'rgba(94,234,212,.9)', 200); shake(14); sfx('power'); vibrate(60);
+      paintHUD(); paintCond();
+      return;
+    }
+    if (sh.y < -30) S.canalShots.splice(i, 1);
+  }
+  if (!S.canalShots.length && S.canalLives <= 0) {
+    /* all three spent and none of them landed: the run ends here */
+    S.mode = 'play';
+    pop(player.x, player.y - player.w * .6, 'الطلقات خلصت', '#FF6F61', 22);
+    die();
+    return;
+  }
+  if (S.canalT <= 0) { S.mode = 'play'; die(); }
+}
+function drawCanal() {
+  const g = ctx.createRadialGradient(W / 2, H * .45, 20, W / 2, H * .45, Math.max(W, H) * .8);
+  g.addColorStop(0, 'rgba(120,20,26,.55)'); g.addColorStop(1, 'rgba(20,2,4,.96)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,120,120,.16)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(W / 2, H * .45, W * (.12 + i * .07), H * (.06 + i * .05), 0, 0, TAU); ctx.stroke(); }
+  /* the germ he has to catch */
+  const r = player.w * .17;
+  ctx.fillStyle = '#FF6F61'; ctx.beginPath(); ctx.arc(S.canalGx, S.canalGy, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(S.canalGx - r * .34, S.canalGy - r * .16, r * .2, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(S.canalGx + r * .34, S.canalGy - r * .16, r * .2, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#2B1B1B';
+  ctx.beginPath(); ctx.arc(S.canalGx - r * .34, S.canalGy - r * .16, r * .09, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(S.canalGx + r * .34, S.canalGy - r * .16, r * .09, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(S.canalGx, S.canalGy, r * 1.35 + Math.sin(S.t * 6) * 3, 0, TAU); ctx.stroke();
+  /* the tooth */
+  drawPlayer();
+  /* the missiles, while they are in the air */
+  for (const sh of S.canalShots) {
+    const sg = ctx.createRadialGradient(sh.x, sh.y, 2, sh.x, sh.y, 18);
+    sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.45, 'rgba(94,234,212,.9)'); sg.addColorStop(1, 'rgba(94,234,212,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sh.x, sh.y, 18, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sh.x, sh.y, 5, 0, TAU); ctx.fill();
+  }
+  if (S.mode === 'canalIntro') {
+    const k = Math.min(1, (TUNE.canalIntroSecs - S.canalIntroT) * 4);
+    ctx.fillStyle = 'rgba(8,2,4,.82)'; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    ctx.fillStyle = '#FFD9A0';
+    ctx.font = '900 ' + Math.round(W * .085) + 'px Cairo, sans-serif';
+    ctx.fillText('دخلت الجذر', W / 2, H * .38);
+    ctx.fillStyle = '#EAFFFB';
+    ctx.font = '800 ' + Math.round(W * .045) + 'px Cairo, sans-serif';
+    ctx.fillText('عندك 3 طلقات بس', W / 2, H * .47);
+    ctx.fillText('واحدة منهم لازم تصيب الجرثومة', W / 2, H * .53);
+    ctx.font = '700 ' + Math.round(W * .036) + 'px Cairo, sans-serif';
+    ctx.fillStyle = 'rgba(234,255,251,.72)';
+    ctx.fillText('كل ضغطة = طلقة · لو الضغط خلص وملحقتوش', W / 2, H * .60);
+    ctx.fillText('الرحلة تخلص', W / 2, H * .645);
+    ctx.textAlign = 'center'; ctx.direction = 'ltr';
+    ctx.globalAlpha = k; ctx.globalAlpha = 1;
+  } else {
+  /* countdown */
+  const left = Math.max(0, Math.ceil(S.canalT));
+  ctx.textAlign = 'center'; ctx.direction = 'ltr';
+  ctx.fillStyle = left <= 5 ? '#FF6F61' : '#EAFFFB';
+  ctx.font = '900 ' + Math.round(W * .11) + 'px Manrope, Cairo, sans-serif';
+  ctx.fillText(String(left), W / 2, H * .17);
+  ctx.font = '800 ' + Math.round(W * .038) + 'px Cairo, sans-serif';
+  const cue = S.canalLives > 0
+    ? (S.canalLives === 3 ? 'عندك 3 طلقات · كل ضغطة طلقة' : ('فاضل ' + S.canalLives + ' · صوّب واضرب'))
+    : 'الطلقات اتحرقت · استنى النتيجة';
+  ctx.fillStyle = S.canalLives > 0 ? 'rgba(234,255,251,.85)' : 'rgba(255,111,97,.9)';
+  ctx.fillText(cue, W / 2, H * .22);
+  /* the three shots, one pip each: filled = still in the barrel */
+  const pr = Math.max(5, W * .016), pgap = pr * 3.2;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath(); ctx.arc(W / 2 + (i - 1) * pgap, H * .255, pr, 0, TAU);
+    if (i < S.canalLives) { ctx.fillStyle = '#EAFFFB'; ctx.fill(); }
+    else { ctx.strokeStyle = 'rgba(255,111,97,.6)'; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+  }
+}
+
 function die() {
+  try { nemesisRecord(S.killer); } catch (e) { }
   player.alive = false; S.mode = 'dying'; S.deathT = 0;
   codexRun();
   sfx('over'); shake(26); vibrate([90, 60, 140]);
@@ -1212,6 +1418,10 @@ function finishGameOver() {
   document.getElementById('bestScore').textContent = S.best;
   document.getElementById('finalWave').textContent = S.wave;
   document.getElementById('finalKills').textContent = S.kills;
+  try {
+    document.getElementById('killerLine').textContent = killerLine();
+    document.getElementById('tipLine').textContent = DEATH_TIPS[(S.wave + S.kills) % DEATH_TIPS.length];
+  } catch (e) { }
   document.getElementById('newBest').classList.toggle('hide', !isNew);
   paintOverTooth();
   document.getElementById('overScreen').classList.remove('hide');
@@ -1329,6 +1539,19 @@ let muzzle = 0;
 
 function addScore(n) { S.score += (S.oneHit ? n * 2 : n); scoreEl.textContent = S.score; }
 
+/* v58.9.2: the boom reward - anything that dies takes its neighbours with it */
+function boomAt(x, y, lvl) {
+  if (!lvl) return;
+  const R = 54 + lvl * 26, dmg = 1.4 * lvl;
+  for (let k = enemies.length - 1; k >= 0; k--) {
+    const o = enemies[k];
+    if (o.hidden || Math.hypot(o.x - x, o.y - y) > R + o.r) continue;
+    o.hp -= dmg; o.hitT = .16;
+    if (o.hp <= 0) killEnemy(k, true);
+  }
+  burst(x, y, '#F59E0B', 10, 200); ring(x, y, 'rgba(245,158,11,.7)', R);
+}
+
 function killEnemy(i, silent) {
   const e = enemies[i];
   S.kills++; S.combo = Math.min(5, S.combo + 1); S.comboT = 2.2; S.hintT = 0;
@@ -1343,6 +1566,14 @@ function killEnemy(i, silent) {
   }
   if (S.stunBy === e) { S.stunBy = null; S.stun = 0; }
   if (e.type === 'thief' && e.carry) { dropItem(e.x, e.y, e.carry); pop(e.x, e.y, 'رجعت!', '#5EEAD4', 18); }
+  if (e.nemesis) {
+    /* he beat the one that killed him: a gift, and it stops coming back until it beats him again */
+    const gift = pick(['brush', 'shield', 'cool', 'heart', 'paste']);
+    dropItem(e.x, e.y, gift);
+    pop(e.x, e.y - 30, 'خلصت من ' + (e.name || 'الجرثومة') + '! هدية', '#FFD9A0', 20);
+    ring(e.x, e.y, 'rgba(255,217,160,.9)', 190); sfx('power');
+    try { const o = nemesisLoad(); o.kills = 0; nemesisSave(o); } catch (err) { }
+  }
   codexKill(e.type);
   shatter(e.x, e.y, e.r, e.col);
   if (!silent) { sfx('kill'); if (e.type === 'tartar') sfx('splat'); }
@@ -1356,6 +1587,8 @@ function killEnemy(i, silent) {
     }
   }
   enemies.splice(i, 1);
+  /* the boom reward: after this one is gone, hurt its neighbours (one hop only) */
+  if (!silent && (S.boom || 0) > 0) { try { boomAt(e.x, e.y, S.boom); } catch (err) { } }
   paintHUD();
 }
 
@@ -1540,6 +1773,12 @@ function update(dt) {
   if (S.contra > 0) { S.contra -= dt; if (S.contra <= 0) { S.contra = 0; paintHUD(); } }
   if (S.shield > 0) { S.shield -= dt; if (S.shield <= 0) { S.shield = 0; paintHUD(); } }
   if (S.stun > 0) S.stun -= dt;
+  if (S.aliveEvent === 'water' && S.aliveT > 0) {
+    const sway = Math.sin(S.t * 1.7) * 34 * dt;
+    for (const e of enemies) e.x = clamp(e.x + sway, 14, W - 14);
+    for (const b of bullets) b.x += sway * .8;
+    for (const it of items) it.x = clamp(it.x + sway * .6, 14, W - 14);
+  }
   if (S.dropCd > 0) S.dropCd -= dt;
   if (S.slow < 1) S.slow = Math.min(1, S.slow + dt * .9);
   if (S.mode === 'play' && !S.muted) musicTick(dt);
@@ -1549,6 +1788,26 @@ function update(dt) {
   }
   stepFX(dt);
 
+  /* v58.9.3: the tooth is alive. Every so often the OWNER does something and the field reacts. */
+  if (S.mode === 'play' && !S.paused) {
+    if (S.aliveT > 0) {
+      S.aliveT -= dt;
+      if (S.aliveEvent === 'sleep') S.dark = Math.max(S.dark, 1);
+      if (S.aliveEvent === 'yawn') S.slow = Math.min(S.slow, .62);
+      if (S.aliveT <= 0) { S.aliveEvent = ''; S.aliveNext = TUNE.aliveEvery + rnd(0, 8); S.slow = 1; }
+    } else {
+      S.aliveNext -= dt;
+      if (S.aliveNext <= 0) {
+        S.aliveEvent = pick(['yawn', 'water', 'sleep']);
+        S.aliveT = TUNE.aliveDur;
+        if (S.aliveEvent === 'yawn') { S.slow = .62; pop(W / 2, H * .3, 'السنّ بيتاوب · الدنيا بتضباب', '#A7F3E8', 20); }
+        if (S.aliveEvent === 'water') { pop(W / 2, H * .3, 'السنّ بيشرب مية · كل حاجة بتعوم', '#7DD3FC', 20); }
+        if (S.aliveEvent === 'sleep') { pop(W / 2, H * .3, 'السنّ نام · النور بيرجع بالليزر', '#93C5FD', 20); }
+        sfx('power');
+      }
+    }
+  }
+  if (S.mode === 'canal' || S.mode === 'canalIntro') { canalUpdate(dt); stepFX(dt); return; }
   if (S.mode === 'dying') {
     S.deathT += dt;
     if (S.deathT > 1.15) finishGameOver();
@@ -1617,7 +1876,7 @@ function update(dt) {
     const b = bullets[i];
     if (b.hostile) {
       b.y += b.vy * dt; b.x += b.vx * dt;
-      if (Math.hypot(b.x - player.x, b.y - player.y) < b.r + player.w * .30) { bullets.splice(i, 1); damage(); continue; }
+      if (Math.hypot(b.x - player.x, b.y - player.y) < b.r + player.w * .30) { bullets.splice(i, 1); damage(1, 'shooter'); continue; }
       if (b.y > H + 24) bullets.splice(i, 1);
       continue;
     }
@@ -1642,18 +1901,19 @@ function update(dt) {
     const pl = pools[i]; pl.life -= dt;
     if (pl.warn > 0) { pl.warn -= dt; continue; }
     pl.tick -= dt;
-    if (Math.hypot(player.x - pl.x, player.y - pl.y) < pl.r * .8 && pl.tick <= 0) { pl.tick = 1.1; damage(TUNE.bossHitMul); }
+    if (Math.hypot(player.x - pl.x, player.y - pl.y) < pl.r * .8 && pl.tick <= 0) { pl.tick = 1.1; damage(TUNE.bossHitMul, 'plate'); }
     if (pl.life <= 0) pools.splice(i, 1);
   }
   for (let i = acidBeams.length - 1; i >= 0; i--) {
     const ab = acidBeams[i]; ab.t -= dt;
-    if (ab.t <= 1.0 && Math.abs(player.y - ab.y) < 22) damage(TUNE.bossHitMul);
+    if (ab.t <= 1.0 && Math.abs(player.y - ab.y) < 22) damage(TUNE.bossHitMul, 'acid');
     if (ab.t <= 0) acidBeams.splice(i, 1);
   }
 
   const hitR = player.w * (S.grow > 0 ? .42 : .34);
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
+    if (!e) continue;
     e.born += dt;
     if (e.hitT > 0) e.hitT -= dt;
     if (e.healT > 0) e.healT -= dt;
@@ -1808,7 +2068,7 @@ function update(dt) {
     if (e.type === 'bomber' && e.boom) {
       enemies.splice(i, 1);
       burst(e.x, e.y, '#FB923C', 22, 320); ring(e.x, e.y, 'rgba(251,146,60,.85)', 120); shake(10); sfx('splat');
-      if (Math.hypot(e.x - player.x, e.y - player.y) < 96) damage();
+      if (Math.hypot(e.x - player.x, e.y - player.y) < 96) damage(1, 'bomberBoom');
       for (let q = enemies.length - 1; q >= 0; q--) { if (Math.hypot(enemies[q].x - e.x, enemies[q].y - e.y) < 96) { enemies[q].hp -= 1; enemies[q].hitT = .2; if (enemies[q].hp <= 0) killEnemy(q, true); } }
       continue;
     }
@@ -1833,10 +2093,11 @@ function update(dt) {
           ring(e.x, e.y, 'rgba(147,197,253,.8)', e.r * 2.4); sfx('power');
           continue;
         }
-        if (S.contra > 0) {
+        if (S.contra > 0 || (S.pierce || 0) > 0) {
           if (!b.hits) b.hits = [];
           if (b.hits.indexOf(e) >= 0) continue;
           b.hits.push(e);
+          if (b.hits.length > (S.contra > 0 ? 99 : S.pierce)) { bullets.splice(j, 1); }
         } else bullets.splice(j, 1);
         e.hp -= b.dmg; e.hitT = .2;
         burst(b.x, b.y, '#5EEAD4', 3, 130);
@@ -1859,7 +2120,7 @@ function update(dt) {
         enemies.splice(i, 1);
         burst(e.x, e.y, e.col, 16, 300);
         ring(e.x, e.y, 'rgba(255,111,97,.7)', 70);
-        damage();
+        damage(1, e.type);
         continue;
       }
     } else e.ringT = 0;
@@ -1881,8 +2142,10 @@ function update(dt) {
     if (po.y > H + 20 || po.life <= 0) { poisons.splice(i, 1); continue; }
     if (Math.hypot(po.x - player.x, po.y - (player.y + player.w * .05)) < hitR + po.r) {
       poisons.splice(i, 1);
-      burst(po.x, po.y, '#7BD389', 10, 180);
-      damage();
+      /* v58.9.3: acid does not kill either - it pins him for five seconds */
+      S.stun = 5; shake(9); sfx('stun'); vibrate(70);
+      burst(po.x, po.y, '#7BD389', 14, 220);
+      pop(player.x, player.y - player.w * .5, 'الحمض ثبّتك · 5 ث', '#A3E635', 19);
     }
   }
 
@@ -1903,13 +2166,15 @@ function update(dt) {
     if (hitByBullet) { traps.splice(i, 1); continue; }
     if (Math.hypot(tr.x - player.x, tr.y - (player.y + player.w * .05)) < hitR + tr.s * .8) {
       traps.splice(i, 1);
+      /* v58.9.3: only the germs can end a run. Cola and candy stun for two seconds and nothing more. */
       if (tr.kind === 'cola') {
-        S.stun = 1.3; shake(10); sfx('stun'); vibrate(70);
+        S.stun = 2; shake(10); sfx('stun'); vibrate(70);
         burst(tr.x, tr.y, '#7A1F1B', 14, 240);
         pop(player.x, player.y - player.w * .5, 'لخبطتك الكولا!', '#FFB4A8', 19);
       } else {
+        S.stun = 2; shake(7); sfx('stun'); vibrate(50);
         shardBurst(tr.x, tr.y, 10, ['#FFE3E6', '#FDA4AF', '#FF6F61'], 340);
-        damage();
+        pop(player.x, player.y - player.w * .5, 'حلاوة لخبطتك · ٢ث', '#FFB4A8', 18);
       }
     }
   }
@@ -2045,7 +2310,7 @@ function update(dt) {
       pop(b.x, b.y - b.r * .8, 'الوحش اتجنن!', '#FF6F61', 22);
     }
     /* a diving boss hurts on contact */
-    if (b.shape === 'fang' && b.dive && Math.hypot(player.x - b.x, player.y - b.y) < b.r * .8 + player.w * .3) damage(TUNE.bossHitMul);
+    if (b.shape === 'fang' && b.dive && Math.hypot(player.x - b.x, player.y - b.y) < b.r * .8 + player.w * .3) damage(TUNE.bossHitMul, 'boss');
 
     b.dropT -= dt;
     if (b.dropT <= 0 && b.y > 30) {
@@ -2188,6 +2453,12 @@ function stepFX(dt) {
 
 /* ---------- draw entities ---------- */
 function drawEnemy(e) {
+  if (e.nemesis) {
+    ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    ctx.font = '800 13px Cairo, sans-serif';
+    ctx.fillStyle = 'rgba(255,111,97,.95)';
+    ctx.fillText(e.name || 'الجرثومة', e.x, e.y - e.r - 10);
+  }
   const k = Math.min(1, e.born * 3);
   const wob = Math.sin(S.t * 3.4 + e.ph);
   const sq = 1 + wob * .10, r = e.r * (.4 + .6 * k);
@@ -2703,6 +2974,15 @@ function drawFX() {
     dg.addColorStop(0, 'rgba(4,10,12,0)'); dg.addColorStop(.55, 'rgba(4,10,12,.45)'); dg.addColorStop(1, 'rgba(4,10,12,.86)');
     ctx.fillStyle = dg; ctx.fillRect(0, 0, W, H);
   }
+  if (S.aliveT > 0 && S.aliveEvent === 'yawn') {
+    const k = Math.min(1, S.aliveT / 1.2);
+    const yg = ctx.createRadialGradient(player.x, player.y - player.w * .3, Math.min(W, H) * .12, player.x, player.y - player.w * .3, Math.min(W, H) * .78);
+    yg.addColorStop(0, 'rgba(180,220,225,0)'); yg.addColorStop(.5, 'rgba(150,200,210,' + (.28 * k).toFixed(3) + ')'); yg.addColorStop(1, 'rgba(120,170,180,' + (.62 * k).toFixed(3) + ')');
+    ctx.fillStyle = yg; ctx.fillRect(0, 0, W, H);
+  }
+  if (S.aliveT > 0 && S.aliveEvent === 'water') {
+    ctx.fillStyle = 'rgba(60,140,200,.10)'; ctx.fillRect(0, 0, W, H);
+  }
   if (S.laser) {
     const L = S.laser, y0 = player.y - player.w * .40;
     const k = Math.min(1, L.t / .18), w = L.w;   /* v58.9.2: steady - no thickness wobble */
@@ -2796,14 +3076,14 @@ function render() {
   if (S.shake > 0) ctx.translate(rnd(-S.shake, S.shake) * .35, rnd(-S.shake, S.shake) * .35);
   drawBackdrop();
   drawGum();
-  drawBanner();
-  drawHint();
+  if (S.mode !== 'canal') { drawBanner(); drawHint(); }
   drawBoss();
   for (const e of enemies) drawEnemy(e);
   for (const tr of traps) drawTrap(tr);
   for (const it of items) drawItem(it);
   drawPlayer();
   drawFX();
+  if (S.mode === 'canal' || S.mode === 'canalIntro') drawCanal();
   ctx.restore();
   document.getElementById('flash').style.opacity = flashT > 0 ? (flashT * .85).toFixed(3) : 0;
 }
@@ -2847,15 +3127,54 @@ function pauseGame(auto) {
   document.getElementById('pauseBtn').classList.add('hide');
   paintHUD();
 }
+/* v58.9.2: three cards drawn from a pool of eight, so two runs do not hand out the same rewards */
+const UPGRADES = [
+  { id: 'pow', n: 'قوة أعلى', s: 'الضربة تقوى · الحركة تبطأ', c: '#FF6F61',
+    go: () => { S.dmg += 1; S.spdMul = Math.max(TUNE.choiceSpdFloor, S.spdMul * .82); } },
+  { id: 'rate', n: 'ضرب أسرع', s: 'بتضرب أسرع · بس سخونة أسرع', c: '#FB923C',
+    go: () => { S.rateMul *= .84; S.heatMul = Math.min(TUNE.choiceHeatCap, (S.heatMul || 1) * 1.25); } },
+  { id: 'pierce', n: 'اختراق', s: 'الطلقة تعدّي في أكتر من عدو', c: '#5EEAD4',
+    go: () => { S.pierce = Math.min(3, (S.pierce || 0) + 1); } },
+  { id: 'boom', n: 'انفجار', s: 'العدو بينفجر على اللي حواليه', c: '#F59E0B',
+    go: () => { S.boom = Math.min(3, (S.boom || 0) + 1); } },
+  { id: 'shield', n: 'درع فلوريد', s: 'بيصدّ ضربة واحدة', c: '#A7F3E8',
+    go: () => { S.shield = Math.max(1, S.shield); } },
+  { id: 'brush', n: 'فرشاة زيادة', s: 'مستوى فرشاة على طول', c: '#FF9E8A',
+    go: () => { S.fire = Math.min(TUNE.brushMax, S.fire + 1); } },
+  { id: 'cool', n: 'تبريد', s: '+٢ ثانية قبل ما تسخّن', c: '#7DD3FC',
+    go: () => { S.heatBonus = Math.min(TUNE.coolMax, (S.heatBonus || 0) + 2); } },
+  { id: 'heart', n: 'قلب', s: 'ترجّع مرحلة من المينا', c: '#FF8A9A',
+    go: () => { if (S.stage > 0) S.stage--; } }
+];
+function drawCards() {
+  const pool = UPGRADES.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  return pool.slice(0, 3);
+}
 function showChoice() {
   S.paused = true; player.touching = false;
+  S.cards = drawCards();
+  const box = document.getElementById('choiceCards');
+  box.innerHTML = '';
+  S.cards.forEach((u, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (i ? ' ghost' : '');
+    b.style.cssText = 'width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:right;padding:14px 16px;border-color:' + u.c;
+    b.innerHTML = '<b style="color:' + u.c + ';font-size:16px">' + u.n + '</b><span style="font-size:12.5px;opacity:.85">' + u.s + '</span>';
+    b.onclick = () => { ac(); pickChoice(i); };
+    box.appendChild(b);
+  });
   document.getElementById('choiceScreen').classList.remove('hide');
 }
 function pickChoice(which) {
-  /* the cost of a reward stops compounding after a few picks: nine of the same boss
-     reward used to leave the tooth at 17% speed or firing 30% of the time */
-  if (which === 'a') { S.dmg += 1; S.spdMul = Math.max(TUNE.choiceSpdFloor, S.spdMul * .82); pop(player.x, player.y - player.w * .6, 'قوة + حركة أبطأ', '#FF6F61', 19); }
-  else { S.rateMul *= .84; S.heatMul = Math.min(TUNE.choiceHeatCap, (S.heatMul || 1) * 1.25); pop(player.x, player.y - player.w * .6, 'ضرب أسرع · سخونة أسرع', '#FB923C', 19); }
+  /* 'a'/'b'/'c' still work (old bots and the sim use them); a number picks that card */
+  let idx = typeof which === 'number' ? which : ({ a: 0, b: 1, c: 2 }[which] || 0);
+  const cards = S.cards && S.cards.length ? S.cards : UPGRADES.slice(0, 3);
+  if (idx < 0 || idx >= cards.length) idx = 0;
+  const u = cards[idx];
+  try { u.go(); } catch (e) { }
+  pop(player.x, player.y - player.w * .6, u.n, u.c, 19);
+  S.cards = null;
   document.getElementById('choiceScreen').classList.add('hide');
   S.paused = false; S.count = 1.2;
   document.getElementById('countDown').classList.add('on');
@@ -2872,6 +3191,7 @@ function resumeGame() {
 
 /* ---------- input ---------- */
 window.addEventListener('pointerdown', e => {
+  if (S.mode === 'canal') { canalShoot(); return; }
   if (S.mode !== 'play' || S.paused || S.count > 0) return;
   if (e.target && e.target.closest && e.target.closest('button,#ability,#muteBtn')) return;
   player.touching = true; player.tx = e.clientX; player.moving = .16; ac();
@@ -2892,6 +3212,7 @@ window.addEventListener('keyup', e => {
   if (k === 'd' || k === 'arrowright') KEYS.right = false;
 });
 window.addEventListener('keydown', e => {
+  if (S.mode === 'canal') { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); canalShoot(); } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') KEYS.left = true; else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') KEYS.right = true; return; }
   if (S.mode !== 'play') return;
   /* v58.9.1: laptop controls - A/D or the arrows move, the mouse aims and holds fire,
      Space fires the counter, P pauses. */
@@ -2927,8 +3248,7 @@ document.getElementById('progBtn').addEventListener('click', () => { ac(); rende
 document.getElementById('progBack').addEventListener('click', () => { document.getElementById('progScreen').classList.add('hide'); });
 document.getElementById('pauseBtn').addEventListener('click', () => { ac(); pauseGame(false); });
 document.getElementById('resumeBtn').addEventListener('click', () => { ac(); resumeGame(); });
-document.getElementById('chA').addEventListener('click', () => { ac(); pickChoice('a'); });
-document.getElementById('chB').addEventListener('click', () => { ac(); pickChoice('b'); });
+
 document.getElementById('oneHitBtn').addEventListener('click', () => {
   S.oneHit = !S.oneHit;
   document.getElementById('oneHitBtn').textContent = S.oneHit ? 'ضربة واحدة: شغال · النقط ×2' : 'وضع ضربة واحدة';
@@ -3347,11 +3667,16 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
       var box = null;
       try { box = probe.getBBox(); } catch (e) { box = null; }
       if (holder.parentNode) holder.parentNode.removeChild(holder);
-      if (box && box.width > 4 && box.height > 4) {
-        var pad = Math.max(box.width, box.height) * 0.04;
-        root.setAttribute('viewBox', (box.x - pad).toFixed(2) + ' ' + (box.y - pad).toFixed(2) + ' ' +
-          (box.width + pad * 2).toFixed(2) + ' ' + (box.height + pad * 2).toFixed(2));
-      }
+      /* v58.9.2: every avatar is the SAME tooth with a different outfit. Cropping to the whole
+         ink let a turban, a sparkle or a shadow decide the scale, so the tooth came out smaller
+         on some avatars and off-centre on others. Measure the tooth body itself (every avatar
+         carries the same base tooth path) and frame a square around it, so the tooth is the same
+         size and the same centre on all of them and the outfit simply overflows the frame. */
+      /* v58.9.2: every avatar is drawn on the same 512 canvas with the tooth in the same
+         place; the outfits live around it. Cropping to the ink was what made some teeth
+         small and off-centre, so the frame is simply the canvas the artwork was drawn on. */
+      var ob = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      if (!(ob.length === 4 && ob[2] > 0 && ob[3] > 0)) root.setAttribute('viewBox', '0 0 512 512');
       return new XMLSerializer().serializeToString(root);
     } catch (e) { return svg; }
   }
@@ -3577,6 +3902,12 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     else if (d.t === 'sg:avatar') applyAvatar(d.id, d.svg);
     else if (d.t === 'sg:stars') { cfg.stars = d.stars; }
   });
+  /* debug hook, only on a page opened with ?dbg=1: lets a test render any avatar and measure it */
+  try {
+    if (location.search.indexOf('dbg') >= 0) {
+      window.__skin = { set: applyAvatar, img: function () { return skinImg; }, id: function () { return skinId; } };
+    }
+  } catch (e) { }
   if (!readySent) { readySent = true; send('sg:ready'); }
 })();
 
