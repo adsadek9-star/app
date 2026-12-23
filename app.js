@@ -18887,6 +18887,27 @@ function art(id,size){if(id==='classic')return classic(size);return '<svg width=
 var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,500],CAP=300,LB={1:500,2:250,3:125,4:50}; /* LB confirmed by Ahmed: top 3 keep 500/250/125, ranks 4 to 10 get 50 */    // v57.120: 'grid' keeps the artwork exactly as it is but lets only the avatar's signature
     // element keep moving (slower); every other layer is paused by CSS. 'still' freezes everything.
     var W7_HERO = /class="(w7FlapL|w7Bounce|w7Prop|w7Draw|w7Feather|w7Shoot|w7Hat|w7Pop|w7Weight|w7Splash|w7Puff|w7Glint|w7Sand|khShift)"/;
+    /* v59.6: every premium animated character gets its own square frame instead of the shared 572x700
+       one. The shared frame is taller than the art (the art sits in a 512 square), and a square avatar
+       box fits a frame by its height, so every one of them rendered at 512/700 = 73% of its box - the
+       Christmas tooth came out 52px in a 96px box against 66px for a free avatar, and the same shrank
+       the other ten. Each frame below is the character's own measured bounds with a 12-unit margin, so
+       the tooth lands at the free avatars' size wherever the art allows it. Measured per character, not
+       assumed: snowman, dragon and ice carry art wider or taller than 552 (a snow pile, the wing span,
+       a long cape), so their frames are the smallest square that holds the whole character, and their
+       tooth lands a little under the free size rather than cutting a wing or a cape.
+       The dragon is the one exception: its wing span is twice its own face, so holding every wing tip
+       would keep it at 53 - no better than before - on an item that costs 1000 stars. It takes a 600
+       frame and loses about 2% off the tip of each wing, invisible at avatar sizes, and its face lands
+       at 61, level with the rest. */
+    var PREM_BOX = {
+      santa: '-20 -20 552 552', santaRoyal: '-20 -20 552 552',
+      anubis: '-20 -20 552 552', butterfly: '-20 -20 552 552',
+      hijabi: '-20 -20 552 552', captain: '-20 -20 552 552', artist: '-20 -20 552 552',
+      snowman: '-31 0 573 573', astro: '-60 -34 631 631', pilot: '-114 -64.5 583 583',
+      dragon: '-44.5 -49.5 600 600', ice: '-67 -11 645 645'
+    };
+    var PREM_BOX_DEF = '-30 -30 572 700';
     function gridify(inner) {
       var m = W7_HERO.exec(inner);
       if (!m) m = /class="(w7[A-Za-z0-9_]+)"/.exec(inner); // no signature layer: the first moving layer
@@ -18902,7 +18923,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       var inner = PREM[id] ? PREM[id]() : (NEW[id] ? NEW[id]() : '');
       if (!inner) return '';
       if (mode === 'grid') inner = gridify(inner);
-      if (PREM[id]) return '<svg' + sz + cls + ' viewBox="-30 -30 572 700" xmlns="http://www.w3.org/2000/svg">' + DEFS() + inner + '</svg>';
+      if (PREM[id]) return '<svg' + sz + cls + ' viewBox="' + (PREM_BOX[id] || PREM_BOX_DEF) + '" xmlns="http://www.w3.org/2000/svg">' + DEFS() + inner + '</svg>';
       return '<svg' + sz + cls + ' viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">' + inner + '</g></svg>';
     }
     /* v57.121: an avatar that is scrolled out of view stops animating and resumes when it comes back.
@@ -18921,7 +18942,10 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       try { new MutationObserver(function () { clearTimeout(w7T); w7T = setTimeout(watch, 120); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { /* no observer: everything keeps animating */ }
       setTimeout(watch, 400);
     }
-    return { art: art, has: function (id) { return !!NEW[id] || !!PREM[id]; }, watch: watch };
+    /* v59.6: the frame each character is drawn in, so a placeholder can reserve exactly the same
+       space as the art that replaces it. */
+    function box(id) { return PREM[id] ? (PREM_BOX[id] || PREM_BOX_DEF) : '0 0 512 512'; }
+    return { art: art, has: function (id) { return !!NEW[id] || !!PREM[id]; }, watch: watch, box: box };
   })();
   /* v40: the 15 store characters (500 stars each). Art lives in ShopArt. */
   const S40_PRICE_CHAR = 500, S40_SUD = [25, 50, 125, 250, 500], S40_HINT_PAID = [25, 50, 100, 200, 400], S40_CAP = 300;
@@ -20317,7 +20341,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       /* v59.5: the card's art is not built until the card is on screen. The placeholder is an empty
          SVG with the same viewBox as the real one, so it takes exactly the same space and the grid
          does not jump when the art arrives. */
-      const artBox = S40_PREM.some((x) => x.id === c.id) ? '-30 -30 572 700' : '0 0 512 512';
+      const artBox = ShopArt.box ? ShopArt.box(c.id) : (S40_PREM.some((x) => x.id === c.id) ? '-30 -30 572 700' : '0 0 512 512'); // v59.6: same frame as the art
       const slot = `<svg class="w7Grid artph" viewBox="${artBox}" data-art="${c.id}" aria-hidden="true"></svg>`;
       return `<div class="charcard${on ? ' on' : ''}">
         <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${slot}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
