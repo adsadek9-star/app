@@ -122,11 +122,13 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 #hero .g1{width:20px;height:20px;top:10px;left:2px;animation:fl 3.4s ease-in-out infinite}
 #hero .g2{width:14px;height:14px;bottom:22px;right:6px;animation:fl 2.6s ease-in-out infinite .5s}
 @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-#hint{position:absolute;left:0;right:0;top:60%;text-align:center;pointer-events:none;z-index:4;
-  font-size:14px;color:rgba(231,241,240,.9);opacity:0;transition:opacity .5s;text-shadow:0 2px 14px rgba(0,0,0,.85)}
+#hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 92px);bottom:auto;
+  padding:0 14px;text-align:center;pointer-events:none;z-index:8;
+  font-size:14px;color:#E7F1F0;opacity:0;transition:none;text-shadow:none}
 #hint.on{opacity:1}
-#hint .pill{display:inline-flex;align-items:center;gap:8px;max-width:calc(100% - 36px);background:rgba(8,18,20,.78);
-  border:1px solid rgba(94,234,212,.3);padding:9px 16px;border-radius:999px}
+#hint .pill{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:#0A1416;
+  border:1px solid rgba(94,234,212,.5);padding:9px 16px;border-radius:999px;
+  box-shadow:0 10px 26px rgba(0,0,0,.8)}
 #hint svg{width:17px;height:17px;flex:0 0 auto}
 #flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 88%,rgba(94,234,212,.55),transparent 62%);
   opacity:0;pointer-events:none;z-index:3;transition:opacity .12s}
@@ -212,6 +214,30 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
   display:flex;flex-direction:column;align-items:center;gap:2px}
 .stat .k{font-size:10.5px;color:var(--muted)}
 .stat .v{font-family:'Manrope',sans-serif;font-weight:800;font-size:20px;color:var(--teal-ll)}
+/* v59.10: the monsters record in his file's own look - light ground, dark type, one card each */
+#progScreen.codex{background:#F3D9D6;backdrop-filter:none;padding:0}
+.codexSheet{width:100%;max-width:520px;height:100%;overflow-y:auto;overflow-x:hidden;background:#F3D9D6;
+  color:#2A1020;padding:14px 14px max(16px,env(safe-area-inset-bottom));font-family:'Cairo',system-ui,sans-serif}
+.codexHead{position:relative;text-align:center;padding:2px 0 10px}
+.codexTitle{font-family:'Lalezar','Cairo',sans-serif;font-size:26px;color:#2A1020;line-height:1.3}
+.codexSub{font-size:11.5px;font-weight:700;color:#7A4A5A;margin-top:-2px}
+.codexBack{position:absolute;top:0;inset-inline-start:0;background:#FFF6F1;border:2px solid #2A1020;color:#2A1020;
+  border-radius:999px;font-family:inherit;font-weight:900;font-size:12.5px;padding:6px 14px;cursor:pointer;pointer-events:auto}
+.codexSec{font-weight:900;font-size:14px;color:#2A1020;border-bottom:3px solid #2A1020;padding:14px 0 4px;margin-bottom:8px}
+.codexList{display:flex;flex-direction:column;gap:9px}
+.mcard{display:flex;gap:10px;background:#FFF6F1;border:2px solid #2A1020;border-radius:14px;padding:9px 10px;align-items:flex-start}
+.mcard.locked{opacity:.6}
+.mcard canvas{width:64px;height:64px;flex:none;border-radius:10px;background:#F3D9D6}
+.mbody{min-width:0;flex:1;text-align:start}
+.mbody h4{margin:0 0 2px;font-size:14.5px;font-weight:900;color:#2A1020;display:flex;gap:8px;align-items:baseline}
+.mcount{font-family:'Manrope','Cairo',sans-serif;font-size:12px;color:#8A5A6A;font-weight:800}
+.mbody p{margin:1px 0;font-size:11.5px;line-height:1.55;color:#3A2030}
+.mlook{color:#5A3A4A}
+.mbody b{font-weight:900;color:#2A1020}
+#progScreen.codex .statGrid{gap:6px}
+#progScreen.codex .stat{background:#FFF6F1;border:2px solid #2A1020;border-radius:12px;padding:6px 4px}
+#progScreen.codex .stat .k{color:#7A4A5A;font-size:10px}
+#progScreen.codex .stat .v{color:#2A1020;font-size:18px}
 .codexGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}
 .mon{background:rgba(20,34,38,.8);border:1px solid rgba(45,212,191,.14);border-radius:14px;
   padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -221,7 +247,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 .mon.locked{opacity:.4}
 .mon.locked .ct{color:var(--muted)}
 #muteBtn{width:38px;height:38px;border-radius:13px;background:rgba(20,34,38,.82);z-index:7}
-#hint .pill{background:rgba(8,18,20,.86);border-color:rgba(94,234,212,.34);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#hint .pill{background:#0A1416;border-color:rgba(94,234,212,.5);box-shadow:0 10px 26px rgba(0,0,0,.8)}
 
 #ability{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
 #abIcon{position:absolute;top:11px;width:14px;height:14px;margin:0;opacity:.75}
@@ -468,22 +494,25 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 
   <div id="countDown"><span id="countNum" class="num">3</span></div>
 
-  <div id="progScreen" class="overlay hide">
-    <div class="sheet">
-      <div class="sheetHead">
-        <div class="sheetTitle">سجل الوحوش</div>
-        <div class="sheetSub">كل حاجة كسرتها في اللعبة</div>
+  <div id="progScreen" class="overlay hide codex">
+    <div class="codexSheet">
+      <div class="codexHead">
+        <button class="codexBack" id="progBack">راجع</button>
+        <div class="codexTitle" id="progTitle">سجل الوحوش</div>
+        <div class="codexSub" id="progSub">كل حاجة كسرتها في اللعبة</div>
       </div>
       <div class="statGrid">
-        <div class="stat"><div class="k">أعلى موجة</div><div class="v num" id="progWave">1</div></div>
-        <div class="stat"><div class="k">أحسن نتيجة</div><div class="v num" id="progScore">0</div></div>
-        <div class="stat"><div class="k">إجمالي القتلات</div><div class="v num" id="progKills">0</div></div>
-        <div class="stat"><div class="k">بوسات اتكسرت</div><div class="v num" id="progBosses">0</div></div>
-        <div class="stat"><div class="k">أفضل كومبو</div><div class="v num" id="progCombo">1</div></div>
-        <div class="stat"><div class="k">جلسات لعبتها</div><div class="v num" id="progRuns">0</div></div>
+        <div class="stat"><div class="k" id="kWave">أعلى موجة</div><div class="v num" id="progWave">1</div></div>
+        <div class="stat"><div class="k" id="kScore">أحسن نتيجة</div><div class="v num" id="progScore">0</div></div>
+        <div class="stat"><div class="k" id="kKills">إجمالي القتلات</div><div class="v num" id="progKills">0</div></div>
+        <div class="stat"><div class="k" id="kBosses">بوسات اتكسرت</div><div class="v num" id="progBosses">0</div></div>
+        <div class="stat"><div class="k" id="kCombo">أفضل كومبو</div><div class="v num" id="progCombo">1</div></div>
+        <div class="stat"><div class="k" id="kRuns">جلسات لعبتها</div><div class="v num" id="progRuns">0</div></div>
       </div>
-      <div id="progGrid" class="codexGrid"></div>
-      <button class="btn" id="progBack">راجع</button>
+      <div class="codexSec" id="progSecM">الوحوش</div>
+      <div id="progGrid" class="codexList"></div>
+      <div class="codexSec" id="progSecB">البوسات</div>
+      <div id="progGridB" class="codexList"></div>
     </div>
   </div>
 </div>
@@ -1090,9 +1119,12 @@ function makeEnemy(type, x, y, hpOverride) {
   const rr = c.r * (W < 380 ? .86 : 1);
   const hp = hpOverride != null ? hpOverride : (type === 'tartar' || type === 'split' ? 3 : (type === 'fast' ? 1 : 2));
   return {
-    type, x, y, r: rr, hp, maxhp: hp, spd: c.spd, vx: 0, vy: 70,
+    type, x, y, r: rr, r0: rr, hp, maxhp: hp, spd: c.spd, vx: 0, vy: 70,
     col: c.col, colD: c.colD, pts: c.pts, ph: rnd(0, TAU), hitT: 0, born: 0,
-    hideT: 0, shotT: rnd(1.2, 2.4), dead: false
+    hideT: 0, shotT: rnd(1.2, 2.4), dead: false,
+    /* v59.9: per-monster state for the new rules */
+    merged: false, jinked: false, jinkT: 0, shell: 3, seamT: rnd(.4, 1.6), seamOn: false,
+    noSplit: false, cutT: 0, linkT: 0, linkTo: null, trail: []
   };
 }
 function spawnEnemy(plan) {
@@ -1258,23 +1290,45 @@ function renderProgress() {
   document.getElementById('progBosses').textContent = CODEX.bosses || 0;
   document.getElementById('progCombo').textContent = CODEX.bestCombo || 1;
   document.getElementById('progRuns').textContent = CODEX.runs || 0;
+  const en = CODEX_LANG === 'en';
+  /* v59.10: his own file is the reference - a light page, dark type, one card per monster with
+     the drawing, the name, the description, what it does now and what it should do. */
+  const card = (art2, name, look, now2, idea2, count, locked) => {
+    const d = document.createElement('article');
+    d.className = 'mcard' + (locked ? ' locked' : '');
+    d.appendChild(art2);
+    const body = document.createElement('div');
+    body.className = 'mbody';
+    body.innerHTML = '<h4>' + name + '<span class="mcount">' + (count ? '×' + count : '—') + '</span></h4>' +
+      (look ? '<p class="mlook">' + look + '</p>' : '') +
+      (now2 ? '<p class="mnow"><b>' + (en ? 'Now:' : 'دلوقتي:') + '</b> ' + now2 + '</p>' : '') +
+      (idea2 ? '<p class="midea"><b>' + (en ? 'Plan:' : 'اقتراحي:') + '</b> ' + idea2 + '</p>' : '');
+    d.appendChild(body);
+    return d;
+  };
   const grid = document.getElementById('progGrid'); grid.innerHTML = '';
   for (const t of MON_ORDER) {
     const n = CODEX.kills[t] || 0;
-    const d = document.createElement('div');
-    d.className = 'mon' + (n ? '' : ' locked');
-    d.appendChild(portrait(t, 48, 2));
-    d.insertAdjacentHTML('beforeend', '<div class="nm">' + MON_NAMES[t] + '</div><div class="ct">' + (n ? '×' + n : '—') + '</div>');
-    grid.appendChild(d);
+    const nm = MON_NAMES[t];
+    grid.appendChild(card(portrait(t, 64, 2), nm, MON_LOOK[t] || '', MON_NOW[nm] || '', MON_IDEA[nm] || '', n, false));
   }
+  const gb = document.getElementById('progGridB'); gb.innerHTML = '';
   for (const sh of BOSS_ORDER) {
     const n = (CODEX.bossKills || {})[sh] || 0;
-    const d = document.createElement('div');
-    d.className = 'mon' + (n ? '' : ' locked');
-    d.appendChild(portraitBoss(sh, 48, 2));
-    d.insertAdjacentHTML('beforeend', '<div class="nm">' + BOSS_NAMES[sh] + '</div><div class="ct">' + (n ? '×' + n : '—') + '</div>');
-    grid.appendChild(d);
+    gb.appendChild(card(portraitBoss(sh, 64, 2), BOSS_NAMES[sh], BOSS_LOOK[BOSS_NAMES[sh]] || '', BOSS_NOW[BOSS_NAMES[sh]] || '', BOSS_IDEA[BOSS_NAMES[sh]] || '', n, false));
   }
+  const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setT('progTitle', en ? 'Monster record' : 'سجل الوحوش');
+  setT('progSub', en ? 'Everything you broke in the game' : 'كل حاجة كسرتها في اللعبة');
+  setT('progSecM', en ? 'Monsters' : 'الوحوش');
+  setT('progSecB', en ? 'Bosses' : 'البوسات');
+  setT('progBack', en ? 'Back' : 'راجع');
+  setT('kWave', en ? 'Best wave' : 'أعلى موجة');
+  setT('kScore', en ? 'Best score' : 'أحسن نتيجة');
+  setT('kKills', en ? 'Total kills' : 'إجمالي القتلات');
+  setT('kBosses', en ? 'Bosses broken' : 'بوسات اتكسرت');
+  setT('kCombo', en ? 'Best combo' : 'أفضل كومبو');
+  setT('kRuns', en ? 'Runs played' : 'جلسات لعبتها');
 }
 function updateWaveProg() {
   const total = (S.plan && S.plan.count) || 1;
@@ -1786,7 +1840,7 @@ function killEnemy(i, silent) {
   if (!silent) { sfx('kill'); if (e.type === 'tartar') sfx('splat'); }
   const chance = e.type === 'tartar' ? .26 : (e.type === 'split' ? .16 : (e.type === 'shooter' || e.type === 'puller' ? .18 : (e.type === 'fast' ? .08 : .07)));
   if (Math.random() < chance) dropItem(e.x, e.y);
-  if (e.type === 'split') {
+  if (e.type === 'split' && !e.noSplit) {
     for (const off of [-1, 1]) {
       const kid = makeEnemy('germ', e.x + off * e.r * .6, e.y + off * e.r * .3, 1);
       kid.r *= .72; kid.spd *= 1.25;
@@ -1801,6 +1855,18 @@ function killEnemy(i, silent) {
 
 function breakWeakPoint() {
   const b = boss, wp = bossWeakPos();
+  /* v59.10: his rule - if one twin goes down alone the other brings it back in seven seconds.
+     The bar refills, so the seven seconds are a real window: empty it again inside them and the
+     phase is over, leave it and the partner comes back with half a bar. */
+  if (b.ability === 'twin' && !b.twinDown) {
+    b.twinDown = true; b.twinEnd = S.t + 7; b.wpHp = b.wpMax;
+    burst(wp.x, wp.y, '#FFD9A0', 22, 380);
+    ring(b.x, b.y, 'rgba(255,217,160,.9)', b.r * 2.1);
+    pop(b.x, b.y - b.r, 'صحّى توأمه · 7 ثواني', '#FFD9A0', 20);
+    shake(8); sfx('power');
+    bossBarShown = -1; setBossBar(100);
+    return;
+  }
   burst(wp.x, wp.y, '#FF6F61', 26, 420);
   burst(wp.x, wp.y, '#EAFFFB', 12, 300);
   ring(wp.x, wp.y, 'rgba(255,111,97,.9)', 170);
@@ -1809,6 +1875,7 @@ function breakWeakPoint() {
   addScore(150 * S.combo);
   b.phase++;
   if (b.phase >= b.phases) { killBoss(); return; }
+  b.twinDown = false;
   if (b.ability === 'twin') b.twinSide = b.twinSide === 1 ? -1 : 1;
   b.wpMax += 2; b.wpHp = b.wpMax;
   b.hitT = .3;
@@ -2127,6 +2194,40 @@ function update(dt) {
     if (e.healT > 0) e.healT -= dt;
     const dx = player.x - e.x, dy = (player.y + player.w * .05) - e.y;
     const d = Math.hypot(dx, dy) || 1;
+    if (e.jinkT > 0) e.jinkT -= dt;
+    if (e.cutT > 0) e.cutT -= dt;
+    if (e.linkT > 0) e.linkT -= dt;
+    if (e.type === 'tartar') {
+      const sh = e.hp > e.maxhp * .75 ? 3 : e.hp > e.maxhp * .5 ? 2 : e.hp > e.maxhp * .25 ? 1 : 0;
+      if (sh !== e.shell) { e.shell = sh; burst(e.x, e.y, '#CBD8D4', 6, 140); pop(e.x, e.y - e.r, sh === 0 ? 'نقطة ضعفه!' : 'قشرة وقعت', '#E7E5E4', 15); }
+    }
+    if (e.type === 'split') {
+      e.seamT -= dt;
+      if (e.seamT <= 0) { e.seamT = 1.4; e.seamOn = !e.seamOn; }
+    }
+    if (e.type === 'hider' && e.hidden) {
+      e.trailT = (e.trailT || 0) - dt;
+      if (e.trailT <= 0) { e.trailT = .16; e.trail.unshift({ x: e.x, y: e.y, life: 1 }); if (e.trail.length > 7) e.trail.pop(); }
+      for (const t2 of e.trail) t2.life -= dt * .9;
+    } else if (e.trail && e.trail.length) e.trail.length = 0;
+    /* v59.9: his germ chain - two germs that touch weld into one bigger one. One weld each, and
+       the survivor never grows past 1.4x the size it was born with. */
+    if (e.type === 'germ' && !e.merged) {
+      for (let q = enemies.length - 1; q >= 0; q--) {
+        const o = enemies[q];
+        if (!o || o === e || o.type !== 'germ' || o.merged) continue;
+        if (Math.hypot(o.x - e.x, o.y - e.y) < (e.r + o.r) * .9) {
+          e.merged = true;
+          e.r = Math.min((e.r0 || e.r) * 1.4, e.r * 1.15);
+          e.maxhp += 1; e.hp += 1;
+          ring(o.x, o.y, 'rgba(255,123,110,.85)', o.r * 2.2);
+          burst(o.x, o.y, '#FF7B6E', 8, 150);
+          pop(e.x, e.y - e.r, 'التزقوا', '#FFB4A8', 15);
+          enemies.splice(q, 1);
+          break;
+        }
+      }
+    }
     if (e.type === 'shooter') {
       const hover = e.y > H * .40;
       e.vy = lerp(e.vy, hover ? 0 : e.spd, Math.min(1, dt * 2.2));
@@ -2166,6 +2267,7 @@ function update(dt) {
         if (best && bd2 < 220) {
           best.hp = Math.min(best.maxhp, best.hp + 1);
           best.healT = .45;
+          e.linkTo = best; e.linkT = .45;
           ring(best.x, best.y, 'rgba(134,239,172,.95)', best.r * 2.4);
           pop(best.x, best.y - best.r, 'علاج', '#86EFAC', 15);
           sfx('p_heart');
@@ -2180,6 +2282,21 @@ function update(dt) {
         e.webT = 4.2; S.stun = 1.6; S.stunBy = e;
         pop(player.x, player.y - player.w * .6, 'خيط! اضربه', '#E7E5E4', 18);
         sfx('stun');
+      }
+      /* v59.9: the thread is visible and a shot through it frees you early */
+      if (S.stunBy === e && S.stun > 0) {
+        for (let j3 = bullets.length - 1; j3 >= 0; j3--) {
+          const b3 = bullets[j3];
+          if (b3.hostile) continue;
+          if (Math.hypot(b3.x - e.x, b3.y - e.y) < e.r * 1.6) continue;
+          if (segDist(b3.x, b3.y, e.x, e.y, player.x, player.y) < 9) {
+            bullets.splice(j3, 1);
+            S.stun = 0; S.stunBy = null;
+            ring(player.x, player.y, 'rgba(94,234,212,.85)', 50);
+            pop(player.x, player.y - player.w * .6, 'الخيط اتقطع!', '#5EEAD4', 17); sfx('power');
+            break;
+          }
+        }
       }
     } else if (e.type === 'mirror') {
       /* mirror: reflects your shots while it is shiny */
@@ -2225,11 +2342,36 @@ function update(dt) {
     } else if (e.type === 'puller') {
       e.vx = lerp(e.vx, dx / d * e.spd, Math.min(1, dt * 1.9));
       e.vy = lerp(e.vy, dy / d * e.spd, Math.min(1, dt * 1.9));
-      const pull = 46 * dt * (e.x > player.x ? 1 : -1);
-      player.tx = clamp(player.tx + pull, player.w * .44, W - player.w * .44);
+      /* v59.9: the rope is a real thing now - a shot through its middle cuts it and the
+         pull stops for three seconds */
+      if (e.cutT <= 0) {
+        for (let j2 = bullets.length - 1; j2 >= 0; j2--) {
+          const b2 = bullets[j2];
+          if (b2.hostile) continue;
+          if (Math.hypot(b2.x - e.x, b2.y - e.y) < e.r * 1.6) continue;
+          if (segDist(b2.x, b2.y, e.x, e.y, player.x, player.y) < 9) {
+            bullets.splice(j2, 1);
+            e.cutT = 3;
+            ring(e.x, e.y, 'rgba(94,234,212,.85)', e.r * 2.6);
+            pop(e.x, e.y - e.r, 'الحبل اتقطع!', '#5EEAD4', 16); sfx('power');
+            break;
+          }
+        }
+      }
+      /* v59.9: the rope only reaches so far - a pull from across the whole field was both
+         unfair and a line drawn over everything */
+      if (e.cutT <= 0 && d < 150) {
+        const pull = 46 * dt * (e.x > player.x ? 1 : -1);
+        player.tx = clamp(player.tx + pull, player.w * .44, W - player.w * .44);
+      }
     } else {
       e.vx = lerp(e.vx, dx / d * e.spd, Math.min(1, dt * 1.9));
       e.vy = lerp(e.vy, dy / d * e.spd, Math.min(1, dt * 1.9));
+      /* v59.9: the fast one changes direction once, just before it reaches you */
+      if (e.type === 'fast' && !e.jinked && e.y > H * .34 && Math.random() < dt * 1.1) {
+        e.jinked = true; e.jinkT = .3; e.vx = -e.vx * 1.6 - Math.sign(dx) * 40;
+        burst(e.x, e.y, '#F5D33B', 6, 110);
+      }
     }
     e.x += (e.vx + Math.sin(S.t * 2.6 + e.ph) * 16) * dt;
     e.y += e.vy * dt;
@@ -2307,6 +2449,10 @@ function update(dt) {
           b.hits.push(e);
           if (b.hits.length > (S.contra > 0 ? 99 : S.pierce)) { bullets.splice(j, 1); }
         } else bullets.splice(j, 1);
+        /* v59.9: his rules - a shot on the glowing seam stops the split, and the tartar's
+           exposed core takes half again as much */
+        if (e.type === 'split' && e.seamOn) e.noSplit = true;
+        if (e.type === 'tartar' && e.shell === 0) e.hp -= b.dmg * .5;
         e.hp -= b.dmg; e.hitT = .2;
         burst(b.x, b.y, '#5EEAD4', 3, 130);
         if (e.hp <= 0) { killEnemy(i); gone = true; break; } else sfx('hit');
@@ -2459,6 +2605,14 @@ function update(dt) {
       } else if (b.ability === 'twin') {
         b.y = targetY + Math.sin(S.t * 1.1) * 8;
         b.x = W / 2 + Math.sin(S.t * .42 * rage2) * Math.min(W * .24, 78);
+        if (b.twinDown && S.t >= (b.twinEnd || 0)) {
+          {
+            b.twinDown = false; b.wpHp = b.wpMax * .5;
+            pop(b.x, b.y - b.r, 'التوأم رجع بنص دمه', '#FFD9A0', 18);
+            ring(b.x, b.y, 'rgba(255,217,160,.7)', b.r * 1.8);
+            bossBarShown = -1; setBossBar(50);
+          }
+        }
       } else if (b.shape === 'blob') {
         b.y = targetY + Math.sin(S.t * 2.4) * 12;
         b.x = clamp(b.x + Math.cos(S.t * 1.9) * 120 * dt, W * .16, W * .84);
@@ -2687,6 +2841,158 @@ function stepFX(dt) {
   }
 }
 
+
+/* ================= v59.9 · his monsters and his bosses =================
+   The fourteen monsters and the ten bosses are the ones already in the game: same names, same
+   order, same waves, same hp. What is new is his art (from his own file), a tell before every
+   attack, a line of description in the monsters record, and the behaviour changes he asked for.
+   The art is line work drawn for a light card, so in the game its outline is cream instead of
+   near-black: on the dark field the dark outline would vanish and only flat fills would show.
+   Everything else in his drawings is untouched. */
+const ART_SRC = {"germ": "<circle cx=\"24\" cy=\"66\" r=\"14\" fill=\"#E8615A\"/><circle cx=\"76\" cy=\"66\" r=\"14\" fill=\"#E8615A\"/><circle cx=\"50\" cy=\"50\" r=\"28\" fill=\"#FF7B6E\"/><circle cx=\"40\" cy=\"46\" r=\"6\" fill=\"#fff\"/><circle cx=\"42\" cy=\"47\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M34 36L45 40\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"46\" r=\"6\" fill=\"#fff\"/><circle cx=\"58\" cy=\"47\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M66 36L55 40\" fill=\"none\" stroke-width=\"3\"/><path d=\"M38 60l6 6 6-6 6 6 6-6\" fill=\"#fff\" stroke-width=\"2\"/>", "fast": "<path d=\"M62 8C70 30 82 44 78 66C72 94 30 94 26 66C24 44 48 34 62 8Z\" fill=\"#F5D33B\" stroke-width=\"3\"/><path d=\"M6 50h14M4 66h14M10 82h14\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"42\" cy=\"60\" r=\"6\" fill=\"#fff\"/><circle cx=\"44\" cy=\"61\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M36 50L47 54\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"62\" cy=\"60\" r=\"6\" fill=\"#fff\"/><circle cx=\"60\" cy=\"61\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M68 50L57 54\" fill=\"none\" stroke-width=\"3\"/><path d=\"M40 75l6 6 6-6 6 6 6-6\" fill=\"#fff\" stroke-width=\"2\"/>", "tartar": "<path d=\"M16 74L10 46L30 20L60 14L86 34L90 68L68 88L34 90Z\" fill=\"#B8AE8E\" stroke-width=\"3\"/><path d=\"M14 58l22 6 16-8 36 6M40 17l6 14-8 9\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"42\" r=\"6\" fill=\"#fff\"/><circle cx=\"42\" cy=\"43\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M34 32L45 36\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"42\" r=\"6\" fill=\"#fff\"/><circle cx=\"58\" cy=\"43\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M66 32L55 36\" fill=\"none\" stroke-width=\"3\"/><path d=\"M38 72l6 6 6-6 6 6 6-6\" fill=\"#fff\" stroke-width=\"2\"/>", "split": "<path d=\"M50 30C62 8 94 22 92 52C90 86 60 90 50 70C40 90 10 86 8 52C6 22 38 8 50 30Z\" fill=\"#FF9A62\" stroke-width=\"3\"/><path d=\"M50 30v40\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"20\" cy=\"46\" r=\"5\" fill=\"#fff\"/><circle cx=\"21.6\" cy=\"47\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M15 37L24 41\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"36\" cy=\"46\" r=\"5\" fill=\"#fff\"/><circle cx=\"34.4\" cy=\"47\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M41 37L32 41\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"64\" cy=\"46\" r=\"5\" fill=\"#fff\"/><circle cx=\"65.6\" cy=\"47\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M59 37L68 41\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"80\" cy=\"46\" r=\"5\" fill=\"#fff\"/><circle cx=\"78.4\" cy=\"47\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M85 37L76 41\" fill=\"none\" stroke-width=\"3\"/><path d=\"M20 66l4 6 4-6 4 6 4-6\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M64 66l4 6 4-6 4 6 4-6\" fill=\"#fff\" stroke-width=\"2\"/>", "shooter": "<circle cx=\"46\" cy=\"44\" r=\"28\" fill=\"#D65C86\"/><path d=\"M36 62L24 92H72L58 62Z\" fill=\"#8E2F57\" stroke-width=\"3\"/><path d=\"M24 92h48\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"36\" cy=\"38\" r=\"6\" fill=\"#fff\"/><circle cx=\"38\" cy=\"39\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M30 28L41 32\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"56\" cy=\"38\" r=\"6\" fill=\"#fff\"/><circle cx=\"54\" cy=\"39\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M62 28L51 32\" fill=\"none\" stroke-width=\"3\"/>", "hider": "<path d=\"M20 88V48C20 8 80 8 80 48V88l-10-9-10 9-10-9-10 9-10-9Z\" fill=\"#C9D6D1\" opacity=\".55\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"46\" r=\"6\" fill=\"#fff\"/><circle cx=\"42\" cy=\"47\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M34 36L45 40\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"46\" r=\"6\" fill=\"#fff\"/><circle cx=\"58\" cy=\"47\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M66 36L55 40\" fill=\"none\" stroke-width=\"3\"/>", "puller": "<circle cx=\"40\" cy=\"56\" r=\"26\" fill=\"#D99A5B\"/><path d=\"M52 34C58 6 92 8 90 34L80 26\" fill=\"none\" stroke-width=\"7\"/><circle cx=\"30\" cy=\"52\" r=\"6\" fill=\"#fff\"/><circle cx=\"32\" cy=\"53\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M24 42L35 46\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"52\" r=\"6\" fill=\"#fff\"/><circle cx=\"48\" cy=\"53\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M56 42L45 46\" fill=\"none\" stroke-width=\"3\"/><path d=\"M28 68l6 6 6-6 6 6 6-6\" fill=\"#fff\" stroke-width=\"2\"/>", "bomber": "<circle cx=\"48\" cy=\"58\" r=\"30\" fill=\"#FB8A3C\"/><path d=\"M58 30q4-22 22-18\" fill=\"none\" stroke-width=\"3\"/><path d=\"M82 2l2 8 8 2-8 4-2 8-4-8-8-2 8-4Z\" fill=\"#FFE45C\" stroke-width=\"3\"/><circle cx=\"38\" cy=\"52\" r=\"6\" fill=\"#fff\"/><circle cx=\"40\" cy=\"53\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M32 42L43 46\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"58\" cy=\"52\" r=\"6\" fill=\"#fff\"/><circle cx=\"56\" cy=\"53\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M64 42L53 46\" fill=\"none\" stroke-width=\"3\"/><path d=\"M36 70l6 6 6-6 6 6 6-6\" fill=\"#fff\" stroke-width=\"2\"/>", "doc": "<path d=\"M22 92L28 56H72L78 92Z\" fill=\"#fff\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"40\" r=\"24\" fill=\"#8FD694\"/><circle cx=\"66\" cy=\"18\" r=\"11\" fill=\"#CFE8F5\"/><circle cx=\"41\" cy=\"40\" r=\"5\" fill=\"#fff\"/><circle cx=\"42.8\" cy=\"41\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M36 31L45 35\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"59\" cy=\"40\" r=\"5\" fill=\"#fff\"/><circle cx=\"57.2\" cy=\"41\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M64 31L55 35\" fill=\"none\" stroke-width=\"3\"/><path d=\"M42 52l4 6 4-6 4 6 4-6\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M50 58v34\" fill=\"none\" stroke-width=\"3\"/>", "spider": "<path d=\"M32 44L10 24L4 48M32 56L6 60L8 84M68 44L90 24L96 48M68 56L94 60L92 84\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"52\" r=\"24\" fill=\"#A8A29E\"/><circle cx=\"40\" cy=\"47\" r=\"6\" fill=\"#fff\"/><circle cx=\"42\" cy=\"48\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M34 37L45 41\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"47\" r=\"6\" fill=\"#fff\"/><circle cx=\"58\" cy=\"48\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M66 37L55 41\" fill=\"none\" stroke-width=\"3\"/><path d=\"M38 62l6 6 6-6 6 6 6-6\" fill=\"#fff\" stroke-width=\"2\"/>", "mirror": "<path d=\"M46 70L40 96H54L54 70Z\" fill=\"#7C8CA8\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"40\" r=\"32\" fill=\"#7C8CA8\"/><circle cx=\"50\" cy=\"40\" r=\"25\" fill=\"#BFE4FF\"/><path d=\"M34 28l10-8\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"40\" r=\"6\" fill=\"#fff\"/><circle cx=\"42\" cy=\"41\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M34 30L45 34\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"40\" r=\"6\" fill=\"#fff\"/><circle cx=\"58\" cy=\"41\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M66 30L55 34\" fill=\"none\" stroke-width=\"3\"/>", "digger": "<path d=\"M28 46H72L50 96Z\" fill=\"#C9C4BE\" stroke-width=\"3\"/><path d=\"M34 58l28 4M40 72l16 3\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"40\" r=\"24\" fill=\"#8B7E74\"/><path d=\"M24 34C28 6 72 6 76 34Z\" fill=\"#F5B82E\" stroke-width=\"3\"/><circle cx=\"41\" cy=\"44\" r=\"5\" fill=\"#fff\"/><circle cx=\"42.8\" cy=\"45\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M36 35L45 39\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"59\" cy=\"44\" r=\"5\" fill=\"#fff\"/><circle cx=\"57.2\" cy=\"45\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M64 35L55 39\" fill=\"none\" stroke-width=\"3\"/>", "thief": "<circle cx=\"72\" cy=\"66\" r=\"20\" fill=\"#A9743B\"/><path d=\"M66 46l6 6 8-8\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"42\" cy=\"48\" r=\"28\" fill=\"#F5CB45\"/><path d=\"M15 40Q42 30 69 40V54Q42 46 15 54Z\" fill=\"#2A1020\" stroke-width=\"3\"/><circle cx=\"32\" cy=\"46\" r=\"6\" fill=\"#fff\"/><circle cx=\"34\" cy=\"47\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M26 36L37 40\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"52\" cy=\"46\" r=\"6\" fill=\"#fff\"/><circle cx=\"50\" cy=\"47\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M58 36L47 40\" fill=\"none\" stroke-width=\"3\"/><path d=\"M30 64l6 6 6-6 6 6 6-6\" fill=\"#fff\" stroke-width=\"2\"/>", "shield": "<circle cx=\"50\" cy=\"42\" r=\"30\" fill=\"#8FA3BC\"/><circle cx=\"40\" cy=\"34\" r=\"6\" fill=\"#fff\"/><circle cx=\"42\" cy=\"35\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M34 24L45 28\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"34\" r=\"6\" fill=\"#fff\"/><circle cx=\"58\" cy=\"35\" r=\"2.7\" fill=\"#2A1020\"/><path d=\"M66 24L55 28\" fill=\"none\" stroke-width=\"3\"/><path d=\"M20 54H80L74 80L50 94L26 80Z\" fill=\"#D5DEE8\" stroke-width=\"3\"/><path d=\"M50 58v30\" fill=\"none\" stroke-width=\"3\"/>"};
+const BART_SRC = {"star": "<path d=\"M10 90V34L22 44V18L38 34L50 8L62 34L78 18V44L90 34V90Z\" fill=\"#BCA878\" stroke-width=\"3\"/><circle cx=\"36\" cy=\"56\" r=\"9\" fill=\"#fff\"/><circle cx=\"38.8\" cy=\"57\" r=\"4.05\" fill=\"#2A1020\"/><path d=\"M27 43L44 47\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"64\" cy=\"56\" r=\"9\" fill=\"#fff\"/><circle cx=\"61.2\" cy=\"57\" r=\"4.05\" fill=\"#2A1020\"/><path d=\"M73 43L56 47\" fill=\"none\" stroke-width=\"3\"/><path d=\"M30 76l10 6 10-6 10 6 10-6\" fill=\"#fff\" stroke-width=\"2\"/>", "blob": "<path d=\"M50 12C86 12 96 54 88 74C78 96 22 96 12 74C4 54 14 12 50 12Z\" fill=\"#C97BB6\" stroke-width=\"3\"/><circle cx=\"28\" cy=\"66\" r=\"8\" fill=\"#E9B3DA\"/><circle cx=\"72\" cy=\"72\" r=\"6\" fill=\"#E9B3DA\"/><circle cx=\"37\" cy=\"42\" r=\"8\" fill=\"#fff\"/><circle cx=\"39.6\" cy=\"43\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M29 30L44 34\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"63\" cy=\"42\" r=\"8\" fill=\"#fff\"/><circle cx=\"60.4\" cy=\"43\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M71 30L56 34\" fill=\"none\" stroke-width=\"3\"/><path d=\"M32 62l9 6 9-6 9 6 9-6\" fill=\"#fff\" stroke-width=\"2\"/>", "crystal": "<path d=\"M50 4L76 28L94 58L70 94H30L6 58L24 28Z\" fill=\"#E4F1FF\" stroke-width=\"3\"/><path d=\"M24 28L50 42L76 28M50 42V94M6 58L50 42L94 58\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"36\" cy=\"56\" r=\"8\" fill=\"#fff\"/><circle cx=\"38.8\" cy=\"57\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M28 44L43 48\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"64\" cy=\"56\" r=\"8\" fill=\"#fff\"/><circle cx=\"61.2\" cy=\"57\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M72 44L57 48\" fill=\"none\" stroke-width=\"3\"/><path d=\"M34 78l8 6 8-6 8 6 8-6\" fill=\"#fff\" stroke-width=\"2\"/>", "fang": "<path d=\"M18 14C50 2 82 8 86 24C90 58 66 78 30 96C46 68 20 48 18 14Z\" fill=\"#EADBB8\" stroke-width=\"3\"/><circle cx=\"68\" cy=\"54\" r=\"7\" fill=\"#5A3528\"/><circle cx=\"37\" cy=\"30\" r=\"8\" fill=\"#fff\"/><circle cx=\"39.6\" cy=\"31\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M29 18L44 22\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"63\" cy=\"30\" r=\"8\" fill=\"#fff\"/><circle cx=\"60.4\" cy=\"31\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M71 18L56 22\" fill=\"none\" stroke-width=\"3\"/><path d=\"M34 48l7 6 7-6 7 6 7-6\" fill=\"#fff\" stroke-width=\"2\"/>", "queen": "<circle cx=\"50\" cy=\"58\" r=\"34\" fill=\"#B65FA0\"/><path d=\"M24 34L16 6L36 20L50 2L64 20L84 6L76 34Z\" fill=\"#F5C542\" stroke-width=\"3\"/><circle cx=\"37\" cy=\"52\" r=\"8\" fill=\"#fff\"/><circle cx=\"39.6\" cy=\"53\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M29 40L44 44\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"63\" cy=\"52\" r=\"8\" fill=\"#fff\"/><circle cx=\"60.4\" cy=\"53\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M71 40L56 44\" fill=\"none\" stroke-width=\"3\"/><path d=\"M32 72l9 6 9-6 9 6 9-6\" fill=\"#fff\" stroke-width=\"2\"/>", "acid": "<path d=\"M26 14H74L68 46L76 86H24L32 46Z\" fill=\"#7FCB3F\" stroke-width=\"3\"/><path d=\"M40 14l6-10h14l-4 10M30 86v10M66 86v6\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"38\" cy=\"42\" r=\"8\" fill=\"#fff\"/><circle cx=\"40.4\" cy=\"43\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M30 30L45 34\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"62\" cy=\"42\" r=\"8\" fill=\"#fff\"/><circle cx=\"59.6\" cy=\"43\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M70 30L55 34\" fill=\"none\" stroke-width=\"3\"/><path d=\"M34 62l8 6 8-6 8 6 8-6\" fill=\"#fff\" stroke-width=\"2\"/>", "twin": "<path d=\"M6 30Q26 14 48 30L42 88L30 68L16 88Z\" fill=\"#F1DFA0\" stroke-width=\"3\"/><path d=\"M52 30Q74 14 94 30L84 88L70 68L58 88Z\" fill=\"#9C86C9\" stroke-width=\"3\"/><path d=\"M46 44h8\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"19\" cy=\"40\" r=\"5\" fill=\"#fff\"/><circle cx=\"20.6\" cy=\"41\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M14 31L23 35\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"35\" cy=\"40\" r=\"5\" fill=\"#fff\"/><circle cx=\"33.4\" cy=\"41\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M40 31L31 35\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"65\" cy=\"40\" r=\"5\" fill=\"#fff\"/><circle cx=\"66.6\" cy=\"41\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M60 31L69 35\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"81\" cy=\"40\" r=\"5\" fill=\"#fff\"/><circle cx=\"79.4\" cy=\"41\" r=\"2.25\" fill=\"#2A1020\"/><path d=\"M86 31L77 35\" fill=\"none\" stroke-width=\"3\"/><path d=\"M18 56l4.5 6 4.5-6 4.5 6 4.5-6\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M64 60q9-8 18 0\" fill=\"none\" stroke-width=\"3\"/>", "abscess": "<path d=\"M4 92C8 52 26 28 50 28C74 28 92 52 96 92Z\" fill=\"#E0525C\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"26\" r=\"14\" fill=\"#F7E58B\"/><circle cx=\"36\" cy=\"58\" r=\"8\" fill=\"#fff\"/><circle cx=\"38.8\" cy=\"59\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M28 46L43 50\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"64\" cy=\"58\" r=\"8\" fill=\"#fff\"/><circle cx=\"61.2\" cy=\"59\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M72 46L57 50\" fill=\"none\" stroke-width=\"3\"/><path d=\"M30 78l10 6 10-6 10 6 10-6\" fill=\"#fff\" stroke-width=\"2\"/>", "shadow": "<path d=\"M50 22C30 8 6 20 12 46C18 62 22 94 34 92C42 90 42 68 50 68C58 68 58 90 66 92C78 94 82 62 88 46C94 20 70 8 50 22Z\" fill=\"#3D2A4F\" stroke-width=\"3\"/><circle cx=\"37\" cy=\"42\" r=\"8\" fill=\"#fff\"/><circle cx=\"39.6\" cy=\"43\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M29 30L44 34\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"63\" cy=\"42\" r=\"8\" fill=\"#fff\"/><circle cx=\"60.4\" cy=\"43\" r=\"3.6\" fill=\"#2A1020\"/><path d=\"M71 30L56 34\" fill=\"none\" stroke-width=\"3\"/><path d=\"M36 56l7 6 7-6 7 6 7-6\" fill=\"#fff\" stroke-width=\"2\"/>", "king": "<path d=\"M50 30C30 18 6 28 12 52C18 68 20 96 34 94C42 92 42 74 50 74C58 74 58 92 66 94C80 96 82 68 88 52C94 28 70 18 50 30Z\" fill=\"#8A6A45\" stroke-width=\"3\"/><path d=\"M22 28L18 4L36 16L50 2L64 16L82 4L78 28Z\" fill=\"#E8B93E\" stroke-width=\"3\"/><circle cx=\"74\" cy=\"60\" r=\"7\" fill=\"#2A1020\"/><circle cx=\"26\" cy=\"68\" r=\"5\" fill=\"#2A1020\"/><circle cx=\"37\" cy=\"48\" r=\"9\" fill=\"#fff\"/><circle cx=\"39.6\" cy=\"49\" r=\"4.05\" fill=\"#2A1020\"/><path d=\"M28 35L45 39\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"63\" cy=\"48\" r=\"9\" fill=\"#fff\"/><circle cx=\"60.4\" cy=\"49\" r=\"4.05\" fill=\"#2A1020\"/><path d=\"M72 35L55 39\" fill=\"none\" stroke-width=\"3\"/><path d=\"M32 62l9 6 9-6 9 6 9-6\" fill=\"#fff\" stroke-width=\"2\"/>"};
+const ART = {}, BART = {};
+function artURI(src) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#2A1020" stroke-width="3" ' +
+    'stroke-linejoin="round" stroke-linecap="round">' + src + '</svg>');
+}
+/* v59.10: his outline is his own dark #2A1020 again, and the field is dark, so every drawing
+   carries a soft cream halo baked behind it once at load. Nothing inside his drawing changes:
+   the halo is what the dark outline sits on, so the shape reads the way it does on his card.
+   It is baked into a sprite, so a monster is still one drawImage a frame. */
+function artSprite(rec, size, artFrac) {
+  const cv2 = document.createElement('canvas');
+  cv2.width = cv2.height = size;
+  const c2 = cv2.getContext('2d');
+  /* v59.10: nothing behind his drawing on the field - he looked at it on the dark ground and
+     said it reads fine, so the sprite is his art and nothing else. */
+  const pad = size * (1 - artFrac) / 2;
+  c2.drawImage(rec.img, pad, pad, size * artFrac, size * artFrac);
+  rec.sprite = cv2;
+  rec.ok = true;
+}
+function artLoad() {
+  for (const k in ART_SRC) {
+    const im = new Image(), rec = ART[k] = { img: im, ok: false };
+    im.onload = () => artSprite(rec, 160, .84);
+    im.src = artURI(ART_SRC[k]);
+  }
+  for (const k in BART_SRC) {
+    const im = new Image(), rec = BART[k] = { img: im, ok: false };
+    im.onload = () => artSprite(rec, 512, .84);
+    im.src = artURI(BART_SRC[k]);
+  }
+}
+/* how far a point is from the line between two points: used to cut a rope with a shot */
+function segDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1;
+  let t = ((px - x1) * dx + (py - y1) * dy) / L;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t));
+}
+/* his art on the field, with the tells that say what it is about to do */
+function drawArtEnemy(e, r) {
+  const a = ART[e.type];
+  if (!a || !a.ok) return false;
+  let sc = 1;
+  if (e.type === 'shooter' && e.shotT < .7) sc = 1.06 + .05 * Math.sin(S.t * 20);
+  if (e.type === 'bomber' && e.fuse > 0) sc = 1 + .10 * Math.sin(S.t * 26);
+  if (e.jinkT > 0) sc *= .88;
+  const s2 = (r * 2.95 / .84) * sc;
+  ctx.drawImage(a.sprite || a.img, -s2 / 2, -s2 / 2, s2, s2);
+  /* the seam on the split glows: a shot that lands while it glows stops it splitting */
+  if (e.type === 'split' && e.seamOn) {
+    ctx.strokeStyle = 'rgba(255,247,236,' + (.55 + .35 * Math.sin(S.t * 10)).toFixed(2) + ')';
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -r * .78); ctx.lineTo(0, r * .78); ctx.stroke();
+  }
+  /* the tartar: a shell piece breaks off every quarter of its health, then the core is open */
+  if (e.type === 'tartar') {
+    const sh = e.shell == null ? 3 : e.shell;
+    ctx.strokeStyle = 'rgba(255,247,236,.75)'; ctx.lineWidth = 2;
+    for (let i = 0; i < (3 - sh) * 2; i++) {
+      const a1 = -.9 + i * .9;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a1) * r * .35, Math.sin(a1) * r * .35);
+      ctx.lineTo(Math.cos(a1) * r * .92, Math.sin(a1) * r * .92); ctx.stroke();
+    }
+    if (sh === 0) {
+      ctx.fillStyle = 'rgba(255,111,97,' + (.35 + .25 * Math.sin(S.t * 9)).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(0, 0, r * .42, 0, TAU); ctx.fill();
+    }
+  }
+  /* the shield: the plate cracks as it takes hits */
+  if (e.type === 'shield' && e.hp < e.maxhp) {
+    ctx.strokeStyle = 'rgba(11,20,22,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-r * .5, -r * .2); ctx.lineTo(-r * .12, r * .05); ctx.lineTo(-r * .3, r * .4);
+    if (e.hp <= e.maxhp - 2) { ctx.moveTo(r * .2, -r * .35); ctx.lineTo(r * .45, r * .1); }
+    ctx.stroke();
+  }
+  /* the doctor: a green line to whoever it just healed */
+  if (e.type === 'doc' && e.linkT > 0 && e.linkTo) {
+    ctx.strokeStyle = 'rgba(134,239,172,' + Math.min(1, e.linkT * 2).toFixed(2) + ')';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.lineTo(e.linkTo.x - e.x, e.linkTo.y - e.y); ctx.stroke();
+  }
+  /* the thief: the gift shows while it carries one */
+  if (e.type === 'thief' && e.carry) {
+    ctx.fillStyle = '#FCD34D';
+    ctx.beginPath(); ctx.arc(0, -r * 1.5, r * .34, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(11,20,22,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  /* the digger: cracks show where it will come out */
+  if (e.type === 'digger' && e.hidden) {
+    ctx.strokeStyle = 'rgba(255,247,236,' + (.35 + .3 * Math.sin(S.t * 12)).toFixed(2) + ')';
+    ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.15, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* the hider: the trail it leaves while it is invisible */
+  if (e.type === 'hider' && e.trail && e.trail.length) {
+    for (let i = 0; i < e.trail.length; i++) {
+      const t2 = e.trail[i];
+      ctx.fillStyle = 'rgba(201,214,209,' + (.35 * t2.life).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(t2.x - e.x, t2.y - e.y, r * .22, 0, TAU); ctx.fill();
+    }
+  }
+  /* the mirror: it glints for half a second before it starts reflecting */
+  if (e.type === 'mirror' && !e.shiny && e.shineT < .5) {
+    ctx.fillStyle = 'rgba(191,228,255,' + (.5 + .4 * Math.sin(S.t * 26)).toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(r * .45, -r * .45, r * .22, 0, TAU); ctx.fill();
+  }
+  /* the shooter: a closing ring while it is about to spit */
+  if (e.type === 'shooter' && e.shotT < .7) {
+    ctx.strokeStyle = 'rgba(123,211,137,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, r * (1.05 + .5 * (e.shotT / .7)), 0, TAU); ctx.stroke();
+  }
+  /* the puller: the rope it pulls you with, and it can be cut */
+  if (e.type === 'puller' && !e.cutT) {
+    const tx2 = player.x - e.x, ty2 = player.y - e.y;
+    const rl = Math.hypot(tx2, ty2);
+    if (rl < 150) {
+      /* v59.10: the rope hangs, it does not cut the field in half */
+      ctx.strokeStyle = 'rgba(240,179,126,.8)'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(tx2 * .5, ty2 * .5 + Math.min(28, rl * .22), tx2, ty2); ctx.stroke();
+      ctx.fillStyle = '#F0B37E';
+      ctx.beginPath(); ctx.arc(tx2, ty2, 3.2, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(240,179,126,.5)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(tx2, ty2, 7, .4, 2.4); ctx.stroke();
+    }
+  }
+  return true;
+}
+
+/* v59.9/v59.10: his own words for the record, from his file */
+const MON_NOW = {"جرثومة الفتحة": "بتنزل عليك على طول", "الطايشة": "سريعة وبتموت من طلقة", "حجر الجير": "بطيء وبيستحمل", "أم شقّين": "بتتقسم اتنين لما تموت", "بوق التسوس": "بيقف فوق ويضرب", "الخفية": "بتختفي وتظهر", "خطّاف الجير": "بيقرّب منك ويشدك", "الانتحاري": "بينفجر في دايرة", "الدكتور المزيف": "بيعالج اللي حواليه", "العنكبوت الجيري": "خيطه بيثبّتك", "المرآة": "بتعكس طلقك وهي بتلمع", "الحفّار": "بيختفي تحت ويطلع جنبك", "الحرامي": "بيسرق الهدايا ويهرب", "أبو درع": "درعه بيصد من النص"};
+const MON_IDEA = {"جرثومة الفتحة": "لو 3 لمسوا بعض يتلزقوا في سلسلة أقوى", "الطايشة": "تغيّر اتجاهها مرة فجأة قبل ما توصل", "حجر الجير": "كل ربع دم تقع منه قشرة وتكشف نقطة ضعف", "أم شقّين": "الخط اللي في النص ينوّر؛ لو ضربته متتقسمش", "بوق التسوس": "يتنفخ ثانية قبل الضربة عشان تلحق تهرب", "الخفية": "تسيب أثر لزج يدلّك على مكانها", "خطّاف الجير": "يرمي الخطاف ويتقطع لو ضربت الحبل", "الانتحاري": "انفجاره يأذي الوحوش كمان", "الدكتور المزيف": "خط أخضر يوصله باللي بيعالجه عشان تلاقيه", "العنكبوت الجيري": "الخيط يتقطع لو ضربته", "المرآة": "تلمع ثانية قبل ما تعكس", "الحفّار": "تشققات تبيّن هيطلع فين", "الحرامي": "الهدية تبان في الشوال", "أبو درع": "الدرع يتشرخ بعد ضربات كتير"};
+const BOSS_NOW = {"الجير الكبير": "بينده وحوش صغيرة", "كيس التسوس": "بينط ويرمي سم", "بلورة السكر": "درع وشظايا", "ناب التسوس": "بينقض عليك", "ملكة البلاك": "بترمي صفايح بلاك", "وحش الحمض": "ليزر حمض", "التوأم": "جزئين بيبدلوا", "خرّاج اللثة": "حيطان بتزنقك", "الظل": "بيقلّدك", "ملك التسوس": "كل القدرات"};
+const BOSS_IDEA = {"الجير الكبير": "يبني سور جير قدامه ولازم تكسر فتحة", "كيس التسوس": "كل نطة تسيب بقعة وتضيّق المكان", "بلورة السكر": "الدرع يفتح من جنب واحد بالدور", "ناب التسوس": "لو فوّت الضربة يتغرز وتبقى فرصتك", "ملكة البلاك": "الوقوف على صفيحتها يبطّأك، ونضّفها بالضرب", "وحش الحمض": "يتهز قبل الليزر، ويتكشف بعده", "التوأم": "لو واحد مات لوحده التاني يصحّيه", "خرّاج اللثة": "ينبض قبل ما الحيطان تقفل", "الظل": "يعيد حركتك متأخر ثانيتين فتقدر تخدعه", "ملك التسوس": "كل مرحلة يلبس قدرة بوس واحد ويتغير شكله"};
+let CODEX_LANG = "ar";
+const BOSS_LOOK = {"الجير الكبير": "قلعة جير وسنان مكسرة أبراج", "كيس التسوس": "كيس مليان سوائل وفقاقيع", "بلورة السكر": "مكعبات سكر متبلورة", "ناب التسوس": "ناب معوج مسوّس", "ملكة البلاك": "تاج من شعيرات فرشاة بايظة", "وحش الحمض": "علبة صودا مبعوجة بتنقط", "التوأم": "ضرسين ملزوقين واحد بيضحك وواحد مكشر", "خرّاج اللثة": "ورم لثة محمر براس صديد", "الظل": "نسخة سودا من الضرس بتاعك", "ملك التسوس": "ضرس عملاق متاكل بتاج"};
+const MON_LOOK = {"germ": "حبّاية عقد زي البكتيريا العقدية الحقيقية", "fast": "نقطة مشروب طاقة بديل رياح", "tartar": "صخرة طبقات متشققة", "split": "خلية بتنقسم ومخنوقة من النص", "shooter": "بق مفتوح على شكل ماسورة", "hider": "طبقة بلاك شفافة، عينيها بس الواضحة", "puller": "رأسه خطاف دكتور الأسنان", "bomber": "قطعة فوار بفتيلة", "doc": "بالطو أبيض ومراية راس ملبوسة غلط", "spider": "جسم جير ورجلين من خيط تنضيف", "mirror": "مراية أسنان ليها وش", "digger": "سنبلة دريل وخوذة", "thief": "قناع على العين وشوال", "shield": "لابس حشو معدني كدرع"};
+
 /* ---------- draw entities ---------- */
 /* v58.9.4: fifty enemies meant fifty brand-new gradients every frame. A gradient is
    resolved against the transform at fill time, so one per type and size is enough for
@@ -2716,6 +3022,16 @@ function drawEnemy(e) {
   const sq = 1 + wob * .10, r = e.r * (.4 + .6 * k);
   ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k);
   if (e.type === 'hider' && e.hidden) ctx.globalAlpha = .20;
+  if (drawArtEnemy(e, r)) {
+    if (e.maxhp > 1) {
+      ctx.strokeStyle = 'rgba(11,20,22,.45)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.18, -Math.PI * .8, -Math.PI * .2); ctx.stroke();
+      ctx.strokeStyle = '#5EEAD4';
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.18, -Math.PI * .8, -Math.PI * .8 + Math.PI * .6 * (e.hp / e.maxhp)); ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
   const cilia = e.type === 'tartar' ? 9 : 7;
   ctx.strokeStyle = e.colD; ctx.lineWidth = Math.max(2, r * .12); ctx.lineCap = 'round';
   /* v58.9.4: seven to nine separate strokes per germ, every frame. One path, one stroke -
@@ -2826,6 +3142,14 @@ function drawBoss() {
   }
 
   ctx.save(); ctx.scale(k, k);
+  const bart = BART[b.shape];
+  if (bart && bart.ok) {
+    /* v59.9: his boss, and a ring that winds up for the half second before an ability */
+    const s2 = r * 2.85 / .84;
+    ctx.drawImage(bart.sprite || bart.img, -s2 / 2, -s2 / 2, s2, s2);
+    if (b.hitT > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (b.hitT * .55).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(0, 0, r * .95, 0, TAU); ctx.fill(); }
+  } else {
+  ctx.save(); ctx.scale(k, k);
   const g = ctx.createRadialGradient(-r * .3, -r * .35, r * .2, 0, 0, r * 1.1);
   g.addColorStop(0, b.final ? '#F0DCA8' : '#F6E3C2');
   g.addColorStop(.55, b.col); g.addColorStop(1, b.colD);
@@ -2916,7 +3240,15 @@ function drawBoss() {
   ctx.fillStyle = '#FFF6E8'; ctx.fill();
   ctx.strokeStyle = '#4A2E12'; ctx.lineWidth = Math.max(1.6, r * .035); ctx.stroke();
   ctx.restore();
+  }
 
+  if (!b.enter && b.actT > 0 && b.actT < .7) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,217,160,' + (.30 + .30 * Math.sin(S.t * 20)).toFixed(2) + ')';
+    ctx.lineWidth = 3; ctx.setLineDash([7, 9]);
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.34, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
   ctx.save();
   ctx.globalAlpha = .30 + .16 * Math.sin(S.t * 4);
   ctx.setLineDash([9, 11]);
@@ -3366,31 +3698,14 @@ function drawBanner() {
   ctx.fillText(S.bannerSub, W / 2, H * .30 + 21);
   ctx.restore();
 }
-function drawHint() {
-  if (!(S.hintT > 0)) return;
-  ctx.save();
-  ctx.globalAlpha = Math.min(1, S.hintT / .55) * .95;
-  ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const txt = 'اضغط · السن بيضرب طول ما انت ماسك';
-  ctx.font = '800 13px Cairo, sans-serif';
-  const w = ctx.measureText(txt).width + 56, h = 34;
-  const x = W / 2 - w / 2, y = H * .60 - h / 2;
-  rr(x, y, w, h, 17);
-  ctx.fillStyle = 'rgba(8,18,20,.88)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(94,234,212,.34)'; ctx.lineWidth = 1.4; ctx.stroke();
-  ctx.strokeStyle = '#5EEAD4'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(x + w - 24, y + h / 2, 6.5, 0, TAU); ctx.stroke();
-  ctx.beginPath(); ctx.arc(x + w - 24, y + h / 2, 2.6, 0, TAU); ctx.stroke();
-  ctx.fillStyle = '#EAF6F4'; ctx.fillText(txt, W / 2 - 9, y + h / 2 + 1);
-  ctx.restore();
-}
-
 function render() {
   ctx.save();
   if (S.shake > 0) ctx.translate(rnd(-S.shake, S.shake) * .35, rnd(-S.shake, S.shake) * .35);
   drawBackdrop();
   drawGum();
-  if (S.mode !== 'canal') { drawBanner(); drawHint(); }
+  /* v59.10: the instruction is the DOM band now, drawn above the field, so no monster can sit
+     over it. The old canvas pill was painted first and everything else landed on top of it. */
+  if (S.mode !== 'canal') { drawBanner(); }
   drawBoss();
   for (const e of enemies) drawEnemy(e);
   for (const tr of traps) drawTrap(tr);
@@ -3593,8 +3908,13 @@ window.addEventListener('keydown', e => {
 
 /* ---------- flow / wiring ---------- */
 let hintT = null;
-const HINT_HTML = '<span class="pill"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.4" stroke="#5EEAD4" stroke-width="1.8"/><circle cx="12" cy="12" r="8" stroke="#5EEAD4" stroke-width="1.4" opacity=".45"/></svg>اضغط · السن بيضرب طول ما انت ماسك</span>';
-function showHint() { S.hintT = 3.4; }
+const HINT_ICON = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.4" stroke="#5EEAD4" stroke-width="1.8"/><circle cx="12" cy="12" r="8" stroke="#5EEAD4" stroke-width="1.4" opacity=".45"/></svg>';
+function showHint() {
+  S.hintT = 3.4;
+  const el = document.getElementById('hint');
+  if (el) el.innerHTML = '<span class="pill">' + HINT_ICON +
+    (CODEX_LANG === 'en' ? 'Hold · the tooth fires while your finger is down' : 'اضغط · السن بيضرب طول ما انت ماسك') + '</span>';
+}
 function startGame() {
   document.getElementById('startScreen').classList.add('hide');
   document.getElementById('overScreen').classList.add('hide');
@@ -3624,7 +3944,7 @@ function menuChrome(on) {
 }
 menuChrome(true);
 /* «الوحوش» on his opening screen opens the monsters record; «رجوع لسِنّي» is wired by the bridge. */
-document.getElementById('progBtn').addEventListener('click', () => { ac(); renderProgress(); document.getElementById('progScreen').classList.remove('hide'); });
+document.getElementById('progBtn').addEventListener('click', () => { ac(); S.hintT = 0; document.getElementById('hint').classList.remove('on'); renderProgress(); document.getElementById('progScreen').classList.remove('hide'); });
 document.getElementById('progBack').addEventListener('click', () => { document.getElementById('progScreen').classList.add('hide'); });
 document.getElementById('pauseBtn').addEventListener('click', () => { ac(); pauseGame(false); });
 document.getElementById('resumeBtn').addEventListener('click', () => { ac(); resumeGame(); });
@@ -3669,7 +3989,7 @@ document.getElementById('winEndless').addEventListener('click', () => {
 document.title = GAME_TITLE + ' · سِنّي';
 document.getElementById('titleBrand').textContent = GAME_TITLE + ' · من سِنّي';
 var _bs = document.getElementById('bestStart'); if (_bs) _bs.textContent = S.best;
-layout(); initBokeh();
+layout(); artLoad(); initBokeh();
 paintHUD();
 requestAnimationFrame(frame);
 
@@ -4309,6 +4629,7 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     st.setAttribute('lang', en ? 'en' : 'ar');
     st.setAttribute('dir', en ? 'ltr' : 'rtl');
     var ti = $id('gTitle'); if (ti) ti.textContent = d.title;
+    CODEX_LANG = en ? 'en' : 'ar';
     var bw = 0;
     try { bw = (typeof CODEX !== 'undefined' && CODEX && +CODEX.bestWave) || 0; } catch (e) { bw = 0; }
     var bl = $id('bestLine'); if (bl) bl.textContent = bw > 0 ? d.best.replace('{n}', bw) : d.none;

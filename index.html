@@ -1,3 +1,22 @@
+<!-- v59.10: his art on his own terms, the monsters record in his file's look, and the twin's seven seconds.
+     THE ART. His drawing keeps his own dark outline (#2A1020) and nothing sits behind it on the field.
+     He looked at it on the dark ground and said it reads fine, so there is no plate and no glow.
+     THE RECORD. The monsters record now looks like his own file: light ground, dark type, one card per
+     monster with the drawing, the name, the description, what it does now and what he wants it to do.
+     THE TWIN. If one twin goes down alone the other brings it back after seven seconds. The bar refills
+     while it is down, so the seven seconds are a real window: empty it again inside them and the phase
+     is over, leave it and the partner is back with half a bar.
+     No data, no stored field, no Firestore rule. This page asks for styles.css, app.js and ai.js with
+     ?v=59.10 and sw.js bumps to dsp-v59-10. -->
+<!-- v59.9: his monsters and his bosses, in his art, with a tell before every attack.
+     THE ROSTER IS NOT NEW. The fourteen monsters and the ten bosses were already in the game with
+     the same names, the same order and the same waves, and his hp numbers are the ones already in
+     the code. What changed: every monster and every boss is drawn from his own file, each attack now
+     shows what it is about to do, and six of his rules are live (see senny-game.html).
+     His art is line work made for a light card, so in the game the outline is cream: the near-black
+     outline vanished on the dark field. Everything else in his drawings is untouched.
+     No data, no stored field, no Firestore rule. This page asks for styles.css, app.js and ai.js
+     with ?v=59.9 and sw.js bumps to dsp-v59-9. -->
 <!-- v59.8.3: the game's opening screen, and a service worker that precaches what this page asks for.
      THE OPENING SCREEN (senny-game.html). He asked for one screen: the tooth, one big button and
      nothing else - no game name, no rules, no best score, no monsters record; all of those live in
@@ -333,7 +352,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.8.3">
+<link rel="stylesheet" href="styles.css?v=59.10">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -427,8 +446,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<script src="ai.js?v=59.8.3"></script>
-<script src="app.js?v=59.8.3"></script>
+<script src="ai.js?v=59.10"></script>
+<script src="app.js?v=59.10"></script>
 
 </body>
 </html>
