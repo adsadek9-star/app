@@ -3185,6 +3185,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       exSheetTitle: 'امتحان جديد', exSheetEdit: 'عدّل الامتحان',
       exPastTag: 'عدّى', subjWord: 'المادة',
       kindLbl: 'النوع', natureLbl: 'الطبيعة', coveredLbl: 'عدد المحاضرات اللي داخلة',
+      exDateLbl: 'تاريخ الامتحان', exTimeLbl: 'وقت الامتحان',
       wkLbl: 'الأسابيع الداخلة (اختياري)', wkFrom: 'من أسبوع', wkTo: 'لأسبوع',
       wkNoPh: 'الأسبوع', wkNoHint: 'رقم الأسبوع من ١ لـ ٥٠ (اختياري) — بيه الامتحان يعرف المحاضرات اللي جواه.',
       wkHint: 'لو عارف إن الامتحان من الأسبوع كذا لكذا، اكتبهم هنا ويفضلوا محفوظين. سيبهم فاضيين لو مش محدد.',
@@ -3920,6 +3921,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       exSheetTitle: 'New exam', exSheetEdit: 'Edit exam',
       exPastTag: 'Past', subjWord: 'Subject',
       kindLbl: 'Type', natureLbl: 'Nature', coveredLbl: 'Lectures covered',
+      exDateLbl: 'Exam date', exTimeLbl: 'Exam time',
       wkLbl: 'Weeks covered (optional)', wkFrom: 'From week', wkTo: 'To week',
       wkNoPh: 'Week', wkNoHint: 'Week number, 1 to 50 (optional) - it is how an exam knows which lectures are inside it.',
       wkHint: 'If you know the exam runs from one week to another, put them here and they stay saved. Leave them empty if it is not decided.',
@@ -5058,22 +5060,23 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
   const fmtMin = Scheduler.fmtMin;
   // Display helper: minutes-since-midnight (may exceed 1440) or an 'HH:MM' string
   // -> 12-hour clock with AM/PM. Storage stays 24-hour; this is display-only.
+  /* v59.3: one clock for the whole app. The Arabic screens already read 24 hours everywhere else
+     (the day rail, the schedule table, the focus timer), so the clock, the exam meta and the
+     timeline stop printing AM/PM and print 24-hour time like the rest. */
   const fmtClock = (v) => {
     const m = typeof v === 'number' ? v : Scheduler.hmToMin(v);
     if (m == null || !isFinite(m)) return '';
     const t = ((Math.round(m) % 1440) + 1440) % 1440;
     const h24 = Math.floor(t / 60);
-    return (h24 % 12 === 0 ? 12 : h24 % 12) + ':' + String(t % 60).padStart(2, '0') + ' ' + (h24 < 12 ? 'AM' : 'PM');
+    return String(h24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
   };
   const clockNow = () => { const d = new Date(); return fmtClock(d.getHours() * 60 + d.getMinutes()); };
   // '5:30 - 8:30 AM' when both ends share the period, else '11:00 AM - 12:30 PM'.
+  /* v59.3: 24 hours on both ends, so a range reads 13:00 - 15:15 everywhere */
   const fmtClockRange = (a, b) => {
     const ma = typeof a === 'number' ? a : Scheduler.hmToMin(a);
     const mb = typeof b === 'number' ? b : Scheduler.hmToMin(b);
     if (ma == null || mb == null) return fmtClock(a) + ' - ' + fmtClock(b);
-    const pa = Math.floor((((Math.round(ma) % 1440) + 1440) % 1440) / 60) < 12 ? 'AM' : 'PM';
-    const pb = Math.floor((((Math.round(mb) % 1440) + 1440) % 1440) / 60) < 12 ? 'AM' : 'PM';
-    if (pa === pb) return fmtClock(ma).replace(/ (AM|PM)$/, '') + ' - ' + fmtClock(mb);
     return fmtClock(ma) + ' - ' + fmtClock(mb);
   };
 
@@ -5081,6 +5084,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
 
   /* ---- 12-hour time picker (hour / minutes / AM-PM) ---- */
   const H12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const H24 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]; // v59.3
   const hmOf = (v) => (typeof v === 'number' ? Scheduler.fmtMin(v) : v);
   function blockEditHtml(b, w, i, d) {
     const kinds = ['class', 'gym', 'other'];
@@ -5090,31 +5094,56 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">${esc(L().fromPh)}</span>${tpHTML('ebs', hmOf(b.start))}<span class="muted">${esc(L().toPh)}</span>${tpHTML('ebe', hmOf(b.end))}</div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="editBlkSave">${esc(L().editSave)}</button><button class="btn ghost grow" data-act="editBlkCancel">${esc(L().outCancel)}</button></div></div></div>`;
   }
+  /* v59.3: the picker speaks the app's own clock: 00 to 23 and the minutes, no AM/PM pair to read
+     backwards in Arabic. tpRead still returns the same 'HH:MM' 24-hour string as before. */
   function tpHTML(id, val, allowEmpty) {
-    let h12 = null, ap = 'AM', mm = '00';
+    let h24v = null, mm = '00';
     const v = Scheduler.hmToMin(val);
     if (v != null) {
-      const h24 = Math.floor(v / 60) % 24;
-      h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-      ap = h24 < 12 ? 'AM' : 'PM';
+      h24v = Math.floor(v / 60) % 24;
       mm = String(v % 60).padStart(2, '0');
     }
     const mins = ['00', '15', '30', '45'];
     if (!mins.includes(mm)) mins.push(mm);
     return `<span class="tpick" id="${id}">` +
-      `<select id="${id}H">${allowEmpty ? '<option value="">--</option>' : ''}${H12.map((h) => `<option value="${h}"${h === h12 ? ' selected' : ''}>${h}</option>`).join('')}</select>` +
+      `<select id="${id}H" dir="ltr">${allowEmpty ? '<option value="">--</option>' : ''}${H24.map((h) => `<option value="${h}"${h === h24v ? ' selected' : ''}>${String(h).padStart(2, '0')}</option>`).join('')}</select>` +
       `<span class="tsep muted">:</span>` +
-      `<select id="${id}M">${mins.map((m) => `<option value="${m}"${m === mm ? ' selected' : ''}>${m}</option>`).join('')}</select>` +
-      `<span class="apseg" id="${id}AP"><button type="button" data-v="AM" class="${ap === 'AM' ? 'on' : ''}">AM</button><button type="button" data-v="PM" class="${ap === 'PM' ? 'on' : ''}">PM</button></span></span>`;
+      `<select id="${id}M" dir="ltr">${mins.map((m) => `<option value="${m}"${m === mm ? ' selected' : ''}>${m}</option>`).join('')}</select>` +
+      `</span>`;
   }
+  /* v59.3: the app's own date picker. A native date input prints the browser's order (mm/dd/yyyy) in
+     an Arabic form and shows nothing of the app's own convention, so the exam date is picked from
+     three selects: the day, the app's own month name, and the year. An empty field shows "--", never
+     a format the app does not use. */
+  function dpHTML(id, val) {
+    const v = String(val || '');
+    const y = +v.slice(0, 4) || 0, mo = +v.slice(5, 7) || 0, dy = +v.slice(8, 10) || 0;
+    const nowY = new Date().getFullYear();
+    const years = [];
+    for (let i = nowY - 1; i <= nowY + 6; i++) years.push(i);
+    if (y && years.indexOf(y) < 0) years.unshift(y);
+    const days = [];
+    for (let i = 1; i <= 31; i++) days.push(i);
+    return '<span class="tpick dpick" id="' + id + '">' +
+      '<select id="' + id + 'D" dir="ltr">' + (dy ? '' : '<option value="">--</option>') + days.map((x) => '<option value="' + x + '"' + (x === dy ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+      '<select id="' + id + 'M">' + (mo ? '' : '<option value="">--</option>') + L().months.map((nm, i) => '<option value="' + (i + 1) + '"' + (i + 1 === mo ? ' selected' : '') + '>' + esc(nm) + '</option>').join('') + '</select>' +
+      '<select id="' + id + 'Y" dir="ltr">' + (y ? '' : '<option value="">--</option>') + years.map((x) => '<option value="' + x + '"' + (x === y ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+      '</span>';
+  }
+  /* 'YYYY-MM-DD' from the picker, or '' when any of the three is unset */
+  function dpRead(id) {
+    const dEl = $(id + 'D'), mEl = $(id + 'M'), yEl = $(id + 'Y');
+    if (!dEl || !mEl || !yEl) return '';
+    if (!dEl.value || !mEl.value || !yEl.value) return '';
+    return yEl.value + '-' + String(mEl.value).padStart(2, '0') + '-' + String(dEl.value).padStart(2, '0');
+  }
+
   // 'HH:MM' (24h) from a picker; '' when an optional picker is unset, null when missing.
   function tpRead(id, allowEmpty) {
     const hEl = $(id + 'H'), mEl = $(id + 'M');
     if (!hEl || !mEl) return null;
     if (hEl.value === '') return allowEmpty ? '' : null;
-    const apEl = document.querySelector('#' + id + 'AP button.on');
-    const ap = apEl ? apEl.dataset.v : 'AM';
-    const h24 = (+hEl.value) % 12 + (ap === 'PM' ? 12 : 0);
+    const h24 = (+hEl.value) % 24; /* v59.3: the picker is already 24-hour */
     return Scheduler.fmtMin(h24 * 60 + (+mEl.value));
   }
   // Persist the fixed sleep start of weekday i from its picker.
@@ -5321,7 +5350,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // profile.uni/year as null, and the v41 pick-once rules then reject every later
     // update (null is not a value you may change) - wedging the account's cloud sync
     // and its leaderboard writes for good.
-    if (!session || !fbDb || !canSync() || !state.profile.onboarded) return;
+    /* v59.3: the first-run steps upload as they happen. Waiting for the last step meant a tab that
+       died mid-setup kept that work on one device only. */
+    if (!session || !fbDb || !canSync()) return;
     const at = Date.now();
     const ref = fbDb.collection('planner_states').doc(session.uid);
     // v57.92: read, merge, write in one transaction. Two devices on one account used to replace
@@ -6075,7 +6106,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     // wrapper becomes two columns: privacy + friends on the start side, board + points + challenge beside it.
     const fp = friendsParts();
     const pc = (c, h) => '<div class="' + c + '">' + h + '</div>';
-    return (window.starChipRow40 ? window.starChipRow40() : '') + '<div class="frcols"><div class="frL">' + pc('fr-lb', leaderboardCard()) + pc('fr-pts', friendsTop()) + pc('fr-ch', challengeCard()) +
+    /* v59.4: the two wallet pills were printed above the hero card with no container around them, so
+       on a phone they read as stray chips floating over the screen. The games screen already carries
+       both, so they are not repeated here. */
+    return '<div class="frcols"><div class="frL">' + pc('fr-lb', leaderboardCard()) + pc('fr-pts', friendsTop()) + pc('fr-ch', challengeCard()) +
       '</div><div class="frR">' + pc('fr-list', fp.list) + pc('fr-priv', fp.priv) + '</div></div>';
   }
 
@@ -6410,7 +6444,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     planner_states: ['بيانات المذاكرة', 'your study data'],
     presence: ['عداد الأونلاين', 'your online-counter record'],
     challenge: ['التحدي', 'your challenge'],
-    challenge_invites: ['دعوات التحدي', 'your challenge invites']
+    challenge_invites: ['دعوات التحدي', 'your challenge invites'],
+    game: ['بيانات اللعبة (أعلى موجة وإنجازاتها)', 'your game data (best wave and achievements)']
   };
   const delLabel70 = (n) => (DEL_LABELS70[n] || [n, n])[state.lang === 'en' ? 1 : 0];
   async function doDeleteAccount() {
@@ -6466,6 +6501,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     await step('push', () => db.collection('push').doc(uid).delete());
     await step('bank_states', () => db.collection('bank_states').doc(uid).delete());
     await step('bonus', () => db.collection('bonus').doc(uid).delete());
+    /* v59.4: the game document was left on the server after «مسح الحساب», with the best wave,
+       the achievements and the chosen skin in it. The rules already allow the owner to delete it. */
+    await step('game', () => db.collection('game').doc(uid).delete());
     for (let i = 0; i < 14; i++) { const k = Scheduler.addDays(wk, -7 * i); await step('prize_claims', () => db.collection('prize_claims').doc(uid + '_' + k).delete()); }
     if (failed.some((f) => f.must)) {
       // private data could not be removed: keep the account so nothing is orphaned, and say so
@@ -7395,11 +7433,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsSub: 'كل جديد بينزل على انستجرام الأول. تابعنا هناك وقول رأيك، وقناة الواتساب لسه موجودة لو بتفضلها.',
       newsBtn: 'تابعنا على انستجرام',
       newsBtn2: 'قناة الواتساب',
-      latest: 'آخر اللي اتغير',
+      latest: 'آخر اللي اتغير في سِنّي، باختصار',
       latestList: [
-        'جديد ▶ فيديو جوه البورد: في هيدر البورد بقى فيه زرار ▶ جنب T — الصق لينك يوتيوب (watch أو youtu.be أو shorts) وهو بينزل على البورد كعنصر زي الصورة بالظبط: تحرّكه بأداة التحريك 🖐، تكبّره من الكورنر، تقفله 🔒، والقلم والماركر بيرسموا فوقه وهو شغال. الصورة المصغّرة بتظهر الأول والبلاير بيلود بس لما تدوس ▶، فالبورد اللي فيه كذا فيديو مش بيتقل. البورد بيحفظ اللينك ومكانه بس، مش الفيديو.',
-        'جديد 🔗 مش يوتيوب بس: تليجرام كمان (بوستات القنوات العامة) وفيميو وديلي موشن وفيسبوك وتيك توك ولينكات الفيديو المباشرة (.mp4 أو .webm). اللي مش بينفع يتشغّل جوه التطبيق بيتحط كارت لينك بيفتح في المتصفح، ولو صاحب الفيديو قافل التضمين أو الفيديو خاص التطبيق بيقولك السبب ويديك زرار تفتحه برة — مفيش بلاير مكسور.',
-        'جديد 🔁 «راجعتها»: في فتحة «وقت فاضي» بقى تحت «بريك» زرار «مراجعة» — تختار المادة وبعدها المحاضرة اللي خلصتها، والبلوك بينزل في يومك زي أي بلوك تاسك: تختار طوله و«↑ قبل» و«↓ بعد» زي العادي. وفي البلوك زرارين: «ابدأ المراجعة» — تختار منه طول الجلسة ٢٥ أو ٥٠ دقيقة زي التركيز، وده غير طول البلوك — و«راجعتها» زي «خلصتها» في أي تاسك: تدوس عليه والمراجعة بتتحسب مهمة كاملة بالنقط والستريك ولوحة الشطار. وجنب كل محاضرة خلصتها في صفحة المادة نفس الزرار بيعدّ المراجعات، والنقط بتتحسب مرة كل أسبوعين.',
+        'حط فيديو جوه البورد: الزق لينك الفيديو وهو ينزل على البورد زي الصورة.',
+        'اللينكات بقت تشتغل من تليجرام وتيك توك وفيسبوك وفيميو كمان. ولو الفيديو مشتغلش جوه التطبيق، بيطلعلك زرار تفتحه برة.',
+        'زرار «راجعتها» في وقتك الفاضي: تختار المادة والمحاضرة اللي خلصتها، وتحط لنفسك جلسة مراجعة ٢٥ أو ٥٠ دقيقة.',
         'جديد 🛠 البلان بقى مايعَلّقش ومايرفضش: لو اخترت محاضرات أكتر من وقتك بيحطهم كلهم ويعلّم الزيادة «زيادة عن وقتك»، ولو الرد اتأخر بيظهر «جرّب تاني» والمحاولة الفاشلة مش بتتحسب من البلانات بتاعتك. ومابيحطش حاجة في وقت النوم ولا فوق محاضرة ثابتة، والمحاضرة اللي بتعلّمها «مش هحضرها» وقتها بيفضى للمذاكرة.',
         'جديد ✨ بلان النهارده بقى تختار فيه المحاضرات اللي عايز تخلّصها، مش المواد بس: تحت كل مادة بتعلّم المحاضرات الفاضلة، والبلان بيتبني على أقرب امتحان وموادك المفضلة وأداءك.',
         'جديد 📅 زرار «خطّط الأسبوع» في تاب الجدول: اختار موادك ومحاضراتك وهو يرتّب أسبوعك من النهارده لآخره ببريكات ووقت راحة، ويفضل لك بلانين AI في اليوم وبعدها ترتّب بنفسك من غير AI.',
@@ -7674,11 +7712,11 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       newsSub: 'Everything new is posted on Instagram first. Follow us there and tell us what you think; the WhatsApp channel is still there if you prefer it.',
       newsBtn: 'Follow us on Instagram',
       newsBtn2: 'WhatsApp channel',
-      latest: 'Latest changes',
+      latest: 'What changed in Senny, in short',
       latestList: [
-        'New ▶ A video inside the board: the board header has a ▶ button beside T - paste a YouTube link (watch, youtu.be or shorts) and it lands on the board as an item exactly like an image: move it with the hand tool, resize it from the corner, lock it, and the pen and highlighter draw over it while it plays. The thumbnail comes first and the player only loads when you tap play, so a board with several videos stays light. The board saves the link and where it sits, never the video.',
-        'New 🔗 Not only YouTube: Telegram too (public channel posts), plus Vimeo, Dailymotion, Facebook, TikTok and direct video links (.mp4 or .webm). Anything that cannot play inside the app goes on as a link card that opens in the browser, and when the owner turned embedding off or the video is private the app says why and gives you a button to open it outside - never a broken frame.',
-        'New 🔁 A «Revised» button: in the free-time sheet, under «Break» there is now «Revision» - pick the subject, then a lecture you have already finished, and the block lands in your day like any task block: you pick its length and move it earlier or later as usual. The block carries two buttons: «Start revision», which asks for the session length, 25 or 50 minutes like focus mode (not the block length), and «Revised», like «Finished this week» on a task - tap it and the revision counts as a full task in points, streak and the leaderboard. Next to every finished lecture on the subject page the same button counts your revisions, and its points are paid once every two weeks.',
+        'A video on the board: paste a video link and it lands on the board like a picture.',
+        'Links now work from Telegram, TikTok, Facebook and Vimeo too. If a video will not play inside the app, you get a button that opens it outside.',
+        'The «راجعتها» button in your free time: pick the subject and the lecture you finished, and set yourself a 25 or 50 minute review.',
         'New 🛠 The plan no longer hangs or refuses: pick more lectures than your time holds and it places them all, marking the extra ones «over your limit»; a slow reply now shows «Try again» and a failed attempt does not count against your two plans. Nothing lands in sleep time or over a fixed lecture, and a lecture you mark «not attending» frees its time for study.',
         "New ✨ Today's plan now lets you pick the lectures you want to get through, not only the subject: under each subject tick the open lectures, and the plan is built on your nearest exam, your favourite subjects and your performance.",
         'New 📅 A «Plan my week» button in the Schedule tab: pick your subjects and lectures and it lays your week out from today to the end with breaks and rest, with two AI plans a day and the no-AI arranger after that.',
@@ -7956,7 +7994,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     let h = `<div class="overlay guide"><div class="sheet guidesheet">
       <div class="row" style="margin-bottom:6px"><b class="grow" style="font-size:18px">${esc(g.title)}</b><button class="btn ghost sm" data-act="guideClose" aria-label="x">\u2715</button></div>
       <div class="muted sml" style="margin-bottom:10px">${esc(g.intro)}</div>
-      <div style="margin-bottom:10px"><button class="btn ghost sm" data-act="tourOpen">\uD83D\uDE80 ${esc(state.lang === 'en' ? 'Quick tour' : 'جولة سريعة')}</button></div>
+      <div style="margin-bottom:10px"><button class="btn ghost sm" data-act="tourOpen">\uD83D\uDE80 ${esc(state.lang === 'en' ? 'Quick tour' : 'جولة سريعة')}</button>
+      <button class="btn ghost sm" data-act="newsShow" style="margin-inline-start:8px">\uD83C\uDD95 ${esc(state.lang === 'en' ? "What's new" : 'ايه الجديد')}</button></div>
       <div class="card newscard"><b>\uD83C\uDD95 ${esc(g.newsTitle)}</b>
         <div class="muted sml" style="margin:4px 0 8px">${esc(g.newsSub)}</div>
         <a class="btn" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">${esc(g.newsBtn)}</a>
@@ -7980,7 +8019,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     const g = GUIDE_I();
     return `<div class="card newsbar"><div class="row"><span class="grow"><b>\uD83C\uDD95 ${esc(g.newsTitle)}</b><div class="muted sml">${esc(g.newsSub)}</div></span></div>
       <div class="row" style="margin-top:8px;gap:8px"><a class="btn grow" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">${esc(g.newsBtn)}</a>
-      <button class="btn ghost" data-act="guideOpen">\u2753 ${esc(state.lang === 'en' ? 'Guide' : 'الشرح')}</button></div>
+      <button class="btn ghost" data-act="guideOpen">\u2753 ${esc(state.lang === 'en' ? 'Guide' : 'الشرح')}</button>
+      <button class="btn ghost" data-act="newsShow">\uD83C\uDD95 ${esc(state.lang === 'en' ? "What's new" : 'ايه الجديد')}</button></div>
       <div style="margin-top:6px;text-align:center"><a href="${NEWS_URL}" target="_blank" rel="noopener" style="font-size:12px;color:var(--primary)">${esc(g.newsBtn2)}</a></div></div>`;
   }
 
@@ -8497,9 +8537,9 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
    each screen, the candy-cane bar marking, the advent calendar, the fireworks and the daily gift. */
 function xmasGiftHtml() {
     if (state.skin !== 'xmas') { window.__xmsGift = ''; return ''; }
-    if (window.__xmsGift) return window.__xmsGift;
     const key = 'sn.xms.gift.' + todayStr();
-    try { if (localStorage.getItem(key)) return ''; localStorage.setItem(key, '1'); } catch (e) { return ''; }
+    try { if (localStorage.getItem(key)) { window.__xmsGift = ''; return ''; } localStorage.setItem(key, '1'); } catch (e) { window.__xmsGift = ''; return ''; }
+    if (window.__xmsGift) return window.__xmsGift;
     const lines = L().motiv || [];
     const line = lines.length ? lines[Math.floor(Math.random() * lines.length)] : '';
     if (!line) return '';
@@ -8510,6 +8550,13 @@ function xmasGiftHtml() {
     return window.__xmsGift;
   }
   
+
+/* v59.1: Escape closes the daily gift as well, so the layer can never outlive the screen. */
+document.addEventListener('keydown', function (e) {
+    if (!e || e.key !== 'Escape') return;
+    const g = document.getElementById('xmsGift');
+    if (g && g.parentNode) { g.parentNode.removeChild(g); window.__xmsGift = ''; }
+  });
 
 function xmasGiftMount() {
     try {
@@ -8782,8 +8829,8 @@ function xmasCountdown() {
       '<g transform="translate(226,96)"><rect x="0" y="5" width="26" height="19" rx="3" fill="#F6EFE0"/>' +
         '<rect x="-2" y="0" width="30" height="9" rx="3" fill="#E3D7C2"/><rect x="10" y="0" width="6" height="24" fill="#C8283A"/></g>' +
       '<g transform="translate(262,120) rotate(12)">' +
-        '<path d="M0,0 V-42 a11,11 0 0 1 22,0 V-38" stroke="#D62828" stroke-width="9" fill="none" stroke-linecap="round"/>' +
-        '<path d="M0,0 V-42 a11,11 0 0 1 22,0 V-38" stroke="#F6EFE0" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="5 7"/></g>' +
+        '<path d="M0,0 V-40 a12,12 0 0 1 24,0 V-22" stroke="#D62828" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+        '<path d="M0,0 V-40 a12,12 0 0 1 24,0 V-22" stroke="#F6EFE0" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="6 6"/></g>' +
       '<g transform="translate(4,38) scale(.72)">' +
         '<ellipse cx="50" cy="114" rx="33" ry="4.5" fill="#000" opacity=".22"/>' +
         '<g class="breath">' +
@@ -8816,7 +8863,13 @@ function xmasCountdown() {
     if (state.skin !== 'xmas') return '';
     const c = xmasCountdown();
     if (!c) return '';
-    const scene = '<div class="xmsScene">' + xmasSceneSvg() + '</div>';
+    /* v59.1: three smaller copies of the same scene instead of one stretched across the width.
+       On a laptop the single copy scaled with the page and ate 560 px of height; three fixed-height
+       copies keep the band near 112 px and read as one continuous scene. */
+    const one = xmasSceneSvg();
+    const scene = '<div class="xmsScene"><div class="xmsRow">' + one +
+      one.replace('class="xmsSceneSvg"', 'class="xmsSceneSvg alt"') +
+      one.replace('class="xmsSceneSvg"', 'class="xmsSceneSvg alt2"') + '</div></div>';
     if (c.done) return scene + '<div class="xmsCd"><span class="grow">\ud83c\udf89 ' + esc(state.lang === 'en' ? 'Happy New Year!' : '\u0643\u0644 \u0633\u0646\u0629 \u0648\u0627\u0646\u062a \u0637\u064a\u0628') + '</span></div>';
     xmasTickStart();
     const lbl = state.lang === 'en' ? '\ud83c\udf89 New year in' : '\ud83c\udf89 \u0641\u0627\u0636\u0644 \u0639\u0644\u0649 \u0628\u062f\u0627\u064a\u0629 \u0627\u0644\u0633\u0646\u0629';
@@ -8943,9 +8996,11 @@ function viewDay() {
       <div class="flabel">${esc(L().coveredLbl)}</div>
       <div class="row" style="margin-top:6px">
         <input id="${prefix}Cov" type="number" min="1" max="60" placeholder="${esc(L().coveredPh)}" value="${cur.covered || ''}" class="grow" style="max-width:120px">
-        <input id="${prefix}Date" type="date" value="${esc(cur.date || '')}" class="grow">
       </div>
-      <div class="row" style="margin-top:8px">${tpHTML(prefix + 'Time', cur.time, true)}</div>
+      <div class="flabel">${esc(L().exDateLbl)}</div>
+      <div class="row" style="margin-top:6px">${dpHTML(prefix + 'Date', cur.date)}</div>
+      <div class="flabel">${esc(L().exTimeLbl)}</div>
+      <div class="row" style="margin-top:6px">${tpHTML(prefix + 'Time', cur.time, true)}</div>
       <div class="flabel">${esc(L().wkLbl)}</div>
       <div class="row" style="margin-top:6px">
         <input id="${prefix}W1" type="number" min="1" max="52" inputmode="numeric" placeholder="${esc(L().wkFrom)}" value="${cur.w1 || ''}" class="grow" style="max-width:120px">
@@ -9554,17 +9609,17 @@ function viewDay() {
     if (!subs.length) h += `<div class="onb6hint">${esc(L().onbSubjNoList)}</div>`;
     subs.forEach((sj) => {
       const list = s.manual[sj.id] || [];
-      h += `<div class="onb6sub"><div class="onb6subh"><span class="onb6nm">${esc(sj.name)}</span>
+      h += `<div class="onb6card"><div class="onb6cardh"><span class="onb6nm">${esc(sj.name)}</span>
         <span class="onb6step"><button type="button" data-act="onb6LecMore" data-s="${esc(sj.id)}">+</button><b>${list.length}</b><button type="button" data-act="onb6LecLess" data-s="${esc(sj.id)}">−</button></span></div>`;
       if (list.length) {
-        h += `<div class="onb6subb">`;
+        h += `<div class="onb6cardb">`;
         list.forEach((nm, i) => {
           h += `<div class="onb6lec"><input data-act="onb6LecName" data-s="${esc(sj.id)}" data-i="${i}" value="${esc(nm)}" placeholder="${esc(t.lecCount(i + 1))}">
             <button type="button" class="onb6mic" data-act="onb6LecMic" data-s="${esc(sj.id)}" data-i="${i}" title="${esc(L().mic || 'Mic')}">🎙</button></div>`;
         });
         h += `</div>`;
       } else {
-        h += `<div class="onb6subb"><span class="onb6hint" style="margin:0">${esc(t.lecZero)}</span></div>`;
+        h += `<div class="onb6cardb"><span class="onb6hint" style="margin:0">${esc(t.lecZero)}</span></div>`;
       }
       h += `</div>`;
     });
@@ -9968,10 +10023,10 @@ function viewDay() {
       ${lecturesYear() ? `<button class="btn ghost sm" data-act="batchSync">${esc(L().batchSyncBtn)}</button>` : ''}</div></div>`;
     // v19: study reminder (in-app notifications while the app is open)
     h += `<div class="card"><b>🔔 ${esc(L().remTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().remSub)}</div>
-      <div class="row" style="margin-top:8px"><input type="time" data-act="remTime" value="${esc(state.remind.time || '20:00')}" style="width:110px">
+      <div class="row" style="margin-top:8px">${tpHTML('remT', state.remind.time || '20:00')}
       <button class="btn ${state.remind.on ? '' : 'ghost'} grow" data-act="remToggle">${state.remind.on ? esc(L().remOn) : esc(L().remOff)}</button></div></div>`;
     h += `<div class="card"><b>\uD83D\uDD14 ${esc(L().pnTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().pnSub)}</div>
-      <div class="row" style="margin-top:8px"><input type="time" data-act="pnTime" min="07:00" value="${esc(pushCfg57().at)}" dir="ltr" style="width:138px">
+      <div class="row" style="margin-top:8px">${tpHTML('pnT', pushCfg57().at)}
       <button class="btn ${pushCfg57().on ? '' : 'ghost'} grow" data-act="pnToggle">${pushCfg57().on ? esc(L().pnOn) : esc(L().pnOff)}</button>${pushCfg57().on ? `<button class="btn ghost sm" data-act="pnTest">${esc(L().pnTest)}</button>` : ''}</div>
       <div class="muted sml" style="margin-top:6px">${esc(L().pnNote)}</div>${pushLine57()}</div>`;
     h += `<div class="card"><b>\uD83E\uDDB7 ${esc(L().mascotTitle)}</b><div class="muted" style="margin-top:4px">${esc(L().mascotSub)}</div>
@@ -9980,6 +10035,7 @@ function viewDay() {
     h += `<div class="card"><b>\u2728 ${state.lang === 'en' ? 'Visual effects' : 'المؤثرات'}</b><div class="muted" style="margin-top:4px">${state.lang === 'en' ? 'Light is faster and saves battery. Full adds a slowly moving background.' : 'الخفيف أسرع وبيوفر بطارية. الكامل بيضيف خلفية بتتحرك ببطء.'}</div>
       <div class="row" style="margin-top:8px;gap:6px"><button class="btn ${fxMode() === 'light' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="light">${state.lang === 'en' ? 'Light' : 'خفيف'}</button><button class="btn ${fxMode() === 'full' ? '' : 'ghost'} sm grow" data-act="fxSet" data-m="full">${state.lang === 'en' ? 'Full' : 'كامل'}</button></div></div>`;
     h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="guideOpen" style="width:100%">❓ ${esc(L().tourBtn)}</button></div>`;
+    h += `<div style="margin:0 0 12px"><button class="btn ghost" data-act="newsShow" style="width:100%">\uD83C\uDD95 ${esc(state.lang === 'en' ? "What's new" : 'ايه الجديد')}</button></div>`; /* v59.3: the popup is asked for, never shown by itself */
       return h;
     }
     let h = `<div class="row" style="margin-bottom:10px"><button class="btn ghost backarrow" data-act="backFromProfile" title="${esc(L().backBtn)}">&#8592;</button>
@@ -9995,9 +10051,9 @@ function viewDay() {
         (tagHtml ? '<div style="margin-top:6px">' + tagHtml + '</div>' : '') + '</span>' +
         '<button class="btn ghost sm" data-act="achLook" data-v="tg">🏆</button></div>';
     } catch (e) { /* the profile still renders without the ring */ }<b class="grow" style="font-size:17px">${esc(L().profileTitle)}</b><button class="btn ghost sm" data-act="openSettings" aria-label="${esc(L().settingsTitle)}">\u2699\uFE0F ${esc(L().settingsTitle)}</button></div>`;
-    h += `<div class="card dashentry" data-act="tsTeam"><span class="de-ico">👥</span><span class="grow"><b>${esc(tsL().row)} ${tsMemberNow() ? tsTag() : ''}</b><br><span class="muted sml">${esc(tsL().rowSub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`;
-    h += `<div class="card dashentry" data-act="openDash"><span class="de-ico">📈</span><span class="grow"><b>${esc(L().dashPgBtn)}</b><br><span class="muted sml">${esc(L().dashPgSub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`;
-    if (isOwner57) h += `<div class="card dashentry" data-act="openStats57"><span class="de-ico">📊</span><span class="grow"><b>${esc(L().st57Btn)}</b><br><span class="muted sml">${esc(L().st57Sub)}</span></span><span class="de-chev">${state.lang === 'en' ? '&rsaquo;' : '&lsaquo;'}</span></div>`; // v57.33: only the owner account sees this
+    h += `<div class="card dashentry" data-act="tsTeam"><span class="de-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 19.4c.8-3.1 3-4.8 5.6-4.8s4.8 1.7 5.6 4.8"/><path d="M16 5.8a3 3 0 0 1 0 5.4M17.6 14.9c1.7.5 2.8 1.9 3.2 4.1"/></svg></span><span class="grow"><b>${esc(tsL().row)} ${tsMemberNow() ? tsTag() : ''}</b><br><span class="muted sml">${esc(tsL().rowSub)}</span></span><span class="de-chev">${chevSvg()}</span></div>`;
+    h += `<div class="card dashentry" data-act="openDash"><span class="de-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.4h16"/><path d="M7 19.4v-5.2M12 19.4V8.6M17 19.4v-8"/></svg></span><span class="grow"><b>${esc(L().dashPgBtn)}</b><br><span class="muted sml">${esc(L().dashPgSub)}</span></span><span class="de-chev">${chevSvg()}</span></div>`;
+    if (isOwner57) h += `<div class="card dashentry" data-act="openStats57"><span class="de-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.4"/><path d="M8.5 15.5v-3M12 15.5v-6M15.5 15.5v-4"/></svg></span><span class="grow"><b>${esc(L().st57Btn)}</b><br><span class="muted sml">${esc(L().st57Sub)}</span></span><span class="de-chev">${chevSvg()}</span></div>`; // v57.33: only the owner account sees this
     h += `<div class="secthead">${esc(L().secPersonal)}</div>`;
     h += `<div class="card"><b>${esc(L().profileTitle)}</b>
       <div class="row" style="margin-top:10px"><label class="muted">${esc(L().nameLbl)}</label><input id="pName" class="grow" value="${esc(p.name || '')}"></div>
@@ -11254,6 +11310,12 @@ function viewDay() {
   const MASCOT_KEY = 'senny-mascot';
   let mascotDoneAt = 0, mascotLast = 0, mascotRecent = [], mascotHide = null, mascotEl = null, mascotSide = '';
   const mascotOpenedAt = Date.now();
+  /* v59.2: one passive listener, and it only does anything while a peek is actually on screen: the
+     peek leaves the moment the page scrolls, so it can never end up over content. */
+  try {
+    var mascotScroller = document.getElementById('appScroll') || window;
+    mascotScroller.addEventListener('scroll', function () { if (mascotEl) mascotLeave(); }, { passive: true });
+  } catch (e) { /* ignore */ }
   const mascotFreq = () => { try { const v = JSON.parse(localStorage.getItem(MASCOT_KEY) || '{}'); return v && Mascot.FREQS.includes(v.freq) ? v.freq : 5; } catch (e) { return 5; } };
   function setMascotFreq(m) { try { localStorage.setItem(MASCOT_KEY, JSON.stringify({ freq: m })); } catch (e) { /* ignored */ } mascotLast = Date.now(); if (!m) mascotLeave(); }
   function mascotContext(first) {
@@ -11268,9 +11330,21 @@ function viewDay() {
     return { hour: now.getHours(), first, justDone: Date.now() - mascotDoneAt < 10 * 60000, streak: cur, studiedToday,
       daysToExam: nx ? Scheduler.diffDays(today, nx.date) : null, subject: (nx && nx.name) || (pickS && pickS.name) || '' };
   }
+  /* v59.2: an .overlay that is left in the page but not on screen is not a sheet. Counting it kept the
+     little mascot away for the whole session, so only a sheet that is actually showing counts now. */
+  function mascotSheetOpen() {
+    try {
+      var o = document.querySelectorAll('.overlay');
+      for (var i = 0; i < o.length; i++) {
+        var r = o[i].getBoundingClientRect(), cs = getComputedStyle(o[i]);
+        if (r.height > 10 && cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0') return true;
+      }
+      return false;
+    } catch (e) { return !!document.querySelector('.overlay'); }
+  }
   function mascotBlock() {
     return Mascot.blockedBy({ freq: mascotFreq(), hour: new Date().getHours(), timerRunning: !!focusRun || focusOpen,
-      modalOpen: !!document.querySelector('.overlay'), typing: /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ''),
+      modalOpen: mascotSheetOpen(), typing: /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ''),
       hidden: document.hidden, showing: !!mascotEl });
   }
   function mascotTick() {
@@ -11284,6 +11358,57 @@ function viewDay() {
     setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
   }
   // force = the "try it" button: ignores the timer/night rules because he asked for it
+  /* v59.2: the peek never sits on top of anything. Before it is left on screen the ground under it is
+     probed: cards, text, the header, the bar, the Christmas band and buttons all count as occupied.
+     If no clean spot is found the peek simply does not appear, and it leaves the moment the page
+     scrolls, so it can never land on new content either. */
+  var MASCOT_SOLID = '.card,header,nav,button,a,input,textarea,.achrow,.sn6row,.subjcard,.statcard,.lec,.examrow,.xmsScene,.xmsGarland,.sheet,.overlay,.xmsGift,#toast';
+  function mascotOccupied(el) {
+    /* the peek is hidden for the length of the reading: a fixed element already on top of the page
+       would be the thing found at every point, and every point would look empty */
+    var was = '';
+    try {
+      var r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) return true;
+      was = el.style.visibility;
+      el.style.visibility = 'hidden';
+      var occ = false;
+      for (var fx = 0.1; fx <= 0.91 && !occ; fx += 0.2) {
+        for (var fy = 0.1; fy <= 0.91 && !occ; fy += 0.2) {
+          var x = Math.min(window.innerWidth - 2, Math.max(2, r.left + r.width * fx));
+          var y = Math.min(window.innerHeight - 2, Math.max(2, r.top + r.height * fy));
+          var t = document.elementFromPoint(x, y);
+          if (!t) continue;
+          if (t.closest && t.closest('#mascot')) continue;
+          if (t.closest && t.closest(MASCOT_SOLID)) { occ = true; break; }
+          /* the page shell itself is not content: where nothing else is on top, the ground is empty */
+          if (t === document.body || t === document.documentElement || t.id === 'appScroll' || t.id === 'view' || t.id === 'overlays') continue;
+          if ((t.textContent || '').trim().length) { occ = true; break; }
+        }
+      }
+      el.style.visibility = was || '';
+      return occ;
+    } catch (e) { try { el.style.visibility = was || ''; } catch (e2) { } return false; }
+  }
+  function mascotPlace(el, force) {
+    try {
+      if (!el || !el.parentNode) return;
+      if (!mascotOccupied(el)) return; /* already standing on empty ground */
+      var h = Math.round(el.getBoundingClientRect().height) || 78;
+      var band = document.querySelector('.xmsScene');
+      var tries = [];
+      if (band) { var b = band.getBoundingClientRect(); tries.push(Math.round(b.top - h - 10)); tries.push(Math.round(b.bottom + 10)); }
+      var cur = Math.round(el.getBoundingClientRect().top);
+      tries.push(Math.round(window.innerHeight * 0.66), Math.round(window.innerHeight * 0.5), Math.round(window.innerHeight * 0.74), cur);
+      for (var i = 0; i < tries.length; i++) {
+        var y = Math.max(8, Math.min(window.innerHeight - h - 8, tries[i]));
+        el.style.top = y + 'px';
+        if (!mascotOccupied(el)) return;
+      }
+      if (!force) mascotLeave(); /* nowhere clean: no peek rather than a covered line */
+    } catch (e) { /* ignore */ }
+  }
+
   function mascotShow(force, side) {
     if (mascotEl) mascotLeave();
     if (!force && mascotBlock()) return;
@@ -11301,14 +11426,40 @@ function viewDay() {
     let topPx = Math.round(window.innerHeight * (0.34 + Math.random() * 0.22));
     // v47: never cover the main suggest button: if the mascot would land on it, drop just below it
     try { const cta = document.querySelector('[data-act="planSuggestWeek"], [data-act="planSuggest"]'); if (cta) { const br = cta.getBoundingClientRect(); if (topPx < br.bottom + 8 && topPx + 96 > br.top) topPx = Math.min(Math.round(br.bottom + 10), Math.round(window.innerHeight * 0.72)); } } catch (e) {}
+    /* v59.2: the Christmas scene band (the teddy on his snow) keeps its own space. If the peek would
+       land on it, the bubble moves up into the greeting above the band, and only drops below the band
+       when there is no room above. Other themes have no band, so nothing changes there. */
+    try {
+      const band = document.querySelector('.xmsScene');
+      if (band) {
+        const bd = band.getBoundingClientRect(), mh = 96;
+        if (topPx < bd.bottom + 8 && topPx + mh > bd.top - 8) {
+          const above = Math.round(bd.top - mh - 10);
+          const headBottom = (() => { const hd2 = document.querySelector('header'); return hd2 ? Math.round(hd2.getBoundingClientRect().bottom) : 60; })();
+          topPx = (above > headBottom + 6) ? above : Math.round(Math.min(bd.bottom + 10, window.innerHeight * 0.72));
+        }
+      }
+    } catch (e) { /* ignore */ }
     if (sd !== 't') el.style.top = topPx + 'px';
     else { const hd = document.querySelector('header'); el.style.top = (hd ? Math.round(hd.getBoundingClientRect().bottom) - 4 : 56) + 'px'; el.style.left = Math.round(window.innerWidth * (0.3 + Math.random() * 0.25)) + 'px'; }
-    el.innerHTML = `<div class="mbody"><span class="mav">${avatarSvg(state.profile.avatar)}</span><span class="mbub" dir="auto">${esc(pk.text)}</span></div>`;
+    /* v59.2: the bubble is gone. On a phone it always landed on a line of text, and on a laptop the
+       greeting is a card too, so there was no honest place to put it. The mascot peeks alone now, and
+       only where the ground under it is empty (see mascotPlace). The line is still chosen and still
+       handed to the mascot, so nothing else about the feature changes. */
+    el.innerHTML = '<div class="mbody"><span class="mav">' + avatarSvg(state.profile.avatar) + '</span></div>';
+    el.setAttribute('title', pk.text);
+    el.dataset.line = pk.text;
     el.addEventListener('click', () => { mascotLeave(); });
     document.body.appendChild(el);
     mascotEl = el;
+    /* v59.2: measured after the element is in the page, so the peek clears the scene band even when
+       the band was painted after the peek was planned */
+    /* v59.2: the ground is only read once the peek has slid into its place, because before that the
+       element still sits off-screen and every point under it would read as occupied */
+    setTimeout(function () { mascotPlace(el, force); }, 60);
+    setTimeout(function () { mascotPlace(el, force); }, 500);
     el.dataset.pool = pk.pool;
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('in'); try { mascotPlace(el, force); } catch (e) { } }));
     mascotHide = setTimeout(mascotLeave, 10000);
   }
 
@@ -11768,7 +11919,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const kill = () => { if (!d.parentNode) return; d.classList.add('out'); setTimeout(() => d.remove(), 450); };
     d.addEventListener('click', kill, { once: true });
     document.body.appendChild(d);
-    setTimeout(kill, 5800);
+    /* v59.3: it is a wink, not a wait. 1.2 s, and with reduced motion it goes at once instead of
+       sitting there while its animation stands still. */
+    var splashMs = 1200;
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) splashMs = 220; } catch (e) { }
+    setTimeout(kill, splashMs);
   }
   // v57.145: the first screen for a signed-out visitor, rebuilt from the preview he approved.
   // It replaces the old promo page: the two-week-stale «جديد» pill, the stretched phone column on a
@@ -11783,6 +11938,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       h1a: 'ابدأ بجدولك.', h1b: 'وسِنّي', h1c: ' يبني الباقي.',
       sub: 'صورة لجدول الكلية وصورة لجدول الامتحانات — وسِنّي يرتّب أسبوعك، ويعدّ عدّاد كل امتحان، ويجهّز بورد كل محاضرة. وانت اللي توافق سطر بسطر قبل ما أي حاجة تتحفظ.',
       cta1: 'اعمل حسابك', cta2: 'كمّل من غير حساب',
+      guestNote: 'من غير حساب مفيش مزامنة: شغلك هيفضل على الجهاز ده بس.',
       have: 'عندك حساب؟', signin: 'سجّل دخول',
       trust: ['ببلاش ومفيش إعلانات', 'عربي وإنجليزي', 'على الموبايل واللابتوب'],
       stageLabel: 'مميزات سِنّي',
@@ -11827,6 +11983,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       h1a: 'Start with your timetable.', h1b: 'Senny', h1c: ' builds the rest.',
       sub: 'One photo of your college timetable, one of your exam schedule — Senny lays out your week, counts down every exam, and sets up a board for each lecture. You approve every line before anything is saved.',
       cta1: 'Create your account', cta2: 'Continue without an account',
+      guestNote: 'Without an account nothing syncs: your work stays on this device only.',
       have: 'Already have an account?', signin: 'Sign in',
       trust: ['Free, no ads', 'Arabic & English', 'Phone and laptop'],
       stageLabel: 'What Senny does',
@@ -11957,6 +12114,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
               <button class="wlp-btn wlp-btn-primary" type="button" data-act="wlSignup">${esc(t.cta1)}</button>
               <button class="wlp-btn wlp-btn-ghost" type="button" data-act="wlGuest">${esc(t.cta2)}</button>
             </div>
+            <p class="wlp-have" style="margin-top:6px">${esc(t.guestNote)}</p>
             <p class="wlp-have">${esc(t.have)} <button class="wlp-link" type="button" data-act="wlLogin">${esc(t.signin)}</button></p>
             <div class="wlp-trust">${t.trust.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
           </div>
@@ -12011,6 +12169,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   document.addEventListener('visibilitychange', () => { if (document.hidden) wlpStop(); else if (wlpRoot) wlpStart(); });
 
   function overlays() {
+    /* v59.3: when it is asked for, it is shown, ahead of every other sheet in this chain */
+    if (newsPop57 === true) { try { return newsPopupHtml57(); } catch (e) { } }
     if (window.SennyAI && window.SennyAI.overlay) { const sai = window.SennyAI.overlay(); if (sai) return sai; } // v57.129
     let h = '';
     if (examSheetOpen) return examSheetHtml(); // v57.63
@@ -12652,7 +12812,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   // the Profile row: one card, the same shape the app's other profile entries use
   function tsTeamRow() {
     const T = tsL();
-    return '<div class="card dashentry" data-act="tsTeam"><span class="de-ico">' + '\uD83D\uDC65' + '</span><span class="grow"><b>' + esc(T.row) + ' ' + (tsMemberNow() ? tsTag() : '') + '</b><br><span class="muted sml">' + esc(T.rowSub) + '</span></span><span class="de-chev">' + (state.lang === 'en' ? '&rsaquo;' : '&lsaquo;') + '</span></div>';
+    return '<div class="card dashentry" data-act="tsTeam"><span class="de-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 19.4c.8-3.1 3-4.8 5.6-4.8s4.8 1.7 5.6 4.8"/><path d="M16 5.8a3 3 0 0 1 0 5.4M17.6 14.9c1.7.5 2.8 1.9 3.2 4.1"/></svg></span><span class="grow"><b>' + esc(T.row) + ' ' + (tsMemberNow() ? tsTag() : '') + '</b><br><span class="muted sml">' + esc(T.rowSub) + '</span></span><span class="de-chev">' + chevSvg() + '</span></div>';
   }
   function tsHead(title, sub, extra) {
     return '<div class="tshead"><button class="btn ghost backarrow" data-act="tsBack" title="' + esc(tsL().back) + '">&#8592;</button><span class="grow"><div class="ttl">' + esc(title) + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</span>' + (extra || '') + '</div>';
@@ -13156,6 +13316,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     try { if (typeof window.snXmasBg === 'function') window.snXmasBg(); } catch (e) {}
     try { if (typeof window.snXmasTeddy === 'function') window.snXmasTeddy(); } catch (e) {}
     try { if (typeof xmasGiftMount === 'function') xmasGiftMount(); } catch (e) {}
+    try { if (mascotEl) mascotPlace(mascotEl, false); } catch (e) { /* the peek is decoration */ }
     if (tourStep != null) { tourPosTries = 0; requestAnimationFrame(positionTour); }
     const newScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
     if (newScr && prevScrKey !== null) {
@@ -13186,13 +13347,33 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   // v16: every tab ends with the unofficial-site note; the suggestions button
   // shows only once FEEDBACK_URL is filled in.
+  /* v59.4: if ai.js never loaded, the app used to fall back to the old "paste the reply" box with no
+     explanation, or to nothing at all. It now says so in Arabic, once, where the AI card would be. */
+  function aiMissingCard() {
+    const ar = state.lang !== 'en';
+    return '<div class="card aiMissing"><b>\u2726 ' + (ar ? 'سِنّي AI' : 'Senny AI') + '</b>' +
+      '<div class="muted sml" style="margin-top:4px;line-height:1.7">' +
+      esc(ar ? 'الـ AI مش محمّل. حدّث الصفحة وجرب تاني.' : 'The AI did not load. Refresh the page and try again.') +
+      '</div></div>';
+  }
+
+  /* v59.4: the row chevron is drawn, not a character. The glyphs the rows used came out as empty
+     boxes wherever the font did not carry them, which is what made the team row look unfinished. */
+  function chevSvg() {
+    const left = state.lang !== 'en';
+    return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (left ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>';
+  }
+
   function footerHtml() {
     const link = FEEDBACK_URL ? ` <a class="btn ghost sm" href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">${esc(L().footSuggest)}</a>` : '';
     const ig = ` <a class="btn ghost sm" href="${esc(INSTAGRAM_URL)}" target="_blank" rel="noopener">${esc(L().igFollow)}</a>`;
     const mail = ` <a class="btn ghost sm" href="mailto:sennyapp.eg@gmail.com">${esc(L().footMail)}</a>`; // v41.4: email contact
     const legal = `<div class="muted" style="margin-top:8px;font-size:11px">${esc(L().footCopy)} · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footTerms)}</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footPrivacy)}</a> · <a href="delete-account.html" target="_blank" rel="noopener" style="color:var(--primary)">${esc(L().footDelete)}</a></div>`; // v41.3: copyright + terms/privacy
     const qb = ` <a class="btn sm" href="${esc(QBANK_URL)}" target="_blank" rel="noopener">${state.lang === 'en' ? 'Question bank' : 'بنك الأسئلة'}</a>`; // v57.39
-    return `<div class="foot"><div class="muted">${esc(L().footNote)}</div>${qb}${link}${ig}${mail}${legal}</div>`;
+    /* v59.3: the only way into «ايه الجديد» now that it no longer opens itself, and it is in the
+       footer of every screen, so it is always one tap away. */
+    const whatsnew = ` <button class="btn ghost sm" type="button" data-act="newsShow">\uD83C\uDD95 ${esc(state.lang === 'en' ? "What's new" : 'ايه الجديد')}</button>`;
+    return `<div class="foot"><div class="muted">${esc(L().footNote)}</div>${qb}${whatsnew}${link}${ig}${mail}${legal}</div>`;
   }
 
   function estChipText(sid) {
@@ -13278,6 +13459,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const t = e.target.closest('[data-tab],[data-act]'); if (!t) return;
     if (t.dataset.tab) { if (t.dataset.tab === 'subjects') openSubject = null; if (tourStep != null) tourClose(); tab = t.dataset.tab; window.scrollTo(0, 0); return render(); } // v57.47: a nav tap always wins over the first-run tour
     const a = t.dataset.act, s = t.dataset.s, l = t.dataset.l;
+    /* v59.1: the daily gift closes on a tap. It is a full-screen layer, so a missing handler
+       here left the app under a tap sink with no way out but closing the browser. */
+    if (a === 'xmsGiftX') { const g = document.getElementById('xmsGift'); if (g && g.parentNode) g.parentNode.removeChild(g); window.__xmsGift = ''; return; }
 
     if (a === 'lang') { if (skinLockLang(state.skin)) return render(); state.lang = state.lang === 'en' ? 'ar' : 'en'; save({ local: true }); return render(); } // v57.29
       if (a === 'theme') { if (skinLockMode(state.skin)) return render(); state.theme = state.theme === 'light' ? 'dark' : 'light'; state.uiMode = { v: state.theme, at: Date.now() }; save(); return render(); } // v41.6: premium skins lock the mode
@@ -13930,7 +14114,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const p = 'e-' + s + '-';
       const sj = subj(s);
       if (!sj) return render();
-      const date = $(p + 'Date').value;
+      const date = dpRead(p + 'Date'); /* v59.3: from the app's own day/month/year picker */
       if (!date) return alert(L().needExam);
       const time = tpRead(p + 'Time', true) || '';
       if (examInPast(date, time)) return alert(L().examPastErr);
@@ -14045,6 +14229,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'tourPrev') { tourStep = Math.max(0, tourStep - 1); return render(); }
     if (a === 'tourEnd') { tourClose(); return render(); }
     if (a === 'guideOpen') { guideOpen = true; guideTopic = null; return render(); }
+    if (a === 'newsShow') { newsPop57 = true; return render(); } /* v59.3: only on request */
     if (a === 'onlineRefresh') { presencePing56().then(onlineFetch56, onlineFetch56); return; }
     if (a === 'guideClose') { guideOpen = false; return render(); }
     if (a === 'prizeClaim57') { PZ57.claim(t.dataset.w); return; }
@@ -14773,6 +14958,23 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     toast(L().pnOffDone); render();
   }
   function pushToggle57() { return pushCfg57().on ? pushDisable57() : pushEnable57(); }
+  /* v59.4: the settings clocks are the app's own 24-hour picker now. A native time input takes its
+     display from the browser or OS locale, so the Arabic settings screen showed an English 12-hour
+     clock and a different shape on every machine. These commit on change, like the old inputs did. */
+  document.addEventListener('change', function (e) {
+    const id = (e.target && e.target.id) || '';
+    if (id === 'remTH' || id === 'remTM') {
+      const v = tpRead('remT');
+      if (v) { state.remind.time = v; state.remind.last = ''; try { save(); } catch (er) { } }
+      return;
+    }
+    if (id === 'pnTH' || id === 'pnTM') {
+      const v = tpRead('pnT');
+      if (v) { try { pushTime57(v); } catch (er) { } }
+      return;
+    }
+  });
+
   function pushTime57(v) {
     const c = pushCfg57();
     c.at = /^\d\d:\d\d$/.test(String(v || '')) ? v : '19:00';
@@ -15075,7 +15277,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function newsGate57() {
     if (newsPop57 === false || sharedData || tourStep != null) return '';
     if (!state.profile.onboarded) return ''; // a brand-new user has not seen older news: do not show it on first run
-    if (newsPop57 === null) { if (newsSeen57() === newsId57()) { newsPop57 = false; return ''; } newsPop57 = true; }
+    /* v59.3: it never opens itself. It used to cover whatever screen he was on until he found the X.
+       It now appears only when it is asked for, from the settings card. */
+    if (newsPop57 === null) newsPop57 = false;
+    if (!newsPop57) return '';
     return newsPopupHtml57();
   }
   window.__v571 = { scan: boardScan57, list: boardList57, idx: () => boardIdx57, newsId: newsId57, seen: newsSeen57, resetNews: () => { try { localStorage.removeItem(B57_NEWS_KEY); } catch (e) { /* ignore */ } newsPop57 = null; }, popup: () => newsPop57 };
@@ -17877,10 +18082,8 @@ santa:function(){
  +'<clipPath id="'+P+'tc"><path d="'+TOOTH+'" transform="scale(2)"/></clipPath>'
  +'<clipPath id="'+P+'cv"><rect x="0" y="0" width="1024" height="1024"/></clipPath>'
  +'</defs>';
- var bg='<rect x="0" y="0" width="1024" height="1024" fill="url(#'+P+'bg1)"/>'
- +'<rect class="xmA_bg" x="0" y="0" width="1024" height="1024" fill="url(#'+P+'bg2)"/>'
- +'<g class="xmA_orn">'+wFlake(300,250,128,.10,'#F3EEE2')+wFlake(772,330,90,.09,'#F3EEE2')+wFlake(556,782,150,.07,'#F3EEE2')+'</g>'
- +'<circle class="xmA_halo" cx="512" cy="560" r="380" fill="url(#'+P+'halo)"/>';
+ var bg='<defs><radialGradient id="'+P+'vgn" cx="50%" cy="50%" r="52%"><stop offset="0" stop-color="#FFF6E2" stop-opacity=".10"/><stop offset=".62" stop-color="#FFF6E2" stop-opacity=".05"/><stop offset="1" stop-color="#FFF6E2" stop-opacity="0"/></radialGradient></defs>'
+ +'<circle cx="512" cy="512" r="500" fill="url(#'+P+'vgn)"/>';
  var snow='';
  var sb=[[80,40,6],[196,120,5],[312,26,6],[430,96,5],[548,34,6],[666,110,5],[784,30,6],[902,96,5],[120,300,5],[356,250,5],[700,270,5],[930,340,6]];
  for(var i=0;i<sb.length;i++){snow+='<circle class="xmA_fall" style="animation-delay:-'+(i*0.58).toFixed(2)+'s" cx="'+sb[i][0]+'" cy="'+sb[i][1]+'" r="'+sb[i][2]+'" fill="#F7F1E4" opacity=".5"/>';}
@@ -17947,11 +18150,8 @@ santaRoyal:function(){
  +'<clipPath id="'+P+'cv"><rect x="0" y="0" width="1024" height="1024"/></clipPath>'
  +'<clipPath id="'+P+'gb"><rect x="417" y="615" width="190" height="150" rx="10"/></clipPath>'
  +'</defs>';
- var bg='<rect x="0" y="0" width="1024" height="1024" fill="url(#'+P+'bg1)"/>'
- +'<rect class="xmA_bg" x="0" y="0" width="1024" height="1024" fill="url(#'+P+'bg2)"/>'
- +'<g class="xmA_orn">'+wFlake(292,246,124,.09,'#F3EEE2')+wFlake(764,338,86,.08,'#F3EEE2')+wFlake(548,790,146,.06,'#F3EEE2')+'</g>'
- +'<circle class="xmA_halo" cx="512" cy="560" r="380" fill="url(#'+P+'halo)"/>'
- +'<g class="xmA_frame"><rect x="30" y="30" width="964" height="964" rx="18" fill="none" stroke="url(#'+P+'gold)" stroke-width="3" opacity=".55"/><rect x="44" y="44" width="936" height="936" rx="12" fill="none" stroke="url(#'+P+'gold)" stroke-width="1.6" opacity=".35"/></g>';
+ var bg='<defs><radialGradient id="'+P+'vgn" cx="50%" cy="50%" r="52%"><stop offset="0" stop-color="#FFF6E2" stop-opacity=".10"/><stop offset=".62" stop-color="#FFF6E2" stop-opacity=".05"/><stop offset="1" stop-color="#FFF6E2" stop-opacity="0"/></radialGradient></defs>'
+ +'<circle cx="512" cy="512" r="500" fill="url(#'+P+'vgn)"/>';
  var snow='';
  var sb=[[92,44,6],[214,116,5],[336,30,6],[458,104,5],[580,40,6],[702,118,5],[824,36,6],[946,110,5],[132,320,5],[880,300,5]];
  for(var i=0;i<sb.length;i++){snow+='<circle class="xmA_fall" style="animation-delay:-'+(i*0.66).toFixed(2)+'s" cx="'+sb[i][0]+'" cy="'+sb[i][1]+'" r="'+sb[i][2]+'" fill="#F7F1E4" opacity=".45"/>';}
@@ -18621,6 +18821,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     function gridify(inner) {
       var m = W7_HERO.exec(inner);
       if (!m) m = /class="(w7[A-Za-z0-9_]+)"/.exec(inner); // no signature layer: the first moving layer
+      /* v59.1: the Christmas avatars carry xmA_* classes, not w7*, so the grid rule that pauses
+         everything except .w7Hero froze them solid. Their own group is the hero. */
+      if (!m) { const xm = /class="xmAv"/.exec(inner); if (xm) return inner.replace('class="xmAv"', 'class="xmAv w7Hero"'); }
       return m ? inner.replace(m[0], 'class="' + m[1] + ' w7Hero"') : inner;
     }
     function art(id, size, mode) {
@@ -18837,6 +19040,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const r = S40_SUD[lv - 1] || 0; if (!r) return 0;
       S.claims[k] = true; S.bonus += r; persist(); return r;
     }
+    /* v59.1: one place that knows what an owned entry costs. The bundle entry is neither a
+       theme_ nor a char_ id, so the old two-way test priced it at 0 and the rules refused every
+       write that carried it - the purchase stayed on the laptop for ever. */
+    const itemPriceOf = (item) => item === 'bundle_xmas' ? 1000
+      : item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6))
+      : item.indexOf('char_') === 0 ? charPriceOf(item.slice(5)) : 0;
     const ownsChar = (id) => S.owned.indexOf('char_' + id) >= 0 || (id === 'santaRoyal' && S.owned.indexOf('bundle_xmas') >= 0); // v59
     function buyChar(id) {
       roll(); if (ownsChar(id)) return true;
@@ -18924,7 +19133,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
       while (cur.owned.length < S.owned.length) {
         const item = S.owned[cur.owned.length];
-        const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5)); // v57.118: per-item price
+        const price = itemPriceOf(item); // v57.118: per-item price; v59.1: bundles too
         if (cur.earned + cur.bonus < cur.spent + price) break; // payable once earnings catch up; retried on the next change
         await write({ owned: cur.owned.concat([item]), spent: cur.spent + price });
       }
@@ -19034,7 +19243,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           const missing = S.owned.filter((v) => co.indexOf(v) < 0);
           if (!missing.length) { clearPending(S.owned); lastCloudOwned = co; return true; } // v58.9.1: the cloud has everything
           const item = missing[0];
-          const price = item.indexOf('theme_') === 0 ? skinPriceOf(item.slice(6)) : charPriceOf(item.slice(5));
+          const price = itemPriceOf(item); // v59.1: a bundle costs the bundle price
           const d = Object.assign({}, c);
           d.owned = co.concat([item]);
           d.spent = (+c.spent || 0) + (price || 0);
@@ -19560,7 +19769,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     : { t: 'الانجازات', sub: 'اللي عملته فعلاً، محسوب. كل انجاز بيديك تاجه ونجومه.', of: 'من', set: 'الفئة كاملة', setSub: 'تاج الفئة والحلقة و500 نجمة', look: 'المظهر', th: 'الثيمات', rg: 'الحلقات', tg: 'التاجات', none: 'مفيش حاجة متفعّلة', equip: 'فعّل', eq: 'مفعّل', unq: 'شيل', back: 'رجوع', need: 'لسه', stars: 'نجمة', done: 'تم' });
   function achListHtml() {
     const T = achT(), cats = achCatState();
-    let h = '<div class="card"><b>🏆 ' + esc(T.t) + '</b>' +
+    let h = '<div class="card achfull"><b>🏆 ' + esc(T.t) + '</b>' +
       '<div class="muted" style="margin-top:4px">' + esc(T.sub) + '</div></div>';
     cats.forEach((cat) => {
       const col = achRingOf(cat.c.k);
@@ -19587,12 +19796,12 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const full = mine.every((r) => r.done);
     let h = '<div class="row" style="margin-bottom:8px"><button class="btn ghost backarrow" data-act="achBack">&#8592;</button><b class="grow" style="font-size:18px">' + esc(state.lang === 'en' ? cat.en : cat.ar) + '</b></div>';
     if (full) {
-      h += '<div class="card" style="border:1px solid ' + achTint(col, .45) + '"><div class="row" style="align-items:center;gap:10px">' +
+      h += '<div class="card achfull" style="border:1px solid ' + achTint(col, .45) + '"><div class="row" style="align-items:center;gap:10px">' +
         tagSetHtml(state.lang === 'en' ? cat.en : cat.ar, col, 'trophy', 13) +
         '<span class="grow"></span>' + ringSvg(46, col) + '</div>' +
         '<div class="muted sml" style="margin-top:6px">' + esc(T.setSub) + '</div></div>';
     }
-    h += '<div class="card">' + mine.map((r) => {
+    h += '<div class="card achfull">' + mine.map((r) => {
       const c = r.a.c || col;
       const name = state.lang === 'en' ? r.a.te : r.a.ta;
       const desc = state.lang === 'en' ? r.a.en : r.a.ar;
@@ -19945,7 +20154,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       return h;
     }
     const tileHtml = (c) => {
-      const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
+      const on = (state.profile.avatar || '') === c.id;
+      const owned = ST40.ownsChar(c.id) || on; // v59.1: in use means owned - never a lock on an equipped avatar
       const nm = state.lang === 'en' ? c.en : c.ar;
       const pr = charPriceOf(c.id); // v57.118
       return `<div class="charcard${on ? ' on' : ''}">
@@ -19983,7 +20193,8 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   /* Profile: store characters grid (locked until bought) + the themes card. */
   function shopAvGridHtml() {
     return S40_PREM.concat(S40_CHARS).map((c) => {
-      const owned = ST40.ownsChar(c.id), on = (state.profile.avatar || '') === c.id;
+      const on = (state.profile.avatar || '') === c.id;
+      const owned = ST40.ownsChar(c.id) || on; // v59.1: in use means owned - never a lock on an equipped avatar
       return `<button class="avpick shop${on ? ' on' : ''}" data-act="pickShopAv" data-v="${c.id}" title="${c.id}">${ShopArt.art(c.id, undefined, 'grid')}${owned ? '' : '<span class="avlock">🔒</span>'}</button>`;
     }).join('');
   }
@@ -20021,7 +20232,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     return `<div class="card"><b>🎁 ${esc(T.bundlesT)}</b>
       <div class="muted" style="margin-top:4px">${esc(T.bundleNote)}</div>` +
       S40_BUNDLES.map((b) => {
-        const ownsT = ST40.ownsTheme(b.theme) || state.skin === b.theme, ownsC = ST40.ownsChar(b.char);
+        const ownsT = ST40.ownsTheme(b.theme) || state.skin === b.theme, ownsC = ST40.ownsChar(b.char) || state.profile.avatar === b.char; // v59.1
         const now = bundlePrice(b), was = bundleWas(b);
         // v57.118: «مستخدم» means this bundle is the one in use (theme AND character), not merely owned
         const eqT = state.skin === b.theme, eqC = state.profile.avatar === b.char;
@@ -20623,13 +20834,24 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   let pmTabIdx = 0, pmDirty = false, pmUser = false, pmSheetOpen = false;
   let pmCollDay = null, pmOnceSel = null, pmOffSel = null;
 
+  /* v59.4: the tiles used emoji, and four of the six came out as empty boxes on any device without a
+     colour emoji font, while the tab bar's own icons were fine. These are drawn SVG in currentColor,
+     the same way the tab bar draws its icons, so they look the same everywhere. */
+  const PM_ICON = {
+    person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>',
+    palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.9 0-1.6-1.6-1.9-1.6-3.2 0-1 .8-1.7 1.9-1.7h2.2a4 4 0 0 0 4-4c0-3.5-3.8-6.2-8.5-6.2z"/><circle cx="8.4" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.6" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M8 3.2v3.4M16 3.2v3.4M3.6 10h16.8"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.4"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.4h16"/><path d="M7 19.4v-5.2M12 19.4V8.6M17 19.4v-8"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.2M12 18.6v2.2M4.8 12H2.6M21.4 12h-2.2M6.9 6.9 5.3 5.3M18.7 18.7l-1.6-1.6M17.1 6.9l1.6-1.6M5.3 18.7l1.6-1.6"/></svg>'
+  };
   const PM_TABS = [
-    ['👤', 'بياناتي', 'Profile'],
-    ['🎨', 'المظهر', 'Theme'],
-    ['📅', 'جدولي', 'Schedule'],
-    ['🔐', 'الحساب', 'Account'],
-    ['📈', 'تتبع الأداء', 'Progress'],
-    ['⚙️', 'الإعدادات', 'Settings']
+    [PM_ICON.person, 'بياناتي', 'Profile'],
+    [PM_ICON.palette, 'المظهر', 'Theme'],
+    [PM_ICON.calendar, 'جدولي', 'Schedule'],
+    [PM_ICON.lock, 'الحساب', 'Account'],
+    [PM_ICON.chart, 'تتبع الأداء', 'Progress'],
+    [PM_ICON.gear, 'الإعدادات', 'Settings']
   ];
 
   function pmDivEnd(s, start) {
@@ -20841,7 +21063,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   function pmTabs(active) {
     const en = state.lang === 'en';
     return '<div class="pmTabs">' + PM_TABS.map((t, i) =>
-      `<button class="pmTab${i === active ? ' on' : ''}" data-act="pmTab" data-i="${i}"><span style="font-size:17px">${t[0]}</span><span>${esc(en ? t[2] : t[1])}</span></button>`
+      `<button class="pmTab${i === active ? ' on' : ''}" data-act="pmTab" data-i="${i}"><span class="pmTabIc">${t[0]}</span><span>${esc(en ? t[2] : t[1])}</span></button>`
     ).join('') + '</div>';
   }
 
@@ -21876,7 +22098,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     const __sb = schedBusyRow;
     schedBusyRow = function (b, d, sk) { const base = __sb(b, d, sk); return sharedData ? base : base + trainAttach(b, curD) + clinicChip(b, curD); }; // v57.132
     const __dp = viewDayPanel;
-    viewDayPanel = function () { const base = __dp(); return sharedData ? base : kitCard() + chMyDayCard() + (window.SennyAI && window.SennyAI.dayCard ? window.SennyAI.dayCard() : '') + base; }; // v57.129: the AI card sits above the day
+    viewDayPanel = function () { const base = __dp(); return sharedData ? base : kitCard() + chMyDayCard() + (window.SennyAI && window.SennyAI.dayCard ? window.SennyAI.dayCard() : aiMissingCard()) + base; }; // v57.129: the AI card sits above the day
     const __sp = schedPanelHtml;
     schedPanelHtml = function () { const base = __sp(); return sharedData ? base : base + nextSectionCard(); };
     const __ov = overlays;
@@ -22579,10 +22801,18 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   function toastSafe(msg) { try { if (typeof toast === 'function') toast(msg); } catch (e) { /* ignore */ } }
 
   /* ---------- the account copy (best wave, achievements, skins) ---------- */
+  var GAME_MAX = { wave: 9999, score: 2000000, kills: 1000000, runs: 500000 };
   function localGame() {
     var g = read(GAME_KEY, null);
     if (!g || g.uid !== me()) { g = { uid: me(), bestWave: 0, bestScore: 0, totalKills: 0, runs: 0, ach: [], skin: 'default' }; }
     if (!Array.isArray(g.ach)) g.ach = [];
+    /* v59.3: runs and totalKills are counts, not records. syncedRuns/syncedKills remember what the
+       cloud has already accepted, so the difference is exactly what still has to go up. These four
+       fields live on the device only; the cloud doc keeps the shape the rules define. */
+    g.syncedRuns = Math.max(0, +g.syncedRuns || 0);
+    g.syncedKills = Math.max(0, +g.syncedKills || 0);
+    if (g.syncedRuns > (+g.runs || 0)) g.syncedRuns = +g.runs || 0;
+    if (g.syncedKills > (+g.totalKills || 0)) g.syncedKills = +g.totalKills || 0;
     return g;
   }
   function saveGame(g) { write(GAME_KEY, g); }
@@ -22600,74 +22830,102 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       fbDb.collection('game').doc(session.uid).get().then(function (snap) {
         if (!snap || !snap.exists) return;
         var d = snap.data() || {};
-        g.bestWave = Math.max(g.bestWave || 0, +d.bestWave || 0);
-        g.bestScore = Math.max(g.bestScore || 0, +d.bestScore || 0);
-        g.totalKills = Math.max(g.totalKills || 0, +d.totalKills || 0);
-        g.runs = Math.max(g.runs || 0, +d.runs || 0);
+        g.bestWave = Math.min(GAME_MAX.wave, Math.max(g.bestWave || 0, +d.bestWave || 0));
+        g.bestScore = Math.min(GAME_MAX.score, Math.max(g.bestScore || 0, +d.bestScore || 0));
+        var cRuns = Math.min(GAME_MAX.runs, +d.runs || 0), cKills = Math.min(GAME_MAX.kills, +d.totalKills || 0);
+        /* v59.3: the cloud counts are what was accepted. The device may be ahead of them, never
+           behind, and whatever it is ahead by stays pending until it has been written. */
+        g.totalKills = Math.max(g.totalKills || 0, cKills);
+        g.runs = Math.max(g.runs || 0, cRuns);
+        g.syncedRuns = cRuns;
+        g.syncedKills = cKills;
         if (Array.isArray(d.ach)) d.ach.forEach(function (k) { if (g.ach.indexOf(k) < 0) g.ach.push(k); });
         if (d.skin) g.skin = d.skin;
         saveGame(g);
         if (frameReady) pushInit();
-      }).catch(function () { /* offline: the device copy is the truth */ });
+        if (g.runs > g.syncedRuns || g.totalKills > g.syncedKills) setTimeout(function () { try { pushAccount(localGame()); } catch (e) { } }, 1500);
+      }).catch(function () { /* offline: the device copy is the truth for now */ });
     } catch (e) { /* ignore */ }
   }
 
-  function pushPayload(g) {
+  /* v59.3: the shape that goes up. runs goes up by at most one per write, which is what the rules
+     require, and every counter is clamped to the rules' ceiling, so a long game is never refused for
+     its size. The additive counters are cloud + what this device still owes, so two devices playing
+     the same evening add up instead of overwriting each other. */
+  function gamePayload(g, cloud) {
+    var c = cloud || {};
+    var cRuns = Math.min(GAME_MAX.runs, +c.runs || 0), cKills = Math.min(GAME_MAX.kills, +c.totalKills || 0);
+    var pendRuns = Math.max(0, (+g.runs || 0) - (+g.syncedRuns || 0));
+    var pendKills = Math.max(0, (+g.totalKills || 0) - (+g.syncedKills || 0));
+    var ach = (Array.isArray(g.ach) ? g.ach : []).slice(0, 40);
+    if (Array.isArray(c.ach)) c.ach.forEach(function (k) { if (ach.indexOf(k) < 0) ach.push(k); });
     return {
-      bestWave: Math.max(0, Math.min(9999, g.bestWave | 0)),
-      bestScore: Math.max(0, g.bestScore | 0),
-      totalKills: Math.max(0, g.totalKills | 0),
-      runs: Math.max(0, g.runs | 0),
-      ach: (g.ach || []).slice(0, 40),
-      skin: String(g.skin || 'default').slice(0, 24),
+      bestWave: Math.min(GAME_MAX.wave, Math.max(+g.bestWave || 0, +c.bestWave || 0)),
+      bestScore: Math.min(GAME_MAX.score, Math.max(+g.bestScore || 0, +c.bestScore || 0)),
+      totalKills: Math.min(GAME_MAX.kills, cKills + pendKills),
+      runs: Math.min(GAME_MAX.runs, cRuns + Math.min(1, pendRuns)),
+      ach: ach.slice(0, 40),
+      skin: String(g.skin || c.skin || 'default').slice(0, 24),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
   }
-  /* v58.9.1: a plain set() let a device with an older local copy write its lower
-     bestWave/bestScore over a newer one from another device. Every number here only
-     ever goes up, so the cloud copy is merged with max() in a transaction, and the
-     device heals its own copy from whatever the cloud knew better. Offline there is
-     no transaction to run, so the queued set() still records the run. */
+  /* a failed write is recorded on the device instead of being swallowed, so it can be seen and retried */
+  function noteGameSync(ok, err) {
+    try {
+      var g = localGame();
+      g.syncError = ok ? '' : String((err && (err.code || err.message)) || 'write failed').slice(0, 120);
+      g.syncAt = Date.now();
+      saveGame(g);
+    } catch (e) { /* ignore */ }
+  }
   function pushAccount(g) {
     try {
       if (!(session && session.email && fbDb && session.uid)) return;
+      g = g || localGame();
       var ref = fbDb.collection('game').doc(session.uid);
-      var payload = pushPayload(g);
       var offline = false;
       try { offline = (typeof navigator !== 'undefined' && navigator.onLine === false); } catch (e0) { offline = false; }
       if (offline || typeof fbDb.runTransaction !== 'function') {
-        ref.set(payload).catch(function () { /* queued by the SDK: retried when the network is back */ });
+        var qp = gamePayload(g, { runs: g.syncedRuns || 0, totalKills: g.syncedKills || 0 });
+        ref.set(qp).then(function () { noteGameSync(true); }).catch(function (e) { noteGameSync(false, e); });
         return;
       }
       fbDb.runTransaction(function (tx) {
         return tx.get(ref).then(function (snap) {
           var d = (snap && snap.exists && snap.data()) || {};
-          payload.bestWave = Math.max(payload.bestWave, +d.bestWave || 0);
-          payload.bestScore = Math.max(payload.bestScore, +d.bestScore || 0);
-          payload.totalKills = Math.max(payload.totalKills, +d.totalKills || 0);
-          payload.runs = Math.max(payload.runs, +d.runs || 0);
-          if (Array.isArray(d.ach)) {
-            var ach = payload.ach.slice();
-            d.ach.forEach(function (k) { if (ach.indexOf(k) < 0) ach.push(k); });
-            payload.ach = ach.slice(0, 40);
-          }
+          var payload = gamePayload(g, d);
           tx.set(ref, payload);
+          return payload;
         });
-      }).then(function () {
-        /* the cloud may have been ahead of this device: pull the higher numbers back */
-        try {
-          var g2 = localGame(), changed = false;
-          if (payload.bestWave > (g2.bestWave | 0)) { g2.bestWave = payload.bestWave; changed = true; }
-          if (payload.bestScore > (g2.bestScore | 0)) { g2.bestScore = payload.bestScore; changed = true; }
-          if (payload.totalKills > (g2.totalKills | 0)) { g2.totalKills = payload.totalKills; changed = true; }
-          if (payload.runs > (g2.runs | 0)) { g2.runs = payload.runs; changed = true; }
-          if (Array.isArray(payload.ach)) payload.ach.forEach(function (k) { if (g2.ach.indexOf(k) < 0) { g2.ach.push(k); changed = true; } });
-          if (changed) { saveGame(g2); if (frameReady) pushInit(); }
-        } catch (e3) { /* the write itself landed */ }
-      }).catch(function () {
-        try { ref.set(pushPayload(localGame())).catch(function () { }); } catch (e4) { }
+      }).then(function (payload) {
+        var g2 = localGame();
+        g2.bestWave = Math.max(g2.bestWave || 0, payload.bestWave);
+        g2.bestScore = Math.max(g2.bestScore || 0, payload.bestScore);
+        g2.totalKills = Math.max(g2.totalKills || 0, payload.totalKills);
+        g2.runs = Math.max(g2.runs || 0, payload.runs);
+        g2.syncedRuns = payload.runs;
+        g2.syncedKills = payload.totalKills;
+        (payload.ach || []).forEach(function (k) { if (g2.ach.indexOf(k) < 0) g2.ach.push(k); });
+        g2.syncError = '';
+        g2.syncAt = Date.now();
+        saveGame(g2);
+        if (frameReady) pushInit();
+        /* more than one run finished since the last good write: the rules take one per write, so the
+           remainder goes up on the next turn instead of being lost */
+        if (g2.runs > g2.syncedRuns || g2.totalKills > g2.syncedKills) {
+          setTimeout(function () { try { pushAccount(localGame()); } catch (e) { } }, 1500);
+        }
+      }).catch(function (e) {
+        noteGameSync(false, e);
+        setTimeout(function () {
+          try {
+            var g3 = localGame();
+            ref.set(gamePayload(g3, { runs: g3.syncedRuns || 0, totalKills: g3.syncedKills || 0 }))
+              .then(function () { noteGameSync(true); }).catch(function (e2) { noteGameSync(false, e2); });
+          } catch (e3) { }
+        }, 2500);
       });
-    } catch (e) { /* ignore */ }
+    } catch (e) { noteGameSync(false, e); }
   }
 
   /* ---------- skins: the avatars this account already owns ---------- */
@@ -22680,7 +22938,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       for (var i = 0; i < list.length; i++) {
         var a = list[i]; if (!a || !a.id || !a.svg) continue;
         var free = !a.price && !a.stars;
-        var has = free || owned.indexOf('char_' + a.id) >= 0;
+        var has = free || owned.indexOf('char_' + a.id) >= 0 || (a.id === 'santaRoyal' && owned.indexOf('bundle_xmas') >= 0); // v59.1
         if (!has) continue;
         var svg = a.svg;
         try { if (typeof avatarSvg === 'function') svg = avatarSvg(a.id) || svg; } catch (e2) { }
@@ -22696,7 +22954,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     overlay = document.createElement('div');
     overlay.id = 'snnyGameOverlay';
     overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب التسوس</b><span id="snnyGameStars"></span></div>' +
-      '<iframe id="snnyGameFrame" src="senny-game.html?v=59" allow="autoplay" title="حرب التسوس"></iframe>';
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.3" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
     document.body.appendChild(overlay);
     frame = overlay.querySelector('#snnyGameFrame');
     overlay.querySelector('#snnyGameClose').addEventListener('click', function () { close(); });
@@ -22724,7 +22982,12 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     closeCb = cb || null;
     overlay.classList.add('on');
     document.documentElement.style.overflow = 'hidden';
-    if (!hasLocalCopy()) pullAccount();
+    /* v59.2: one read per open, always. Before this the cloud copy was only read on a device that had
+       never seen the account, so a run finished on the laptop never showed up on the phone. It is a
+       single get() on open, no listener and no polling, and pullAccount only ever raises a number. */
+    try {
+      if (!pullAccount.lastAt || Date.now() - pullAccount.lastAt > 8000) { pullAccount.lastAt = Date.now(); pullAccount(); }
+    } catch (e) { /* offline: the device copy is the truth */ }
     if (frameReady) pushInit();
   }
   function close() {
@@ -22748,7 +23011,9 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     try { localStorage.removeItem(RUN_KEY); } catch (e) { }
     pushAccount(g);
 
-    var paid = 0, blocks = Math.max(0, Math.min(5, Math.floor((+res.wave || 0) / 10)));
+    /* v59.4: it used to pay nothing until wave 10, so a short run ended with "إنجاز جديد" and a chip
+       that did not move. Every finished run now pays: wave 1-10 is one block, and so on to five. */
+    var paid = 0, blocks = Math.min(5, Math.max(1, Math.ceil((+res.wave || 0) / 10)));
     var want = blocks * 50;
     if (want > 0) {
       try { paid = ST40.claimOnce('game_' + dayStr(), Math.min(250, want)) || 0; } catch (e) { paid = 0; }
@@ -22781,7 +23046,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (d.t === 'sg:clear') { try { localStorage.removeItem(RUN_KEY); } catch (e2) { } return; }
     if (d.t === 'sg:end') { onEnd(d); return; }
     if (d.t === 'sg:close') { close(); return; }
-    if (d.t === 'sg:equip') { var g = localGame(); g.skin = String(d.id || 'default'); saveGame(g); pushAccount(g); return; }
+    if (d.t === 'sg:equip') { var g = localGame(), want = String(d.id || 'default'); if (g.skin === want) return; g.skin = want; saveGame(g); pushAccount(g); return; }
   }
 
   window.SennyGame = { open: open, close: close, isOpen: function () { return !!(overlay && overlay.classList.contains('on')); }, onEnd: onEnd };
@@ -22797,7 +23062,11 @@ window.snXmasGarland = function (svg) {
     var key = str ? (str.length + ':' + str.slice(0, 32)) : '';
     if (el.getAttribute('data-src') === key) return;
     el.setAttribute('data-src', key);
-    el.innerHTML = str;
+    /* v59.1: three copies of the branch across the width, at a fixed height, so the header band
+       stays short on a laptop instead of growing with the page width. */
+    el.innerHTML = str ? ('<div class="xmgRow">' + str +
+      str.replace('<svg ', '<svg class="alt" ') +
+      str.replace('<svg ', '<svg class="alt2" ') + '</div>') : str;
   };
 
 window.snnyGameScreen = function () {

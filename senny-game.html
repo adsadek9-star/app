@@ -1148,7 +1148,7 @@ const CODEX = (() => {
 function codexSave() { try { LS.set('gearwar.codex', JSON.stringify(CODEX)); } catch (e) { } }
 function codexKill(t) { CODEX.kills[t] = (CODEX.kills[t] || 0) + 1; CODEX.totalKills = (CODEX.totalKills || 0) + 1; }
 function codexBoss() { CODEX.bosses = (CODEX.bosses || 0) + 1; }
-function codexRun() { if (S.wave > (CODEX.bestWave || 0)) CODEX.bestWave = S.wave; codexSave(); }
+function codexRun() { if (S.wave > (CODEX.bestWave || 0)) CODEX.bestWave = S.wave; CODEX.runs = (CODEX.runs || 0) + 1; codexSave(); } /* v59.4: a finished run, the same thing the app counts */
 function portrait(t, size, px) {
   const c = document.createElement('canvas');
   c.width = c.height = size * px; c.style.width = size + 'px'; c.style.height = size + 'px';
@@ -3464,7 +3464,8 @@ function startGame() {
   document.getElementById('pauseScreen').classList.add('hide');
   document.getElementById('countDown').classList.remove('on');
   S.paused = false; S.count = 0;
-  CODEX.runs = (CODEX.runs || 0) + 1; codexSave();
+  /* v59.4: the run is counted where it ends, not where it starts, so the codex and the app's own
+     runs counter agree (an abandoned run is not a run on either side). */
   document.getElementById('ability').classList.remove('hide');
   document.getElementById('pauseBtn').classList.remove('hide');
   S.mode = 'play';
@@ -3907,7 +3908,39 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
          place; the outfits live around it. Cropping to the ink was what made some teeth
          small and off-centre, so the frame is simply the canvas the artwork was drawn on. */
       var ob = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
-      if (!(ob.length === 4 && ob[2] > 0 && ob[3] > 0)) root.setAttribute('viewBox', '0 0 512 512');
+      if (!(ob.length === 4 && ob[2] > 0 && ob[3] > 0)) ob = [0, 0, 512, 512];
+      /* v59.1: frame the tooth body itself. The two Christmas avatars are drawn on a 1024 canvas
+         inside a scale(.5) group with a -30 -30 572 700 viewBox, so the old "the canvas is 512"
+         assumption left the tooth at about 40% of the sprite, in one corner. In the game the player
+         then looked like a speck next to the enemies. Measure the base tooth path (every avatar
+         carries it) and frame a square around it. */
+      try {
+        var toothEl = null, pths = root.querySelectorAll('path');
+        for (var k = 0; k < pths.length; k++) {
+          if ((pths[k].getAttribute('d') || '').indexOf('M256 86c') === 0) { toothEl = pths[k]; break; }
+        }
+        if (toothEl) {
+          var h2 = document.createElement('div');
+          h2.setAttribute('style', 'position:fixed;left:-9999px;top:-9999px;width:512px;height:512px;overflow:hidden;opacity:0');
+          var pr2 = root.cloneNode(true);
+          h2.appendChild(pr2);
+          document.body.appendChild(h2);
+          var sr = pr2.getBoundingClientRect(), tr = null;
+          var q2 = pr2.querySelectorAll('path');
+          for (var m2 = 0; m2 < q2.length; m2++) {
+            if ((q2[m2].getAttribute('d') || '').indexOf('M256 86c') === 0) { tr = q2[m2].getBoundingClientRect(); break; }
+          }
+          if (sr && sr.width > 0 && sr.height > 0 && tr && tr.width > 0 && tr.height > 0) {
+            var kx = ob[2] / sr.width, ky = ob[3] / sr.height;
+            var bx = ob[0] + (tr.left - sr.left) * kx, by = ob[1] + (tr.top - sr.top) * ky;
+            var bw = tr.width * kx, bh = tr.height * ky;
+            var side = Math.max(bw, bh) * 1.06;
+            var ccx = bx + bw / 2, ccy = by + bh / 2;
+            root.setAttribute('viewBox', (ccx - side / 2).toFixed(1) + ' ' + (ccy - side / 2).toFixed(1) + ' ' + side.toFixed(1) + ' ' + side.toFixed(1));
+          }
+          if (h2.parentNode) h2.parentNode.removeChild(h2);
+        }
+      } catch (e4) { /* keep the canvas frame */ }
       return new XMLSerializer().serializeToString(root);
     } catch (e) { return svg; }
   }
@@ -3981,6 +4014,14 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     var iw = skinImg.naturalWidth || 96, ih = skinImg.naturalHeight || 96;
     var kf = Math.min(size / iw, size / ih);
     g.drawImage(skinImg, (size - iw * kf) / 2, (size - ih * kf) / 2, iw * kf, ih * kf);
+    /* v59.1: an avatar that does not decode draws nothing, and the player then vanished from the
+       field (his screenshot at wave 28). If the avatar left the sprite empty, fall back to the
+       built-in tooth so the player is always visible. */
+    var probe = document.createElement('canvas'); probe.width = probe.height = 24;
+    var pg = probe.getContext('2d'); pg.drawImage(c, 0, 0, 24, 24);
+    var pd = pg.getImageData(0, 0, 24, 24).data, ink = 0;
+    for (var pi = 3; pi < pd.length; pi += 4) { if (pd[pi] > 8) { ink++; } }
+    if (ink < 6) { spriteCache[key] = _toothSprite(stage, px); return spriteCache[key]; }
     var k = size / 512;
     g.save(); g.scale(k, k);
     if (stage >= 2) { g.save(); g.clip(TOOTH); g.fillStyle = 'rgba(46,29,18,.92)'; g.fill(CHIP_L); g.fill(CHIP_R); g.restore(); }

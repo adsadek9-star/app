@@ -39,13 +39,13 @@
 
    To release: change VERSION below and the ?v= on the two files in index.html.
    Nothing else needs touching. */
-const VERSION = 'dsp-v59'; // v59: the Christmas theme release; a new cache name so an app left open reloads itself
+const VERSION = 'dsp-v59-4'; // v59: the Christmas theme release; a new cache name so an app left open reloads itself
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores
 // index.html as well, which keeps the offline fallback below working.
 // v57.127: the two big files carry the release in their URL, exactly as index.html asks for them.
-const SHELL = ['index.html', 'styles.css?v=59', 'app.js?v=59', 'ai.js?v=59', 'senny-game.html?v=59', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+const SHELL = ['index.html', 'styles.css?v=59.4', 'app.js?v=59.4', 'ai.js?v=59.4', 'senny-game.html', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 const LIB = [
   './lib/pdf.min.js',
   './lib/pdf.worker.min.js',
@@ -125,14 +125,18 @@ self.addEventListener('fetch', (e) => {
 
   // page navigations: fresh when online, cached shell when offline
   if (req.mode === 'navigate') {
+    /* v59.4: each page keeps its own key. This branch used to store EVERY navigation under
+       'index.html', so opening the game while online replaced the cached app shell with the game,
+       and offline the game navigation fell back to the app. */
+    const pageKey = (url.pathname.split('/').pop() || 'index.html');
     e.respondWith(
       fetch(req, { cache: 'no-cache' }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put('index.html', copy));
+          caches.open(VERSION).then((c) => c.put(pageKey, copy));
         }
         return res;
-      }).catch(() => caches.match('index.html'))
+      }).catch(() => caches.match(pageKey).then((m) => m || caches.match('index.html')))
     );
     return;
   }

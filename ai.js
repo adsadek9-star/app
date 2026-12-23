@@ -436,7 +436,10 @@
   }
   function errText(code, msg) {
     var s = t();
-    if (msg && String(msg).trim().length > 3) return String(msg);
+    /* v59.4: only Arabic text is passed through as-is. An English provider sentence ("API key not
+       valid", a quota line) used to land inside the Arabic sheet, so it now becomes our own line. */
+    var m = msg ? String(msg).trim() : '';
+    if (m.length > 3 && /[\u0600-\u06FF]/.test(m)) return m;
     if (code === 'key') return s.keyMissing;
     if (code === 'auth') return s.authFail;
     if (code === 'quota') return s.quotaFail;

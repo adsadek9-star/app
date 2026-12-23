@@ -3614,13 +3614,13 @@ html[data-theme="light"] .wlp .wlp-eyebrow { color: #0d9488; }
 .onb6row input { width: auto; margin: 0; accent-color: var(--primary); }
 .onb6row .onb6nm { flex: 1; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .onb6row .onb6ct { font-size: 10.5px; font-weight: 800; color: var(--teal-ink); background: var(--teal-bg); border-radius: 7px; padding: 2px 7px; white-space: nowrap; }
-.onb6sub { margin-top: 9px; border-radius: 13px; border: 1px solid var(--line); background: var(--soft); overflow: hidden; }
-.onb6subh { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
-.onb6subh .onb6nm { flex: 1; font-size: 12.5px; font-weight: 900; color: var(--ink); }
+.onb6card { margin-top: 9px; border-radius: 13px; border: 1px solid var(--line); background: var(--soft); overflow: hidden; }
+.onb6cardh { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
+.onb6cardh .onb6nm { flex: 1; font-size: 12.5px; font-weight: 900; color: var(--ink); }
 .onb6step { display: flex; align-items: center; gap: 5px; }
 .onb6step button { width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; }
 .onb6step b { min-width: 14px; text-align: center; font-size: 12.5px; font-weight: 900; color: var(--ink); }
-.onb6subb { padding: 0 12px 10px; border-top: 1px solid var(--line-soft); }
+.onb6cardb { padding: 0 12px 10px; border-top: 1px solid var(--line-soft); }
 .onb6lec { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
 .onb6lec input { margin: 0; flex: 1; font-size: 12px; padding: 7px 9px; }
 .onb6mic { width: 28px; height: 28px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--primary); font-size: 12px; cursor: pointer; }
@@ -3698,13 +3698,17 @@ html[data-th="xmas"] header{position:relative;background:linear-gradient(180deg,
 /* v58.8: the branch is his own animated SVG, injected into #xmsGarland (the PNG version is parked in branch-png-styles.css) */
 html[data-th="xmas"] header{padding-bottom:var(--xmsBand);overflow:hidden}
 html[data-th="xmas"]{--xmsBand:84px}
-html[data-th="xmas"] #xmsGarland{position:absolute;left:0;right:0;top:calc(100% - var(--xmsBand));height:auto;pointer-events:none;z-index:1;display:flex;justify-content:center;align-items:flex-start}
-html[data-th="xmas"] #xmsGarland svg{display:block;width:100%;max-width:390px;height:auto}
-/* on a wide screen the same branch spans the header: uniform scale, so the bulbs keep their shape,
-   and the band grows with it by the drawn height of his art (78.6 of the 112 viewBox = 20.15% of the width) */
+html[data-th="xmas"] #xmsGarland{position:absolute;left:0;right:0;top:calc(100% - var(--xmsBand));height:var(--xmsBand);pointer-events:none;z-index:1;display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
+/* v59.1: the branch is a fixed-height band, repeated three times across the width, instead of one
+   copy stretched to the page (20.15vw of a laptop width made a 290 px band that ate the screen). */
+html[data-th="xmas"] #xmsGarland .xmgRow{display:flex;height:100%;justify-content:center;align-items:flex-start}
+html[data-th="xmas"] #xmsGarland svg{display:block;height:100%;width:auto;max-width:none;flex:0 0 auto}
 @media (min-width:768px){
-  html[data-th="xmas"]{--xmsBand:calc(20.15vw + 4px)}
-  html[data-th="xmas"] #xmsGarland svg{max-width:none}
+  html[data-th="xmas"]{--xmsBand:112px}
+}
+@media (max-width:767px){
+  html[data-th="xmas"] #xmsGarland svg{width:100%;height:auto}
+  html[data-th="xmas"] #xmsGarland svg.alt,html[data-th="xmas"] #xmsGarland svg.alt2{display:none}
 }
 html[data-th="xmas"] #xmsGarland:empty{display:none}
 
@@ -3831,7 +3835,7 @@ html[data-th="xmas"] .bar i::before,html[data-th="xmas"] .gbar i::before,html[da
 html[data-th="xmas"] .bar i::after,html[data-th="xmas"] .gbar i::after,html[data-th="xmas"] .sn6bar i::after{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;background:#F2C14E;
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:xmsStar 1.8s ease-in-out infinite}
 html[data-th="xmas"] .bar::after,html[data-th="xmas"] .gbar::after,html[data-th="xmas"] .sn6bar{position:relative;overflow:visible}
-html[data-th="xmas"] .sn6bar::after{content:"";position:absolute;left:auto;right:6px;top:50%;width:130px;height:34px;margin-top:-25px;opacity:1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'><defs><pattern id='s' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='8' height='8' fill='%23fff'/><rect width='4' height='8' fill='%23d62828'/></pattern></defs><path d='M7 29 H118 A11 11 0 0 1 118 7 H104' fill='none' stroke='%23fff' stroke-width='14' stroke-linecap='round'/><path d='M7 29 H118 A11 11 0 0 1 118 7 H104' fill='none' stroke='url(%23s)' stroke-width='11' stroke-linecap='round'/></svg>") no-repeat center/contain}
+html[data-th="xmas"] .sn6bar::after{content:"";position:absolute;left:auto;right:6px;top:50%;width:130px;height:34px;margin-top:-25px;opacity:1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'><defs><pattern id='s' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='8' height='8' fill='%23fff'/><rect width='4' height='8' fill='%23d62828'/></pattern></defs><path d='M7 29 H118 A11 11 0 0 1 118 7 H96' fill='none' stroke='%23fff' stroke-width='14' stroke-linecap='round'/><path d='M7 29 H118 A11 11 0 0 1 118 7 H96' fill='none' stroke='url(%23s)' stroke-width='11' stroke-linecap='round'/></svg>") no-repeat center/contain}
 html[data-th="xmas"] .bar.done::after,html[data-th="xmas"] .gbar.done::after,html[data-th="xmas"] .sn6bar.done::after{opacity:1}
 html[data-th="xmas"] .bar.done,html[data-th="xmas"] .gbar.done,html[data-th="xmas"] .sn6bar.done{filter:drop-shadow(0 0 7px rgba(242,193,78,.65))}
 html[data-th="xmas"] .bar.done i::after,html[data-th="xmas"] .gbar.done i::after,html[data-th="xmas"] .sn6bar.done i::after{display:none}
@@ -3919,8 +3923,19 @@ html.xmsStop #xmsBg i,html.xmsStop[data-th="xmas"] .xmsScene svg *,html.xmsStop[
 /* v58.8: the scene above the countdown — his teddy sitting, a tree with his chasing lights, gifts,
    a leaning candy cane and a snow bank on one ground line. Motions stop under reduced motion and
    under the app's light-effects switch. */
-html[data-th="xmas"] .xmsScene{position:relative;margin:-14px 0 -10px;line-height:0}
-html[data-th="xmas"] .xmsSceneSvg{display:block;width:100%;height:auto;overflow:visible}
+html[data-th="xmas"] .xmsScene{position:relative;margin:-12px 0 -8px;line-height:0;height:112px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+/* v59.1: the scene is a fixed-height band. Three copies side by side instead of one stretched
+   copy, so the band stays 112 px on a laptop instead of growing with the page. */
+html[data-th="xmas"] .xmsScene .xmsRow{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%}
+html[data-th="xmas"] .xmsSceneSvg{display:block;height:100%;width:auto;flex:0 0 auto;overflow:visible}
+html[data-th="xmas"] .xmsSceneSvg.alt{transform:scaleX(-1)}
+html[data-th="xmas"] .xmsSceneSvg.alt2{transform:scale(.92);transform-origin:50% 100%}
+html[data-th="xmas"] .xmsScene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:15px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(237,246,251,.92),rgba(211,228,238,.55))}
+@media (max-width:640px){
+  html[data-th="xmas"] .xmsScene{height:104px}
+  html[data-th="xmas"] .xmsSceneSvg.alt,html[data-th="xmas"] .xmsSceneSvg.alt2{display:none}
+}
 html[data-th="xmas"] .xmsScene .breath{transform-origin:50px 114px;animation:xmsBreath 4s ease-in-out infinite}
 @keyframes xmsBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
 html[data-th="xmas"] .xmsScene .blink{transform-box:fill-box;transform-origin:center;animation:xmsBlink 3s infinite}
@@ -4054,6 +4069,8 @@ html[data-th="xmas"][data-fx="full"] .statcard .bar i::after{content:"\1FAA5";po
 /* the store grid keeps only the hat swinging, so a full page of tiles stays light */
 .w7Grid .xmAv *{animation-play-state:paused}
 .w7Grid .xmAv .w7Hero{animation-play-state:running}
+/* v59.1: the Christmas avatars have no w7* layer, so their own group is the hero */
+.w7Grid .xmAv.w7Hero *{animation-play-state:running}
 /* ---- v58.7: revision (the review option in the free-time sheet and the «راجعتها» counter) ---- */
 .pickrow.revrow { border-style: dashed; border-color: rgba(45, 212, 191, .55); background: rgba(45, 212, 191, .07); margin-bottom: 2px; }
 .pickrow.revrow .revico, .sicon.revico { background: rgba(45, 212, 191, .18); }
@@ -4117,3 +4134,100 @@ html[data-th="xmas"][data-fx="full"] .statcard .bar i::after{content:"\1FAA5";po
 #snnyGameCard{border:1px solid rgba(94,234,212,.28);background:linear-gradient(160deg,rgba(13,148,136,.14),rgba(11,20,22,.5))}
 
 html[data-th="xmas"] .sn6bar i::after{display:none}
+
+/* ===== v59.1: layout fixes for the Christmas band ===== */
+/* the decoration keeps its own space: no negative margin pulling a card up over the snow strip */
+html[data-th="xmas"] .xmsScene{margin:2px 0 8px}
+/* real space under the content for the fixed bottom bar, so nothing hides under it */
+#view{padding-bottom:104px}
+/* the peeking mascot sits fully inside the screen, never clipped at the edge */
+.mascot.m-l.in{transform:translateX(12px)}
+.mascot.m-l .mav{margin-left:0}
+.mascot.m-r.in{transform:translateX(-12px)}
+.mascot.m-r .mav{margin-right:0}
+
+/* v59.1: the bar keeps its space and is opaque, so no content reads as "running behind" it */
+body{padding-bottom:100px}
+nav#tabs{background:#0d1620 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;box-shadow:0 -10px 18px -12px rgba(0,0,0,.9)}
+html[data-th="xmas"] nav#tabs{background:#0b1a17 !important;border-top:1px solid rgba(242,193,78,.22)}
+#desk-dock{background:#0d1620 !important;backdrop-filter:none !important}
+/* phone: a shorter garland band so the greeting is reachable without scrolling */
+@media (max-width:767px){
+  html[data-th="xmas"]{--xmsBand:64px}
+}
+
+/* ===== v59.2 ===== */
+/* THE SHELL ENDS AT THE TAB BAR.
+   Before this, the whole window scrolled while the tab bar floated over it: the last row of the page
+   slid behind the bar, and its edge also showed in the gap under the bar's rounded bottom, on a phone
+   and on a laptop. Now the header and the page sit in one scroll box (#appScroll) whose bottom edge is
+   the bar's top edge, so no card can pass behind the bar or under it. The box height comes from the
+   bar's measured top (--barSpace), so it holds on any screen size and safe-area inset. */
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important}
+#appScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;margin-bottom:var(--barSpace,96px)}
+main#view{min-height:0!important;padding-bottom:22px!important}
+/* the bar is opaque, so nothing reads as running behind it */
+nav#tabs{background:var(--nav-bg,#0d1620)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-th="xmas"] nav#tabs{background:#0b1a17!important;border-top:1px solid rgba(242,193,78,.22)}
+/* the candy cane ends every achievement row, the small ones included */
+html[data-th="xmas"]{--xmsCane:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'><defs><pattern id='s' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='8' height='8' fill='%23fff'/><rect width='4' height='8' fill='%23d62828'/></pattern></defs><path d='M7 29 H118 A11 11 0 0 1 118 7 H96' fill='none' stroke='%23fff' stroke-width='14' stroke-linecap='round'/><path d='M7 29 H118 A11 11 0 0 1 118 7 H96' fill='none' stroke='url(%23s)' stroke-width='11' stroke-linecap='round'/></svg>")}
+html[data-th="xmas"] .achrow .bar::after,
+html[data-th="xmas"] .card[data-act="achCat"] .bar::after{
+  content:"";position:absolute;left:auto;right:4px;top:50%;width:44px;height:28px;margin-top:-16px;
+  background:var(--xmsCane) no-repeat center/contain;pointer-events:none;opacity:.95}
+html[data-th="xmas"] .achrow.off .bar::after{opacity:.45}
+/* v59.2: the achievements list is one full-width card on a laptop instead of a card in the right
+   half with the whole left half empty */
+@media (min-width:720px){ main#view > .card.achfull{grid-column:span 12} }
+
+/* ===== v59.3 ===== */
+/* ITEM 2: no Arabic text is cut at the bottom of a field any more. The old box was 9px padding plus
+   whatever the line box came to, and Cairo's line box is taller than that at 16px. Every field now
+   gets a minimum height that fits the line, and the textarea keeps its own larger floor. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select, textarea {
+  min-height: 44px;
+  padding-block: 11px;
+  line-height: 1.45;
+}
+textarea { min-height: 88px; }
+input[type="date"], input[type="time"] { line-height: 1.4; }
+/* a field that carries its own label above it should not also stretch a number box */
+input[type="number"] { min-height: 44px; }
+
+/* ITEM 7: the floating + gets its own band, the way the bar did. When the + is on screen (the app
+   sets its display to flex) the scroll box ends 70 px higher, so no card can ever sit under it. */
+body:has(#fab[style*="flex"]) #appScroll { margin-bottom: calc(var(--barSpace, 96px) + 70px); }
+/* v59.3: the Christmas gift is a decoration, so it sits under any sheet the user opens instead of
+   painting over its text */
+.xmsGift{z-index:40}
+
+/* v59.4: the profile tiles draw their icons instead of asking the device for an emoji font */
+.pmTab .pmTabIc{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px}
+.pmTab .pmTabIc svg{width:20px;height:20px}
+
+/* v59.4: on a laptop the profile header was a wide card with the name in the right third and the rest
+   blank. From 720px the identity block lays its pieces in one row, so the card is filled instead of
+   looking like a failed render. The phone keeps the stacked layout it has. */
+@media (min-width:720px){
+  .pmHead .pmId{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+  .pmHead .pmId .pmName{font-size:20px}
+  .pmHead .pmId .pmLine,.pmHead .pmId .pmMail,.pmHead .pmId .pmSync{flex:0 0 auto}
+  .pmHead .pmId > *{margin:0}
+}
+
+/* v59.4: on a phone the profile's save button was a sticky bar pinned 76px above the bottom of its
+   scroll box, which put it across the middle of the card, over the name field and the year label.
+   Below 720px it now sits after the fields like any other button, so it can never cover one. */
+@media (max-width:719px){
+  .pmSaveWrap{position:static;bottom:auto;margin-top:14px}
+}
+/* v59.4: the identity row now ends with the sync chip pinned to the far end of the card, so the
+   laptop header reads as a full card instead of a name in one corner */
+@media (min-width:720px){
+  .pmHead .pmId{justify-content:flex-start}
+  .pmHead .pmId .pmSync{margin-inline-start:auto}
+  .pmHead{max-width:640px}
+}
