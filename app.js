@@ -23332,3 +23332,34 @@ window.snnyGameScreen = function () {
   }, true);
 })();
 })();
+
+/* ============================================================================
+   v59.7 — the laptop rail. Ahmed approved the preview on Dec 23: on a laptop or
+   a browser the tabs become a vertical rail on the side (right in Arabic, left
+   in English — styles.css does the side with logical offsets, so a language
+   switch flips it with no reload). At rest it is icons only; pointing at it, or
+   tabbing into it, widens it and shows the labels, and it closes again when the
+   pointer leaves and focus moves away. Phones never see any of this: every rule
+   the class below drives sits inside the 720px media query, and on a phone the
+   bottom bar behaves exactly as it does today.
+   ============================================================================ */
+(function () {
+  'use strict';
+  function wire() {
+    var nav = document.getElementById('tabs');
+    if (!nav || nav.dataset.rail === '1') return;
+    nav.dataset.rail = '1';
+    function open() { nav.classList.add('railOpen'); }
+    function close() { nav.classList.remove('railOpen'); }
+    nav.addEventListener('pointerenter', open);
+    nav.addEventListener('pointerleave', close);
+    nav.addEventListener('pointercancel', close);
+    nav.addEventListener('focusin', open);
+    nav.addEventListener('focusout', function (e) {
+      var to = e.relatedTarget;
+      if (!to || !nav.contains(to)) close();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();

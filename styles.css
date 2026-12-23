@@ -4275,3 +4275,65 @@ html[dir="ltr"] .chgrp.open .chgrpCh { transform: rotate(90deg); }
 /* v59.5: a confirm that cannot go through must not look like it can */
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; box-shadow: none; }
 .alw .tot.short b { color: #FDA4AF; }
+
+/* ============================================================================
+   v59.7 — the laptop rail (Ahmed, Dec 23: approved from the preview).
+   From 720px the tab bar stops being a bar along the bottom and becomes a
+   vertical rail on the inline-start side: the right in Arabic, the left in
+   English, and it flips on a language switch by itself because every offset
+   here is logical, not physical.
+   At rest it is icons only. Pointing at it, or tabbing into it, widens it and
+   shows the labels next to the icons. It floats over the page: the page only
+   reserves the collapsed width, so opening it never moves anything.
+   Below 720px none of this exists and the bottom bar is exactly as it was.
+   ============================================================================ */
+@media (min-width: 720px) {
+  nav#tabs {
+    left: auto;
+    right: auto;
+    inset-inline-start: 14px;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 64px;
+    max-width: none;
+    margin: 0;
+    padding: 7px;
+    border-radius: 22px;
+    transition: width .1s ease, box-shadow .1s ease;
+  }
+  nav#tabs button {
+    flex: none;
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 0;
+    padding-inline-start: 14px;
+    border-radius: 15px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  nav#tabs button svg { width: 21px; height: 21px; flex: none; }
+  nav#tabs button span {
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition: opacity .1s ease;
+  }
+  /* open: hover or keyboard focus, set as a class by the script below */
+  nav#tabs.railOpen { width: 212px; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .8); }
+  nav#tabs.railOpen button span { opacity: 1; max-width: 160px; }
+  /* the page keeps room for the collapsed rail, so a card is never under it */
+  main#view { padding-inline-start: 88px; padding-bottom: 32px; }
+  /* the winter theme draws a top edge for the bottom bar; a vertical rail has no top */
+  html[data-th="xmas"] nav#tabs { border-top: 1px solid var(--line); }
+}
+@media (min-width: 720px) and (max-width: 999.98px) {
+  main { padding-inline-start: 84px; padding-bottom: 32px; }
+}
