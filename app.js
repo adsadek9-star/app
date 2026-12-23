@@ -3259,9 +3259,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       doneNew: 'خلصتها', doneWeek: 'خلصتها الأسبوع دا', doneBefore: 'كنت مخلصها',
       revWord: 'مراجعة', revSubLbl: 'راجع محاضرة خلصتها قبل كده، وبتتحسب مهمة',
       revStartLbl: 'ابدأ المراجعة', revSessDone: 'خلصت المراجعة — دوس «راجعتها» تحت البلوك',
-      revHidden: (n) => 'فيه ' + n + ' محاضرة من المادة دي متحطة مراجعة في الأسبوع دا، فمش ظاهرة هنا.',
-      revAllPlaced: 'كل المحاضرات اللي خلصتها متحطة مراجعة في الأسبوع دا. شيل بلوك من يومه الأول لو عايز تراجعها في يوم تاني.',
-      revDoneLbl: 'راجعتها', revBtnTitle: 'عدّها مرة كمان — النقط بتتحسب مرة كل أسبوعين',
+      revHidden: (n) => 'فيه ' + n + ' محاضرة من المادة دي اتراجعت أو متحطة مراجعة في الأسبوع دا، فمش ظاهرة هنا.',
+      revAllPlaced: 'كل المحاضرات اللي خلصتها اتراجعت أو متحطة مراجعة في الأسبوع دا. بترجع تاني أول الأسبوع الجاي.',
+      revDoneLbl: 'راجعتها', revBtnTitle: 'علّم إنك راجعتها — النقط بتتحسب مرة كل أسبوعين',
+      revDoneWeek: 'اتعملت مراجعة الأسبوع دا — بترجع تاني الأسبوع الجاي',
       revPickSub: 'اختار المادة اللي عايز تراجعها', revPickTask: 'اختار محاضرة خلصتها',
       revNoSubs: 'لسه مفيش محاضرات خلصتها في أي مادة.', revNoTasks: 'لسه مفيش محاضرات خلصتها في المادة دي.',
       revTimes: (n) => 'اتعدّت ' + n + ' مرة', revTimesNone: 'أول مرة تراجعها',
@@ -3995,9 +3996,10 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       doneNew: 'Done', doneWeek: 'Finished this week', doneBefore: 'Already finished before',
       revWord: 'Revision', revSubLbl: 'Go back over a lecture you finished - it counts as a task',
       revStartLbl: 'Start revision', revSessDone: 'Revision done - tap «Revised» under the block',
-      revHidden: (n) => n + ' lecture' + (n === 1 ? ' is' : 's are') + ' already down as a revision this week, so ' + (n === 1 ? 'it is' : 'they are') + ' not listed here.',
-      revAllPlaced: 'Every lecture you finished is already down as a revision this week. Remove a block from its day first to revise it on another day.',
-      revDoneLbl: 'Revised', revBtnTitle: 'Count it again - points come once every two weeks',
+      revHidden: (n) => n + ' lecture' + (n === 1 ? ' is' : 's are') + ' already revised or down as a revision this week, so ' + (n === 1 ? 'it is' : 'they are') + ' not listed here.',
+      revAllPlaced: 'Every lecture you finished is already revised or down as a revision this week. They come back at the start of next week.',
+      revDoneLbl: 'Revised', revBtnTitle: 'Mark it revised - points come once every two weeks',
+      revDoneWeek: 'Revised this week - it comes back next week',
       revPickSub: 'Pick the subject to revise', revPickTask: 'Pick a lecture you finished',
       revNoSubs: 'Nothing finished in any subject yet.', revNoTasks: 'Nothing finished in this subject yet.',
       revTimes: (n) => 'Revised ' + n + (n === 1 ? ' time' : ' times'), revTimesNone: 'First revision',
@@ -7448,6 +7450,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير في سِنّي، باختصار',
       latestList: [
+        'جديد 💻 اللابتوب بقى واخد الشاشة كلها، والشريط الأزرق اللي تحت اتشال، و+ بقى تحت التابات وعلى «يومي» بس، والمراجعة مبقتش ترجعلك نفس الأسبوع.',
         'حط فيديو جوه البورد: الزق لينك الفيديو وهو ينزل على البورد زي الصورة.',
         'اللينكات بقت تشتغل من تليجرام وتيك توك وفيسبوك وفيميو كمان. ولو الفيديو مشتغلش جوه التطبيق، بيطلعلك زرار تفتحه برة.',
         'زرار «راجعتها» في وقتك الفاضي: تختار المادة والمحاضرة اللي خلصتها، وتحط لنفسك جلسة مراجعة ٢٥ أو ٥٠ دقيقة.',
@@ -7727,6 +7730,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       newsBtn2: 'WhatsApp channel',
       latest: 'What changed in Senny, in short',
       latestList: [
+        'New 💻 laptop layout fixed, the blue bottom strip gone, the + is under the tabs on «يومي» only, and a review no longer comes back in the same week.',
         'A video on the board: paste a video link and it lands on the board like a picture.',
         'Links now work from Telegram, TikTok, Facebook and Vimeo too. If a video will not play inside the app, you get a button that opens it outside.',
         'The «راجعتها» button in your free time: pick the subject and the lecture you finished, and set yourself a 25 or 50 minute review.',
@@ -8064,6 +8068,31 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
     return out;
   }
 
+  /* v59.7.1: a lecture revised this week stays out of this week's review list.
+     Ahmed (Dec 23): «طالما ضيفتها مرة ودوست راجعتها خلاص ما تظهرليش الأسبوع ده تاني».
+     The week is the same Saturday-to-Friday week the picker and the leaderboard already use, so the
+     lecture comes back on the first day of the next week. It only reads the two records that already
+     exist - t.revLast, written by «راجعتها», and state.reviewLog, written by the 10-minute quick review
+     and by its ✕ - and writes nothing at all, so a review already saved on an account is never reset,
+     reordered or rewritten by this build. */
+  function revWeekStart(d) { return Scheduler.addDays(d, -((Scheduler.weekday(d) + 1) % 7)); } // Saturday
+  function revLastOf(t) {
+    if (!t) return '';
+    const a = String((state.reviewLog || {})[t.id] || ''), b = String(t.revLast || '');
+    return a > b ? a : b; // both are YYYY-MM-DD, so the later string is the later day
+  }
+  function revThisWeek(t, today) {
+    const last = revLastOf(t);
+    if (!last) return false;
+    const w0 = revWeekStart(today || todayStr());
+    return last >= w0 && last <= Scheduler.addDays(w0, 6);
+  }
+  function revDoneKeys(d) { // the lectures revised in the week of that day, keyed the way revPlacedKeys is
+    const out = {};
+    (state.subjects || []).forEach((s) => (s.tasks || []).forEach((t) => { if (t && t.done && revThisWeek(t, d)) out[s.id + '|' + t.id] = 1; }));
+    return out;
+  }
+
   function weekPlacedKeys(d) {
     const today = todayStr();
     const w0 = Scheduler.addDays(d, -((Scheduler.weekday(d) + 1) % 7)); // Saturday
@@ -8091,7 +8120,8 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
     const isBrk = !!(cur && cur.type === 'break'); // v57.41
     const usedKeys = weekPlacedKeys(d); // v57.41: a task already on a day this week stays out of the picker
     if (editing && cur.taskId && cur.subjectId) delete usedKeys[cur.subjectId + '|' + cur.taskId]; // the block being edited keeps its own task selectable
-    const revUsed = revPlacedKeys(d); // v58.7: same for a lecture already down as a revision
+    // v59.7.1: a lecture already down as a revision this week, or already revised this week, is out of the list
+    const revUsed = Object.assign(revPlacedKeys(d), revDoneKeys(d)); // the week of the day being planned
     if (editing && cur.taskId && cur.subjectId) delete revUsed[cur.subjectId + '|' + cur.taskId]; // the block being edited keeps its own lecture
     const a = editing ? pMin(cur.start) : st.s;
     const z = editing ? pMin(cur.end) : st.e;
@@ -9185,7 +9215,9 @@ function viewDay() {
           h += '<div class="lecitem">' + `<div class="lec ${t.done ? 'done' : ''}">${t.done ? `<input type="checkbox" data-act="check" data-s="${s.id}" data-l="${t.id}" checked>` : ''}
             <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + studyBtn(s.id, t.id) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
-            ${t.done ? `<button class="btn ghost sm revpill${Number(t.revN) ? ' has' : ''}" data-act="revDone" data-s="${s.id}" data-l="${t.id}" title="${esc(L().revBtnTitle)}">\u21BB ${Number(t.revN) || 0}</button>` : ''}
+            ${t.done ? (revThisWeek(t) // v59.7.1: revised this week - a mark, not a button
+              ? `<span class="btn ghost sm revpill has" title="${esc(L().revDoneWeek)}">\u2713 ${Number(t.revN) || 1}</span>`
+              : `<button class="btn ghost sm revpill${Number(t.revN) ? ' has' : ''}" data-act="revDone" data-s="${s.id}" data-l="${t.id}" title="${esc(L().revBtnTitle)}">\u21BB ${Number(t.revN) || 0}</button>`) : ''}
             <button class="btn ghost sm" data-act="boardT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().boardBtn)}">🖊</button>
             <button class="btn ghost" data-act="delTask" data-s="${s.id}" data-l="${t.id}">x</button></div>` +
             (aiOpen === t.id ? aiPanel(s, t) : '') +
@@ -10177,8 +10209,10 @@ function viewDay() {
       if (!t.done || !t.doneAt || t.kind === 'clinic') return;
       const age = Scheduler.diffDays(t.doneAt, today);
       if (age < 3) return;
-      const last = (state.reviewLog || {})[t.id];
-      if (last && Scheduler.diffDays(last, today) < 4) return;
+      // v59.7.1: once a week, and «راجعتها» counts too - the card used to read reviewLog only, so a
+      // lecture he had just marked revised came straight back in it.
+      const last = revLastOf(t);
+      if (last && Scheduler.diffDays(last, today) < 7) return;
       out.push({ s, t, label: age >= 7 ? L().rev7 : L().rev3, age });
     }));
     out.sort((a, b) => b.age - a.age);
@@ -12513,6 +12547,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
   function revDoneBtn(sid, tid) {
     const t = taskOf(sid, tid);
     const n = Number(t && t.revN) || 0;
+    // v59.7.1: once it is revised, the button turns into the mark itself for the rest of the week
+    if (t && revThisWeek(t)) return `<span class="btn ghost sm revdone" title="${esc(L().revDoneWeek)}">\u2713 ${esc(L().revDoneLbl)}${n > 1 ? ' \u00d7' + n : ''}</span>`;
     return `<button class="btn sm revbtn" data-act="revDone" data-s="${sid}" data-l="${tid}" title="${esc(L().revBtnTitle)}">\u21BB ${esc(L().revDoneLbl)}${n ? ' \u00d7' + n : ''}</button>`;
   }
   function doneBtns(sid, lid, t, sm) {
@@ -13329,7 +13365,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     saveScreen(); // v57.122: so a refresh lands back here
     try { const fd = document.querySelector('#tabs button[data-tab="friends"]'); if (fd) fd.classList.toggle('dot', frBadge() > 0); } catch (e) { /* ignore */ }
-    const fab = $('fab'); if (fab) fab.style.display = sharedData ? 'none' : ((tab === 'day' || tab === 'subjects') && state.profile.onboarded && state.subjects.length) ? 'flex' : 'none';
+    // v59.7.1: with the tabs on a rail the + belongs to «يومي» alone (Ahmed, Dec 23); on a phone,
+    // where the bar is still along the bottom, it stays on Subjects too and nothing changes.
+    const fab = $('fab'); if (fab) fab.style.display = sharedData ? 'none' : ((tab === 'day' || (tab === 'subjects' && !railBar57())) && state.profile.onboarded && state.subjects.length) ? 'flex' : 'none';
     const pb = $('profileBtn'); if (pb) pb.innerHTML = avatarSvg(state.profile.avatar) || '👤'; // v17: the chosen avatar rides in the header
     // v44.1: keep scroll positions across re-renders (fix: tapping inside a sheet jumped you back to the top)
     const prevY = window.scrollY;
@@ -23343,9 +23381,44 @@ window.snnyGameScreen = function () {
    the class below drives sits inside the 720px media query, and on a phone the
    bottom bar behaves exactly as it does today.
    ============================================================================ */
+/* v59.7.1: is the tab bar a vertical rail (a laptop) or the bar along the bottom (a phone)?
+   Measured from the bar itself, so it follows the same switch the stylesheet makes without
+   repeating the 720px number in a second place. */
+var railCache57 = null; // the bar only changes shape at the 720px switch, so it is read once and re-read on a resize
+function railBar57() {
+  if (railCache57 !== null) return railCache57;
+  try {
+    var n = document.getElementById('tabs');
+    if (!n) { return false; }
+    var r = n.getBoundingClientRect();
+    railCache57 = r.height > r.width;
+  } catch (e) { railCache57 = false; }
+  return railCache57;
+}
+window.addEventListener('resize', function () { railCache57 = null; });
 (function () {
   'use strict';
+  /* v59.7.1: the + sits under the rail. The rail is centred and its height is the sum of its
+     buttons, so the gap is measured from the rail's real bottom edge and re-measured on a resize
+     or an orientation change instead of being a guessed offset. */
+  function placeFab() {
+    try {
+      var n = document.getElementById('tabs');
+      if (!n) return;
+      var r = n.getBoundingClientRect();
+      if (!(r.height > r.width)) { document.documentElement.style.removeProperty('--railFab'); return; }
+      document.documentElement.style.setProperty('--railFab', Math.round(r.bottom + 10) + 'px');
+    } catch (e) { /* keep the fallback */ }
+  }
   function wire() {
+    placeFab();
+    window.addEventListener('resize', placeFab);
+    window.addEventListener('orientationchange', placeFab);
+    setTimeout(placeFab, 250); setTimeout(placeFab, 1200);
+    /* the rail is centred, so its bottom edge moves when its own height changes: a language
+       switch changes the height of its labels. Watching the rail itself catches that without
+       measuring on every render. */
+    try { if (window.ResizeObserver) new ResizeObserver(placeFab).observe(document.getElementById('tabs')); } catch (e) { /* the timeouts above still cover the first paint */ }
     var nav = document.getElementById('tabs');
     if (!nav || nav.dataset.rail === '1') return;
     nav.dataset.rail = '1';

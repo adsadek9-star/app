@@ -4331,6 +4331,16 @@ html[dir="ltr"] .chgrp.open .chgrpCh { transform: rotate(90deg); }
   nav#tabs.railOpen button span { opacity: 1; max-width: 160px; }
   /* the page keeps room for the collapsed rail, so a card is never under it */
   main#view { padding-inline-start: 88px; padding-bottom: 32px; }
+  /* v59.7.1: the old bottom strip goes with the bar it used to hold. It was a 118px band pinned
+     to the bottom of the window, opaque since v59.1, and it sat over the page with nothing in it
+     once the tabs became a rail (Ahmed, Dec 23: «الشريط الأزرق اللي تحت ده شيله، مغطي على الحاجة»).
+     Nothing is drawn there now, so the page runs to the bottom edge of the screen. */
+  #desk-dock { display: none; }
+  /* v59.7.1: the + leaves the old strip and sits under the rail, on the rail's own side
+     (logical offsets, so it flips with the language like the rail does). --railFab is the
+     rail's measured bottom edge plus a 10px gap, set by the rail script; the fallback keeps
+     it sane for the one frame before that runs. */
+  #fab { inset-inline-start: 19px; inset-inline-end: auto; top: var(--railFab, 60vh); bottom: auto; }
   /* the winter theme draws a top edge for the bottom bar; a vertical rail has no top */
   html[data-th="xmas"] nav#tabs { border-top: 1px solid var(--line); }
 }

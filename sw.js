@@ -39,7 +39,7 @@
 
    To release: change VERSION below and the ?v= on the two files in index.html.
    Nothing else needs touching. */
-const VERSION = 'dsp-v59-7'; // v59.7: the laptop tab rail; a new cache name so an app left open reloads itself
+const VERSION = 'dsp-v59-7-1'; // v59.7.1: the laptop shell height, the bottom strip, the + under the rail, and the weekly review fix
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores

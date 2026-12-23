@@ -273,7 +273,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.7">
+<link rel="stylesheet" href="styles.css?v=59.7.1">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -336,7 +336,16 @@
     function size() {
       try {
         var r = n.getBoundingClientRect();
-        var space = Math.max(0, Math.round(window.innerHeight - r.top) + 2);
+        /* v59.7.1: the space the page leaves at the bottom is what the bar actually covers down
+           there. This used to be "window height minus the bar's top edge", which was right while
+           the bar lay along the bottom. Since v59.7 the bar is a rail standing in the middle of the
+           side on a laptop, so its top edge is the middle of the window and that sum reserved more
+           than half the screen, squeezing the scroll box into a slit. A rail is taller than it is
+           wide and covers nothing at the bottom, so it reserves nothing; a bottom bar still ends
+           the page on its own top edge. Measured, not a breakpoint, so it follows the language
+           switch and any future change to the bar's shape. */
+        var rail = r.height > r.width;
+        var space = rail ? 0 : Math.max(0, Math.round(window.innerHeight - r.top) + 2);
         document.documentElement.style.setProperty('--barSpace', space + 'px');
       } catch (e) { /* keep the fallback */ }
     }
@@ -358,8 +367,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<script src="ai.js?v=59.7"></script>
-<script src="app.js?v=59.7"></script>
+<script src="ai.js?v=59.7.1"></script>
+<script src="app.js?v=59.7.1"></script>
 
 </body>
 </html>
