@@ -1,3 +1,11 @@
+<!-- v59.7.2: the review mark is honest again. «راجعتها» (and a review session that actually
+     finished) is the only thing that marks a lecture as revised for the week. v59.7.1 also read
+     state.reviewLog as a revision, and the ✕ «بعدين» on the review card writes reviewLog with
+     today's date, so every lecture a student pushed back showed up as revised for the whole week
+     and the review picker emptied. The mark now reads t.revLast alone, the record «راجعتها» has
+     always written, so nothing stored is reset, rewritten or deleted and no new field is written
+     to the account document. No Firestore rules change. styles.css and app.js are asked for with
+     ?v=59.7.2 and sw.js bumps to dsp-v59-7-2, so the release takes over by itself. -->
 <!-- v58.8: a video on the board. The board header has a ▶ button that takes a link and drops it on
      the board as an item of its own kind: { id, kind:'vid', prov, u, x, y, w, h, ar, lock } - the link
      and where it sits, never the video. YouTube (watch, youtu.be, shorts), Telegram public posts,
@@ -273,7 +281,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.7.1">
+<link rel="stylesheet" href="styles.css?v=59.7.2">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -367,8 +375,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<script src="ai.js?v=59.7.1"></script>
-<script src="app.js?v=59.7.1"></script>
+<script src="ai.js?v=59.7.2"></script>
+<script src="app.js?v=59.7.2"></script>
 
 </body>
 </html>

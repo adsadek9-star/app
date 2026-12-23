@@ -7450,6 +7450,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير في سِنّي، باختصار',
       latestList: [
+        'تصحيح 🔁 علامة «راجعتها» بقت تتحسب للمحاضرات اللي إنت راجعتها بنفسك بس، واللي كنت مأجلها بـ ✕ رجعت تاني للمراجعة.',
         'جديد 💻 اللابتوب بقى واخد الشاشة كلها، والشريط الأزرق اللي تحت اتشال، و+ بقى تحت التابات وعلى «يومي» بس، والمراجعة مبقتش ترجعلك نفس الأسبوع.',
         'حط فيديو جوه البورد: الزق لينك الفيديو وهو ينزل على البورد زي الصورة.',
         'اللينكات بقت تشتغل من تليجرام وتيك توك وفيسبوك وفيميو كمان. ولو الفيديو مشتغلش جوه التطبيق، بيطلعلك زرار تفتحه برة.',
@@ -7730,6 +7731,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       newsBtn2: 'WhatsApp channel',
       latest: 'What changed in Senny, in short',
       latestList: [
+        'Fix 🔁 the «Revised» mark counts only the lectures you really revised. The ones you pushed back with ✕ are back in the review list.',
         'New 💻 laptop layout fixed, the blue bottom strip gone, the + is under the tabs on «يومي» only, and a review no longer comes back in the same week.',
         'A video on the board: paste a video link and it lands on the board like a picture.',
         'Links now work from Telegram, TikTok, Facebook and Vimeo too. If a video will not play inside the app, you get a button that opens it outside.',
@@ -8071,15 +8073,15 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
   /* v59.7.1: a lecture revised this week stays out of this week's review list.
      Ahmed (Dec 23): «طالما ضيفتها مرة ودوست راجعتها خلاص ما تظهرليش الأسبوع ده تاني».
      The week is the same Saturday-to-Friday week the picker and the leaderboard already use, so the
-     lecture comes back on the first day of the next week. It only reads the two records that already
-     exist - t.revLast, written by «راجعتها», and state.reviewLog, written by the 10-minute quick review
-     and by its ✕ - and writes nothing at all, so a review already saved on an account is never reset,
-     reordered or rewritten by this build. */
+     lecture comes back on the first day of the next week.
+     v59.7.2: the mark reads one record only - t.revLast, the day a revision was really done, written
+     by «راجعتها» and by a review session that finished. v59.7.1 also read state.reviewLog, and the ✕
+     «بعدين» on the review card writes reviewLog with today's date, so every lecture a student pushed
+     back was counted as revised for the whole week and the review picker emptied. Postponing is not
+     revising. Nothing stored is reset, reordered or deleted: the false marks simply stop being read. */
   function revWeekStart(d) { return Scheduler.addDays(d, -((Scheduler.weekday(d) + 1) % 7)); } // Saturday
   function revLastOf(t) {
-    if (!t) return '';
-    const a = String((state.reviewLog || {})[t.id] || ''), b = String(t.revLast || '');
-    return a > b ? a : b; // both are YYYY-MM-DD, so the later string is the later day
+    return t ? String(t.revLast || '') : ''; // v59.7.2: the day a revision was really done, and nothing else
   }
   function revThisWeek(t, today) {
     const last = revLastOf(t);
@@ -9216,7 +9218,7 @@ function viewDay() {
             <span class="t grow">${t.kind === 'clinic' ? '🦷 ' : '📖 '}${esc(t.title)}<br><span class="muted">${esc(estTxt)}</span>${!t.done && (Number(t.progress) || 0) > 0 ? `<div class="bar" style="margin:5px 0 3px;height:6px"><i style="width:${Math.min(100, Number(t.progress) || 0)}%"></i></div><div class="muted sml">${esc(L().progLeft(Number(t.progress) || 0))}</div>` : ''}${t.done ? '' : '<div class="donerow">' + doneBtns(s.id, t.id, t, true) + studyBtn(s.id, t.id) + '</div>'}</span>
             ${t.done && t.kind === 'lecture' ? `<select data-act="conf" data-s="${s.id}" data-l="${t.id}"><option value="0">${esc(L().confPh)}</option>${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${t.confidence === n ? 'selected' : ''}>${n}/5</option>`).join('')}</select>` : ''}
             ${t.done ? (revThisWeek(t) // v59.7.1: revised this week - a mark, not a button
-              ? `<span class="btn ghost sm revpill has" title="${esc(L().revDoneWeek)}">\u2713 ${Number(t.revN) || 1}</span>`
+              ? `<span class="btn ghost sm revpill has" title="${esc(L().revDoneWeek)}">\u2713${Number(t.revN) ? ' ' + Number(t.revN) : ''}</span>`
               : `<button class="btn ghost sm revpill${Number(t.revN) ? ' has' : ''}" data-act="revDone" data-s="${s.id}" data-l="${t.id}" title="${esc(L().revBtnTitle)}">\u21BB ${Number(t.revN) || 0}</button>`) : ''}
             <button class="btn ghost sm" data-act="boardT" data-s="${s.id}" data-l="${t.id}" title="${esc(L().boardBtn)}">🖊</button>
             <button class="btn ghost" data-act="delTask" data-s="${s.id}" data-l="${t.id}">x</button></div>` +
@@ -10209,10 +10211,13 @@ function viewDay() {
       if (!t.done || !t.doneAt || t.kind === 'clinic') return;
       const age = Scheduler.diffDays(t.doneAt, today);
       if (age < 3) return;
-      // v59.7.1: once a week, and «راجعتها» counts too - the card used to read reviewLog only, so a
-      // lecture he had just marked revised came straight back in it.
+      // v59.7.2: a lecture revised for real stays out for the rest of the week («راجعتها» or a review
+      // session that finished), and one pushed back with ✕ «بعدين» stays out four days, as it always
+      // did. Postponing is not revising, so the two are read from two different records.
       const last = revLastOf(t);
       if (last && Scheduler.diffDays(last, today) < 7) return;
+      const later = String((state.reviewLog || {})[t.id] || '');
+      if (later && Scheduler.diffDays(later, today) < 4) return;
       out.push({ s, t, label: age >= 7 ? L().rev7 : L().rev3, age });
     }));
     out.sort((a, b) => b.age - a.age);
@@ -11249,7 +11254,7 @@ function viewDay() {
     if (!run) return;
     const len = focusMinOf(run);
     const e = focusEntry91();
-    if (run.review && e && Number(e.am) >= len) { (state.reviewLog = state.reviewLog || {})[run.taskId] = todayStr(); } // v57.123: an early stop is not a finished review
+    if (run.review && e && Number(e.am) >= len) { (state.reviewLog = state.reviewLog || {})[run.taskId] = todayStr(); markRevised(run.subjectId, run.taskId); } // v57.123: an early stop is not a finished review; v59.7.2: a finished one is a real revision
     /* v58.7: a revision session does not pay on its own - «راجعتها» on the block does, the same way
        «خلصتها» does on a task block. A whole session counted just points him at it. */
     if (run.rev && !run.revDone && e && Number(e.am) >= len) {
@@ -11559,7 +11564,7 @@ function viewDay() {
       if (focusRun.phase === 'focus') {
         askWall91(logFocus(focusRun.subjectId, focusRun.taskId, focusMinOf(focusRun), focusActiveMin(focusRun), focusRun.startedAt ? (Date.now() - focusRun.startedAt) / 60000 : null), focusRun);
         try { const fm40 = focusMinOf(focusRun); if (fm40 === 25 || fm40 === 50) ST40.earn(fm40 === 25 ? 5 : 10); } catch (e) { /* ignore */ }
-        { const eR = focusEntry91(); if (focusRun.review && eR && Number(eR.am) >= focusMinOf(focusRun)) { (state.reviewLog = state.reviewLog || {})[focusRun.taskId] = todayStr(); save(); } } // v57.123
+        { const eR = focusEntry91(); if (focusRun.review && eR && Number(eR.am) >= focusMinOf(focusRun)) { (state.reviewLog = state.reviewLog || {})[focusRun.taskId] = todayStr(); markRevised(focusRun.subjectId, focusRun.taskId); save(); } } // v57.123; v59.7.2
         focusRun.cycles = (focusRun.cycles || 0) + 1;
         focusRun.phase = 'break';
         focusRun.endsAt = now + p.breakMin * 60000;
@@ -12532,6 +12537,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const n = Math.round(Number(Scheduler.diffDays(last, todayStr())) || 0);
     return Math.max(0, REV_GAP_DAYS - n);
   }
+  // v59.7.2: the one record that says a revision was really done, for the press and for a session
+  function markRevised(sid, tid) { const t = taskOf(sid, tid); if (t) t.revLast = todayStr(); }
   function creditRevision(sid, tid) {
     const t = taskOf(sid, tid);
     if (!t) return { ok: false, paid: false, wait: 0 };

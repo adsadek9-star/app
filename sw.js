@@ -39,13 +39,13 @@
 
    To release: change VERSION below and the ?v= on the two files in index.html.
    Nothing else needs touching. */
-const VERSION = 'dsp-v59-7-1'; // v59.7.1: the laptop shell height, the bottom strip, the + under the rail, and the weekly review fix
+const VERSION = 'dsp-v59-7-2'; // v59.7.2: the review mark reads only a revision that was really done
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores
 // index.html as well, which keeps the offline fallback below working.
 // v57.127: the two big files carry the release in their URL, exactly as index.html asks for them.
-const SHELL = ['index.html', 'styles.css?v=59.7', 'app.js?v=59.7', 'ai.js?v=59.7', 'senny-game.html', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+const SHELL = ['index.html', 'styles.css?v=59.7.2', 'app.js?v=59.7.2', 'ai.js?v=59.7.2', 'senny-game.html', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 const LIB = [
   './lib/pdf.min.js',
   './lib/pdf.worker.min.js',
