@@ -896,7 +896,28 @@ function shardBurst(x, y, n, cols, spd) {
     shards.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: rnd(0, TAU), vr: rnd(-9, 9), s: rnd(4, 11), life: 1, col: pick(cols) });
   }
 }
-function pop(x, y, txt, col, size) { if (pops.length >= capOf('pops')) pops.shift(); pops.push({ x, y, txt, col: col || '#5EEAD4', life: 1, size: size || 17 }); }
+/* v59.5: two identical messages landing in the same place were drawn on top of each other, and
+   neither copy could be read. The second one now refreshes the first instead of stacking on it, so a
+   message is always drawn once. Different messages still stack, and so do identical ones far apart. */
+function pop(x, y, txt, col, size) {
+  /* an identical message in the same place refreshes the one already there instead of printing twice */
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const q = pops[i];
+    if (q.txt === txt && Math.abs(q.x - x) < 44 && Math.abs(q.y - y) < 44) { q.life = 1; return; }
+  }
+  /* two different messages landing on the same spot are stacked upwards, never printed over each
+     other - before this they overprinted and neither could be read */
+  let yy = y;
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
+    for (const q of pops) {
+      if (Math.abs(q.x - x) < 64 && Math.abs(q.y - yy) < 22) { yy = q.y - 22; moved = true; }
+    }
+    if (!moved) break;
+  }
+  if (pops.length >= capOf('pops')) pops.shift();
+  pops.push({ x, y: yy, txt, col: col || '#5EEAD4', life: 1, size: size || 17 });
+}
 function shake(v) { S.shake = Math.max(S.shake, v); }
 function vibrate(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { } }
 
@@ -1238,7 +1259,14 @@ function startWave(n) {
   const p = wavePlan(n); S.plan = p;
   spawnQ = p.count; spawnGap = p.gap; spawnT = .5; waveDone = false;
   trapT = rnd(2.6, 4);
-  if (p.boss) { spawnBoss(n); spawnQ = p.final ? 0 : Math.min(8, Math.round(p.count * .35)); }
+  /* v59.5: a boss that fails to spawn must not hang the wave. The wave only ends when `boss` is
+     empty, so a throw inside spawnBoss used to leave the wave with nothing to kill and no way out.
+     spawnNemesis is wrapped for the same reason; now the boss is too, and a failure leaves no boss
+     behind so the wave can still finish. */
+  if (p.boss) {
+    try { spawnBoss(n); } catch (e) { boss = null; try { document.getElementById('bossWrap').classList.remove('on'); } catch (e2) { } }
+    spawnQ = p.final ? 0 : Math.min(8, Math.round(p.count * .35));
+  }
   S.bannerText = p.final ? 'الموجة 50' : 'الموجة ' + n;
   S.bannerSub = p.final ? 'ملك التسوس · آخر معركة' : (p.boss ? pick(WAVE_LINES_BOSS) : pick(WAVE_LINES));
   S.banner = p.boss ? 0 : 1.15;
@@ -1255,7 +1283,7 @@ function resetGame() {
   /* in-run upgrades must not leak into the next run (one-hit stays: it is the mode toggle
      on the game-over screen, not something the run hands out) */
   S.heat = 0; S.overheat = 0; S.heatMul = 1; S.heatBonus = 0; S.brushQ = 0; S.brushT = 0;
-  S.dark = 0; S.acidT = 0; S.heartT = 0; S.dodgeCd = 0; S.laser = null; S.banner = 0;
+  S.dark = 0; S.acidT = 0; S.heartT = 0; S.dodgeCd = 0; S.laser = null; S.banner = 0; S.stuckT = 0;
   S.pierce = 0; S.boom = 0; S.cards = null; S.killer = '';
   poisons = []; bubbles = []; dots = []; plates = []; acidBeams = []; pools = [];
   S.endless = false;
@@ -2316,6 +2344,13 @@ function update(dt) {
   if (boss) {
     const b = boss;
     b.born += dt;
+    /* v59.5: two ways a boss could become impossible to kill, and so hang its wave for ever.
+       One: the entrance never finishes (a NaN or a missed decrement leaves enter > 0), so it stays
+       invulnerable above the screen. Two: the weak point carries a NaN position, so no bullet can
+       ever be inside it. Both are repaired here rather than left to strand the run. */
+    if (b.enter > 0 && b.born > 6) { b.enter = 0; b.shielded = false; }
+    if (b.wp && (!isFinite(b.wp.x) || !isFinite(b.wp.y))) { b.wp.x = b.x; b.wp.y = b.y - b.r * .10; }
+    if (!isFinite(b.x) || !isFinite(b.y)) { b.x = W / 2; b.y = H * .34; }
     if (b.hitT > 0) b.hitT -= dt;
     if (b.charge > 0) { b.charge -= dt; if (b.charge <= 0) { b.charge = 0; b.shielded = false; } }
     const targetY = b.final ? H * .40 : H * .34;
@@ -2486,6 +2521,25 @@ function update(dt) {
       }
     }
   }
+
+  /* v59.5: a wave can only end when no enemy is left, so an enemy that can never be cleared holds the
+     run there for ever. If every remaining enemy is off the playable area or has stopped moving, for
+     six seconds with an empty spawn queue and no boss, they are retired and the wave ends. A moving
+     enemy, or a wave that is still spawning, resets the timer, so this cannot fire in normal play. */
+  if (!waveDone && spawnQ <= 0 && !boss && enemies.length) {
+    let allStuck = true;
+    for (const e of enemies) {
+      const out = e.x < -40 || e.x > W + 40 || e.y < -40 || e.y > H + 40;
+      const still = e.lastX != null && Math.abs(e.x - e.lastX) < .5 && Math.abs(e.y - e.lastY) < .5;
+      e.lastX = e.x; e.lastY = e.y;
+      if (!out && !still) allStuck = false;
+    }
+    S.stuckT = allStuck ? (S.stuckT || 0) + dt : 0;
+    if (S.stuckT > 6) {
+      window.__waveGuard = (window.__waveGuard || 0) + 1;
+      enemies.length = 0; S.stuckT = 0;
+    }
+  } else { S.stuckT = 0; }
 
   if (!waveDone && spawnQ <= 0 && enemies.length === 0 && !boss) {
     waveDone = true; S.waveGap = .55;

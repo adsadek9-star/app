@@ -3701,15 +3701,14 @@ html[data-th="xmas"]{--xmsBand:84px}
 html[data-th="xmas"] #xmsGarland{position:absolute;left:0;right:0;top:calc(100% - var(--xmsBand));height:var(--xmsBand);pointer-events:none;z-index:1;display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
 /* v59.1: the branch is a fixed-height band, repeated three times across the width, instead of one
    copy stretched to the page (20.15vw of a laptop width made a 290 px band that ate the screen). */
-html[data-th="xmas"] #xmsGarland .xmgRow{display:flex;height:100%;justify-content:center;align-items:flex-start}
-html[data-th="xmas"] #xmsGarland svg{display:block;height:100%;width:auto;max-width:none;flex:0 0 auto}
+/* v59.5: the branch runs edge to edge. Every copy takes an equal share of the band width, laid out
+   left to right whatever the page direction, so there is no gap at either end. */
+html[data-th="xmas"] #xmsGarland .xmgRow{display:flex;height:100%;width:100%;justify-content:flex-start;align-items:flex-start;direction:ltr}
+html[data-th="xmas"] #xmsGarland svg{display:block;height:100%;width:100%;max-width:none;flex:1 1 0;min-width:0}
 @media (min-width:768px){
   html[data-th="xmas"]{--xmsBand:112px}
 }
-@media (max-width:767px){
-  html[data-th="xmas"] #xmsGarland svg{width:100%;height:auto}
-  html[data-th="xmas"] #xmsGarland svg.alt,html[data-th="xmas"] #xmsGarland svg.alt2{display:none}
-}
+/* v59.5: the phone keeps the same edge-to-edge strip, one copy per share of the width */
 html[data-th="xmas"] #xmsGarland:empty{display:none}
 
 html[data-th="xmas"] header>.hrow,html[data-th="xmas"] header>h1{position:relative;z-index:2}
@@ -3923,18 +3922,21 @@ html.xmsStop #xmsBg i,html.xmsStop[data-th="xmas"] .xmsScene svg *,html.xmsStop[
 /* v58.8: the scene above the countdown — his teddy sitting, a tree with his chasing lights, gifts,
    a leaning candy cane and a snow bank on one ground line. Motions stop under reduced motion and
    under the app's light-effects switch. */
-html[data-th="xmas"] .xmsScene{position:relative;margin:-12px 0 -8px;line-height:0;height:112px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+/* v59.5: the scene runs edge to edge like the garland. The band lives inside a card, so it breaks
+   out of the content column to the viewport width and is clipped there; the scroll box already hides
+   horizontal overflow, so nothing spills sideways. */
+html[data-th="xmas"] .xmsScene{position:relative;margin:-12px calc(50% - 50vw) -8px;width:100vw;max-width:100vw;line-height:0;height:112px;display:block;overflow:hidden}
 /* v59.1: the scene is a fixed-height band. Three copies side by side instead of one stretched
    copy, so the band stays 112 px on a laptop instead of growing with the page. */
-html[data-th="xmas"] .xmsScene .xmsRow{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%}
-html[data-th="xmas"] .xmsSceneSvg{display:block;height:100%;width:auto;flex:0 0 auto;overflow:visible}
-html[data-th="xmas"] .xmsSceneSvg.alt{transform:scaleX(-1)}
-html[data-th="xmas"] .xmsSceneSvg.alt2{transform:scale(.92);transform-origin:50% 100%}
+/* v59.5: the scene repeats until it fills the width, at its own size, with the overflow clipped at
+   the two edges. Before this three copies sat centred with a wide empty margin each side, and the
+   flipped and shrunk copies landed on top of each other. */
+html[data-th="xmas"] .xmsScene .xmsRow{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;direction:ltr}
+html[data-th="xmas"] .xmsSceneSvg{display:block;height:100%;width:auto;flex:0 0 auto}
 html[data-th="xmas"] .xmsScene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:15px;pointer-events:none;
   background:linear-gradient(180deg,rgba(237,246,251,.92),rgba(211,228,238,.55))}
 @media (max-width:640px){
   html[data-th="xmas"] .xmsScene{height:104px}
-  html[data-th="xmas"] .xmsSceneSvg.alt,html[data-th="xmas"] .xmsSceneSvg.alt2{display:none}
 }
 html[data-th="xmas"] .xmsScene .breath{transform-origin:50px 114px;animation:xmsBreath 4s ease-in-out infinite}
 @keyframes xmsBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
@@ -4165,8 +4167,14 @@ html[data-th="xmas"] nav#tabs{background:#0b1a17 !important;border-top:1px solid
    bar's measured top (--barSpace), so it holds on any screen size and safe-area inset. */
 html,body{height:100%}
 body{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important}
-#appScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+/* v59.5: the scroll box has no visible scrollbar. In an RTL page the browser draws it down the
+   left edge, where it read as a grey stripe on his laptop. Wheel, trackpad and touch scrolling are
+   untouched; only the painted bar is gone. z-index:1 also lifts the page above the fixed
+   background decorations (#xmsBg), which used to paint over the cards near the bottom of the screen. */
+#appScroll{position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;margin-bottom:var(--barSpace,96px)}
+#appScroll::-webkit-scrollbar{width:0;height:0;display:none}
 main#view{min-height:0!important;padding-bottom:22px!important}
 /* the bar is opaque, so nothing reads as running behind it */
 nav#tabs{background:var(--nav-bg,#0d1620)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -4197,9 +4205,8 @@ input[type="date"], input[type="time"] { line-height: 1.4; }
 /* a field that carries its own label above it should not also stretch a number box */
 input[type="number"] { min-height: 44px; }
 
-/* ITEM 7: the floating + gets its own band, the way the bar did. When the + is on screen (the app
-   sets its display to flex) the scroll box ends 70 px higher, so no card can ever sit under it. */
-body:has(#fab[style*="flex"]) #appScroll { margin-bottom: calc(var(--barSpace, 96px) + 70px); }
+/* v59.5: the + floats again. He asked for it back over the tab bar instead of holding a reserved
+   band of its own, so the extra 70 px of scroll-box margin is gone. The bar's own spacing stays. */
 /* v59.3: the Christmas gift is a decoration, so it sits under any sheet the user opens instead of
    painting over its text */
 .xmsGift{z-index:40}
@@ -4231,3 +4238,40 @@ body:has(#fab[style*="flex"]) #appScroll { margin-bottom: calc(var(--barSpace, 9
   .pmHead .pmId .pmSync{margin-inline-start:auto}
   .pmHead{max-width:640px}
 }
+
+/* ===== v59.5 ===== */
+/* THE SHOP IS GROUPED. Four characters per group, one group open at a time, so the store builds and
+   animates four cards instead of every avatar it owns. A closed group renders no tiles at all. */
+.chgrp { margin: 0 0 8px; }
+.chgrpH { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px;
+  border-radius: 14px; border: 1px solid rgba(255,255,255,.10); background: var(--card, #0f1d2a);
+  color: var(--ink, #e6edf5); font: inherit; font-weight: 700; cursor: pointer; text-align: start; }
+.chgrpH .chgrpCh { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+  transition: transform .18s ease; }
+.chgrp.open .chgrpCh { transform: rotate(-90deg); }
+html[dir="ltr"] .chgrp.open .chgrpCh { transform: rotate(90deg); }
+.chgrp .chgrpT { flex: 1 1 auto; direction: ltr; unicode-bidi: isolate; }
+.chgrp .chgrpN { font-size: 12px; opacity: .6; }
+.chgrpB { display: none; }
+.chgrp.open .chgrpB { display: block; margin-top: 8px; }
+
+/* AN AVATAR ANIMATES ONLY WHILE ITS CARD IS ON SCREEN. The observer adds .animOff to a card the moment
+   it leaves the viewport, and the card's whole subtree stops animating until it comes back. */
+.animOff, .animOff * { animation-play-state: paused !important; }
+
+/* v59.5: the way out of a setup sheet shown to a profile that already finished it */
+.onb6card { position: relative; }
+.onb6x { position: absolute; top: 10px; inset-inline-start: 10px; width: 32px; height: 32px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.06); color: var(--ink, #e6edf5); cursor: pointer; z-index: 2; }
+
+/* v59.5: on a phone the + floats over the page, so the page keeps enough room at the end for the last
+   card to be scrolled clear of it. Without this the challenges button could sit under the circle and a
+   tap near its edge landed on the + instead. */
+@media (max-width:719px){
+  main#view { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* v59.5: a confirm that cannot go through must not look like it can */
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.alw .tot.short b { color: #FDA4AF; }

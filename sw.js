@@ -39,7 +39,7 @@
 
    To release: change VERSION below and the ?v= on the two files in index.html.
    Nothing else needs touching. */
-const VERSION = 'dsp-v59-4'; // v59: the Christmas theme release; a new cache name so an app left open reloads itself
+const VERSION = 'dsp-v59-5'; // v59: the Christmas theme release; a new cache name so an app left open reloads itself
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores

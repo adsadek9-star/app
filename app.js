@@ -4832,6 +4832,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     }
   }
   normalizeState();
+  /* v59.5: a profile that already has the three things the setup form asks for (name, university,
+     year) is a finished setup, whatever the flag says. Some guests ended up with exactly that and
+     were still shown the «أهلاً بيك» sheet on every load, so the flag is repaired here instead. */
+  if (state.profile && !state.profile.onboarded && state.profile.name && state.profile.year && state.profile.uni) {
+    state.profile.onboarded = true;
+  }
   const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(state));
   saveLocal(); // persist any migration / v13 year-lock reset right away
 
@@ -4871,7 +4877,12 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     } catch (e) { /* ignore */ }
   }
 
-  let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = false, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 0, draftBusy = {};
+  /* v59.5: the guest choice is remembered. Before this the flag lived only in memory, so a guest who
+   finished setup - or was half way through it - got the landing page back on every reload, drawn on
+   top of the app they had already set up. */
+let guestPref = false;
+try { guestPref = localStorage.getItem('senny.guest') === '1'; } catch (e) { guestPref = false; }
+let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = guestPref, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 0, draftBusy = {};
   // v57.97: the first-run setup screens. Device-only and in memory on purpose: they live for the
   // few taps of one first run and are never written to localStorage or to the account.
   let onbPick = {}, onbNextOpen = false, onbWriteOpen = false, onbPhoto = '';
@@ -6531,7 +6542,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
       if (g) { localStorage.setItem(KEY, g); localStorage.removeItem(GUEST_KEY); }
     } catch (e) { /* ignore */ }
     setOwner('');
-    authSkipped = false; setSync(''); frReset(); roomAsk = null; tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
+    authSkipped = false; try { localStorage.removeItem('senny.guest'); } catch (e) { }
+    setSync(''); frReset(); roomAsk = null; tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
     unPrompt = false; unPromptDismissed = false; profDash = false; profStats57 = false; isOwner57 = null; stats57 = null; // v50 / v57.33
     attMeta = {}; attOpen = null; attPlay = null; attUsage = null;
     deleting = false;
@@ -6609,7 +6621,8 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
     try { ST40.reset(); } catch (e) { /* ignore */ }
     try { GB40.reset(); } catch (e) { /* ignore */ }
     try { localStorage.removeItem('sn.unis.v1'); } catch (e) { /* ignore */ }
-    session = null; authSkipped = false; setSync(''); frReset(); roomAsk = null;
+    session = null; authSkipped = false; try { localStorage.removeItem('senny.guest'); } catch (e) { }
+    setSync(''); frReset(); roomAsk = null;
     unPrompt = false; unPromptDismissed = false; profDash = false; profStats57 = false; isOwner57 = null; stats57 = null; // v50 / v57.33
     tab = 'day'; prevTab = 'day'; openSubject = null; fabOpen = false; focusRun = null;
     try { localStorage.removeItem(FKEY); } catch (e) { /* ignore */ }
@@ -8806,7 +8819,7 @@ function xmasCountdown() {
     const lights = [[44, 44], [58, 40], [34, 66], [50, 62], [66, 68], [40, 92], [62, 94]];
     let lt = '';
     for (let i = 0; i < lights.length; i++) lt += '<circle class="lt" cx="' + lights[i][0] + '" cy="' + lights[i][1] + '" r="3.2" fill="#F2C14E" style="animation-delay:' + (i * 0.2).toFixed(1) + 's"/>';
-    return '<svg class="xmsSceneSvg" viewBox="0 0 360 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
+    return '<svg class="xmsSceneSvg" viewBox="0 0 360 140" width="360" height="140" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
       '<defs><linearGradient id="xmsSnowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDF6FB" stop-opacity=".95"/><stop offset=".45" stop-color="#D6E6F0" stop-opacity=".7"/><stop offset="1" stop-color="#B9D2E2" stop-opacity="0"/></linearGradient><filter id="xmsSoft" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="1.5"/></filter></defs>' +
       '<g transform="translate(138,26) scale(.78)">' +
         '<rect x="44" y="102" width="12" height="18" rx="2" fill="#5A3A22"/>' +
@@ -8854,9 +8867,6 @@ function xmasCountdown() {
         '</g></g>' +
       '<ellipse cx="40" cy="121" rx="44" ry="6" fill="#E8F2F8" opacity=".9"/><ellipse cx="176" cy="122" rx="48" ry="6" fill="#E8F2F8" opacity=".9"/><ellipse cx="256" cy="122" rx="46" ry="5" fill="#E8F2F8" opacity=".85"/><path d="M0,122 q60,-10 120,-5 t120,3 t120,-4 L360,140 L0,140 Z" fill="#D3E4EE" opacity=".55"/><path d="M0,120 q45,-5 90,-2 t90,2 t90,-2 t90,1 L360,140 L0,140 Z" fill="#E9F2F8" opacity=".9"/><path d="M0,120 q45,-5 90,-2 t90,2 t90,-2 t90,1" stroke="#F6FBFE" stroke-width="1.6" fill="none" opacity=".9"/>' +
       '<g transform="translate(320,58)"><ellipse cx="18" cy="62" rx="17" ry="4" fill="#000" opacity=".2"/><circle cx="18" cy="48" r="13" fill="#F6FBFE"/><circle cx="18" cy="27" r="10" fill="#F6FBFE"/><circle cx="18" cy="11" r="7.5" fill="#F6FBFE"/><circle cx="15" cy="9" r="1.3" fill="#22303A"/><circle cx="21" cy="9" r="1.3" fill="#22303A"/><path d="M18,11 l6,2 -6,2z" fill="#F0904A"/><circle cx="18" cy="29" r="1.4" fill="#22303A"/><circle cx="18" cy="35" r="1.4" fill="#22303A"/><circle cx="18" cy="48" r="1.6" fill="#22303A"/><circle cx="18" cy="55" r="1.6" fill="#22303A"/><rect x="11" y="2" width="14" height="3" rx="1.5" fill="#C8283A"/><rect x="13" y="-6" width="10" height="9" rx="2" fill="#C8283A"/><path d="M8,26 q10,4 20,0" stroke="#C8283A" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M6,48 q-8,-4 -6,-12" stroke="#5A3A22" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30,48 q8,-4 6,-12" stroke="#5A3A22" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
-      +
-      +
-      +
       '</svg>';
   }
   function xmasCountdownHtml() {
@@ -8866,10 +8876,19 @@ function xmasCountdown() {
     /* v59.1: three smaller copies of the same scene instead of one stretched across the width.
        On a laptop the single copy scaled with the page and ate 560 px of height; three fixed-height
        copies keep the band near 112 px and read as one continuous scene. */
+    /* v59.5: the scene repeats across the whole width at its own size and the extra copies are
+       clipped at the two edges, instead of three centred copies with empty margins either side. */
     const one = xmasSceneSvg();
-    const scene = '<div class="xmsScene"><div class="xmsRow">' + one +
-      one.replace('class="xmsSceneSvg"', 'class="xmsSceneSvg alt"') +
-      one.replace('class="xmsSceneSvg"', 'class="xmsSceneSvg alt2"') + '</div></div>';
+    const vw = (document.getElementById('view') || document.documentElement).clientWidth || window.innerWidth || 390;
+    /* each copy keeps its own size and carries it inline, so the flex row really lays them side by
+       side instead of stacking every copy at the centre */
+    const bandH = (window.matchMedia && window.matchMedia('(max-width:767px)').matches) ? 104 : 112;
+    const cw = Math.round(bandH * 360 / 140);
+    const nScene = Math.max(2, Math.ceil(vw / cw) + 1);
+    const sized = one.replace('class="xmsSceneSvg"', 'class="xmsSceneSvg" style="flex:0 0 ' + cw + 'px;width:' + cw + 'px;height:100%"');
+    let rowHtml = '';
+    for (let i = 0; i < nScene; i++) rowHtml += sized;
+    const scene = '<div class="xmsScene"><div class="xmsRow">' + rowHtml + '</div></div>';
     if (c.done) return scene + '<div class="xmsCd"><span class="grow">\ud83c\udf89 ' + esc(state.lang === 'en' ? 'Happy New Year!' : '\u0643\u0644 \u0633\u0646\u0629 \u0648\u0627\u0646\u062a \u0637\u064a\u0628') + '</span></div>';
     xmasTickStart();
     const lbl = state.lang === 'en' ? '\ud83c\udf89 New year in' : '\ud83c\udf89 \u0641\u0627\u0636\u0644 \u0639\u0644\u0649 \u0628\u062f\u0627\u064a\u0629 \u0627\u0644\u0633\u0646\u0629';
@@ -9455,6 +9474,7 @@ function viewDay() {
       <div class="onb6lbl">${esc(t.secLbl)}</div>
       <input id="oSection" inputmode="numeric" maxlength="3" placeholder="${esc(t.secPh)}" value="${esc(s.section || '')}" style="max-width:110px">
       <div class="onb6hint">${esc(t.secHint)}</div>
+      ${s.err ? `<div class="onb6err" role="alert">${esc(s.err)}</div>` : ''}
       <button class="btn onb6go" type="button" data-act="onb6Start">${esc(onb6Q().edit ? t.revBack : t.fBtn)}</button>
       <div class="onb6fine">${esc(t.fFine)}</div>`;
     return h;
@@ -9688,7 +9708,12 @@ function viewDay() {
       rail += `<li class="${cls}"><b>${n < onboardStep ? '✓' : n}</b>${esc(nm)}</li>`;
     });
     rail += `</ol><div class="onb6rnote">${esc(t.railNote)}</div></div>`;
-    return `<div class="overlay onb6ov"><div class="onb6wrap">${rail}<div class="sheet onb6card">${body}</div></div></div>`;
+    /* v59.5: if the sheet is ever shown to a profile that already has its three answers, it carries a
+       way out that is not «يلا نبدأ» - a finished guest must never be trapped in a form he completed. */
+    const done = !!(state.profile.name && state.profile.year && state.profile.uni);
+    const x = done ? '<button class="onb6x" type="button" data-act="onb6Exit" aria-label="' +
+      (state.lang === 'en' ? 'Close' : 'إغلاق') + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : '';
+    return `<div class="overlay onb6ov"><div class="onb6wrap">${rail}<div class="sheet onb6card">${x}${body}</div></div></div>`;
   }
 
   /* ---- actions ---- */
@@ -12177,8 +12202,11 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (aiExSheetOpen) return aiExSheetHtml();
     if (privacyOpen) return privacyHtml();
     if (delOpen && session) return delHtml();
-    if (cloudEnabled() && !session && !authSkipped && !welcomed) return welcomeHtml();
-    if (cloudEnabled() && !session && !authSkipped) {
+    /* v59.5: a guest who has finished setup is a user of the app, not a visitor - the front door only
+       belongs to someone with no profile yet. */
+    const needFrontDoor = cloudEnabled() && !session && !authSkipped && !(state.profile && state.profile.onboarded);
+    if (needFrontDoor && !welcomed) return welcomeHtml();
+    if (needFrontDoor) {
       // v42: two tabs (first time / have an account), each with its own fields and its own button
       h += `<div class="overlay"><div class="sheet">${brandHero()}<b style="font-size:17px">${esc(L().authTitle)}</b>
         <p class="muted">${esc(L().authSub)}</p>
@@ -12267,7 +12295,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <div class="row" style="margin-top:12px"><button class="btn grow" data-act="fabAddDo">${esc(L().addTaskBtn)}</button>
         <button class="btn ghost" data-act="fabClose">${esc(L().closeBtn)}</button></div></div></div>`;
     }
-    if (!state.profile.onboarded) return onb6Html(); // v57.146: the six first-run steps
+    /* v59.5: once the setup form's own three answers are in, the form is done and does not come back,
+       even if the onboarded flag was lost somewhere along the way. */
+    const setupDone = state.profile.onboarded || !!(state.profile.name && state.profile.year && state.profile.uni);
+    if (!setupDone) return onb6Html(); // v57.146: the six first-run steps
     if (focusLeaveNote && focusRun) {
       h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">${esc(L().focusLeaveT)}</b>
         <div class="muted" style="margin-top:6px">${esc(L().focusLeaveSub)}</div>
@@ -13291,7 +13322,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if ((state.subjects || []).some((x) => x && x.id === sid)) openSubject = sid;
     }
     runStateWork(); // v57.22: stampTasks + rolloverPlans, only when the data they look at changed
-    if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped)) tourStep = 0; // v21 first-run tour
+    if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped && !state.profile.onboarded)) tourStep = 0; // v21 first-run tour
     if (tourStep != null) { tab = TOUR_TABS[tourStep] === 'profile' ? tab : TOUR_TABS[tourStep]; if (TOUR_TABS[tourStep] === 'profile' && tab !== 'profile') { prevTab = tab; tab = 'profile'; } }
     if (focusRun && !taskOf(focusRun.subjectId, focusRun.taskId)) { focusRun = null; persistFocus(); }
     applyChrome();
@@ -13311,7 +13342,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     try {
       /* v59: the garland belongs to the Christmas theme only, so every other theme keeps an empty slot */
       if (typeof window.snXmasGarland === 'function') window.snXmasGarland(document.documentElement.dataset.th === 'xmas' ? window.SN_XMAS_GARLAND : '');
-    } catch (e) {}
+    } catch (e) { /* decoration only */ }
+    try { shopWatch(); } catch (e) { /* the shop keeps whatever it has */ }
     try { if (typeof window.snXmasBars === 'function') window.snXmasBars(); } catch (e) {}
     try { if (typeof window.snXmasBg === 'function') window.snXmasBg(); } catch (e) {}
     try { if (typeof window.snXmasTeddy === 'function') window.snXmasTeddy(); } catch (e) {}
@@ -13359,6 +13391,38 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
 
   /* v59.4: the row chevron is drawn, not a character. The glyphs the rows used came out as empty
      boxes wherever the font did not carry them, which is what made the team row look unfinished. */
+  /* v59.5: an avatar animates only while its card is on screen. Cards that scroll out of the shop (or
+     sit inside a closed group) stop their animation instead of running it off screen for ever. */
+  let shopIO = null;
+  /* v59.5: build a card's avatar art only when the card reaches the screen. Idempotent: once the
+     placeholder is replaced there is nothing left to fill, so a later wake costs one query. */
+  function fillArt(card) {
+    const phs = card.querySelectorAll('.artph[data-art]');
+    for (const ph of phs) {
+      const id = ph.getAttribute('data-art');
+      let svg = '';
+      try { svg = ShopArt.art(id, undefined, 'grid'); } catch (e) { svg = ''; }
+      if (svg) { ph.outerHTML = svg; }
+      else { ph.removeAttribute('data-art'); } // a broken avatar leaves the placeholder, not a hole
+    }
+  }
+  function shopWatch() {
+    if (typeof IntersectionObserver !== 'function') return;
+    const cards = document.querySelectorAll('.charcard, .avpick.shop, .big40');
+    if (!cards.length) { if (shopIO) shopIO.disconnect(); return; }
+    if (!shopIO) {
+      shopIO = new IntersectionObserver((ents) => {
+        ents.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.remove('animOff');
+            fillArt(e.target); // v59.5: the art is built the first time the card comes into view
+          } else e.target.classList.add('animOff');
+        });
+      }, { root: null, rootMargin: '140px 0px' });
+    } else { shopIO.disconnect(); }
+    cards.forEach((c) => { shopIO.observe(c); });
+  }
+
   function chevSvg() {
     const left = state.lang !== 'en';
     return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (left ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>';
@@ -13725,11 +13789,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       state.profile.year = +t.dataset.y; save(); return render();
     }
     /* ---- v57.146: the six first-run steps ---- */
+    if (a === 'onb6Exit') { state.profile.onboarded = true; save(); return render(); } // v59.5: out of a finished setup
     if (a === 'onb6Start') {
       const nm6 = (($('oName') || {}).value || '').trim();
       const sec6 = (($('oSection') || {}).value || '').trim();
       if (!state.profile.uni) state.profile.uni = 'cu'; // the year grid starts on Cairo
-      if (!nm6 || !state.profile.year) return alert(L().needProfile);
+      /* v59.5: the setup screen reports its own errors. A browser alert here was the only raw
+         dialog in the first run, and it read as a different app. */
+      if (!nm6 || !state.profile.year) { onb6Q().err = L().needProfile; return render(); }
+      onb6Q().err = '';
       state.profile.name = nm6;
       state.profile.section = sec6;
       if (sec6) state.ttSection = sec6;
@@ -13856,7 +13924,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'wlSignup') { welcomed = true; authTab = 'up'; return render(); } // v43
     if (a === 'wlLogin') { welcomed = true; authTab = 'in'; return render(); } // v43
     if (a === 'lpReplay') { lpT0 = Date.now(); lpUser = 0; lpAdded = 0; const bd = document.getElementById('lpBoard'); if (bd) { bd.classList.remove('user'); bd.querySelectorAll('.u').forEach((n) => n.remove()); const ul = bd.querySelector('#lpUL'); if (ul) ul.textContent = ''; const hh = bd.querySelector('#lpHint'); if (hh) hh.classList.remove('off'); } return; }
-    if (a === 'wlGuest') { authSkipped = true; return render(); } // v43
+    if (a === 'wlGuest') { authSkipped = true; try { localStorage.setItem('senny.guest', '1'); } catch (e) { } return render(); } // v43
     if (a === 'wlTidy') { const wc = $('wlCards'); if (!wc) return; const tidy = !wc.classList.contains('tidy'); wlLayout(tidy); const wb = $('wlTidyBtn'); if (wb) wb.textContent = tidy ? L().wlUndo : L().wlTidy; return; } // v44
     if (a === 'authTabUp' || a === 'authTabIn') { // v42: switch auth tabs, keep what was typed
       const ce = $('aEmail'), cp = $('aPass');
@@ -13869,7 +13937,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (a === 'authLogin') return doAuth('in');
     if (a === 'authSignup') return doAuth('up');
-    if (a === 'authSkip') { authSkipped = true; return render(); }
+    if (a === 'authSkip') { authSkipped = true; try { localStorage.setItem('senny.guest', '1'); } catch (e) { } return render(); }
     if (a === 'privacyOpen') { privacyOpen = true; return render(); }
     if (a === 'privacyClose') { privacyOpen = false; return render(); }
     if (a === 'delOpen') { delOpen = true; delMsg = ''; return render(); }
@@ -13882,7 +13950,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'verifySend') return verifySend();
     if (a === 'verifyLater') { verifyLater = true; return render(); }
     if (a === 'verifyOpen') { verifyLater = false; return render(); }
-    if (a === 'showAuth') { authSkipped = false; return render(); }
+    if (a === 'showAuth') { authSkipped = false; try { localStorage.removeItem('senny.guest'); } catch (e) { } return render(); }
     if (a === 'linkOpen') { linkOpen = true; return render(); }
     if (a === 'linkClose') { linkOpen = false; return render(); }
     if (a === 'linkDo') { doLink(); return; }
@@ -13918,6 +13986,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'frStarsSet') { fr.shareStars = t.dataset.v === '1'; try { localStorage.setItem(KEY + '.frstars', fr.shareStars ? '1' : '0'); } catch (e) { /* ignore */ } render(); frPush(true); return; }
     if (a === 'gStore') { g40.view = 'store'; if (tab !== 'games') { prevTab = tab; tab = 'games'; window.scrollTo(0, 0); } return render(); }
     if (a === 'gStoreTab') { const sv = t.dataset.v; g40.storeTab = (sv === 't' || sv === 'k' || sv === 'b') ? sv : 'c'; return render(); } // v57.118: bundles tab
+    if (a === 'gGrp') { const gv = t.dataset.v; g40.openGrp = (g40.openGrp === gv) ? '' : gv; return render(); } // v59.5: one group open at a time
     if (a === 'gSudoku') { SD40.open(false); return; }
     if (a === 'gSudokuHow') { SD40.open(true); return; }
     if (a === 'gBuyChar') { g40.pending = t.dataset.v; $('buy40') && ($('buy40').innerHTML = buySheetHtml()); if (!$('buy40')) { g40.view = 'store'; } return render(); }
@@ -18918,7 +18987,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       clockL: 'من الساعة دي', studyL: 'من المذاكرة', usedL: 'استخدمت النهارده', leftL: 'المتاح دلوقتي',
       lock: 'مفيش وقت لعب متاح دلوقتي. استنى الساعة الجاية أو اذاكر عشان تزود وقتك.',
       play: '🔢 سودوكو 9×9', sudSub: '5 مستويات، ملاحظات، نظرة سريعة وتلميحات. أول مرة تخلص كل مستوى ليها جايزة نجوم.',
-      storeBtn: '🛍️ المتجر', storeSub: 'شخصيات جديدة بنجومك. الثيمات جاية واحدة واحدة.',
+      storeBtn: '🛍️ المتجر', storeAria: 'المتجر', storeSub: 'شخصيات جديدة بنجومك. الثيمات جاية واحدة واحدة.',
       subjSoon: '📚 ألعاب المواد', soon: 'قريبًا', soonSub: 'ألعاب على منهجك ومحاضراتك لسه بنجهزها.',
       ecoT: 'إزاي تكسب وتصرف نجوم؟',
       eco: [['فوكس (مذاكرة)', '1 نجمة / دقيقة'], ['جلسة كاملة 25 / 50 د', '+5 / +10'], ['الحد اليومي للفوكس والبونص', '300 نجمة'], ['ليدربورد أسبوعي 1/2/3', '500 / 250 / 125'], ['ليدربورد من 4 لـ 10', '50'], ['أول حل لكل مستوى سودوكو', '25 / 50 / 125 / 250 / 500'], ['نظرة سريعة في السودوكو', 'مجانية مرة في اليوم، بعدين 50'], ['تلميحات السودوكو', '3 مجانية، بعدين 25 / 50 / 100 / 200 / 400'], ['كل شخصية', '500 نجمة'], ['شخصيات بريميوم المتحركة', '1000 نجمة'], ['كل سمة من سمات التطبيق', '1000 نجمة']],
@@ -18962,7 +19031,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     clockL: 'From this hour', studyL: 'From study', usedL: 'Used today', leftL: 'Available now',
     lock: 'No play time right now. Wait for the next hour or study to add more.',
     play: '🔢 Sudoku 9×9', sudSub: '5 levels, notes, a quick peek and hints. The first finish of every level pays stars.',
-    storeBtn: '🛍️ Store', storeSub: 'New characters for your stars. Themes land one by one.',
+    storeBtn: '🛍️ Store', storeAria: 'Store', storeSub: 'New characters for your stars. Themes land one by one.',
     subjSoon: '📚 Subject games', soon: 'Soon', soonSub: 'Games built on your subjects and lectures are on the way.',
     ecoT: 'How do you earn and spend stars?',
     eco: [['Focus (studying)', '1 star / minute'], ['Full 25 / 50 min session', '+5 / +10'], ['Daily focus + bonus limit', '300 stars'], ['Weekly leaderboard 1st/2nd/3rd', '500 / 250 / 125'], ['Leaderboard ranks 4 to 10', '50'], ['First finish per Sudoku level', '25 / 50 / 125 / 250 / 500'], ['Sudoku quick peek', '1 free a day, then 50'], ['Sudoku hints', '3 free, then 25 / 50 / 100 / 200 / 400'], ['Each character', '500 stars'], ['Animated premium characters', '1000 stars'], ['Each app theme', '1000 stars']],
@@ -18996,6 +19065,16 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     frStarsLbl: 'Show your star balance to friends', frStarsOn: 'Shown', frStarsOff: 'Hidden',
     frStarsD: 'Friends see your star balance in their list while sharing is set to "All".'
   });
+  /* v59.5: what a device is allowed to show once it has read the account. The account's numbers
+     win; anything the device had above them is returned as pending so the caller can push it, and
+     is never added to the shown balance as if it were banked. Pure, so it can be tested on its own. */
+  function st40Snap(local, cloud) {
+    const g = (v) => Math.max(0, Math.floor(+v || 0));
+    const ce = g(cloud && cloud.earned), cb = g(cloud && cloud.bonus), cs = g(cloud && cloud.spent);
+    const le = g(local && local.earned), lb = g(local && local.bonus);
+    return { earned: ce, bonus: cb, spent: cs,
+      pendEarn: Math.max(0, le - ce), pendBonus: Math.max(0, lb - cb) };
+  }
   /* v40: Stars engine. Local state is the wallet the UI reads; the cloud copy lives in the
      stars/{uid} collection (rules v38.3). Guests (no email) stay local-only. */
   const ST40 = (function () {
@@ -19014,6 +19093,21 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     const clearPending = (ids) => {
       pending = pending.filter((v) => ids.indexOf(v) < 0);
       try { localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch (e) { /* ignore */ }
+    };
+    /* v59.5: stars earned but not yet accepted by the server. Held apart from the shown balance and
+       pushed in rule-legal steps; a refused write leaves them here instead of on the screen. */
+    const PENDNUM_KEY = 'sn.stars.pendingNums';
+    let pendNums = { earn: 0, bonus: 0 };
+    try { const pn = JSON.parse(localStorage.getItem(PENDNUM_KEY) || 'null');
+      if (pn && typeof pn.earn === 'number') pendNums = { earn: Math.max(0, pn.earn | 0), bonus: Math.max(0, pn.bonus | 0) }; } catch (e) { pendNums = { earn: 0, bonus: 0 }; }
+    const savePendNums = () => { try { localStorage.setItem(PENDNUM_KEY, JSON.stringify(pendNums)); } catch (e) { /* ignore */ } };
+    const saveWallet = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+    /* the device shows the account's numbers; the difference becomes pending, never a phantom */
+    const snapTo = (d) => {
+      const n = st40Snap(S, d);
+      pendNums.earn += n.pendEarn; pendNums.bonus += n.pendBonus;
+      S.earned = n.earned; S.bonus = n.bonus; S.spent = n.spent;
+      savePendNums(); saveWallet();
     };
     const cday = (ts) => Math.floor(((ts || Date.now()) + 7200000) / 86400000); // Cairo (UTC+2) day number
     const fresh = () => ({ earned: 0, bonus: 0, spent: 0, owned: [], claims: {}, day: cday(), dayEarned: 0, hintsUsed: 0, peekDay: '', peekUsed: 0 });
@@ -19129,8 +19223,15 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         cur.claims = d.claims; cur.day = today; cur.dayEarned = d.dayEarned; cur.hintsUsed = d.hintsUsed;
       };
       const room = Math.max(0, S40_CAP - cur.dayEarned);
-      const jump = Math.min(S.earned - cur.earned, room);
-      if (jump > 0) await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
+      // v59.5: the target includes stars the account has not accepted yet (the pending bucket)
+      const wantEarn = S.earned + pendNums.earn;
+      const jump = Math.min(wantEarn - cur.earned, room);
+      if (jump > 0) {
+        await write({ earned: cur.earned + jump, dayEarned: cur.dayEarned + jump });
+        pendNums.earn = Math.max(0, pendNums.earn - jump);
+        S.earned = Math.max(S.earned, cur.earned); // the lower device comes up, never down
+        savePendNums(); saveWallet();
+      }
       while (cur.owned.length < S.owned.length) {
         const item = S.owned[cur.owned.length];
         const price = itemPriceOf(item); // v57.118: per-item price; v59.1: bundles too
@@ -19145,7 +19246,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         if (cur.earned + cur.bonus < cur.spent + cost) break; // converges as earnings catch up
         await write({ hintsUsed: n, spent: cur.spent + cost });
       }
-      await write({ claims: S.claims, bonus: S.bonus, spent: Math.min(S.spent, cur.earned + S.bonus) });
+      const wantBonus = S.bonus + pendNums.bonus;
+      await write({ claims: S.claims, bonus: wantBonus, spent: Math.min(S.spent, cur.earned + wantBonus) });
+      S.bonus = Math.max(S.bonus, cur.bonus);
+      pendNums.bonus = Math.max(0, wantBonus - S.bonus);
+      savePendNums(); saveWallet();
       return true;
     }
     async function push() {
@@ -19180,6 +19285,9 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
             pushAgain = true; // retry right away with the syncable wallet
           } else if (snap.exists) {
             needsCatchUp = true; // v41.7
+            /* v59.5: the write was refused, so the device stops showing the number it tried to
+               send. The surplus moves to the pending bucket and is pushed below in legal steps. */
+            snapTo(snap.data() || {});
             const okUp = await catchUp(snap.data() || {});
             if (okUp) {
               try { await fbDb.collection('stars').doc(session.uid).set(doc()); needsCatchUp = false; lastCloudOwned = S.owned.slice(); } catch (e4) { /* still converging under the daily earnings cap; stays in catch-up mode */ }
@@ -19195,6 +19303,47 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       pushBusy = false;
       if (pushAgain) { pushAgain = false; schedulePush(); }
     }
+    /* v59.5: push stars the account has not accepted yet. Earnings go up to the daily room the rules
+       allow (the rest waits for the next day, it is never shown as banked); the bonus is offered in
+       one write and, if the rules refuse it, stays pending instead of inflating the balance. */
+    async function pushPending() {
+      if (!canCloud() || (!pendNums.earn && !pendNums.bonus)) return false;
+      try {
+        const ref = fbDb.collection('stars').doc(session.uid);
+        let snap = await ref.get();
+        if (!snap.exists) return false;
+        const today = cday();
+        const c = snap.data() || {};
+        const room = Math.max(0, S40_CAP - ((+c.day === today) ? (+c.dayEarned || 0) : 0));
+        const jump = Math.min(pendNums.earn, room);
+        if (jump > 0) {
+          const d = Object.assign({}, c);
+          d.earned = (+c.earned || 0) + jump;
+          d.dayEarned = ((+c.day === today) ? (+c.dayEarned || 0) : 0) + jump;
+          d.day = today;
+          d.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+          await ref.set(d);
+          pendNums.earn -= jump;
+          S.earned = Math.max(S.earned, d.earned);
+          savePendNums(); saveWallet();
+        }
+        if (pendNums.bonus > 0) {
+          snap = await ref.get();
+          const c2 = snap.data() || {};
+          const d2 = Object.assign({}, c2);
+          d2.bonus = (+c2.bonus || 0) + pendNums.bonus;
+          d2.day = today;
+          d2.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+          try {
+            await ref.set(d2);
+            pendNums.bonus = 0;
+            S.bonus = Math.max(S.bonus, d2.bonus);
+            savePendNums(); saveWallet();
+          } catch (e) { /* the rules would not take it: it stays pending, never shown as banked */ }
+        }
+        return true;
+      } catch (e) { return false; }
+    }
     let pulledFor = ''; // v41.1: the wallet pull is per account, not per page load
     async function pull() { // once per sign-in: merge local and cloud, cloud wins ties
       if (!canCloud() || (pullDone && pulledFor === session.uid)) return; pullDone = true; pulledFor = session.uid;
@@ -19204,9 +19353,10 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
         if (snap.exists) {
           const d = snap.data() || {};
           roll();
-          S.earned = Math.max(S.earned, +d.earned || 0);
-          S.bonus = Math.max(S.bonus, +d.bonus || 0);
-          S.spent = Math.max(S.spent, +d.spent || 0);
+          /* v59.5: the account's numbers, not a max() of the two. The old max() kept every number a
+             refused write had left on this device, so a laptop could show stars the account never
+             held. What the device had above the account now goes to the pending bucket. */
+          snapTo(d);
           S.owned = Array.from(new Set([].concat(S.owned, Array.isArray(d.owned) ? d.owned : []))).slice(0, 200);
           pending.forEach((v) => { if (S.owned.indexOf(v) < 0) S.owned.push(v); }); // v58.9.1: never forget an unconfirmed purchase
 
@@ -19216,6 +19366,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           lastCloudOwned = Array.isArray(d.owned) ? d.owned.slice() : null; // v57.118
         }
         push();
+        pushPending(); // v59.5: anything the account has not accepted yet is pushed, not displayed
       } catch (e) { /* offline or rules: stay local */ }
     }
     // v57.119: explicit reconcile. After the merge, anything owned on this device but missing in the
@@ -19265,7 +19416,11 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     // local key so the next account on this phone starts from its own cloud doc, never a merge
     // with the previous account's wallet.
     async function flush() { if (!canCloud()) return; clearTimeout(pushT); pushT = null; await push(); }
-    function reset() { S = fresh(); pullDone = false; clearTimeout(pushT); pushT = null; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
+    function reset() { S = fresh(); pullDone = false; clearTimeout(pushT); pushT = null;
+      /* v59.5: pending numbers belong to the account that was signed in, so they leave with it.
+         Carrying them over would push one account's stars into the next account's wallet. */
+      pendNums = { earn: 0, bonus: 0 }; savePendNums();
+      try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
     /* v57.17: weekly leaderboard prize. The wallet must already exist in the cloud before a prize
        lands: the v41.2 rules cap a FIRST write, and a 500 or 250 prize inside it would be refused
        and then forfeited by the first-write logic above. So: seed the wallet first, confirm the
@@ -20092,6 +20247,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
           if (ch) { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { /* ignore */ } }
         }
         push();
+        pushPending(); // v59.5: anything the account has not accepted yet is pushed, not displayed
       } catch (e) { /* offline or rules: stay local */ }
     }
     const studyMinToday = () => (state.focusLog || []).filter((f) => f.date === todayStr()).reduce((a, f) => a + (+f.minutes || 0), 0);
@@ -20105,7 +20261,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   })();
 
   /* v40: games tab sub-state ('hub' or 'store') and the store's pending purchase. */
-  let g40 = { view: 'sudoku', storeTab: 'c', pending: null, pendingTh: null, pendingB: null }; // v57.118: pendingB
+  let g40 = { view: 'sudoku', storeTab: 'c', openGrp: 'p0', pending: null, pendingTh: null, pendingB: null }; // v57.118: pendingB // v59.5: openGrp
 
   const starChip = () => `<span class="starchip" data-act="gStore">⭐ ${ST40.bal()}</span>`;
 
@@ -20132,7 +20288,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
     h += `<div class="gtabs">
       <button class="gtab${v === 'sudoku' ? ' on' : ''}" data-act="gView" data-v="sudoku">🔢 ${esc(T.tabSud)}</button>
       <button class="gtab${v === 'ach' ? ' on' : ''}" data-act="gView" data-v="ach">🏆 ${esc(state.lang === 'en' ? 'Achievements' : 'الانجازات')}</button>
-      <button class="gtab sq${v === 'store' ? ' on' : ''}" data-act="gView" data-v="store" title="${esc(T.storeBtn)}" aria-label="${esc(T.storeBtn)}">🛍️</button>
+      <button class="gtab sq${v === 'store' ? ' on' : ''}" data-act="gView" data-v="store" title="${esc(T.storeBtn)}" aria-label="${esc(T.storeAria)}">🛍️</button>
     </div>`;
     if (v === 'game') return h + (window.snnyGameScreen ? window.snnyGameScreen() : '');
     if (v === 'store') return h + storeHtml();
@@ -20158,18 +20314,41 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       const owned = ST40.ownsChar(c.id) || on; // v59.1: in use means owned - never a lock on an equipped avatar
       const nm = state.lang === 'en' ? c.en : c.ar;
       const pr = charPriceOf(c.id); // v57.118
+      /* v59.5: the card's art is not built until the card is on screen. The placeholder is an empty
+         SVG with the same viewBox as the real one, so it takes exactly the same space and the grid
+         does not jump when the art arrives. */
+      const artBox = S40_PREM.some((x) => x.id === c.id) ? '-30 -30 572 700' : '0 0 512 512';
+      const slot = `<svg class="w7Grid artph" viewBox="${artBox}" data-art="${c.id}" aria-hidden="true"></svg>`;
       return `<div class="charcard${on ? ' on' : ''}">
-        <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${ShopArt.art(c.id, undefined, 'grid')}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
+        <button class="charart" data-act="${owned ? 'gEquipChar' : 'gBuyChar'}" data-v="${c.id}">${slot}${owned ? '' : '<span class="charlock">🔒</span>'}</button>
         <b>${esc(nm)}</b>
         ${on ? `<span class="ownedpill">${esc(T.equipped)}</span>`
           : owned ? `<button class="btn ghost sm" data-act="gEquipChar" data-v="${c.id}">${esc(T.equip)}</button>`
           : `<button class="btn sm" data-act="gBuyChar" data-v="${c.id}">${bal >= pr ? esc(T.unlock) + ' · ' + charPriceTag(c.id) : esc(T.lack(pr - bal))}</button>`}
       </div>`;
     };
+    /* v59.5: four characters per group, one group open at a time. A closed group renders no tiles at
+       all, so the shop no longer builds and animates every avatar on open; opening a group closes the
+       one before it. The header carries the group's range only, so no new wording is invented here. */
+    const arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    const chunk = (arr, pre) => {
+      const out = [];
+      for (let i = 0; i < arr.length; i += 4) out.push({ id: pre + (i / 4), items: arr.slice(i, i + 4), from: i + 1 });
+      return out;
+    };
+    const grpHtml = (g) => {
+      const isOpen = g.id === g40.openGrp;
+      const to = g.from + g.items.length - 1;
+      const label = state.lang === 'en' ? (g.from + '–' + to) : (arNum(g.from) + '–' + arNum(to));
+      return '<div class="chgrp' + (isOpen ? ' open' : '') + '">' +
+        '<button class="chgrpH" data-act="gGrp" data-v="' + g.id + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+        '<span class="chgrpCh">' + chevSvg() + '</span><span class="chgrpT">' + esc(label) + '</span></button>' +
+        '<div class="chgrpB">' + (isOpen ? '<div class="chargrid">' + g.items.map(tileHtml).join('') + '</div>' : '') + '</div></div>';
+    };
     h += `<div class="prem40h">✨ ${esc(T.premT)}</div>`;
-    h += `<div class="chargrid">` + S40_PREM.map(tileHtml).join('') + `</div>`;
+    h += chunk(S40_PREM, 'p').map(grpHtml).join('');
     h += `<div class="muted sml" style="margin:10px 0 8px">${esc(T.classicFree)}</div>`;
-    h += `<div class="chargrid">` + S40_CHARS.map(tileHtml).join('') + `</div>`;
+    h += chunk(S40_CHARS, 'c').map(grpHtml).join('');
     return h;
   }
 
@@ -20177,16 +20356,23 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
   function buySheetHtml() {
     const c = g40.pending && shopCharById(g40.pending);
     if (!c) return '';
-    const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = ST40.bal();
+    const T = T40[state.lang === 'en' ? 'en' : 'ar'], bal = Math.max(0, ST40.bal());
+    const price = charPriceOf(c.id), short = Math.max(0, price - bal);
+    /* v59.5: a sheet for something he cannot afford says how much he is short, not a balance after
+       the purchase. The negative number could reach the screen before this, and the confirm button
+       looked live while doing nothing. */
+    const after = short > 0
+      ? `<div class="tot short"><b>${esc(T.lack(short))}</b></div>`
+      : `<div class="tot"><span>${esc(T.ca)}</span><b>${Math.max(0, bal - price)} ⭐</b></div>`;
     return `<div class="overlay on" id="ovBuy"><div class="sheet40">
       <div class="big40">${ShopArt.art(c.id)}</div>
       <b style="font-size:17px">${esc(state.lang === 'en' ? c.en : c.ar)}</b>
       <p class="muted sml">${esc(state.lang === 'en' ? c.den : c.dar)}</p>
       <div class="alw"><div><span>${esc(T.cp)}</span><b>${charPriceTag(c.id)}</b></div>
       <div><span>${esc(T.cb)}</span><b>${bal} ⭐</b></div>
-      <div class="tot"><span>${esc(T.ca)}</span><b>${bal - charPriceOf(c.id)} ⭐</b></div></div>
+      ${after}</div>
       <div class="row" style="margin-top:14px"><button class="btn ghost grow" data-act="gBuyNo">${esc(T.no)}</button>
-      <button class="btn grow" data-act="gBuyYes"${bal < charPriceOf(c.id) ? ' disabled' : ''}>${esc(T.yes)}</button></div>
+      <button class="btn grow" data-act="gBuyYes"${short > 0 ? ' disabled aria-disabled="true"' : ''}>${esc(short > 0 ? T.lack(short) : T.yes)}</button></div>
     </div></div>`;
   }
 
@@ -20612,7 +20798,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       '<button class="' + (v === 'sudoku' ? 'on' : '') + '" data-act="gView" data-v="sudoku">🔢 ' + esc(T.tabSud) + '</button>' +
       '<button class="' + (v === 'game' ? 'on' : '') + '" data-act="gView" data-v="game">\uD83E\uDDB7 \u062D\u0631\u0628 \u0627\u0644\u062A\u0633\u0648\u0633</button>' +
       '<button class="' + (v === 'ach' ? 'on' : '') + '" data-act="gView" data-v="ach">🏆 ' + esc(state.lang === 'en' ? 'Achievements' : 'الانجازات') + '</button>' +
-      '<button class="' + (v === 'store' ? 'on' : '') + '" data-act="gView" data-v="store" title="' + esc(T.storeBtn) + '" aria-label="' + esc(T.storeBtn) + '">🛍️</button>' +
+      '<button class="' + (v === 'store' ? 'on' : '') + '" data-act="gView" data-v="store" title="' + esc(T.storeBtn) + '" aria-label="' + esc(T.storeAria) + '">🛍️</button>' +
       '</div>';
     if (v === 'game') return h + (window.snnyGameScreen ? window.snnyGameScreen() : '');
     if (v === 'store') return h + storeHtml();
@@ -23059,14 +23245,42 @@ window.snXmasGarland = function (svg) {
     var el = document.getElementById('xmsGarland');
     if (!el) return;
     var str = window.SN_XMAS_GARLAND || '';
-    var key = str ? (str.length + ':' + str.slice(0, 32)) : '';
+    var w = el.clientWidth || document.documentElement.clientWidth || window.innerWidth || 390;
+    var nat = (el.clientHeight || 112) * (390 / 112);
+    var n = Math.max(2, Math.round(w / (nat || 390)) || 2);
+    var key = str ? (str.length + ':' + str.slice(0, 32) + ':' + n) : '';
     if (el.getAttribute('data-src') === key) return;
     el.setAttribute('data-src', key);
-    /* v59.1: three copies of the branch across the width, at a fixed height, so the header band
-       stays short on a laptop instead of growing with the page width. */
-    el.innerHTML = str ? ('<div class="xmgRow">' + str +
-      str.replace('<svg ', '<svg class="alt" ') +
-      str.replace('<svg ', '<svg class="alt2" ') + '</div>') : str;
+    if (!str) { el.innerHTML = ''; return; }
+    /* v59.5: the branch is one continuous run of light. The copies take equal shares of the width and
+       the bulbs are numbered straight across the whole strip, so the light starts at the first bulb on
+       the left, crosses every segment in turn, and only then starts again. One bulb is lit at a time
+       (the glow trails it), instead of three bulbs lighting together inside each segment. */
+    var BULBS = 11, SWEEP = 6.2;               // seconds for the light to cross the whole strip
+    var step = SWEEP / (n * BULBS);
+    var pct = function (sec) { return (100 * sec / SWEEP).toFixed(3) + '%'; };
+    var style = '<style>' +
+      '#xmsGarland .xmg-glow{opacity:0;animation:xmg-glowk ' + SWEEP + 's linear infinite;pointer-events:none}' +
+      '#xmsGarland .xmg-lit{opacity:0;animation:xmg-chase ' + SWEEP + 's linear infinite}' +
+      '@keyframes xmg-chase{0%{opacity:0}' + pct(step * 0.10) + '{opacity:1}' +
+        pct(step * 1.10) + '{opacity:1}' + pct(step * 1.75) + '{opacity:0}100%{opacity:0}}' +
+      '@keyframes xmg-glowk{0%{opacity:0}' + pct(step * 0.20) + '{opacity:.92}' +
+        pct(step * 1.20) + '{opacity:.78}' + pct(step * 2.70) + '{opacity:0}100%{opacity:0}}' +
+      '@media (prefers-reduced-motion:reduce){#xmsGarland .xmg-glow{animation:none;opacity:.55}' +
+        '#xmsGarland .xmg-lit{animation:none;opacity:.85}}' +
+      '</style>';
+    var base = str.replace(/<style>[\s\S]*?<\/style>/, style)
+      .replace('preserveAspectRatio="xMidYMin meet"', 'preserveAspectRatio="none"');
+    var parts = [];
+    for (var k = 0; k < n; k++) {
+      var idx = 0;
+      parts.push(base.replace(/animation-delay:([0-9.]+)s/g, function () {
+        var bulb = Math.floor(idx / 2); // the lit shape and its glow carry the same delay
+        idx++;
+        return 'animation-delay:' + ((k * BULBS + bulb) * step).toFixed(3) + 's';
+      }));
+    }
+    el.innerHTML = '<div class="xmgRow">' + parts.join('') + '</div>';
   };
 
 window.snnyGameScreen = function () {
