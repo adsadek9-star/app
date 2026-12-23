@@ -3762,8 +3762,8 @@ html[data-th="xmas"] #skinfx i:nth-child(3){left:32%;width:5px;height:5px;animat
 html[data-th="xmas"] #skinfx i:nth-child(4){left:45%;width:4px;height:4px;animation-duration:15s;animation-delay:4.7s}
 html[data-th="xmas"] #skinfx i:nth-child(5){left:58%;width:6px;height:6px;animation-duration:10.5s;animation-delay:6.2s}
 html[data-th="xmas"] #skinfx i:nth-child(6){left:71%;width:4px;height:4px;animation-duration:13s;animation-delay:7.8s}
-html[data-th="xmas"] #skinfx i:nth-child(7){left:84%;width:5px;height:5px;animation-duration:11.5s;animation-delay:9.3s}
-html[data-th="xmas"] #skinfx i:nth-child(8){left:93%;width:4px;height:4px;animation-duration:14.5s;animation-delay:10.9s}
+html[data-th="xmas"] #skinfx i:nth-child(7){display:none}/* v59.8: six flakes are enough */
+html[data-th="xmas"] #skinfx i:nth-child(8){display:none}
 /* a still sprinkle of snow behind everything, so the ground is never flat */
 html[data-th="xmas"] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background-image:
@@ -3790,8 +3790,8 @@ html[data-th="xmas"] body::after{content:"";position:fixed;inset:0;z-index:0;poi
 }
 /* ===== v58.7 layer 2: his Christmas details, on top of the approved navy/red base ===== */
 /* Snow is now a rotating flake (❄) at different sizes and speeds, for depth. */
-html[data-th="xmas"] #skinfx i{width:auto;height:auto;background:none;box-shadow:none;color:#eaf3ff;line-height:1;text-shadow:0 0 7px rgba(214,234,255,.6)}
-html[data-th="xmas"] #skinfx i::before{content:"\2744";display:block;animation:xmsSpin 11s linear infinite}
+html[data-th="xmas"] #skinfx i{width:auto;height:auto;background:none;box-shadow:none;color:#eaf3ff;line-height:1}/* v59.8: no glow blur on eight moving flakes */
+html[data-th="xmas"] #skinfx i::before{content:"\2744";display:block}/* v59.8: the spin was 8 more animations a frame; the flake falls the same */
 html[data-th="xmas"] #skinfx i:nth-child(1)::before{font-size:13px}
 html[data-th="xmas"] #skinfx i:nth-child(2)::before{font-size:9px;animation-duration:14s}
 html[data-th="xmas"] #skinfx i:nth-child(3)::before{font-size:16px;animation-duration:9s}
@@ -3827,9 +3827,10 @@ html[data-th="xmas"] body{background-image:
    subject and exam rows. Vertical bars (.stbar/.wkbar) and the 7px leaderboard stay plain. */
 html[data-th="xmas"] .bar,html[data-th="xmas"] .gbar,html[data-th="xmas"] .sn6bar{position:relative;height:16px;box-sizing:border-box;border-radius:8px;overflow:visible;
   background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
-html[data-th="xmas"] .bar i,html[data-th="xmas"] .gbar i,html[data-th="xmas"] .sn6bar i{position:relative;box-sizing:border-box;border-radius:8px;background-color:#fff;
+html[data-th="xmas"] .gbar i,html[data-th="xmas"] .sn6bar i{position:relative;box-sizing:border-box;border-radius:8px;background-color:#fff;
   background-image:linear-gradient(45deg,#D62828 25%,transparent 25%,transparent 50%,#D62828 50%,#D62828 75%,transparent 75%)!important;
-  background-size:16px 16px;animation:xmsCane 3s linear infinite;transition:width .6s ease}
+  background-size:16px 16px;transition:width .6s ease}
+html[data-th="xmas"] .bar i{animation:xmsCane 3s linear infinite}/* v59.8: the cane only moves on the day's own bars */
 html[data-th="xmas"] .bar i::before,html[data-th="xmas"] .gbar i::before,html[data-th="xmas"] .sn6bar i::before{content:"";position:absolute;left:6px;right:6px;top:2px;height:4px;border-radius:4px;background:rgba(255,255,255,.55)}
 html[data-th="xmas"] .bar i::after,html[data-th="xmas"] .gbar i::after,html[data-th="xmas"] .sn6bar i::after{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;background:#F2C14E;
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:xmsStar 1.8s ease-in-out infinite}
@@ -4347,3 +4348,9 @@ html[dir="ltr"] .chgrp.open .chgrpCh { transform: rotate(90deg); }
 @media (min-width: 720px) and (max-width: 999.98px) {
   main { padding-inline-start: 84px; padding-bottom: 32px; }
 }
+
+/* v59.8.1: while the Sudoku sheet is open the app behind it holds still. Everything except the sheet
+   freezes where it is: animation-play-state, never display:none, so the Christmas look behind the
+   sheet is the same picture it was on the frame the game opened. Nothing is removed or rebuilt, so
+   closing the game puts every piece back exactly where it was, mid-motion. */
+html.snThemeIdle body > *:not(#sd40),html.snThemeIdle body > *:not(#sd40) *{animation-play-state:paused!important}

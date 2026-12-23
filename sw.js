@@ -39,7 +39,7 @@
 
    To release: change VERSION below and the ?v= on the two files in index.html.
    Nothing else needs touching. */
-const VERSION = 'dsp-v59-7-2'; // v59.7.2: the review mark reads only a revision that was really done
+const VERSION = 'dsp-v59-8-1'; // v59.8.1: the theme holds still while the Sudoku sheet is open
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores

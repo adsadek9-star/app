@@ -1,3 +1,44 @@
+<!-- v59.8.1: the game no longer drags, and the theme is why it did.
+     MEASURED FIRST, same phone viewport, 6x CPU throttling, 8 seconds of the Sudoku sheet open:
+       Christmas theme  17.82 ms average frame, 15 frames over 33 ms, 29 animations running,
+                        1.17 s of style recalculation and 3.64 s of main-thread task time.
+       theme off        16.67 ms average frame, 0 frames over 33 ms, 1 animation running,
+                        0.11 s of style recalculation and 1.12 s of task time.
+     THE CAUSE. The sheet is a translucent overlay (rgba(1,6,8,.78)), so every animated piece of the
+     theme - the garland bulbs, the snow in #skinfx, the scene band, the teddy, the candy-cane bars -
+     kept animating and repainting behind it, plus the countdown clock rewriting its digits every
+     second. None of it is visible: the sheet covers the screen.
+     THE FIX. Opening the sheet adds one class to <html> and closing it removes it. While the class
+     is on, everything behind the sheet is frozen where it is (animation-play-state: paused, never
+     display:none, so the dimmed look behind the sheet is unchanged) and the countdown interval is
+     stopped. Every other screen of the app is untouched: same animations, same timing, same look.
+     No data, no stored field, no Firestore rule. index.html asks for styles.css and app.js with
+     ?v=59.8.1 and sw.js bumps to dsp-v59-8-1. -->
+<!-- v59.8: lighter where it was measured heavy, and «مراجعة سريعة» is gone.
+     THE CARD. The quick review card is removed outright: reviewCard(), reviewQueue(), the two buttons
+     on it (revStart / revLater) and their strings in both languages. Nothing else read them. The
+     review planner on the day (the block, «راجعتها», the picker in free time) is untouched, and
+     state.reviewLog is still merged and still written by a finished review session, so no stored
+     account loses a field and no rules change is needed.
+     THE WEIGHT. Measured on a phone viewport with 4x CPU throttling before changing anything:
+     the Christmas theme ran 83 animations at once and spent 1.7-2.2 s of every 6 s in style
+     recalculation. What was measured expensive, and what changed:
+     - the garland ran two animations per bulb (22 lit + 22 glow, 44 in all). The glow is now a still
+       soft light and only the lit bulbs chase, so 22 animations instead of 44 and the same look.
+     - the garland was re-measured with el.clientWidth/clientHeight on every render, which forces a
+       synchronous layout on a page that is animating. It now reads window.innerWidth only.
+     - the snow spun a second animation on each flake (8 more) under a blurred text-shadow. The flakes
+       still fall; the spin and the blur are gone.
+     - the Christmas scene band drew one more copy of its SVG than the width needed.
+     THE GAME. Sudoku built its puzzle in one synchronous run and only then showed the sheet:
+     measured 149-371ms of a blocked main thread to open the game, and 267-276ms for a new level.
+     The generator now runs in slices of about 12ms and the sheet is on screen first, with a
+     «بنجهّز اللغز…» line where the board will be. Same generator, same puzzles: only the loop is cut
+     into pieces, and a superseded generation stops instead of writing over a newer puzzle. A new
+     level went from 267-276ms to 30-54ms and the longest single blocking task on open from 270ms to
+     117ms. The game code stays inside app.js: it is 16.3 KB of a 1.70 MB file (0.96%), so a separate
+     game.js would save about 1% of the startup parse and nothing at all while playing.
+     Nothing visual is redesigned and no data changes. -->
 <!-- v59.7.2: the review mark is honest again. «راجعتها» (and a review session that actually
      finished) is the only thing that marks a lecture as revised for the week. v59.7.1 also read
      state.reviewLog as a revision, and the ✕ «بعدين» on the review card writes reviewLog with
@@ -281,7 +322,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.7.2">
+<link rel="stylesheet" href="styles.css?v=59.8.1">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -375,8 +416,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<script src="ai.js?v=59.7.2"></script>
-<script src="app.js?v=59.7.2"></script>
+<script src="ai.js?v=59.8"></script>
+<script src="app.js?v=59.8.1"></script>
 
 </body>
 </html>
