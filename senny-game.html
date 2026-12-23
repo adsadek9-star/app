@@ -256,8 +256,58 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
   -webkit-text-stroke:2px rgba(94,234,212,.55);
   text-shadow:0 0 60px rgba(45,212,191,.95),0 0 22px rgba(0,0,0,.9);animation:cdPulse .55s ease-out}
 @keyframes cdPulse{0%{transform:scale(.74)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+/* ================= v59.8.3 · his opening screen =================
+   Built from his own file (senny-home-preview.html): coral ground, dark purple type, Lalezar for
+   the display, the tooth with its teal band, the title over it, one big «العب» button and his row
+   of «الوحوش» / «رجوع لسِنّي». Polished, not redesigned:
+   - the stage is a column that fills the height and scrolls instead of clipping, so nothing can
+     sit below the bottom edge on a 320x568 phone (the old screen clipped there);
+   - the art is one inline SVG behind everything, and the page is centred at a laptop width
+     instead of stretching the art until the tooth swallows the header;
+   - the row of two sits on cream pills: his #2B1238 on the crimson wave measured 3.0:1, under
+     the 4.5:1 a 15px label needs, and cream on cream-coral failed the other way;
+   - no backdrop-filter, one animation (the tooth bobbing), nothing to paint behind the text. */
+#startScreen{display:flex;align-items:center;justify-content:center;padding:0;gap:0;
+  background:#1B1030;color:#2B1238;backdrop-filter:none;-webkit-backdrop-filter:none;text-align:center}
+#startScreen .s{position:relative;display:flex;flex-direction:column;width:min(100%,430px);height:100%;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:#FF7A68}
+#startScreen .sart{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#startScreen .tooth-art{animation:sBob 3.6s ease-in-out infinite}
+@keyframes sBob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#startScreen .tooth-art{animation:none}}
+#startScreen .shead{position:relative;z-index:1;flex:none;padding:clamp(22px,6.4vh,58px) 12px 0}
+#startScreen h1{margin:0;font-family:'Lalezar','Cairo',sans-serif;font-weight:400;
+  font-size:clamp(34px,min(15vw,8.6vh),68px);line-height:1.24;color:#FFF7EC;
+  text-shadow:0 3px 0 #2B1238;white-space:nowrap}
+#startScreen #bestLine{margin:11px 0 0;font-family:'Cairo',system-ui,sans-serif;font-weight:900;
+  font-size:clamp(12.5px,3.5vw,15px);color:#2B1238}
+#startScreen .sfoot{position:relative;z-index:1;flex:none;margin-top:auto;
+  padding:clamp(14px,3.6vh,26px) clamp(16px,5vw,24px) max(16px,env(safe-area-inset-bottom))}
+#startScreen .gplay{display:flex;align-items:center;justify-content:center;width:100%;
+  min-height:clamp(58px,9.4vh,74px);padding:0 18px;border:0;border-radius:22px;cursor:pointer;pointer-events:auto;
+  font-family:'Lalezar','Cairo',sans-serif;font-weight:400;font-size:clamp(26px,8.4vw,34px);line-height:1.2;
+  color:#FFF7EC;background:#2B1238;box-shadow:0 7px 0 #0F766E;transition:transform .08s,box-shadow .08s}
+#startScreen .gplay:active{transform:translateY(5px);box-shadow:0 2px 0 #0F766E}
+#startScreen .gagain{display:flex;align-items:center;justify-content:center;width:100%;
+  min-height:48px;margin-top:10px;padding:0 16px;border:0;border-radius:18px;cursor:pointer;pointer-events:auto;
+  font-family:'Cairo',system-ui,sans-serif;font-weight:900;font-size:clamp(14px,3.9vw,15.5px);
+  color:#2B1238;background:rgba(255,247,236,.92)}
+#startScreen .gagain:active{background:#FFF7EC}
+#startScreen .grow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+#startScreen .grow button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:0 clamp(13px,4.2vw,18px);border:0;border-radius:999px;cursor:pointer;pointer-events:auto;
+  font-family:'Cairo',system-ui,sans-serif;font-weight:900;font-size:clamp(13px,3.7vw,14.5px);
+  color:#2B1238;background:rgba(255,247,236,.92)}
+#startScreen .grow button:active{background:#FFF7EC}
+#startScreen[lang="en"] h1{font-family:'Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:-.01em;
+  font-size:clamp(26px,min(10.6vw,6.4vh),50px);text-shadow:0 4px 0 #2B1238}
+#startScreen[lang="en"] .gplay{font-family:'Cairo',system-ui,sans-serif;font-weight:900;letter-spacing:.01em;
+  font-size:clamp(19px,5.6vw,24px)}
+#startScreen[lang="en"] #bestLine,#startScreen[lang="en"] .gagain,#startScreen[lang="en"] .grow button{
+  font-family:'Cairo',system-ui,sans-serif}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Manrope:wght@800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Lalezar&family=Manrope:wght@800&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="app">
@@ -315,27 +365,35 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 
   <div id="hint"></div>
 
-  <div id="startScreen" class="overlay">
-    <div class="tag"><i></i>لعبة سِنّي · برفيو</div>
-    <div id="hero">
-      <div class="germ g1"></div><div class="germ g2"></div>
-      <svg class="tooth" viewBox="60 60 392 400">
-        <path d="M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z" fill="#fff"/>
-        <circle cx="212" cy="216" r="17" fill="#0F766E"/><circle cx="300" cy="216" r="17" fill="#0F766E"/>
-        <path d="M220 262q36 40 72 0" stroke="#0F766E" stroke-width="20" fill="none" stroke-linecap="round"/>
-        <path d="M392 92l9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="#5EEAD4"/>
+  <div id="startScreen" class="overlay" lang="ar" dir="rtl">
+    <div class="s">
+      <svg class="sart" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle cx="200" cy="470" r="185" fill="#FF9A7E"/><circle cx="200" cy="470" r="125" fill="#FFBC95"/>
+        <g fill="#2B1238"><path transform="translate(-14 -34)" d="M-20 560C-30 420 20 370 70 390C120 410 110 500 90 570Z"/><path transform="translate(14 -20)" d="M420 540C440 390 370 330 320 370C275 405 295 500 320 570Z"/></g>
+        <g transform="translate(-8 -30)"><g fill="#FFF7EC"><ellipse cx="45" cy="450" rx="12" ry="15"/><ellipse cx="80" cy="454" rx="10" ry="13"/><ellipse cx="325" cy="425" rx="12" ry="15"/><ellipse cx="362" cy="420" rx="14" ry="17"/></g>
+        <g fill="#2B1238"><circle cx="49" cy="455" r="6"/><circle cx="82" cy="458" r="5"/><circle cx="322" cy="430" r="6"/><circle cx="357" cy="426" r="7"/></g>
+        <path d="M28 428l66 14M306 411l76-15" stroke="#FF7A68" stroke-width="8" stroke-linecap="round"/></g>
+        <g class="tooth-art"><path d="M200 368C150 332 68 354 74 440C78 500 108 540 118 600C126 650 136 700 164 700C194 700 180 610 200 610C220 610 206 700 236 700C264 700 274 650 282 600C292 540 322 500 326 440C332 354 250 332 200 368Z" fill="#FFF7EC" stroke="#2B1238" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M286 420q18 40-6 100" stroke="#E9DCD3" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M138 444l40 12M262 444l-40 12" stroke="#2B1238" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="164" cy="478" r="10" fill="#2B1238"/><circle cx="236" cy="478" r="10" fill="#2B1238"/>
+        <path d="M178 522q24 14 46-4" stroke="#2B1238" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M92 420Q200 376 308 420" stroke="#0D9488" stroke-width="22" fill="none"/></g>
+        <path d="M-10 650Q60 625 110 660Q200 705 290 660Q340 625 410 650V810H-10Z" fill="#E85566"/>
       </svg>
+      <header class="shead">
+        <h1 id="gTitle">حرب التسوس</h1>
+        <p id="bestLine">لسه مفيش جولة</p>
+      </header>
+      <footer class="sfoot">
+        <button class="gplay" id="playBtn"><span id="playLbl">العب</span></button>
+        <button class="gagain hide" id="newRunBtn">ابدأ جولة جديدة</button>
+        <div class="grow">
+          <button id="progBtn">الوحوش</button>
+          <button id="sgBackBtn">رجوع لسِنّي</button>
+        </div>
+      </footer>
     </div>
-    <h1 id="titleMain">حرب التسوس</h1>
-    <div class="sub">التسوس عنده خطة.<br><b>انت عندك فرشاة وإصرار.</b></div>
-    <div class="rules">
-      <div class="rule"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M9 11V5.5a1.5 1.5 0 013 0V11M12 11V4.5a1.5 1.5 0 013 0V11M15 11V6.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-6-6v-2.5a1.5 1.5 0 013 0" stroke="#5EEAD4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>اضغط صباعك على الشاشة — السن بيضرب طول ما انت ماسك، وارفع صباعك يوقف</div>
-      <div class="rule"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M7 6c0-1 .7-2 1.7-2h6.6C16.3 4 17 5 17 6c0 3-1 4-1 7 0 4-1 7-4 7s-4-3-4-7c0-3-1-4-1-7z" stroke="#FDA4AF" stroke-width="1.6"/><path d="M8 9h8" stroke="#FF6F61" stroke-width="1.6"/></svg></span>٣ لمسات وخلاص: يسوّد المينا ← يكسرها ← يوصل للب</div>
-      <div class="rule"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 5.3L20 9.5l-4 4 .9 5.9L12 16.8 7.1 19.4 8 13.5l-4-4 5.8-1.2z" stroke="#5EEAD4" stroke-width="1.5" stroke-linejoin="round"/></svg></span>اجمع القوة والترميم، واضرب قطع السكر قبل ما تنزل عليك</div>
-    </div>
-    <div class="sub" style="font-size:12.5px">أحسن نتيجة: <bdi><b class="num" id="bestStart">0</b></bdi></div>
-    <button class="btn" id="playBtn">يلا نحمي الضرس</button>
-    <button class="btn ghost" id="progBtn">سجل الوحوش اللي كسرتها</button>
   </div>
 
   <div id="winScreen" class="overlay hide">
@@ -3479,11 +3537,35 @@ window.addEventListener('pointermove', e => {
 }, { passive: true });
 window.addEventListener('pointerup', () => { player.touching = false; }, { passive: true });
 window.addEventListener('pointercancel', () => { player.touching = false; }, { passive: true });
-const KEYS = { left: false, right: false };
+
+/* v59.8.3: one finger plays the whole game. Holding is the strike (the tooth fires while the
+   finger is down); the «شحنة» button is the charge. A double tap on the field now fires the
+   charge too, so he never has to lift his finger and reach for the second button.
+   - touch pointers only: on a laptop the mouse aims and the keyboard fires (Space charges, F holds).
+   - one charge per double tap: the lock below refuses a third tap, so a fast triple tap cannot
+     spend two charges.
+   - the page already sets touch-action:none and user-scalable=no, so a double tap never zooms. */
+let dblT = 0, dblX = 0, dblY = 0, dblLock = 0;
+window.addEventListener('pointerdown', e => {
+  if (e.pointerType && e.pointerType !== 'touch') return;
+  if (S.mode !== 'play' || S.paused || S.count > 0) return;
+  if (e.target && e.target.closest && e.target.closest('button,#ability,#muteBtn')) return;
+  const now = performance.now();
+  if (now < dblLock) { dblT = 0; return; }
+  if (dblT && now - dblT < 320 && Math.abs(e.clientX - dblX) < 34 && Math.abs(e.clientY - dblY) < 34) {
+    dblT = 0; dblLock = now + 420;
+    if (S.charge >= 1) useAbility();
+    return;
+  }
+  dblT = now; dblX = e.clientX; dblY = e.clientY;
+}, { passive: true });
+const KEYS = { left: false, right: false, fire: false };
 window.addEventListener('keyup', e => {
   const k = e.key.toLowerCase();
   if (k === 'a' || k === 'arrowleft') KEYS.left = false;
   if (k === 'd' || k === 'arrowright') KEYS.right = false;
+  /* v59.8.3: F is the strike key, held down like a finger on the field */
+  if (k === 'f') { KEYS.fire = false; player.touching = false; }
 });
 window.addEventListener('keydown', e => {
   if (S.mode === 'canal' || S.mode === 'canalIntro') {
@@ -3497,12 +3579,15 @@ window.addEventListener('keydown', e => {
   }
   if (S.mode !== 'play') return;
   /* v58.9.1: laptop controls - A/D or the arrows move, the mouse aims and holds fire,
-     Space fires the counter, P pauses. */
+     Space fires the counter, P pauses. v59.8.3: F also holds fire from the keyboard. */
   const k = e.key.toLowerCase();
   if (k === 'a' || k === 'arrowleft') { KEYS.left = true; player.moving = .16; }
   if (k === 'd' || k === 'arrowright') { KEYS.right = true; player.moving = .16; }
   if (k === 'w' || k === 's') { /* vertical is fixed in this game */ }
+  /* v59.8.3: Space fires the charge (it always did) and F holds the strike, so the two actions
+     he plays with a finger have a key each on a laptop. */
   if (e.key === ' ') { e.preventDefault(); useAbility(); }
+  if (k === 'f') { KEYS.fire = true; player.touching = true; player.moving = .16; }
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { S.paused ? resumeGame() : pauseGame(false); }
 });
 
@@ -3522,11 +3607,23 @@ function startGame() {
      runs counter agree (an abandoned run is not a run on either side). */
   document.getElementById('ability').classList.remove('hide');
   document.getElementById('pauseBtn').classList.remove('hide');
+  menuChrome(false);
   S.mode = 'play';
   resetGame();
   showHint();
 }
-document.getElementById('playBtn').addEventListener('click', () => { ac(); startGame(); });
+/* v59.8.3: the big button asks the app bridge what the opening screen is showing - a new run,
+   or the run the app saved. The bridge sets window.__sgPrimary; with no bridge it starts a run. */
+window.__sgPrimary = null;
+function primaryAction() { if (typeof window.__sgPrimary === 'function') { window.__sgPrimary(); return; } startGame(); }
+document.getElementById('playBtn').addEventListener('click', () => { ac(); primaryAction(); });
+/* v59.8.3: the pause and mute buttons belong to a run. They used to sit over the opening screen
+   (and over the monsters sheet), which is what put them on top of his row of two. */
+function menuChrome(on) {
+  ['pauseBtn', 'muteBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hide', !!on); });
+}
+menuChrome(true);
+/* «الوحوش» on his opening screen opens the monsters record; «رجوع لسِنّي» is wired by the bridge. */
 document.getElementById('progBtn').addEventListener('click', () => { ac(); renderProgress(); document.getElementById('progScreen').classList.remove('hide'); });
 document.getElementById('progBack').addEventListener('click', () => { document.getElementById('progScreen').classList.add('hide'); });
 document.getElementById('pauseBtn').addEventListener('click', () => { ac(); pauseGame(false); });
@@ -3570,9 +3667,8 @@ document.getElementById('winEndless').addEventListener('click', () => {
 });
 
 document.title = GAME_TITLE + ' · سِنّي';
-document.getElementById('titleMain').textContent = GAME_TITLE;
 document.getElementById('titleBrand').textContent = GAME_TITLE + ' · من سِنّي';
-document.getElementById('bestStart').textContent = S.best;
+var _bs = document.getElementById('bestStart'); if (_bs) _bs.textContent = S.best;
 layout(); initBokeh();
 paintHUD();
 requestAnimationFrame(frame);
@@ -3904,6 +4000,7 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     $id('countDown').classList.remove('on');
     $id('ability').classList.remove('hide');
     $id('pauseBtn').classList.remove('hide');
+    menuChrome(false);
     $id('bossWrap').classList.toggle('on', !!boss);
     if (boss) bossLabel();
     paintHUD(); paintCond();
@@ -4144,7 +4241,7 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
   var _vic = victory;
   victory = function () { _vic(); endRun(); };
   var _start = startGame;
-  startGame = function () { ended = false; clearRun(); _start(); };
+  startGame = function () { ended = false; pendingRun = null; clearRun(); paintStart(); _start(); };
 
   /* the reward screen also pauses the game, so it needs its own save: closing the app
      on that screen used to lose the run and the reward */
@@ -4192,23 +4289,52 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     }
   }
 
-  /* ---------- a resume card on the start screen ---------- */
-  function showResume(run) {
-    if (!run || $id('sgResume')) return;
-    var st = $id('startScreen');
-    var box = document.createElement('div');
-    box.id = 'sgResume';
-    box.style.cssText = 'width:100%;max-width:340px;margin:4px 0 0;padding:12px;border-radius:16px;background:rgba(13,148,136,.14);border:1px solid rgba(94,234,212,.35);text-align:right';
-    box.innerHTML = '<div style="font-size:12.5px;color:#93AAB0">عندك جولة مكمّلة</div>' +
-      '<div style="font-size:16px;font-weight:900;color:#EAFFFB;margin-top:2px">الموجة ' + run.wave + ' · ' + run.score + ' نقطة</div>';
-    var go = document.createElement('button');
-    go.className = 'btn'; go.textContent = 'كمّل من مكانك'; go.style.cssText = 'margin-top:9px;width:100%;padding:11px';
-    go.onclick = function () {
-      if (unpackRun(run)) { box.remove(); document.getElementById('hint').classList.remove('on'); }
-    };
-    box.appendChild(go);
-    st.insertBefore(box, st.querySelector('.btn'));
+  /* ---------- the opening screen: two states, two languages ---------- */
+  /* v59.8.3: no saved run it offers «يلا نحمي الضرس»; with one it offers «كمّل الجولة» first and
+     «ابدأ جولة جديدة» under it, then «رجوع لسِنّي». The game name, the rules and the monsters
+     record are in the app, not on this screen. English copy is written here, fresh: this file
+     had none, so it follows the app's language switch by itself. */
+  var L = {
+    ar: { title: 'حرب التسوس', best: 'وصلت لموجة {n}', none: 'لسه مفيش جولة', play: 'العب',
+          cont: 'كمّل الجولة', fresh: 'ابدأ جولة جديدة', monsters: 'الوحوش', back: 'رجوع لسِنّي' },
+    en: { title: 'Tooth Decay War', best: 'Best wave {n}', none: 'No run yet', play: 'Play',
+          cont: 'Continue the run', fresh: 'Start a new run', monsters: 'Monsters', back: 'Back to Senny' }
+  };
+  var pendingRun = null;
+  function txt() { return L[cfg.lang === 'en' ? 'en' : 'ar']; }
+
+  function paintStart() {
+    var st = $id('startScreen'); if (!st) return;
+    var d = txt(), en = cfg.lang === 'en';
+    st.setAttribute('lang', en ? 'en' : 'ar');
+    st.setAttribute('dir', en ? 'ltr' : 'rtl');
+    var ti = $id('gTitle'); if (ti) ti.textContent = d.title;
+    var bw = 0;
+    try { bw = (typeof CODEX !== 'undefined' && CODEX && +CODEX.bestWave) || 0; } catch (e) { bw = 0; }
+    var bl = $id('bestLine'); if (bl) bl.textContent = bw > 0 ? d.best.replace('{n}', bw) : d.none;
+    var pl = $id('playLbl'); if (pl) pl.textContent = pendingRun ? d.cont : d.play;
+    var nr = $id('newRunBtn'); if (nr) { nr.textContent = d.fresh; nr.classList.toggle('hide', !pendingRun); }
+    var mo = $id('progBtn'); if (mo) mo.textContent = d.monsters;
+    var bk = $id('sgBackBtn'); if (bk) bk.textContent = d.back;
   }
+
+  function wireStart() {
+    var nr = $id('newRunBtn');
+    if (nr) nr.onclick = function () { pendingRun = null; paintStart(); startGame(); };
+    var bk = $id('sgBackBtn');
+    if (bk) bk.onclick = function () { send('sg:close'); };
+    /* the big button is the game's own #playBtn; it asks here what it should do */
+    window.__sgPrimary = function () {
+      if (pendingRun && unpackRun(pendingRun)) {
+        pendingRun = null; paintStart();
+        var h = $id('hint'); if (h) h.classList.remove('on');
+        return;
+      }
+      startGame();
+    };
+  }
+
+  function showResume(run) { pendingRun = run || null; paintStart(); }
 
   function init(c) {
     cfg = Object.assign(cfg, c || {});
@@ -4216,9 +4342,10 @@ if (QS.has('shot')) setTimeout(shotMode, 60);
     else setSkin(cfg.equipped);
     paintHero();
     if (typeof cfg.best === 'number') { S.best = Math.max(S.best, cfg.best); }
-    document.getElementById('bestStart').textContent = S.best || 0;
+    var _bs2 = $id('bestStart'); if (_bs2) _bs2.textContent = S.best || 0;
     addButtons();
-    if (cfg.run) showResume(cfg.run);
+    wireStart();
+    showResume(cfg.run);
   }
 
   window.addEventListener('message', function (e) {

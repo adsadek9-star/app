@@ -23199,12 +23199,14 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
   }
 
   /* ---------- open / close ---------- */
+  /* v59.8.3: the game URL carries the release, like the app's own files, so a new game file can
+     never be answered from an old HTTP cache entry. */
   function build() {
     if (overlay) return;
     overlay = document.createElement('div');
     overlay.id = 'snnyGameOverlay';
     overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب التسوس</b><span id="snnyGameStars"></span></div>' +
-      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.3" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.8.3" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
     document.body.appendChild(overlay);
     frame = overlay.querySelector('#snnyGameFrame');
     overlay.querySelector('#snnyGameClose').addEventListener('click', function () { close(); });

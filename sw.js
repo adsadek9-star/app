@@ -37,15 +37,19 @@
    3 index.html now asks for app.js and styles.css with ?v=<version>, so a new release
      is a new URL and no HTTP cache entry can answer it with the old file.
 
-   To release: change VERSION below and the ?v= on the two files in index.html.
-   Nothing else needs touching. */
-const VERSION = 'dsp-v59-8-1'; // v59.8.1: the theme holds still while the Sudoku sheet is open
+   To release: change VERSION below, the ?v= on styles.css, app.js and ai.js in index.html,
+   the ?v= on the game URL in app.js, and the same four ?v= in SHELL below. Nothing else. */
+const VERSION = 'dsp-v59-8-3'; // v59.8.3: the shell precaches the URLs this release asks for
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores
 // index.html as well, which keeps the offline fallback below working.
 // v57.127: the two big files carry the release in their URL, exactly as index.html asks for them.
-const SHELL = ['index.html', 'styles.css?v=59.7.2', 'app.js?v=59.7.2', 'ai.js?v=59.7.2', 'senny-game.html', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+/* v59.8.3: this list is now exactly what index.html asks for, at the version it asks for, plus
+   the apple-touch-icon with its own ?v=2 and the game URL app.js opens. It used to hold 59.7.2
+   while the page asked for 59.8.1, so a fresh install precached files the page never requested and
+   opened offline unstyled. Bump these four ?v= with the release, in one pass. */
+const SHELL = ['index.html', 'styles.css?v=59.8.3', 'app.js?v=59.8.3', 'ai.js?v=59.8.3', 'senny-game.html?v=59.8.3', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png?v=2'];
 const LIB = [
   './lib/pdf.min.js',
   './lib/pdf.worker.min.js',
@@ -64,6 +68,13 @@ self.addEventListener('install', (e) => {
       const res = await fetch(u, { cache: 'reload' });
       if (res && res.ok) await app.put(u, res);
     }));
+    /* v59.8.3: the game opens as an iframe navigation, and a navigation is looked up by path only
+       (the query is dropped) in the fetch handler below. Store the same file under the bare path as
+       well, so a fresh install that opens the game offline gets the game, not index.html. */
+    try {
+      const game = await app.match('senny-game.html?v=59.8.3');
+      if (game) await app.put('senny-game.html', game);
+    } catch (err) { /* the game is still fetched on first open */ }
     // heavy files: only fetch the ones this device does not already hold, so a
     // version bump never re-downloads them
     const lib = await caches.open(LIB_CACHE);

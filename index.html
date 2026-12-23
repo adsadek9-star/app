@@ -1,3 +1,14 @@
+<!-- v59.8.3: the game's opening screen, and a service worker that precaches what this page asks for.
+     THE OPENING SCREEN (senny-game.html). He asked for one screen: the tooth, one big button and
+     nothing else - no game name, no rules, no best score, no monsters record; all of those live in
+     the app. No saved run: «يلا نحمي الضرس», then «رجوع لسِنّي». A saved run: «كمّل الجولة» first,
+     «ابدأ جولة جديدة» under it, then «رجوع لسِنّي». Both languages follow the app's switch, and the
+     screen scrolls instead of clipping, so nothing can sit below the bottom edge on a 320x568 phone.
+     THE SHELL. sw.js precached styles.css, app.js and ai.js at ?v=59.7.2 while this page asked for
+     59.8.1 and 59.8, so a fresh install could open offline unstyled. The SHELL now lists exactly the
+     URLs this page asks for, plus apple-touch-icon.png?v=2 and the game URL app.js opens.
+     No data, no stored field, no Firestore rule. This page asks for styles.css, app.js and ai.js
+     with ?v=59.8.3 and sw.js bumps to dsp-v59-8-3. -->
 <!-- v59.8.1: the game no longer drags, and the theme is why it did.
      MEASURED FIRST, same phone viewport, 6x CPU throttling, 8 seconds of the Sudoku sheet open:
        Christmas theme  17.82 ms average frame, 15 frames over 33 ms, 29 animations running,
@@ -322,7 +333,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.8.1">
+<link rel="stylesheet" href="styles.css?v=59.8.3">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -416,8 +427,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<script src="ai.js?v=59.8"></script>
-<script src="app.js?v=59.8.1"></script>
+<script src="ai.js?v=59.8.3"></script>
+<script src="app.js?v=59.8.3"></script>
 
 </body>
 </html>
