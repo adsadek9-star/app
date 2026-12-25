@@ -39,7 +39,7 @@
 
    To release: change VERSION below, the ?v= on styles.css, app.js and ai.js in index.html,
    the ?v= on the game URL in app.js, and the same four ?v= in SHELL below. Nothing else. */
-const VERSION = 'dsp-v59-12'; // v59.12: the shell precaches the URLs this release asks for
+const VERSION = 'dsp-v59-13'; // v59.12: the shell precaches the URLs this release asks for
 const LIB_CACHE = 'senny-lib-v1';
 
 // v57.111: the app is three files now, so all three are precached here. A navigation still stores
@@ -49,7 +49,7 @@ const LIB_CACHE = 'senny-lib-v1';
    the apple-touch-icon with its own ?v=2 and the game URL app.js opens. It used to hold 59.7.2
    while the page asked for 59.8.1, so a fresh install precached files the page never requested and
    opened offline unstyled. Bump these four ?v= with the release, in one pass. */
-const SHELL = ['index.html', 'styles.css?v=59.12', 'app.js?v=59.12', 'ai.js?v=59.12', 'senny-game.html?v=59.12', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png?v=2'];
+const SHELL = ['index.html', 'styles.css?v=59.13', 'app.js?v=59.13', 'ai.js?v=59.13', 'senny-game.html?v=59.13', 'manifest.webmanifest', 'sheets.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png?v=2'];
 const LIB = [
   './lib/pdf.min.js',
   './lib/pdf.worker.min.js',
@@ -72,7 +72,7 @@ self.addEventListener('install', (e) => {
        (the query is dropped) in the fetch handler below. Store the same file under the bare path as
        well, so a fresh install that opens the game offline gets the game, not index.html. */
     try {
-      const game = await app.match('senny-game.html?v=59.12');
+      const game = await app.match('senny-game.html?v=59.13');
       if (game) await app.put('senny-game.html', game);
     } catch (err) { /* the game is still fetched on first open */ }
     // heavy files: only fetch the ones this device does not already hold, so a

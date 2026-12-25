@@ -1,4 +1,6 @@
-<!-- v59.12: a laptop poster and a laptop record, and one toggle for the whole screen.
+<!-- v59.13: the frame. One opaque box pinned to the four edges, the picture clipped to it,
+     and the poster pinned edge to edge - so nothing can sit outside the screen on any laptop.
+     v59.12: a laptop poster and a laptop record, and one toggle for the whole screen.
      THE POSTER. The opening screen was one phone column in the middle of a dark laptop screen. It
      now has a desktop layout of its own: the art on one side and the title, the best line and the
      buttons on the other, all on one coral field, and the phone layout is untouched below 820px.
@@ -10,7 +12,7 @@
      THE RECORD. سجل الوحوش on a laptop is two columns of cards inside the same scrolling sheet, with
      the six numbers in three columns. The phone keeps one column. The sheet is still the thing that
      scrolls, so every card is reachable on both.
-     No data, no stored field, no Firestore rule. app.js opens this page with ?v=59.12 and sw.js
+     No data, no stored field, no Firestore rule. app.js opens this page with ?v=59.13 and sw.js
      bumps to dsp-v59-12. -->
 <!-- v59.11: the stage fits the screen, and the instructions are cards.
      THE STAGE. W and H are the numbers everything in the game is measured from. They were read
@@ -405,6 +407,25 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
   font-size:clamp(19px,5.6vw,24px)}
 #startScreen[lang="en"] #bestLine,#startScreen[lang="en"] .gagain,#startScreen[lang="en"] .grow button{
   font-family:'Cairo',system-ui,sans-serif}
+
+/* v59.13: THE FRAME. v59.12 sized the stage from the visual viewport, which on a zoomed or a
+   scaled laptop can be smaller than the frame and offset inside it: the page kept a strip of
+   whatever sat behind it at the top and the right, the picture drifted, and anything spawning
+   near an edge landed outside the screen. Now the frame is pinned to the four edges, it is
+   opaque, the page cannot scroll, and the picture is drawn from the canvas box itself. */
+html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;
+  overflow:hidden!important;overscroll-behavior:none;background:#08110F!important}
+#app{position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;
+  bottom:0!important;width:auto!important;height:auto!important;max-width:100%!important;
+  max-height:100%!important;overflow:hidden!important;background:#08110F}
+#cv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block}
+/* the poster is the frame, not a column inside it: pinned to the four edges so it cannot drift */
+#startScreen{position:absolute!important;inset:0!important;display:block!important;padding:0!important;overflow:hidden}
+#startScreen.hide{display:none!important}
+#startScreen .s{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;
+  max-width:none!important;margin:0!important}
+#startScreen .stext{min-width:0!important;max-width:100%}
+#startScreen .s .stext .gplay,#startScreen .s .stext .grow{max-width:100%}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Lalezar&family=Manrope:wght@800&display=swap" rel="stylesheet">
 </head>
@@ -614,35 +635,22 @@ const GRAD = {};
    whenever it can have changed. */
 let STAGE = { w: 0, h: 0, l: 0, t: 0, fixed: false };
 function fitStage() {
+  /* v59.13: the frame is pinned to the four edges by CSS. Nothing here touches #app any more -
+     the old version set its width/left/top from the visual viewport, and on a zoomed or a
+     scaled laptop that left the picture offset inside the frame with the app showing at the edge. */
   const app = document.getElementById('app');
-  if (!app) return;
-  const de = document.documentElement, vv = window.visualViewport;
-  const lw = de.clientWidth || window.innerWidth || 0, lh = de.clientHeight || window.innerHeight || 0;
-  /* a zoomed page shows less than its layout viewport: the stage follows what is visible */
-  const zoomed = !!(vv && vv.width > 0 && vv.height > 0 && (vv.width < lw - 1 || vv.height < lh - 1));
-  if (zoomed) {
-    const w = Math.round(vv.width), h = Math.round(vv.height);
-    const l = Math.round(vv.offsetLeft || 0), t = Math.round(vv.offsetTop || 0);
-    if (STAGE.fixed && STAGE.w === w && STAGE.h === h && STAGE.l === l && STAGE.t === t) return;
-    STAGE = { w: w, h: h, l: l, t: t, fixed: true };
-    app.style.width = w + 'px'; app.style.height = h + 'px';
-    app.style.left = l + 'px'; app.style.top = t + 'px';
-    app.style.right = 'auto'; app.style.bottom = 'auto';
-  } else {
-    if (!STAGE.fixed && STAGE.w === lw && STAGE.h === lh) return;
-    STAGE = { w: lw, h: lh, l: 0, t: 0, fixed: false };
-    app.style.width = ''; app.style.height = ''; app.style.left = ''; app.style.top = '';
-    app.style.right = ''; app.style.bottom = '';
+  if (app && app.getAttribute('style')) {
+    app.style.width = ''; app.style.height = ''; app.style.left = '';
+    app.style.top = ''; app.style.right = ''; app.style.bottom = '';
   }
 }
 function stageBox() {
-  const app = document.getElementById('app');
-  let w = STAGE.w, h = STAGE.h;
-  if (app) {
-    const r = app.getBoundingClientRect();
-    if (r.width > .5) w = w ? Math.min(w, r.width) : r.width;
-    if (r.height > .5) h = h ? Math.min(h, r.height) : r.height;
-  }
+  /* the stage is the box the canvas is actually drawn into - the same box the browser maps the
+     bitmap onto - so the two can never disagree and the picture can never be stretched or offset */
+  const c = document.getElementById('cv'), app = document.getElementById('app');
+  let w = c ? c.clientWidth : 0, h = c ? c.clientHeight : 0;
+  if (!w && app) w = app.clientWidth;
+  if (!h && app) h = app.clientHeight;
   if (!w) w = window.innerWidth || 1;
   if (!h) h = window.innerHeight || 1;
   return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
@@ -690,7 +698,7 @@ document.addEventListener('visibilitychange', onStageChange);
 window.addEventListener('pageshow', onStageChange);
 /* the frame's box can change without the window ever resizing (the app shows and hides the
    overlay, a laptop docks, the taskbar hides): watch the element itself */
-try { if (window.ResizeObserver) new ResizeObserver(onStageChange).observe(document.getElementById('app')); } catch (e) { }
+try { if (window.ResizeObserver) { const _ro = new ResizeObserver(onStageChange); _ro.observe(document.getElementById('app')); _ro.observe(document.getElementById('cv')); } } catch (e) { }
 resize();
 
 const TOOTH_D = 'M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z';
@@ -3926,6 +3934,9 @@ function drawBanner() {
 }
 function render() {
   ctx.save();
+  /* v59.13: the picture is clipped to the stage. Whatever a spawn, a shake or a coordinate
+     from an older box says, nothing can be painted outside the frame the player can see. */
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   if (S.shake > 0) ctx.translate(rnd(-S.shake, S.shake) * .35, rnd(-S.shake, S.shake) * .35);
   drawBackdrop();
   drawGum();
@@ -3958,7 +3969,7 @@ function frame(ts) {
   lastReal = ts;
   /* v59.11: half a second of frames is enough to notice the box changed under a picture that is
      already on screen, so a stale size can never stretch the field for longer than that. */
-  if ((frameNo++ & 31) === 0) { try { syncStage(); } catch (e) { } }
+  if ((frameNo++ & 7) === 0) { try { syncStage(); } catch (e) { } }
   try { tickCount(raw); if (!S.paused) update(raw * (S.slow < 1 ? S.slow : 1)); } catch (e) { frameErr(e); }
   try { render(); } catch (e) { frameErr(e); }
   try { qualityTick(real); } catch (e) { }
