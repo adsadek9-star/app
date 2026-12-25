@@ -1,3 +1,14 @@
+<!-- v59.12: fullscreen that stays, and a laptop face for the game.
+     FULLSCREEN. Once he is in fullscreen nothing takes him out of it any more: not a reload, not
+     the file picker on the board, not a dialog. The wish is remembered, the app asks again as soon
+     as the browser allows it, and because a browser only enters fullscreen on a real gesture the
+     next tap finishes the job. His own Esc still exits, and so does the toggle - those are the only
+     two ways out. The toggle now paints from one place and also sits in the game's own bar, so it
+     can be reached while playing.
+     THE GAME. حرب التسوس has a laptop poster and a laptop monsters record; see senny-game.html.
+     No stored account field changed and no Firestore rule changed.
+     styles.css, app.js and ai.js are asked for with ?v=59.12, app.js opens the game with
+     ?v=59.12, and sw.js bumps to dsp-v59-12. -->
 <!-- v59.11: the game fits a laptop screen.
      حرب التسوس is the only thing that changed: its stage is measured from the box it is drawn
      into instead of window.innerWidth, so it can no longer be stretched, cropped or pushed under
@@ -360,7 +371,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.11">
+<link rel="stylesheet" href="styles.css?v=59.12">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -454,8 +465,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<script src="ai.js?v=59.11"></script>
-<script src="app.js?v=59.11"></script>
+<script src="ai.js?v=59.12"></script>
+<script src="app.js?v=59.12"></script>
 
 </body>
 </html>

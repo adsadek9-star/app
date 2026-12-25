@@ -22911,27 +22911,66 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     }
     function isFs() { try { return !!(document.fullscreenElement || document.webkitFullscreenElement); } catch (e) { return false; } }
     function lang() { try { return (state && state.lang === 'en') ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
+    /* v59.12: every fullscreen toggle in the app paints from here - the header one and the one
+       in the game's own bar - so the two can never disagree about the state. */
+    var FS_ON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4"/></svg>';
+    var FS_OFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>';
     function paint() {
-      var b = document.getElementById('fsBtn');
-      if (!b) return;
       var ok = canFs(), on = isFs(), tt = FS_T[lang()];
-      b.classList.toggle('on-desk', ok);
-      b.classList.toggle('is-fs', on);
-      // inline svg: the corner brackets read the same in every font and every theme
-      b.innerHTML = on
-        ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4"/></svg>'
-        : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>';
-      b.setAttribute('aria-label', on ? tt.off : tt.on);
-      b.setAttribute('title', on ? tt.off : tt.on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var list = document.querySelectorAll('[data-act="fsToggle"]');
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        b.classList.toggle('on-desk', ok);
+        b.classList.toggle('is-fs', on);
+        // inline svg: the corner brackets read the same in every font and every theme
+        b.innerHTML = on ? FS_ON : FS_OFF;
+        b.setAttribute('aria-label', on ? tt.off : tt.on);
+        b.setAttribute('title', on ? tt.off : tt.on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (b.id !== 'fsBtn') b.style.display = ok ? '' : 'none';
+      }
+    }
+    /* v59.12: once he is in fullscreen, only he takes the app out of it - his Esc key or the
+       toggle. A reload, a file picker from the board, a dialog or losing focus all used to drop
+       him back to a window. The wish is remembered, the app asks again as soon as it can, and
+       because a browser only enters fullscreen on a real gesture, the next tap finishes the job. */
+    var FS_KEY = 'snny.fs.v1', fsArmed = false;
+    function fsWanted() { try { return localStorage.getItem(FS_KEY) === '1'; } catch (e) { return false; } }
+    function fsWant(v) { try { if (v) localStorage.setItem(FS_KEY, '1'); else localStorage.removeItem(FS_KEY); } catch (e) { } }
+    function enterFs() {
+      if (!canFs() || isFs()) return;
+      try {
+        var el = document.documentElement;
+        var q = (el.requestFullscreen || el.webkitRequestFullscreen || function () { }).call(el);
+        if (q && q.catch) q.catch(function () { });
+      } catch (e) { /* the browser wants a gesture: fsArm() catches the next one */ }
+    }
+    function fsArm() {
+      if (fsArmed || !canFs() || isFs()) return;
+      fsArmed = true;
+      var once = function () {
+        fsArmed = false;
+        document.removeEventListener('pointerdown', once, true);
+        document.removeEventListener('keydown', once, true);
+        if (fsWanted() && !isFs()) enterFs();
+      };
+      document.addEventListener('pointerdown', once, true);
+      document.addEventListener('keydown', once, true);
+    }
+    function fsRestore() {
+      if (!fsWanted() || !canFs() || isFs()) return;
+      enterFs();
+      fsArm();
     }
     function go() {
       if (!canFs()) return;
       try {
         if (isFs()) {
+          fsWant(false);
           var p = (document.exitFullscreen || document.webkitExitFullscreen || function () { }).call(document);
           if (p && p.catch) p.catch(function () { });
         } else {
+          fsWant(true);
           var el = document.documentElement;
           var q = (el.requestFullscreen || el.webkitRequestFullscreen || function () { }).call(el);
           if (q && q.catch) q.catch(function () { });
@@ -22944,14 +22983,23 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
       e.preventDefault();
       go();
     });
-    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, paint); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
+      document.addEventListener(ev, function () { paint(); if (isFs()) fsWant(true); });
+    });
+    /* his own Esc is the way out, so it also clears the wish: nothing re-enters behind his back */
+    document.addEventListener('keydown', function (e) {
+      if (e && (e.key === 'Escape' || e.key === 'Esc')) { fsWant(false); fsArmed = false; }
+    }, true);
     window.addEventListener('resize', paint);
+    window.addEventListener('focus', fsRestore);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) fsRestore(); });
+    setTimeout(fsRestore, 900);
     try {
       var mp = window.matchMedia('(pointer: fine)');
       if (mp.addEventListener) mp.addEventListener('change', paint);
     } catch (e) { /* ignore */ }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
-    window.__fs128 = { paint: paint, on: canFs };
+    window.__fs128 = { paint: paint, on: canFs, restore: fsRestore };
   })();
 
   /* v57.129: the bridge the AI module (ai.js) reads the app through. It hands over the live state
@@ -23205,9 +23253,13 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     if (overlay) return;
     overlay = document.createElement('div');
     overlay.id = 'snnyGameOverlay';
-    overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب التسوس</b><span id="snnyGameStars"></span></div>' +
-      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.11" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
+    /* v59.12: the fullscreen toggle sits in the game's own bar too, so it can be reached while
+       playing - the app header is behind the game when it is open. */
+    overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameFs" type="button" data-act="fsToggle" aria-pressed="false" aria-label="ملء الشاشة" title="ملء الشاشة" style="width:32px;height:32px;flex:0 0 auto;border-radius:10px;border:1px solid rgba(147,170,176,.25);background:transparent;color:#CFE3E1;display:grid;place-items:center;padding:0;cursor:pointer;display:none"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg></button>' +
+      '<button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب التسوس</b><span id="snnyGameStars"></span></div>' +
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.12" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
     document.body.appendChild(overlay);
+    try { if (window.__fs128 && window.__fs128.paint) window.__fs128.paint(); } catch (e) { }
     frame = overlay.querySelector('#snnyGameFrame');
     overlay.querySelector('#snnyGameClose').addEventListener('click', function () { close(); });
     window.addEventListener('message', onMsg);
