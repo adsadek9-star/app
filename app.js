@@ -23257,7 +23257,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
        playing - the app header is behind the game when it is open. */
     overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameFs" type="button" data-act="fsToggle" aria-pressed="false" aria-label="ملء الشاشة" title="ملء الشاشة" style="width:32px;height:32px;flex:0 0 auto;border-radius:10px;border:1px solid rgba(147,170,176,.25);background:transparent;color:#CFE3E1;display:grid;place-items:center;padding:0;cursor:pointer;display:none"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg></button>' +
       '<button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب التسوس</b><span id="snnyGameStars"></span></div>' +
-      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.13" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.14" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
     document.body.appendChild(overlay);
     try { if (window.__fs128 && window.__fs128.paint) window.__fs128.paint(); } catch (e) { }
     frame = overlay.querySelector('#snnyGameFrame');

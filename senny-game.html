@@ -1,4 +1,5 @@
-<!-- v59.13: the frame. One opaque box pinned to the four edges, the picture clipped to it,
+<!-- v59.14: the boss no longer drags the picture with it.
+     v59.13: the frame. One opaque box pinned to the four edges, the picture clipped to it,
      and the poster pinned edge to edge - so nothing can sit outside the screen on any laptop.
      v59.12: a laptop poster and a laptop record, and one toggle for the whole screen.
      THE POSTER. The opening screen was one phone column in the middle of a dark laptop screen. It
@@ -12,7 +13,7 @@
      THE RECORD. سجل الوحوش on a laptop is two columns of cards inside the same scrolling sheet, with
      the six numbers in three columns. The phone keeps one column. The sheet is still the thing that
      scrolls, so every card is reachable on both.
-     No data, no stored field, no Firestore rule. app.js opens this page with ?v=59.13 and sw.js
+     No data, no stored field, no Firestore rule. app.js opens this page with ?v=59.14 and sw.js
      bumps to dsp-v59-12. -->
 <!-- v59.11: the stage fits the screen, and the instructions are cards.
      THE STAGE. W and H are the numbers everything in the game is measured from. They were read
@@ -3518,6 +3519,12 @@ function drawBoss() {
   ctx.restore();
 
   ctx.restore();
+  /* v59.14: this restore was missing. The translate to the boss's own position was saved and
+     never restored, so for the rest of every frame everything drawn after the boss - the field,
+     the canal, the rules card, the other monsters - was shifted by the boss's coordinates, and
+     the boss itself was painted twice as far out. That is why the picture broke the moment a
+     boss walked in, and why it healed when the wave ended. */
+  ctx.restore();
 }
 
 function drawTrap(tr) {
@@ -3932,24 +3939,31 @@ function drawBanner() {
   ctx.fillText(S.bannerSub, W / 2, H * .30 + 21);
   ctx.restore();
 }
+/* v59.14: every draw call gets its own state back, so one missing restore inside any of them can
+   never move the field or the monsters drawn after it. drawBoss had exactly that bug. */
+function drawGuarded(fn, arg) {
+  ctx.save();
+  try { fn(arg); } catch (e) { frameErr(e); }
+  ctx.restore();
+}
 function render() {
   ctx.save();
   /* v59.13: the picture is clipped to the stage. Whatever a spawn, a shake or a coordinate
      from an older box says, nothing can be painted outside the frame the player can see. */
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   if (S.shake > 0) ctx.translate(rnd(-S.shake, S.shake) * .35, rnd(-S.shake, S.shake) * .35);
-  drawBackdrop();
-  drawGum();
+  drawGuarded(drawBackdrop);
+  drawGuarded(drawGum);
   /* v59.10: the instruction is the DOM band now, drawn above the field, so no monster can sit
      over it. The old canvas pill was painted first and everything else landed on top of it. */
-  if (S.mode !== 'canal') { drawBanner(); }
-  drawBoss();
-  for (const e of enemies) drawEnemy(e);
-  for (const tr of traps) drawTrap(tr);
-  for (const it of items) drawItem(it);
-  drawPlayer();
-  drawFX();
-  if (S.mode === 'canal' || S.mode === 'canalIntro') drawCanal();
+  if (S.mode !== 'canal') { drawGuarded(drawBanner); }
+  drawGuarded(drawBoss);
+  for (const e of enemies) drawGuarded(drawEnemy, e);
+  for (const tr of traps) drawGuarded(drawTrap, tr);
+  for (const it of items) drawGuarded(drawItem, it);
+  drawGuarded(drawPlayer);
+  drawGuarded(drawFX);
+  if (S.mode === 'canal' || S.mode === 'canalIntro') drawGuarded(drawCanal);
   ctx.restore();
   document.getElementById('flash').style.opacity = flashT > 0 ? (flashT * .85).toFixed(3) : 0;
 }
