@@ -1,3 +1,11 @@
+<!-- v59.11: the game fits a laptop screen.
+     حرب التسوس is the only thing that changed: its stage is measured from the box it is drawn
+     into instead of window.innerWidth, so it can no longer be stretched, cropped or pushed under
+     the taskbar on a laptop; its instructions are small measured cards instead of a wall of text;
+     and the monsters record no longer carries the word «اقتراحي». Nothing in the app itself
+     changed - no screen, no stored field, no Firestore rule.
+     styles.css, app.js and ai.js are asked for with ?v=59.11, app.js opens the game with
+     ?v=59.11, and sw.js bumps to dsp-v59-11. -->
 <!-- v59.10: his art on his own terms, the monsters record in his file's look, and the twin's seven seconds.
      THE ART. His drawing keeps his own dark outline (#2A1020) and nothing sits behind it on the field.
      He looked at it on the dark ground and said it reads fine, so there is no plate and no glow.
@@ -352,7 +360,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.10">
+<link rel="stylesheet" href="styles.css?v=59.11">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -446,8 +454,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<script src="ai.js?v=59.10"></script>
-<script src="app.js?v=59.10"></script>
+<script src="ai.js?v=59.11"></script>
+<script src="app.js?v=59.11"></script>
 
 </body>
 </html>

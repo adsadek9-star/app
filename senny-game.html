@@ -1,3 +1,25 @@
+<!-- v59.11: the stage fits the screen, and the instructions are cards.
+     THE STAGE. W and H are the numbers everything in the game is measured from. They were read
+     from window.innerWidth/innerHeight once, and if that reading was taken while the frame had no
+     size (the app builds this page inside a hidden overlay) the canvas kept a tiny buffer and the
+     browser stretched it over the real box: the HUD, which is real DOM, stayed correct while the
+     field, the monsters and every centred line of text grew past the right edge, and the bottom
+     row fell behind the taskbar. W and H now come from the box the canvas is actually drawn into,
+     the stage is pinned to the visible viewport (visualViewport, so a zoomed page follows what is
+     visible too), and the box is re-measured on resize, orientation, zoom, a ResizeObserver on
+     #app and a cheap check every half second while the game runs. The drawing can no longer be
+     stretched, cropped or scrolled away from.
+     THE INSTRUCTIONS. The canal's rules and its countdown were sized from the width alone
+     (W * .085 and up) with line positions taken from the height, so on a wide short laptop screen
+     the lines were taller than the space between them and the block ran off the edge. Every
+     instruction in the game is now a small measured card - translucent, never an opaque slab over
+     the field - with the text shrunk until it fits inside it. The countdown number, its cue and the
+     three shot pips live in the same card.
+     THE MONSTERS RECORD. «اقتراحي» and the plan lines are gone from the monster and boss cards: he
+     said the word was stupid. A card now shows the drawing, the name, how many you broke, the look
+     and «دلوقتي:» - what the monster does now. Nothing else.
+     No data, no stored field, no Firestore rule. app.js opens this page with ?v=59.11 and sw.js
+     bumps to dsp-v59-11. -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -278,7 +300,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 #countDown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;pointer-events:none;
   background:radial-gradient(circle at 50% 50%,rgba(6,13,15,.55),rgba(6,13,15,.18) 60%,transparent)}
 #countDown.on{display:flex}
-#countNum{font-family:'Manrope',sans-serif;font-weight:800;font-size:132px;color:#EAFFFB;
+#countNum{font-family:'Manrope',sans-serif;font-weight:800;font-size:clamp(58px,20vmin,132px);color:#EAFFFB;
   -webkit-text-stroke:2px rgba(94,234,212,.55);
   text-shadow:0 0 60px rgba(45,212,191,.95),0 0 22px rgba(0,0,0,.9);animation:cdPulse .55s ease-out}
 @keyframes cdPulse{0%{transform:scale(.74)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
@@ -533,9 +555,67 @@ const QUAL_DPR = [2, 1.6, 1.25];
 const QUAL_BOKEH = [14, 9, 5];
 let BG = null;
 const GRAD = {};
+/* v59.11: THE STAGE IS THE BOX THE PLAYER CAN SEE, never whatever the window claims.
+   Every coordinate in the game is measured from W and H. If those two are bigger than the box the
+   canvas is drawn into, the browser stretches the picture: the HUD (real DOM) stays right while the
+   field, the monsters and every centred line grow past the edge. That is what a laptop showed -
+   a huge instruction block, the monster half off the right, the bottom row behind the taskbar.
+   So the box is measured from the element itself, pinned to the visible viewport, and re-measured
+   whenever it can have changed. */
+let STAGE = { w: 0, h: 0, l: 0, t: 0, fixed: false };
+function fitStage() {
+  const app = document.getElementById('app');
+  if (!app) return;
+  const de = document.documentElement, vv = window.visualViewport;
+  const lw = de.clientWidth || window.innerWidth || 0, lh = de.clientHeight || window.innerHeight || 0;
+  /* a zoomed page shows less than its layout viewport: the stage follows what is visible */
+  const zoomed = !!(vv && vv.width > 0 && vv.height > 0 && (vv.width < lw - 1 || vv.height < lh - 1));
+  if (zoomed) {
+    const w = Math.round(vv.width), h = Math.round(vv.height);
+    const l = Math.round(vv.offsetLeft || 0), t = Math.round(vv.offsetTop || 0);
+    if (STAGE.fixed && STAGE.w === w && STAGE.h === h && STAGE.l === l && STAGE.t === t) return;
+    STAGE = { w: w, h: h, l: l, t: t, fixed: true };
+    app.style.width = w + 'px'; app.style.height = h + 'px';
+    app.style.left = l + 'px'; app.style.top = t + 'px';
+    app.style.right = 'auto'; app.style.bottom = 'auto';
+  } else {
+    if (!STAGE.fixed && STAGE.w === lw && STAGE.h === lh) return;
+    STAGE = { w: lw, h: lh, l: 0, t: 0, fixed: false };
+    app.style.width = ''; app.style.height = ''; app.style.left = ''; app.style.top = '';
+    app.style.right = ''; app.style.bottom = '';
+  }
+}
+function stageBox() {
+  const app = document.getElementById('app');
+  let w = STAGE.w, h = STAGE.h;
+  if (app) {
+    const r = app.getBoundingClientRect();
+    if (r.width > .5) w = w ? Math.min(w, r.width) : r.width;
+    if (r.height > .5) h = h ? Math.min(h, r.height) : r.height;
+  }
+  if (!w) w = window.innerWidth || 1;
+  if (!h) h = window.innerHeight || 1;
+  return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
+}
+function syncStage() {
+  fitStage();
+  const b = stageBox();
+  if (b.w === W && b.h === H) return false;
+  /* the tooth keeps its place on the field when the box changes: the same fraction of the width,
+     and the middle when the old box was never real (the app builds this page hidden) */
+  const real = W > 40;
+  const rx = real ? clamp(player.x / W, 0, 1) : .5, rtx = real ? clamp(player.tx / W, 0, 1) : .5;
+  resize(); layout();
+  player.x = clamp(rx * W, 40, W - 40);
+  player.tx = clamp(rtx * W, 40, W - 40);
+  return true;
+}
+function onStageChange() { try { syncStage(); } catch (e) { } }
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, QUAL_DPR[QUAL]);
-  W = window.innerWidth; H = window.innerHeight;
+  fitStage();
+  const box = stageBox();
+  W = box.w; H = box.h;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   BOKEH_N = QUAL_BOKEH[QUAL];
@@ -553,7 +633,15 @@ function qualityTick(ms) {
   if (qBad >= 40 && QUAL < 2) { QUAL++; qBad = 0; qGood = 0; qAvg = 16.7; qCool = 150; resize(); layout(); initBokeh(); }
   else if (qGood >= 320 && QUAL > 0) { QUAL--; qBad = 0; qGood = 0; qAvg = 16.7; qCool = 260; resize(); layout(); initBokeh(); }
 }
-window.addEventListener('resize', () => { resize(); layout(); }); resize();
+window.addEventListener('resize', onStageChange);
+window.addEventListener('orientationchange', onStageChange);
+if (window.visualViewport) { try { window.visualViewport.addEventListener('resize', onStageChange); window.visualViewport.addEventListener('scroll', onStageChange); } catch (e) { } }
+document.addEventListener('visibilitychange', onStageChange);
+window.addEventListener('pageshow', onStageChange);
+/* the frame's box can change without the window ever resizing (the app shows and hides the
+   overlay, a laptop docks, the taskbar hides): watch the element itself */
+try { if (window.ResizeObserver) new ResizeObserver(onStageChange).observe(document.getElementById('app')); } catch (e) { }
+resize();
 
 const TOOTH_D = 'M256 86c-60-37-139-14-152 65-11 60 18 101 32 157 14 60 28 129 65 129 32 0 32-64 55-64s23 64 55 64c37 0 51-69 65-129 14-56 43-97 32-157-13-79-92-102-152-65z';
 const TOOTH = new Path2D(TOOTH_D);
@@ -1293,7 +1381,9 @@ function renderProgress() {
   const en = CODEX_LANG === 'en';
   /* v59.10: his own file is the reference - a light page, dark type, one card per monster with
      the drawing, the name, the description, what it does now and what it should do. */
-  const card = (art2, name, look, now2, idea2, count, locked) => {
+  /* v59.11: «اقتراحي» and the plan lines are gone - he said the word was stupid. A card is the
+     drawing, the name, how many he broke, the look and what the monster does now. */
+  const card = (art2, name, look, now2, count, locked) => {
     const d = document.createElement('article');
     d.className = 'mcard' + (locked ? ' locked' : '');
     d.appendChild(art2);
@@ -1301,8 +1391,7 @@ function renderProgress() {
     body.className = 'mbody';
     body.innerHTML = '<h4>' + name + '<span class="mcount">' + (count ? '×' + count : '—') + '</span></h4>' +
       (look ? '<p class="mlook">' + look + '</p>' : '') +
-      (now2 ? '<p class="mnow"><b>' + (en ? 'Now:' : 'دلوقتي:') + '</b> ' + now2 + '</p>' : '') +
-      (idea2 ? '<p class="midea"><b>' + (en ? 'Plan:' : 'اقتراحي:') + '</b> ' + idea2 + '</p>' : '');
+      (now2 ? '<p class="mnow"><b>' + (en ? 'Now:' : 'دلوقتي:') + '</b> ' + now2 + '</p>' : '');
     d.appendChild(body);
     return d;
   };
@@ -1310,12 +1399,12 @@ function renderProgress() {
   for (const t of MON_ORDER) {
     const n = CODEX.kills[t] || 0;
     const nm = MON_NAMES[t];
-    grid.appendChild(card(portrait(t, 64, 2), nm, MON_LOOK[t] || '', MON_NOW[nm] || '', MON_IDEA[nm] || '', n, false));
+    grid.appendChild(card(portrait(t, 64, 2), nm, MON_LOOK[t] || '', MON_NOW[nm] || '', n, false));
   }
   const gb = document.getElementById('progGridB'); gb.innerHTML = '';
   for (const sh of BOSS_ORDER) {
     const n = (CODEX.bossKills || {})[sh] || 0;
-    gb.appendChild(card(portraitBoss(sh, 64, 2), BOSS_NAMES[sh], BOSS_LOOK[BOSS_NAMES[sh]] || '', BOSS_NOW[BOSS_NAMES[sh]] || '', BOSS_IDEA[BOSS_NAMES[sh]] || '', n, false));
+    gb.appendChild(card(portraitBoss(sh, 64, 2), BOSS_NAMES[sh], BOSS_LOOK[BOSS_NAMES[sh]] || '', BOSS_NOW[BOSS_NAMES[sh]] || '', n, false));
   }
   const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   setT('progTitle', en ? 'Monster record' : 'سجل الوحوش');
@@ -1584,6 +1673,53 @@ function canalUpdate(dt) {
   }
   if (S.canalT <= 0) { S.mode = 'play'; die(); }
 }
+/* v59.11: one measured card for every instruction inside the game. The text is shrunk until it
+   fits the card, the card is kept inside the stage, and the field behind it is only dimmed -
+   never covered by an opaque slab. */
+function fitPx(text, maxW, px, weight, family) {
+  const fam = family || 'Cairo, sans-serif';
+  let size = Math.max(9, Math.round(px));
+  ctx.font = weight + ' ' + size + 'px ' + fam;
+  while (size > 9 && ctx.measureText(text).width > maxW) {
+    size--;
+    ctx.font = weight + ' ' + size + 'px ' + fam;
+  }
+  return size;
+}
+function tipCard(o) {
+  const padX = 16, padY = 12, gap = 5;
+  const cw = Math.max(160, Math.min(W - 24, o.w || 400));
+  const inner = cw - padX * 2;
+  const title = o.title || '';
+  const lines = (o.lines || []).filter(Boolean);
+  const tPx = title ? fitPx(title, inner, Math.min(W * .062, H * .075, 27), '900') : 0;
+  const bPx = Math.max(11, Math.min(W * .038, H * .046, 16));
+  const items = lines.map((t) => ({ t: t, px: fitPx(t, inner, bPx, '700') }));
+  let ch = padY * 2;
+  if (title) ch += tPx * 1.25;
+  for (let i = 0; i < items.length; i++) { ch += items[i].px * 1.45; if (i) ch += gap; }
+  const x = Math.round(W / 2 - cw / 2);
+  const y = Math.round(clamp(o.y == null ? (H - ch) / 2 : o.y, 10, Math.max(10, H - ch - 10)));
+  if (o.scrim !== false) { ctx.fillStyle = 'rgba(4,2,4,.40)'; ctx.fillRect(0, 0, W, H); }
+  ctx.save();
+  rr(x, y, cw, ch, 16);
+  ctx.fillStyle = 'rgba(12,8,14,.80)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(94,234,212,.34)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.textBaseline = 'top';
+  let ty = y + padY;
+  if (title) {
+    ctx.font = '900 ' + tPx + 'px Cairo, sans-serif'; ctx.fillStyle = '#FFD9A0';
+    ctx.fillText(title, W / 2, ty); ty += tPx * 1.25;
+  }
+  for (let i = 0; i < items.length; i++) {
+    ctx.font = '700 ' + items[i].px + 'px Cairo, sans-serif';
+    ctx.fillStyle = (i === 0 && o.lead) ? '#EAFFFB' : 'rgba(234,255,251,.82)';
+    ctx.fillText(items[i].t, W / 2, ty);
+    ty += items[i].px * 1.45 + gap;
+  }
+  ctx.restore();
+  return { x: x, y: y, w: cw, h: ch };
+}
 function drawCanal() {
   const g = ctx.createRadialGradient(W / 2, H * .45, 20, W / 2, H * .45, Math.max(W, H) * .8);
   g.addColorStop(0, 'rgba(120,20,26,.55)'); g.addColorStop(1, 'rgba(20,2,4,.96)');
@@ -1610,42 +1746,48 @@ function drawCanal() {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sh.x, sh.y, 5, 0, TAU); ctx.fill();
   }
   if (S.mode === 'canalIntro') {
-    const k = Math.min(1, (TUNE.canalIntroSecs - S.canalIntroT) * 4);
-    ctx.fillStyle = 'rgba(8,2,4,.82)'; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = 'center'; ctx.direction = 'rtl';
-    ctx.fillStyle = '#FFD9A0';
-    ctx.font = '900 ' + Math.round(W * .085) + 'px Cairo, sans-serif';
-    ctx.fillText('دخلت الجذر', W / 2, H * .38);
-    ctx.fillStyle = '#EAFFFB';
-    ctx.font = '800 ' + Math.round(W * .045) + 'px Cairo, sans-serif';
-    ctx.fillText('عندك 3 طلقات بس', W / 2, H * .47);
-    ctx.fillText('واحدة منهم لازم تصيب الجرثومة', W / 2, H * .53);
-    ctx.font = '700 ' + Math.round(W * .036) + 'px Cairo, sans-serif';
-    ctx.fillStyle = 'rgba(234,255,251,.72)';
-    ctx.fillText('كل ضغطة = طلقة · لو الضغط خلص وملحقتوش', W / 2, H * .60);
-    ctx.fillText('الرحلة تخلص', W / 2, H * .645);
-    ctx.textAlign = 'center'; ctx.direction = 'ltr';
-    ctx.globalAlpha = k; ctx.globalAlpha = 1;
+    /* v59.11: the rules are one small card now. They used to be five lines sized from the width
+       and placed from the height, so on a wide short screen they were taller than the gaps
+       between them and ran off the right edge. */
+    tipCard({
+      title: 'دخلت الجذر',
+      lines: ['عندك 3 طلقات بس', 'واحدة منهم لازم تصيب الجرثومة',
+              'كل ضغطة = طلقة', 'لو الضغط خلص وملحقتوش، الرحلة تخلص'],
+      w: 420, y: H * .24, lead: true
+    });
   } else {
-  /* countdown */
+  /* countdown: the number, its cue and the three shots, all inside one card */
   const left = Math.max(0, Math.ceil(S.canalT));
-  ctx.textAlign = 'center'; ctx.direction = 'ltr';
-  ctx.fillStyle = left <= 5 ? '#FF6F61' : '#EAFFFB';
-  ctx.font = '900 ' + Math.round(W * .11) + 'px Manrope, Cairo, sans-serif';
-  ctx.fillText(String(left), W / 2, H * .17);
-  ctx.font = '800 ' + Math.round(W * .038) + 'px Cairo, sans-serif';
   const cue = S.canalLives > 0
     ? (S.canalLives === 3 ? 'عندك 3 طلقات · كل ضغطة طلقة' : ('فاضل ' + S.canalLives + ' · صوّب واضرب'))
     : 'الطلقات اتحرقت · استنى النتيجة';
-  ctx.fillStyle = S.canalLives > 0 ? 'rgba(234,255,251,.85)' : 'rgba(255,111,97,.9)';
-  ctx.fillText(cue, W / 2, H * .22);
+  const cw = Math.max(180, Math.min(W - 24, 340));
+  const padY = 12, padX = 14;
+  const nPx = Math.round(clamp(Math.min(W * .095, H * .14), 26, 68));
+  const cuePx = fitPx(cue, cw - padX * 2, Math.max(11, Math.min(W * .036, H * .045, 16)), '800');
+  const pr = Math.max(4, Math.min(W * .014, 9)), pgap = pr * 3.4;
+  const ch = padY * 2 + nPx + 8 + cuePx * 1.3 + 10 + pr * 2;
+  const cx0 = Math.round(W / 2 - cw / 2);
+  const cy0 = Math.round(clamp(H * .17, 10, Math.max(10, H - ch - 10)));
+  ctx.save();
+  rr(cx0, cy0, cw, ch, 16);
+  ctx.fillStyle = 'rgba(12,8,14,.78)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(94,234,212,.30)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.direction = 'ltr'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '900 ' + nPx + 'px Manrope, Cairo, sans-serif';
+  ctx.fillStyle = left <= 5 ? '#FF6F61' : '#EAFFFB';
+  ctx.fillText(String(left), W / 2, cy0 + padY + nPx * .80);
+  ctx.font = '800 ' + cuePx + 'px Cairo, sans-serif';
+  ctx.direction = 'rtl';
+  ctx.fillStyle = S.canalLives > 0 ? 'rgba(234,255,251,.85)' : 'rgba(255,111,97,.92)';
+  ctx.fillText(cue, W / 2, cy0 + padY + nPx + 8 + cuePx);
   /* the three shots, one pip each: filled = still in the barrel */
-  const pr = Math.max(5, W * .016), pgap = pr * 3.2;
   for (let i = 0; i < 3; i++) {
-    ctx.beginPath(); ctx.arc(W / 2 + (i - 1) * pgap, H * .255, pr, 0, TAU);
+    ctx.beginPath(); ctx.arc(W / 2 + (i - 1) * pgap, cy0 + ch - padY - pr, pr, 0, TAU);
     if (i < S.canalLives) { ctx.fillStyle = '#EAFFFB'; ctx.fill(); }
     else { ctx.strokeStyle = 'rgba(255,111,97,.6)'; ctx.lineWidth = 2; ctx.stroke(); }
   }
+  ctx.restore();
   }
 }
 
@@ -2986,9 +3128,7 @@ function drawArtEnemy(e, r) {
 
 /* v59.9/v59.10: his own words for the record, from his file */
 const MON_NOW = {"جرثومة الفتحة": "بتنزل عليك على طول", "الطايشة": "سريعة وبتموت من طلقة", "حجر الجير": "بطيء وبيستحمل", "أم شقّين": "بتتقسم اتنين لما تموت", "بوق التسوس": "بيقف فوق ويضرب", "الخفية": "بتختفي وتظهر", "خطّاف الجير": "بيقرّب منك ويشدك", "الانتحاري": "بينفجر في دايرة", "الدكتور المزيف": "بيعالج اللي حواليه", "العنكبوت الجيري": "خيطه بيثبّتك", "المرآة": "بتعكس طلقك وهي بتلمع", "الحفّار": "بيختفي تحت ويطلع جنبك", "الحرامي": "بيسرق الهدايا ويهرب", "أبو درع": "درعه بيصد من النص"};
-const MON_IDEA = {"جرثومة الفتحة": "لو 3 لمسوا بعض يتلزقوا في سلسلة أقوى", "الطايشة": "تغيّر اتجاهها مرة فجأة قبل ما توصل", "حجر الجير": "كل ربع دم تقع منه قشرة وتكشف نقطة ضعف", "أم شقّين": "الخط اللي في النص ينوّر؛ لو ضربته متتقسمش", "بوق التسوس": "يتنفخ ثانية قبل الضربة عشان تلحق تهرب", "الخفية": "تسيب أثر لزج يدلّك على مكانها", "خطّاف الجير": "يرمي الخطاف ويتقطع لو ضربت الحبل", "الانتحاري": "انفجاره يأذي الوحوش كمان", "الدكتور المزيف": "خط أخضر يوصله باللي بيعالجه عشان تلاقيه", "العنكبوت الجيري": "الخيط يتقطع لو ضربته", "المرآة": "تلمع ثانية قبل ما تعكس", "الحفّار": "تشققات تبيّن هيطلع فين", "الحرامي": "الهدية تبان في الشوال", "أبو درع": "الدرع يتشرخ بعد ضربات كتير"};
 const BOSS_NOW = {"الجير الكبير": "بينده وحوش صغيرة", "كيس التسوس": "بينط ويرمي سم", "بلورة السكر": "درع وشظايا", "ناب التسوس": "بينقض عليك", "ملكة البلاك": "بترمي صفايح بلاك", "وحش الحمض": "ليزر حمض", "التوأم": "جزئين بيبدلوا", "خرّاج اللثة": "حيطان بتزنقك", "الظل": "بيقلّدك", "ملك التسوس": "كل القدرات"};
-const BOSS_IDEA = {"الجير الكبير": "يبني سور جير قدامه ولازم تكسر فتحة", "كيس التسوس": "كل نطة تسيب بقعة وتضيّق المكان", "بلورة السكر": "الدرع يفتح من جنب واحد بالدور", "ناب التسوس": "لو فوّت الضربة يتغرز وتبقى فرصتك", "ملكة البلاك": "الوقوف على صفيحتها يبطّأك، ونضّفها بالضرب", "وحش الحمض": "يتهز قبل الليزر، ويتكشف بعده", "التوأم": "لو واحد مات لوحده التاني يصحّيه", "خرّاج اللثة": "ينبض قبل ما الحيطان تقفل", "الظل": "يعيد حركتك متأخر ثانيتين فتقدر تخدعه", "ملك التسوس": "كل مرحلة يلبس قدرة بوس واحد ويتغير شكله"};
 let CODEX_LANG = "ar";
 const BOSS_LOOK = {"الجير الكبير": "قلعة جير وسنان مكسرة أبراج", "كيس التسوس": "كيس مليان سوائل وفقاقيع", "بلورة السكر": "مكعبات سكر متبلورة", "ناب التسوس": "ناب معوج مسوّس", "ملكة البلاك": "تاج من شعيرات فرشاة بايظة", "وحش الحمض": "علبة صودا مبعوجة بتنقط", "التوأم": "ضرسين ملزوقين واحد بيضحك وواحد مكشر", "خرّاج اللثة": "ورم لثة محمر براس صديد", "الظل": "نسخة سودا من الضرس بتاعك", "ملك التسوس": "ضرس عملاق متاكل بتاج"};
 const MON_LOOK = {"germ": "حبّاية عقد زي البكتيريا العقدية الحقيقية", "fast": "نقطة مشروب طاقة بديل رياح", "tartar": "صخرة طبقات متشققة", "split": "خلية بتنقسم ومخنوقة من النص", "shooter": "بق مفتوح على شكل ماسورة", "hider": "طبقة بلاك شفافة، عينيها بس الواضحة", "puller": "رأسه خطاف دكتور الأسنان", "bomber": "قطعة فوار بفتيلة", "doc": "بالطو أبيض ومراية راس ملبوسة غلط", "spider": "جسم جير ورجلين من خيط تنضيف", "mirror": "مراية أسنان ليها وش", "digger": "سنبلة دريل وخوذة", "thief": "قناع على العين وشوال", "shield": "لابس حشو معدني كدرع"};
@@ -3717,7 +3857,7 @@ function render() {
   document.getElementById('flash').style.opacity = flashT > 0 ? (flashT * .85).toFixed(3) : 0;
 }
 
-let lastT = 0, lastReal = 0, frameErrors = 0, lastFrameErr = '';
+let lastT = 0, lastReal = 0, frameErrors = 0, lastFrameErr = '', frameNo = 0;
 function frameErr(e) {
   frameErrors++; lastFrameErr = String((e && e.message) || e);
   if (window.console && console.warn) console.warn('frame:', lastFrameErr);
@@ -3730,6 +3870,9 @@ function frame(ts) {
   lastT = ts;
   const real = lastReal ? Math.min(500, ts - lastReal) : 16.7;
   lastReal = ts;
+  /* v59.11: half a second of frames is enough to notice the box changed under a picture that is
+     already on screen, so a stale size can never stretch the field for longer than that. */
+  if ((frameNo++ & 31) === 0) { try { syncStage(); } catch (e) { } }
   try { tickCount(raw); if (!S.paused) update(raw * (S.slow < 1 ? S.slow : 1)); } catch (e) { frameErr(e); }
   try { render(); } catch (e) { frameErr(e); }
   try { qualityTick(real); } catch (e) { }

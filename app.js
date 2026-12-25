@@ -23206,7 +23206,7 @@ window.__v40 = { ST40: ST40, GB40: GB40, SD40: SD40, g40: function () { return g
     overlay = document.createElement('div');
     overlay.id = 'snnyGameOverlay';
     overlay.innerHTML = '<div id="snnyGameBar"><button id="snnyGameClose" aria-label="اقفل">✕</button><b>حرب التسوس</b><span id="snnyGameStars"></span></div>' +
-      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.10" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
+      '<iframe id="snnyGameFrame" src="senny-game.html?v=59.11" allow="autoplay; fullscreen" allowfullscreen title="حرب التسوس"></iframe>';
     document.body.appendChild(overlay);
     frame = overlay.querySelector('#snnyGameFrame');
     overlay.querySelector('#snnyGameClose').addEventListener('click', function () { close(); });
