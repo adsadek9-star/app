@@ -1,0 +1,90 @@
+name: Daily notification
+
+# push-2 (Dec 26, 2026): the exam countdown.
+# Runs every hour at :05. GitHub delays scheduled runs on a free public repo by up to a few
+# hours; the script sends any time after the chosen hour, so a late run still lands that day.
+#
+# Two ways to run it by hand, from the Actions tab -> Daily notification -> Run workflow:
+#   mode: auto  = the normal hourly pass
+#   mode: test  = send ONE message right now to one account and record the FCM message id
+#                 (leave uid empty to use the first account that has a token)
+#   dry:  true  = write the report only, send nothing
+#
+# Every run publishes a report: how many accounts have notifications on, how many carry a
+# token, how many were due, how many were sent, and the exact FCM error code for every
+# failure. It goes into the run's summary and into push-status.json on a branch called
+# push-status. Nothing personal is in it - account ids are cut to six characters.
+
+on:
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'auto = the normal pass, test = send one now'
+        type: choice
+        options: [auto, test]
+        default: auto
+      uid:
+        description: 'test mode only: the account uid (blank = first account with a token)'
+        required: false
+      dry:
+        description: 'true = report only, send nothing'
+        type: choice
+        options: ['false', 'true']
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-push
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install firebase-admin
+        run: npm i --no-save --no-package-lock firebase-admin@12
+
+      - name: Send the notifications that are due
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PUSH_MODE: ${{ inputs.mode || 'auto' }}
+          PUSH_TEST_UID: ${{ inputs.uid }}
+          PUSH_DRY: ${{ inputs.dry == 'true' && '1' || '0' }}
+          PUSH_REPORT: /tmp/push-status.json
+        run: node scripts/daily-push.mjs
+
+      - name: Write the report into the run summary
+        if: always()
+        run: |
+          if [ ! -f /tmp/push-status.json ]; then
+            printf '{"at":"%s","error":"the script stopped before it could write a report - open the step above"}\n' "$(date -u +%FT%TZ)" > /tmp/push-status.json
+          fi
+          {
+            echo '### Senny push report'
+            echo '```json'
+            cat /tmp/push-status.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Also commit the report to the push-status branch
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "senny-push-bot"
+          git config user.email "senny-push-bot@users.noreply.github.com"
+          git checkout -B push-status
+          cp /tmp/push-status.json push-status.json
+          git add -f push-status.json
+          git commit -m "push status $(date -u +%FT%TZ)" || true
+          git push -f origin push-status
