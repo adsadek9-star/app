@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-26T09:36:52.295Z",
+  "script": "push-2",
+  "mode": "auto",
+  "dry": false,
+  "project": "dental-student-planner",
+  "cairo": {
+    "day": "2026-12-26",
+    "hour": 11
+  },
+  "push": {
+    "docs": 1,
+    "on": 1,
+    "withToken": 1,
+    "withDigest": 1,
+    "lapsed7": 0,
+    "lapsedWithPush": 0
+  },
+  "due": 0,
+  "sent": 0,
+  "skipped": {
+    "off": 0,
+    "noToken": 0,
+    "hour": 1,
+    "sentToday": 0,
+    "throttle3": 0,
+    "noExam": 0
+  },
+  "failed": [],
+  "failedTotal": 0,
+  "sentTo": [],
+  "census": null,
+  "notes": [],
+  "error": ""
+}
