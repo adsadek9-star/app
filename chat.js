@@ -16,7 +16,10 @@
    - a locked block (lock: 1 on the plan block) is never touched, and the chat says so.
 
    Limits: 10 units a day (a message is 1, a photo is 2), 3 photos a day, reset at Cairo
-   midnight. The counter that decides is on the Worker; this file only shows it. */
+   midnight. The counter that decides is on the Worker; this file only shows it.
+
+   v59.17: on a laptop the same screen becomes a panel beside the page (styles.css does the moving,
+   this file only lets the floating face close it too). Nothing about the flow changed. */
 (function () {
   'use strict';
 
@@ -909,7 +912,10 @@
     fab.innerHTML = '<span class="snc-fab-av" aria-hidden="true"></span>';
     document.body.appendChild(fab);
     try { fabAv = window.SennyAvatar ? window.SennyAvatar.mount(fab.querySelector('.snc-fab-av')) : null; } catch (e) { fabAv = null; }
-    fab.addEventListener('click', function () { if (!S.open) open(); });
+    /* v59.17: on a laptop the panel sits beside the page, so the face stays while it is open and
+       the same tap closes it. On a phone nothing changes: the face is hidden while the chat is
+       full-screen, and this branch can only be reached when it is visible. */
+    fab.addEventListener('click', function () { if (S.open) close(); else open(); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { clearTimeout(fabTimer); fabTimer = null; }
       else if (!S.open) cycleFab();
@@ -930,6 +936,13 @@
     fabTimer = setTimeout(cycleFab, 6500);
   }
 
+  /* v59.17: the same query the stylesheet uses for the side panel */
+  function isDock() {
+    try {
+      return window.matchMedia('(min-width: 1024px) and (pointer: fine) and (hover: hover)').matches;
+    } catch (e) { return false; }
+  }
+
   function open(opts) {
     load();
     build();
@@ -939,6 +952,12 @@
     document.documentElement.classList.add('snc-open');
     root.classList.add('on');
     root.setAttribute('aria-hidden', 'false');
+    /* v59.17: beside the page the chat is not modal, so a screen reader must not be told that the
+       rest of the app is inert. On a phone it still is. */
+    try {
+      var wrap = root.querySelector('.snc-wrap');
+      if (wrap) wrap.setAttribute('aria-modal', isDock() ? 'false' : 'true');
+    } catch (e) { /* older browsers: keep the markup as it is */ }
     document.documentElement.classList.add('snc-lock');
     paintMeter(); paintThread(true);
     restAvatar();

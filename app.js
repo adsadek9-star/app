@@ -7438,6 +7438,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير في سِنّي، باختصار',
       latestList: [
+        'جديد 💬 على اللابتوب الشات بقى لوح على الجنب: بيفتح جنب الصفحة مش فوقها، والصفحة بتوسّع له وتفضل شغالة وانت بتكلم سِنّي، تدوس في يومك وتنقل حاجة وتكمّل كلامك عادي. ووش سِنّي اللي تحت الشريط بيفتحه ويقفله. الموبايل والتابلت زي ما هما بالظبط.',
         'جديد 🎮 السودوكو مابقاش يتقل: الثيم بيوقف حركته وهو ورا اللعبة، ويرجع زي ما هو أول ما تقفلها.',
         'تصحيح 🔁 علامة «راجعتها» بقت تتحسب للمحاضرات اللي إنت راجعتها بنفسك بس، واللي كنت مأجلها بـ ✕ رجعت تاني للمراجعة.',
         'جديد 💻 اللابتوب بقى واخد الشاشة كلها، والشريط الأزرق اللي تحت اتشال، و+ بقى تحت التابات وعلى «يومي» بس، والمراجعة مبقتش ترجعلك نفس الأسبوع.',
@@ -7514,7 +7515,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
           why: "بتوفّر عليك ترتيب الجدول والأسبوع واليوم بإيدك، وكله بيعدي عليك قبل ما ينزل.",
           fix: "المفتاح بيتحفظ على جهازك من ⚙️ جوه سِنّي AI (جوجل هو المحرّك الأساسي وسوفير بديل)، ومش بيتزامن. لو الرد قال إن المفتاح مرفوض يبقى محتاج مفتاح جديد. ولو خلص الليمت، استنى لبكره. والصورة اللي مش واضحة بيتقالك جرّب صورة أوضح — مفيش حاجة بتتنزل غلط." },
         { i: "🖥", t: "الشاشة كلها على اللابتوب",
-          steps: ["افتح التطبيق من اللابتوب أو أي شاشة ٧٢٠ بكسل أو أوسع بماوس.", "دوس الزرار ⛶ اللي في الهيدر جنب ☀ و EN: الصفحة بتفتح على الشاشة كلها من غير شريط المتصفح ولا شريط المهام.", "عشان ترجع زي الأول: دوس على نفس الزرار (بيقى ⤡) أو دوس Esc."],
+          steps: ["افتح التطبيق من اللابتوب أو أي شاشة ٧٢٠ بكسل أو أوسع بماوس.", "دوس الزرار ⛶ اللي في الهيدر جنب ☀ و EN: الصفحة بتفتح على الشاشة كلها من غير شريط المتصفح ولا شريط المهام.", "عشان ترجع زي الأول: دوس على نفس الزرار (بيقى ⤡) أو دوس Esc.", "وش سِنّي اللي تحت الشريط بيفتح الشات ويقفله. وعلى اللابتوب الشات بقى لوح على الجنب: الصفحة بتوسّع له وتفضل شغالة، فتقدر تدوس في يومك وانت بتكلمه. الموبايل والتابلت زي ما هما."],
           why: "مساحة أكبر للمذاكرة والبورد، ومن غير شريط المتصفح اللي بياخد من الشاشة.",
           fix: "الزرار بيظهر على اللابتوب بس: لو إنت على موبايل أو تابلت باللمس مش هتلاقيه، وده المقصود. ولو المتصفح رفض يفتح ملء الشاشة، دوس في أي حاجة في الصفحة وبعدين دوس ⛶ تاني — المتصفح بيطلب دوسة حقيقية منك.", },
         { i: "🧾", t: "أول دخول: موادك وجدولك",
@@ -7720,6 +7721,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       newsBtn2: 'WhatsApp channel',
       latest: 'What changed in Senny, in short',
       latestList: [
+        'New 💬 On a laptop the chat is now a side panel: it opens beside the page instead of over it, and the page makes room and stays usable while you talk to Senny - tap around your day, move something, and keep talking. Senny\'s face under the rail opens and closes it. Phone and tablet are exactly as they were.',
         'New 🎮 Sudoku no longer drags: the theme stops moving behind the game and comes back exactly as it was when you close it.',
         'Fix 🔁 the «Revised» mark counts only the lectures you really revised. The ones you pushed back with ✕ are back in the review list.',
         'New 💻 laptop layout fixed, the blue bottom strip gone, the + is under the tabs on «يومي» only, and a review no longer comes back in the same week.',
@@ -7797,7 +7799,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
           why: "It saves you arranging the timetable, the week and the day by hand, and everything passes through you first.",
           fix: "The key is saved on your device from ⚙️ inside Senny AI (Gemini is the primary engine, SovereignEG the alternative) and is not synced. If the reply says the key was rejected you need a new one. If a limit is used up, wait for tomorrow. A photo that is not clear tells you to try a clearer one - nothing wrong ever lands." },
         { i: "🖥", t: "The whole screen on a laptop",
-          steps: ["Open the app on a laptop, or any screen 720px or wider with a mouse.", "Tap the ⛶ button in the header next to ☀ and EN: the page opens on the whole screen, with no browser bar and no taskbar.", "To go back: tap the same button (it turns into ⤡) or press Esc."],
+          steps: ["Open the app on a laptop, or any screen 720px or wider with a mouse.", "Tap the ⛶ button in the header next to ☀ and EN: the page opens on the whole screen, with no browser bar and no taskbar.", "To go back: tap the same button (it turns into ⤡) or press Esc.", "Senny's face under the rail opens the chat and closes it. On a laptop the chat is a side panel: the page makes room for it and stays usable, so you can tap around your day while you talk. Phone and tablet are unchanged."],
           why: "More room for studying and for the board, without the browser bar eating the screen.",
           fix: "The button only shows up on a laptop: on a phone or a touch tablet it is not there, by design. If the browser refuses to go fullscreen, click anywhere on the page and tap ⛶ again - browsers require a real click from you.", },
         { i: "🧾", t: "First run: your subjects and your timetable",

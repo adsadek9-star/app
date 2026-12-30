@@ -107,7 +107,7 @@ body[data-lang] #langSep{display:none}
 <main>
 <section class="sheet" id="ar">
 <h1>مسح حسابك في سِنّي</h1>
-<p class="muted">التطبيق: سِنّي · Senny — المطوّر: أحمد صادق (Ahmed Sadek) · آخر تحديث: ديسمبر ٢٠٢٦</p>
+<p class="muted">التطبيق: سِنّي · Senny — المطوّر: أحمد صادق (Ahmed Sadek) · آخر تحديث: ٣٠ ديسمبر ٢٠٢٦</p>
 
 <div class="card">
 <h2>أسرع طريقة: من جوه التطبيق</h2>
@@ -132,7 +132,8 @@ body[data-lang] #langSep{display:none}
 <li>إعدادات الإشعارات ومعرّف جهاز الإشعارات.</li>
 <li>تقدمك في بنك الأسئلة.</li>
 <li>سجل ظهورك في عداد الأونلاين.</li>
-<li>كل حاجة مخزنة على جهازك (لو مسحت من التطبيق، المسح بيشملها).</li>
+<li>عدّاد استخدام الشات والـ AI: الوحدات اللي استخدمتها، والصور، واليوم.</li>
+<li>كل حاجة مخزنة على جهازك، ومعاها تاريخ الشات (لو مسحت من التطبيق، المسح بيشملها).</li>
 </ul>
 <p class="muted">بيفضل: الأرقام المجمّعة اللي مش مربوطة بأي شخص (عدد الفتحات اليومية)، وممكن نسخ احتياطية عند مزوّد الخدمة لمدة قصيرة لحد ما تتمسح تلقائيًا.</p>
 <div class="warn">المسح نهائي ومفيش رجوع فيه، ومش بنقدر نرجّع الحساب أو النجوم بعد المسح.</div>
@@ -151,7 +152,7 @@ body[data-lang] #langSep{display:none}
 <div class="langbar" id="langSep">English</div>
 <section class="sheet en" id="en">
 <h1>Delete your Senny account</h1>
-<p class="muted">App: سِنّي · Senny — Developer: Ahmed Sadek — Last updated: December 2026</p>
+<p class="muted">App: سِنّي · Senny — Developer: Ahmed Sadek — Last updated: 30 December 2026</p>
 
 <div class="card">
 <h2>Fastest way: in the app</h2>
@@ -176,7 +177,8 @@ body[data-lang] #langSep{display:none}
 <li>Notification settings and the push device identifier.</li>
 <li>Your question bank progress.</li>
 <li>Your online-counter record.</li>
-<li>Everything stored on your device (deleting from the app covers this too).</li>
+<li>Your chat and AI usage counter: the units you used, the photos, and the day.</li>
+<li>Everything stored on your device, including your chat history (deleting from the app covers this too).</li>
 </ul>
 <p class="muted">Kept: aggregate numbers that are not tied to any person (daily open counts), and possibly short-lived backups at the service provider until they are overwritten.</p>
 <div class="warn">Deletion is permanent and cannot be undone. We cannot restore the account or its stars afterwards.</div>
@@ -225,7 +227,17 @@ body[data-lang] #langSep{display:none}
     if (sep) sep.style.display = 'none';
     if (remember) { try { localStorage.setItem(KEY, en ? 'en' : 'ar'); } catch (e) { /* private mode */ } }
   }
-  var start = fromQuery() || saved() || 'ar';
+  /* v2.3: if the student never picked a language on this page, follow the language the app
+     itself is set to. The app keeps its own state on this device, so it is read from there;
+     nothing is read from the account. */
+  function appLang() {
+    try {
+      var raw = localStorage.getItem('dental-exam-planner.v3');
+      if (raw) { var v = JSON.parse(raw); if (v && (v.lang === 'en' || v.lang === 'ar')) return v.lang; }
+    } catch (e) { /* no saved state, or it is not JSON */ }
+    return '';
+  }
+  var start = fromQuery() || saved() || appLang() || 'ar';
   apply(start, false);
   if (btn) btn.addEventListener('click', function () {
     apply(document.body.getAttribute('data-lang') === 'en' ? 'ar' : 'en', true);

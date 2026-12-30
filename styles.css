@@ -4594,3 +4594,46 @@ html.snc-open #sncFab{display:none}
 /* the floating face must not sit on the last row of a page: the scroll box keeps a little room
    under its content so everything can be scrolled clear of the button */
 #appScroll{padding-bottom:66px}
+
+
+/* ===== v59.17 · الشات لوح على الجنب على الشاشة الكبيرة =====
+   Ahmed picked this shape on Dec 30, 2026, from two previews. On a laptop the chat stops being a
+   phone-width column standing in the middle of a wide dark page: from 1024px, with a real mouse,
+   #snChat becomes a panel on the inline-end side. The header and the page reserve its width
+   instead of being covered, so the page stays visible and usable while the student talks to Senny.
+   A tablet (touch, no mouse) and a phone fall outside this query and get exactly v59.16.
+   Same #snChat, same markup, moved: nothing is stored and no path changed. */
+@media (min-width: 1024px) and (pointer: fine) and (hover: hover) {
+  :root { --dock: clamp(380px, 30vw, 460px); }
+  html[dir="rtl"] { --dockOut: -102%; }
+  html[dir="ltr"] { --dockOut: 102%; }
+
+  #snChat {
+    inset-inline-start: auto; inset-inline-end: 0; width: var(--dock);
+    display: block !important; background: none !important; pointer-events: none;
+  }
+  #snChat.on { pointer-events: auto; }
+  #snChat .snc-wrap {
+    position: absolute; inset: 0; max-width: none; margin: 0;
+    border-inline-start: 1px solid var(--line);
+    box-shadow: -22px 0 46px -34px rgba(0, 0, 0, .9);
+    transform: translateX(var(--dockOut)); visibility: hidden;
+    transition: transform .28s cubic-bezier(.2, .8, .25, 1), visibility 0s linear .28s;
+  }
+  #snChat.on .snc-wrap {
+    transform: none; visibility: visible;
+    transition: transform .28s cubic-bezier(.2, .8, .25, 1), visibility 0s;
+  }
+  /* the sheet that opens from the panel's tools menu still covers the whole window */
+  #snChat .snc-sheetwrap { pointer-events: auto; }
+
+  /* the page makes room for the panel instead of being covered */
+  header, main#view { transition: padding-inline-end .28s cubic-bezier(.2, .8, .25, 1); }
+  html.snc-open header { padding-inline-end: calc(var(--dock) + 18px); }
+  html.snc-open main#view { padding-inline-end: calc(var(--dock) + 26px); }
+
+  /* the face opens the panel and closes it, so it stays, just outside the panel's edge */
+  html.snc-open #sncFab {
+    display: flex; inset-inline-start: auto; inset-inline-end: calc(var(--dock) + 16px);
+  }
+}
