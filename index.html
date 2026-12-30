@@ -1,3 +1,11 @@
+<!-- v59.15: سِنّي الشات. A chat screen inside the app: the student writes, says or photographs
+     what they have today, the model answers with a list of actions, and nothing lands in the day
+     until they press «تمام». The AI card on My Day is still there and its buttons now open the
+     chat; the five flows it had are buttons inside it. Two new files (chat.js and his own
+     senny-avatar.js) and one new block at the end of styles.css; app.js is untouched, so every
+     screen, every stored field and every Firestore path behaves exactly as it did. The daily
+     limits (10 units, 3 photos) and the kill switch live on the Worker, not in the app.
+     styles.css, app.js and ai.js are asked for with ?v=59.15, and sw.js bumps to dsp-v59-15. -->
 <!-- v59.12: fullscreen that stays, and a laptop face for the game.
      FULLSCREEN. Once he is in fullscreen nothing takes him out of it any more: not a reload, not
      the file picker on the board, not a dialog. The wish is remembered, the app asks again as soon
@@ -371,7 +379,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.14">
+<link rel="stylesheet" href="styles.css?v=59.15">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -465,8 +473,10 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<script src="ai.js?v=59.14"></script>
-<script src="app.js?v=59.14"></script>
+<script src="ai.js?v=59.15"></script>
+<script src="senny-avatar.js?v=59.15"></script>
+<script src="chat.js?v=59.15"></script>
+<script src="app.js?v=59.15"></script>
 
 </body>
 </html>

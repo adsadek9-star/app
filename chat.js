@@ -1,0 +1,901 @@
+/* v59.15 — سِنّي الشات: الشاشة اللي الطالب بيكلم فيها سِنّي بكلامه.
+   Everything here is built on the app's own things: the same state, the same save(), the same
+   day plan (state.plans[date]), the same subjects and exams, the same CSS variables. It adds
+   one screen and nothing else: no new storage path in Firestore, no new field on any document
+   except a per-account usage counter (chat_usage/{uid}) that the rules file allows.
+
+   The bridge into the app is the one ai.js already holds (window.SennyAI.app()), so app.js is
+   not touched by this build.
+
+   What it does:
+   - the student writes (or says, or photographs) what they have today;
+   - the model answers with JSON only (the prompt and the schema live in ai.js);
+   - the answer is validated here before anything is shown;
+   - the actions are shown as a list, editable in place, and NOTHING is written to the day
+     until the student presses «تمام»;
+   - a locked block (lock: 1 on the plan block) is never touched, and the chat says so.
+
+   Limits: 10 units a day (a message is 1, a photo is 2), 3 photos a day, reset at Cairo
+   midnight. The counter that decides is on the Worker; this file only shows it. */
+(function () {
+  'use strict';
+
+  var KEY = 'sn.chat.v1';
+  var DAILY = 10, COST_TEXT = 1, COST_PHOTO = 2, PHOTO_MAX = 3;
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+
+  function app() { return (window.SennyAI && window.SennyAI.app) ? window.SennyAI.app() : null; }
+  function esc(s) { var h = app(); return h && h.esc ? h.esc(s) : String(s == null ? '' : s); }
+  function toast(m) { var h = app(); if (h && h.toast) h.toast(m); }
+  function todayStr() { var h = app(); return h ? h.todayStr() : ''; }
+  function state() { var h = app(); return h ? h.state() : null; }
+  function save() { var h = app(); if (h && h.save) h.save(); }
+  function render() { var h = app(); if (h && h.render) h.render(); }
+  function Sched() { var h = app(); return h ? h.Scheduler : null; }
+  function isEn() { try { return state().lang === 'en'; } catch (e) { return false; } }
+
+  /* ---------------------------------------------------------------- words */
+  var T = {
+    ar: {
+      title: 'سِنّي', stateIdle: 'معاك', open: 'افتح سِنّي',
+      ph: 'اكتب أو قول…', send: 'ابعت', close: 'اقفل',
+      day: 'يومي', menu: 'كل الأدوات',
+      left: function (n) { return 'فاضل ' + ar(n) + ' · بترجع ١٢ بالليل'; },
+      used: function (a, b) { return ar(a) + '/' + ar(b); },
+      done: 'خلص النهارده · بترجع ١٢ بالليل',
+      photoNote: '٣ صور في اليوم على الأكتر',
+      photoFull: 'صور النهارده خلصت (٣). لسه تقدر تكتب عادي.',
+      outNote: 'خلصت النهارده — الليمت بيرجع لوحده ١٢ بالليل بتوقيت القاهرة.',
+      hello: 'قولي عندك إيه النهارده',
+      helloSub: 'اكتب أو قول بالكلام العادي، وأنا أرتّب يومك.<br>كل حاجة بتشوفها قبل ما تتحط.',
+      apply: 'تمام', edit: 'عدّل حاجة', cancel: 'رجوع', dayAll: 'شوف يومك كله',
+      applied: 'اتعمل', locked: 'مقفول', lockNote: 'مش هلمسها',
+      nothing: 'مفيش حاجة اتغيرت.',
+      thinking: 'بفكر…', reading: 'بقرا الصورة…', waitingOk: 'مستني «تمام»',
+      net: 'مش عارف أوصل للسيرفر. اتأكد من النت وجرّب تاني.',
+      off: 'سِنّي مقفول دلوقتي. جرّب بعد شوية.',
+      noLimit: 'خلص ليمت النهارده.', noLimitSub: 'مش هقدر أرد غير بعد نص الليل. الليمت بيرجع ١٠٠٪ الساعة ١٢ بالليل بتوقيت القاهرة.',
+      badReply: 'الرد مجاش بالشكل المطلوب، فمفيش حاجة اتغيرت. جرّب تاني.',
+      empty: 'مفيش حاجة واضحة في الكلام. زوّد شوية تفاصيل وجرب تاني.',
+      noDay: 'مفيش يوم مفتوح أكتب فيه.',
+      editHead: 'عدّلها قبل ما تتحط', what: 'الحاجة', when: 'الوقت', subj: 'المادة',
+      addTag: 'إضافة', moveTag: 'تحريك', delTag: 'شيل', examTag: 'امتحان', subjTag: 'مادة',
+      lockedRow: 'الحاجة دي مقفولة — افتح القفل من «يومي» لو عايز سِنّي يتصرف فيها.',
+      photoPicked: 'الصورة جاهزة — ابعت وسِنّي يقراها.',
+      photoCost: 'هتتحسب صورة من الـ ٣.',
+      micNo: 'الجهاز ده مش بيدعم الكلام. اكتب عادي.',
+      one: 'حاجة واحدة اتظبطت في يومك.', many: function (n) { return ar(n) + ' حاجات اتظبطت في يومك.'; },
+      skipped: function (n) { return n === 1 ? ' وواحدة كانت موجودة أصلاً فمش حطيتها تاني.' : (' و' + ar(n) + ' كانوا موجودين أصلاً فمش حطيتهم تاني.'); },
+      lockedSkip: function (n) { return n === 1 ? ' وحاجة مقفولة سيبتها زي ما هي.' : (' و' + ar(n) + ' مقفولين سيبتهم زي ما هم.'); },
+      tools: 'أدوات سِنّي', toolsSub: 'نفس الحاجات اللي كانت في كارت سِنّي، بقت من هنا.',
+      dayTitle: 'يومي', dayDesc: function (n) { return n ? ('الحاجات المقفولة (' + ar(n) + ') سِنّي مش بيلمسها. افتح القفل لو عايزه يتصرّف فيها.') : 'مفيش حاجة مقفولة دلوقتي — سِنّي يقدر يعدّل في كل حاجة.'; },
+      lockOn: 'اتقفلت — سِنّي مش هيلمسها', lockOff: 'اتفتحت — سِنّي يقدر يعدّل فيها',
+      examSoon: function (n) { return 'بعد ' + ar(n) + (n === 1 ? ' يوم' : ' أيام'); },
+      free: 'فاضي', exam: 'امتحان', block: 'بلوك'
+    },
+    en: {
+      title: 'Senny', stateIdle: 'here', open: 'Open Senny',
+      ph: 'Type or say…', send: 'Send', close: 'Close',
+      day: 'My day', menu: 'All tools',
+      left: function (n) { return n + ' left · back at midnight'; },
+      used: function (a, b) { return a + '/' + b; },
+      done: 'Done for today · back at midnight',
+      photoNote: '3 photos a day at most',
+      photoFull: 'Today\'s photos are used up (3). You can still type.',
+      outNote: 'Done for today — the limit resets at midnight, Cairo time.',
+      hello: 'Tell me what you have today',
+      helloSub: 'Type or say it in your own words, and I will lay out your day.<br>You see everything before it lands.',
+      apply: 'Done', edit: 'Change something', cancel: 'Back', dayAll: 'See the whole day',
+      applied: 'Applied', locked: 'Locked', lockNote: 'I will not touch it',
+      nothing: 'Nothing changed.',
+      thinking: 'Thinking…', reading: 'Reading the photo…', waitingOk: 'Waiting for your OK',
+      net: 'I cannot reach the server. Check the connection and try again.',
+      off: 'Senny is off right now. Try again later.',
+      noLimit: 'Today\'s limit is used up.', noLimitSub: 'I cannot answer until midnight. The limit comes back at 00:00 Cairo time.',
+      badReply: 'The reply was not in the shape I need, so nothing changed. Try again.',
+      empty: 'I could not find anything to arrange in that. Add a detail and try again.',
+      noDay: 'There is no day open to write into.',
+      editHead: 'Change it before it lands', what: 'Item', when: 'Time', subj: 'Subject',
+      addTag: 'Add', moveTag: 'Move', delTag: 'Remove', examTag: 'Exam', subjTag: 'Subject',
+      lockedRow: 'That one is locked — unlock it in My day if you want Senny to work on it.',
+      photoPicked: 'The photo is ready — send it and Senny reads it.',
+      photoCost: 'It counts as one of the 3 photos.',
+      micNo: 'This device does not support dictation. Type instead.',
+      one: 'One thing landed in your day.', many: function (n) { return n + ' things landed in your day.'; },
+      skipped: function (n) { return n === 1 ? ' One was already there, so I did not add it twice.' : (' ' + n + ' were already there, so I did not add them twice.'); },
+      lockedSkip: function (n) { return n === 1 ? ' One locked item was left as it is.' : (' ' + n + ' locked items were left as they are.'); },
+      tools: 'Senny\'s tools', toolsSub: 'Everything the Senny card had, now from here.',
+      dayTitle: 'My day', dayDesc: function (n) { return n ? (n + ' locked item(s) — Senny will not touch them. Unlock to let it work.') : 'Nothing is locked — Senny can change anything.'; },
+      lockOn: 'Locked — Senny will not touch it', lockOff: 'Unlocked — Senny may change it',
+      examSoon: function (n) { return 'in ' + n + (n === 1 ? ' day' : ' days'); },
+      free: 'free', exam: 'Exam', block: 'block'
+    }
+  };
+  function t() { return T[isEn() ? 'en' : 'ar']; }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function hhmm(v) { var p = String(v || '').split(':'); return pad(+p[0] || 0) + ':' + pad(+p[1] || 0); }
+  function mins(v) { var p = String(v || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+  function fromMin(m) { m = Math.max(0, Math.min(1439, Math.round(m))); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function niceTime(v) {
+    var m = mins(v), h = Math.floor(m / 60), mm = m % 60;
+    if (isEn()) { var ap = h < 12 ? 'am' : 'pm', h12 = h % 12 || 12; return h12 + (mm ? ':' + pad(mm) : '') + ' ' + ap; }
+    var ap2 = h < 12 ? 'ص' : 'م', h2 = h % 12 || 12;
+    return ar(h2) + (mm ? ':' + ar(pad(mm)) : '') + ' ' + ap2;
+  }
+
+  /* ---------------------------------------------------------------- clock (Cairo) */
+  var TZ = 'Africa/Cairo';
+  function dayKey(d) {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date()); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function dayLabel(offset) {
+    try { return new Intl.DateTimeFormat(isEn() ? 'en-GB' : 'ar-EG-u-nu-arab', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(Date.now() + (offset || 0) * 86400000)); }
+    catch (e) { return ''; }
+  }
+  function nowMin() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+  function msToMidnight() {
+    var now = Date.now(), key = dayKey(new Date(now)), t2 = now + 60000, step = 600000;
+    while (dayKey(new Date(t2)) === key) t2 += step;
+    var lo = t2 - step, hi = t2;
+    while (hi - lo > 60000) { var mid = Math.floor((lo + hi) / 2); if (dayKey(new Date(mid)) === key) lo = mid; else hi = mid; }
+    return Math.max(1000, hi - now);
+  }
+
+  /* ---------------------------------------------------------------- state */
+  var S = { open: false, msgs: [], used: 0, photos: 0, busy: false, photo: null, photoName: '', ready: false };
+
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
+    var today = dayKey();
+    if (raw && raw.d === today) {
+      S.used = Math.max(0, Number(raw.u) || 0);
+      S.photos = Math.max(0, Number(raw.p) || 0);
+      S.msgs = (raw.m || []).filter(function (m) { return m && !m.typing; });
+    } else {
+      S.used = 0; S.photos = 0; S.msgs = [];
+    }
+    S.msgs.forEach(function (m) { m.typing = false; if (m.block && m.block.editing) m.block.editing = false; });
+  }
+  function persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        d: dayKey(), u: S.used, p: S.photos,
+        m: S.msgs.filter(function (m) { return !m.typing; }).map(function (m) {
+          var c = { role: m.role, text: m.text || '', sub: m.sub || '', state: m.state || '', block: m.block || null, hadPhoto: !!m.hadPhoto };
+          if (c.block && c.block.editing) c.block.editing = false;
+          return c;
+        })
+      }));
+    } catch (e) { /* storage full or blocked: the chat still works this session */ }
+  }
+
+  /* ---------------------------------------------------------------- the day (real state) */
+  function dayPlan() {
+    var st = state();
+    if (!st) return null;
+    var d = todayStr();
+    if (!st.plans || typeof st.plans !== 'object') st.plans = {};
+    if (!Array.isArray(st.plans[d])) st.plans[d] = [];
+    return st.plans[d];
+  }
+  function blockTitle(b) {
+    if (!b) return '';
+    if (b.type === 'break') return isEn() ? 'Break' : 'بريك';
+    var st = state();
+    var sj = null, task = null;
+    (st.subjects || []).forEach(function (s) { if (s && s.id === b.subjectId) { sj = s; (s.tasks || []).forEach(function (k) { if (k && k.id === b.taskId) task = k; }); } });
+    if (task && task.title) return task.title;
+    return (sj && sj.name) || (b.title || t().block);
+  }
+  function blockSub(b) {
+    var st = state(), name = '';
+    if (b && b.subjectId) (st.subjects || []).forEach(function (s) { if (s && s.id === b.subjectId) name = s.name || ''; });
+    return name;
+  }
+  function dayRows(ids, mini) {
+    var list = (dayPlan() || []).slice().sort(function (a, b) { return mins(a.start) - mins(b.start); });
+    if (!list.length) return '<div class="snc-empty">' + esc(isEn() ? 'Nothing in the day yet.' : 'اليوم لسه فاضي.') + '</div>';
+    return list.map(function (b) {
+      var cls = 'snc-drow' + (b.lock ? ' locked' : '') + ((ids || []).indexOf(b) >= 0 ? ' changed' : '');
+      var sub = blockSub(b);
+      return '<div class="' + cls + '"><span class="snc-tm">' + esc(niceTime(b.start)) + '</span>' +
+        '<span class="snc-ttl">' + esc(blockTitle(b)) + (sub && sub !== blockTitle(b) ? '<span>' + esc(sub) + '</span>' : '') + '</span>' +
+        (b.lock && mini ? '<svg class="snc-lockic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' : '') +
+        (mini ? '' : '<button class="snc-lkbtn' + (b.lock ? ' on' : '') + '" data-lock="' + esc(b.id) + '" title="' + esc(b.lock ? 'افتح القفل' : 'اقفلها') + '">' +
+        (b.lock
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 7-2.6"/></svg>') +
+        '</button>') + '</div>';
+    }).join('');
+  }
+  function examSoon() {
+    var st = state(), best = null;
+    (st.subjects || []).forEach(function (s) {
+      var ex = s && s.exam;
+      if (!ex || !ex.date) return;
+      var days = Math.round((new Date(ex.date + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 86400000);
+      if (days < 0 || days > 7) return;
+      if (!best || days < best.days) best = { days: days, name: s.name || '' };
+    });
+    return best;
+  }
+
+  /* ---------------------------------------------------------------- the avatar */
+  var av = null, avTimer = null;
+  var HELD = { ok: 1, limit: 1, ask: 1, lock: 1 };
+  function avatarSet(st) {
+    if (!av) return;
+    clearTimeout(avTimer);
+    var ex = examSoon();
+    try { av.set(st, st === 'exam' && ex ? { days: ex.days, subject: ex.name } : undefined); } catch (e) { /* the avatar is decoration */ }
+    var el = q('#sncState');
+    if (el) el.textContent = st === 'exam' && ex ? ((isEn() ? 'Exam ' : 'امتحان ') + t().examSoon(ex.days)) : (labelOf(st));
+    if (!HELD[st]) avTimer = setTimeout(restAvatar, st === 'think' ? 5200 : 2600);
+  }
+  function labelOf(st) {
+    var L = {
+      idle: isEn() ? 'here' : 'معاك', listen: isEn() ? 'listening…' : 'بيسمعك…',
+      think: isEn() ? 'thinking…' : 'بيفكر…', done: isEn() ? 'done' : 'خلصنا',
+      scan: isEn() ? 'reading the photo…' : 'بيقرا الصورة…', add: isEn() ? 'added to your plan' : 'اتحط في خطتك',
+      lock: isEn() ? 'that one is locked' : 'الحاجة دي مقفولة', limit: isEn() ? 'resting until midnight' : 'مستني لحد نص الليل',
+      ask: isEn() ? 'has a question' : 'عنده سؤال', ok: t().waitingOk, off: isEn() ? 'no internet' : 'مفيش نت',
+      exam: isEn() ? 'exam soon' : 'امتحان قريب'
+    };
+    return L[st] || '';
+  }
+  function restAvatar() { avatarSet(examSoon() ? 'exam' : 'idle'); }
+
+  /* ---------------------------------------------------------------- shell */
+  var root = null;
+  function q(sel, r) { return (r || root || document).querySelector(sel); }
+  function qa(sel, r) { return Array.prototype.slice.call((r || root || document).querySelectorAll(sel)); }
+
+  function build() {
+    if (root) return;
+    root = document.createElement('div');
+    root.id = 'snChat';
+    root.className = 'snc';
+    root.setAttribute('aria-hidden', 'true');
+    root.innerHTML =
+      '<div class="snc-wrap" role="dialog" aria-modal="true" aria-label="' + esc(t().title) + '">' +
+        '<header class="snc-head">' +
+          '<div class="snc-hrow">' +
+            '<div class="snc-av" id="sncAv"></div>' +
+            '<div class="snc-hname"><b>' + esc(t().title) + '</b><span class="snc-hstate" id="sncState">' + esc(t().stateIdle) + '</span></div>' +
+            '<div class="snc-hbtns">' +
+              '<button class="snc-ibtn" data-snc="day" aria-label="' + esc(t().day) + '">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>' + esc(t().day) + '</button>' +
+              '<button class="snc-ibtn" data-snc="tools" aria-label="' + esc(t().menu) + '">⋮</button>' +
+              '<button class="snc-ibtn snc-x" data-snc="close" aria-label="' + esc(t().close) + '">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="snc-hline">' +
+            '<div class="snc-pill" id="sncPill"><span class="snc-pnum" id="sncNum">٠/١٠</span><i class="snc-pbar"><b id="sncFill"></b></i></div>' +
+            '<span class="snc-note" id="sncNote"></span>' +
+          '</div>' +
+        '</header>' +
+        '<div class="snc-examstrip" id="sncExam"></div>' +
+        '<main class="snc-thread" id="sncThread" aria-live="polite"></main>' +
+        '<div class="snc-preview" id="sncPrev" style="display:none"></div>' +
+        '<div class="snc-chips" id="sncChips"></div>' +
+        '<div class="snc-composer">' +
+          '<div class="snc-cwrap">' +
+            '<button class="snc-icob" id="sncPhoto" title="' + esc(isEn() ? 'Photo' : 'صورة') + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg>' +
+              '<span class="snc-pcount" id="sncPcount">٠/٣</span></button>' +
+            '<textarea id="sncTa" rows="1" placeholder="' + esc(t().ph) + '"></textarea>' +
+            '<button class="snc-icob" id="sncMic" title="' + esc(isEn() ? 'Dictate' : 'اتكلم') + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' +
+            '<button id="sncSend" title="' + esc(t().send) + '">' +
+              '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>' +
+          '</div>' +
+          '<div class="snc-cnote" id="sncCnote"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="snc-sheetwrap" id="sncSheet">' +
+        '<div class="snc-scrim" data-snc="closeSheet"></div>' +
+        '<div class="snc-sheet" role="dialog" aria-label="' + esc(t().dayTitle) + '">' +
+          '<div class="snc-grab"></div>' +
+          '<div class="snc-shead"><h3>' + esc(t().dayTitle) + ' — ' + esc(dayLabel(0)) + '</h3><button class="snc-sx" data-snc="closeSheet">✕</button></div>' +
+          '<p class="snc-sdesc" id="sncDayDesc"></p>' +
+          '<div id="sncDayList"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="snc-sheetwrap" id="sncTools">' +
+        '<div class="snc-scrim" data-snc="closeSheet"></div>' +
+        '<div class="snc-sheet" role="dialog" aria-label="' + esc(t().tools) + '">' +
+          '<div class="snc-grab"></div>' +
+          '<div class="snc-shead"><h3>' + esc(t().tools) + '</h3><button class="snc-sx" data-snc="closeSheet">✕</button></div>' +
+          '<p class="snc-sdesc">' + esc(t().toolsSub) + '</p>' +
+          '<div id="sncToolList"></div>' +
+        '</div>' +
+      '</div>' +
+      '<input type="file" id="sncFile" accept="image/*" capture="environment" style="display:none">';
+    document.body.appendChild(root);
+    av = window.SennyAvatar ? window.SennyAvatar.mount(q('#sncAv')) : null;
+    paintTools();
+    bind();
+  }
+
+  function paintTools() {
+    var box = q('#sncToolList');
+    if (!box) return;
+    var items = [
+      { v: 'plan', t2: isEn() ? 'Plan my day' : 'بلان النهارده', s: isEn() ? 'From your own data' : 'من بياناتك انت' },
+      { v: 'tt', t2: isEn() ? 'Timetable from a photo' : 'جدول الكلية من صورة', s: isEn() ? 'Read on your phone' : 'بتتقرا على جهازك' },
+      { v: 'ex', t2: isEn() ? 'Exams from a photo' : 'جدول الامتحانات من صورة', s: isEn() ? 'Each exam on its date' : 'كل امتحان على تاريخه' },
+      { v: 'sub', t2: isEn() ? 'Your subjects' : 'موادك ومحاضراتك', s: isEn() ? 'Type or dictate them' : 'اكتبهم أو قولهم' },
+      { v: 'week', t2: isEn() ? 'Your week in words' : 'أسبوعك بالكلام', s: isEn() ? 'Tell me your week' : 'احكي أسبوعك' }
+    ];
+    box.innerHTML = items.map(function (it) {
+      return '<div class="snc-srow" data-tool="' + it.v + '"><span class="snc-grow"><b>' + esc(it.t2) + '</b><span class="snc-hint">' + esc(it.s) + '</span></span><span class="snc-go">›</span></div>';
+    }).join('');
+  }
+
+  /* ---------------------------------------------------------------- meter */
+  function paintMeter() {
+    if (!root) return;
+    var used = Math.min(DAILY, S.used), left = DAILY - used, pct = Math.round(used / DAILY * 100);
+    q('#sncNum').textContent = t().used(used, DAILY);
+    q('#sncFill').style.width = pct + '%';
+    q('#sncPill').classList.toggle('low', left <= 2);
+    q('#sncNote').textContent = left ? t().left(left) : t().done;
+    q('#sncPcount').textContent = ar(S.photos) + '/' + ar(PHOTO_MAX);
+    q('#sncPcount').classList.toggle('full', S.photos >= PHOTO_MAX);
+    q('#sncPhoto').disabled = S.photos >= PHOTO_MAX || S.busy;
+    q('#sncSend').disabled = S.busy;
+    q('#sncCnote').textContent = left <= 0 ? t().outNote : (S.photos >= PHOTO_MAX ? t().photoFull : t().photoNote);
+    var ex = examSoon(), strip = q('#sncExam');
+    if (!ex) { strip.classList.remove('on'); strip.innerHTML = ''; }
+    else {
+      strip.classList.add('on');
+      strip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>' +
+        esc(t().exam) + ' <b>' + esc(ex.name) + '</b> ' + esc(t().examSoon(ex.days));
+    }
+  }
+
+  /* ---------------------------------------------------------------- messages */
+  function pushMsg(m) {
+    S.msgs.push(m);
+    paintThread(true);
+    return m;
+  }
+  function paras(txt) {
+    return String(txt || '').split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+  }
+  function actRow(a, i) {
+    if (a.op === 'lockrefused') return '<div class="snc-act lockrow"><span class="snc-tagk lock">' + esc(t().locked) + '</span><div class="snc-atitle"><b>' + esc(a.title) + '</b><span>' + esc(t().lockNote) + '</span></div></div>';
+    var tag = { add: t().addTag, move: t().moveTag, del: t().delTag, exam: t().examTag, subject: t().subjTag, lock: t().locked }[a.op] || t().addTag;
+    var cls = { move: 'move', del: 'del', exam: 'exam', lock: 'lock', subject: 'subj' }[a.op] || '';
+    return '<div class="snc-act"><span class="snc-tagk ' + cls + '">' + esc(tag) + '</span>' +
+      '<div class="snc-atitle"><b>' + esc(a.title || a.name || '') + '</b>' + (a.subTitle ? '<span>' + esc(a.subTitle) + '</span>' : '') + '</div>' +
+      (a.start ? '<span class="snc-when">' + esc(niceTime(a.start)) + '</span>' : (a.date ? '<span class="snc-when">' + esc(a.date) + '</span>' : '')) +
+      '</div>';
+  }
+  function timeOptions(sel) {
+    var out = '', h, m, v;
+    for (h = 5; h <= 23; h++) for (m = 0; m < 60; m += 15) { v = pad(h) + ':' + pad(m); out += '<option value="' + v + '"' + (v === hhmm(sel) ? ' selected' : '') + '>' + esc(niceTime(v)) + '</option>'; }
+    if (sel && !/:(00|15|30|45)$/.test(hhmm(sel))) out = '<option value="' + hhmm(sel) + '" selected>' + esc(niceTime(sel)) + '</option>' + out;
+    return out;
+  }
+  function subjectOptions(sel) {
+    var st = state();
+    return (st.subjects || []).map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === sel ? ' selected' : '') + '>' + esc(s.name || '') + '</option>'; }).join('');
+  }
+  function editRow(a, i) {
+    if (a.op === 'lockrefused' || a.op === 'del') return actRow(a, i);
+    if (a.op === 'exam') {
+      return '<div class="snc-editrow"><div class="snc-ehead"><span class="snc-tagk exam">' + esc(t().examTag) + '</span>' + esc(t().editHead) + '</div>' +
+        '<div class="snc-efields"><div class="snc-ef full"><label>' + esc(t().what) + '</label><input type="text" data-f="title" data-i="' + i + '" value="' + esc(a.title || '') + '"></div>' +
+        '<div class="snc-ef full"><label>' + esc(isEn() ? 'Date' : 'التاريخ') + '</label><input type="date" data-f="date" data-i="' + i + '" value="' + esc(a.date || '') + '"></div></div></div>';
+    }
+    if (a.op === 'subject') {
+      return '<div class="snc-editrow"><div class="snc-ehead"><span class="snc-tagk subj">' + esc(t().subjTag) + '</span>' + esc(t().editHead) + '</div>' +
+        '<div class="snc-efields"><div class="snc-ef full"><label>' + esc(t().subj) + '</label><input type="text" data-f="name" data-i="' + i + '" value="' + esc(a.name || '') + '"></div></div></div>';
+    }
+    var head = a.op === 'move' ? t().moveTag : (a.op === 'lock' ? t().locked : t().addTag);
+    var hcls = a.op === 'move' ? 'move' : (a.op === 'lock' ? 'lock' : '');
+    return '<div class="snc-editrow"><div class="snc-ehead"><span class="snc-tagk ' + hcls + '">' + esc(head) + '</span>' + esc(t().editHead) + '</div>' +
+      '<div class="snc-efields">' +
+        '<div class="snc-ef"><label>' + esc(t().when) + '</label><select data-f="start" data-i="' + i + '">' + timeOptions(a.start) + '</select></div>' +
+        '<div class="snc-ef"><label>' + esc(t().subj) + '</label><select data-f="subjectId" data-i="' + i + '">' + subjectOptions(a.subjectId) + '</select></div>' +
+        '<div class="snc-ef full"><label>' + esc(t().what) + '</label><input type="text" data-f="title" data-i="' + i + '" value="' + esc(a.title || '') + '"></div>' +
+      '</div></div>';
+  }
+  function blockHTML(m) {
+    var bl = m.block;
+    if (!bl) return '';
+    if (bl.type === 'ask') {
+      return '<div class="snc-choices">' + (bl.options || []).map(function (o, i) {
+        return '<button class="snc-ch" data-choice="' + i + '">' + esc(o.label) + '</button>';
+      }).join('') + '</div>';
+    }
+    if (bl.type === 'applied') {
+      return '<div class="snc-donepill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 7"/></svg> ' + esc(t().applied) + '</div>' +
+        '<div class="snc-miniday"><div class="snc-mdhead"><span class="snc-grow">' + esc(t().dayTitle) + ' — ' + esc(dayLabel(0)) + '</span></div>' + dayRows(bl.ids || [], true) + '</div>' +
+        '<div class="snc-btnrow"><button class="snc-btn ghost sm" data-act="day">' + esc(t().dayAll) + '</button></div>';
+    }
+    var rows = (bl.actions || []).map(function (a, i) { return bl.editing ? editRow(a, i) : actRow(a, i); }).join('');
+    var btns = bl.editing
+      ? '<button class="snc-btn" data-act="apply">' + esc(t().apply) + '</button><button class="snc-btn ghost" data-act="cancel">' + esc(t().cancel) + '</button>'
+      : '<button class="snc-btn" data-act="apply">' + esc(t().apply) + '</button><button class="snc-btn ghost" data-act="edit">' + esc(t().edit) + '</button>';
+    return '<div class="snc-acts">' + rows + '</div><div class="snc-btnrow">' + btns + '</div>';
+  }
+  function msgHTML(m, idx) {
+    var who = m.role === 'u' ? ' me' : '';
+    var inner = '';
+    if (m.typing) inner = '<div class="snc-dots"><i></i><i></i><i></i></div>';
+    else if (m.role === 'u') {
+      inner = (m.hadPhoto ? '<span class="snc-pflag">📷 ' + esc(isEn() ? 'Photo' : 'صورة') + '</span>' : '') + paras(m.text);
+    } else {
+      inner = (m.working && m.state ? '<div class="snc-mav" data-st="' + esc(m.state) + '"></div>' : '') + paras(m.text) +
+        (m.sub ? '<div class="snc-sub">' + esc(m.sub) + '</div>' : '') + blockHTML(m);
+    }
+    return '<div class="snc-msg' + who + '" data-mi="' + (idx || 0) + '"><div class="snc-bub">' + inner + '</div></div>';
+  }
+  function paintThread(scroll) {
+    var th = q('#sncThread');
+    if (!th) return;
+    if (!S.msgs.length) { th.innerHTML = welcomeHTML(); wireWelcome(); }
+    else {
+      th.innerHTML = S.msgs.map(function (m, i) { return msgHTML(m, i); }).join('');
+      wireThread();
+    }
+    if (scroll) th.scrollTop = th.scrollHeight + 400;
+  }
+  function welcomeHTML() {
+    var tools = [
+      { t2: isEn() ? 'I have a lecture and a section today' : 'عندي محاضرة وسكشن النهارده', s: isEn() ? 'I lay them into your day' : 'أرتّبهم في يومك بالساعات', send: isEn() ? 'I have a pathology lecture at 9:30 and a materials section at 12' : 'عندي محاضرة باثولوجي ٩ ونص وسكشن مواد ١٢' },
+      { t2: isEn() ? 'Move something to tonight' : 'أجّل حاجة لبليل', s: isEn() ? 'I move it and keep the rest' : 'أحرّكها وأسيب الباقي', send: isEn() ? 'Move my anatomy study to 8 pm' : 'أجّل مذاكرة الأناتومي لبليل ٨' },
+      { t2: isEn() ? 'What does my day look like?' : 'يومي شكله عامل إيه؟', s: isEn() ? 'I read it and tell you' : 'أقراه وأقولك', send: isEn() ? 'What does my day look like?' : 'يومي شكله عامل ايه؟' }
+    ];
+    return '<div class="snc-welcome"><div class="snc-wav" id="sncWav"></div>' +
+      '<h2>' + esc(t().hello) + '</h2><p>' + t().helloSub + '</p>' +
+      '<div class="snc-wcards">' + tools.map(function (w, i) {
+        return '<div class="snc-wcard" data-send="' + i + '"><span class="snc-wic">' + ['🗓️', '⏰', '👀'][i] + '</span><span><b>' + esc(w.t2) + '</b><span>' + esc(w.s) + '</span></span></div>';
+      }).join('') + '</div></div>';
+  }
+  function wireWelcome() {
+    var w = q('#sncWav');
+    if (w && window.SennyAvatar) { try { w.innerHTML = ''; var a2 = window.SennyAvatar.mount(w); a2.set('idle'); } catch (e) { /* decoration */ } }
+    var sends = [isEn() ? 'I have a pathology lecture at 9:30 and a materials section at 12' : 'عندي محاضرة باثولوجي ٩ ونص وسكشن مواد ١٢',
+      isEn() ? 'Move my anatomy study to 8 pm' : 'أجّل مذاكرة الأناتومي لبليل ٨',
+      isEn() ? 'What does my day look like?' : 'يومي شكله عامل ايه؟'];
+    qa('[data-send]').forEach(function (el) {
+      el.addEventListener('click', function () { send(sends[+el.getAttribute('data-send')] || '', null); });
+    });
+  }
+  function wireThread() {
+    qa('[data-act]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var act = el.getAttribute('data-act');
+        var m = msgOf(el);
+        if (!m) return;
+        if (act === 'edit') { m.block.editing = true; paintThread(); }
+        else if (act === 'cancel') { m.block.editing = false; paintThread(); }
+        else if (act === 'apply') applyActions(m);
+        else if (act === 'day') openSheet('sncSheet');
+      });
+    });
+    qa('[data-choice]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var m = msgOf(el), i = +el.getAttribute('data-choice');
+        var o = m && m.block && m.block.options ? m.block.options[i] : null;
+        if (!o) return;
+        m.block = null; paintThread();
+        send(o.text || o.label || '', null);
+      });
+    });
+    qa('[data-f]').forEach(function (el) {
+      var h = function () {
+        var m = msgOf(el); if (!m || !m.block) return;
+        var a = (m.block.actions || [])[+el.getAttribute('data-i')];
+        if (!a) return;
+        var f = el.getAttribute('data-f');
+        if (f === 'start') { a.start = el.value; a.end = fromMin(mins(el.value) + (a.dur || 60)); }
+        else if (f === 'title') a.title = el.value;
+        else if (f === 'date') a.date = el.value;
+        else if (f === 'name') a.name = el.value;
+        else if (f === 'subjectId') {
+          a.subjectId = el.value;
+          var st = state();
+          (st.subjects || []).forEach(function (s) { if (s.id === el.value) a.subTitle = s.name || ''; });
+        }
+      };
+      el.addEventListener('input', h);
+      el.addEventListener('change', h);
+    });
+    qa('[data-lock]').forEach(function (el) {
+      el.addEventListener('click', function () { toggleLock(el.getAttribute('data-lock')); });
+    });
+  }
+  function msgOf(el) {
+    var node = el.closest ? el.closest('.snc-msg') : null;
+    if (!node) return null;
+    var i = parseInt(node.getAttribute('data-mi'), 10);
+    return isNaN(i) ? null : (S.msgs[i] || null);
+  }
+
+  /* ---------------------------------------------------------------- snapshot for the model */
+  function snapshot() {
+    var st = state(), d = todayStr(), out = { d: d, now: fromMin(nowMin()), day: [], subjects: [], exams: [], free: [] };
+    var list = (dayPlan() || []).slice().sort(function (a, b) { return mins(a.start) - mins(b.start); });
+    out.day = list.map(function (b, i) {
+      return { id: 'b' + i, start: hhmm(b.start), end: hhmm(b.end), kind: b.type || 'study', title: blockTitle(b), subject: blockSub(b), lock: b.lock ? 1 : 0 };
+    });
+    out.subjects = (st.subjects || []).slice(0, 24).map(function (s) {
+      var open = (s.tasks || []).filter(function (k) { return k && !k.done; }).slice(0, 6).map(function (k) { return k.title; });
+      return { id: s.id, name: s.name || '', open: open, exam: (s.exam && s.exam.date) || '' };
+    });
+    // the hours that are really free today, from now to 23:00, at least 45 minutes
+    var busy = [];
+    try {
+      var h = app();
+      (h.blocksForDate ? h.blocksForDate(d) : []).forEach(function (b) { busy.push([Math.max(0, b.s), Math.min(1440, b.e)]); });
+    } catch (e) { /* no blocks: the day's own plan is still used below */ }
+    list.forEach(function (b) { var s = mins(b.start), e = mins(b.end); if (e > s) busy.push([s, e]); });
+    busy.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [];
+    busy.forEach(function (g) { var last = merged[merged.length - 1]; if (last && g[0] <= last[1]) last[1] = Math.max(last[1], g[1]); else merged.push([g[0], g[1]]); });
+    var from = Math.max(nowMin(), 5 * 60), to = 23 * 60, cur = from;
+    merged.forEach(function (g) { if (g[0] - cur >= 45) out.free.push({ from: fromMin(cur), to: fromMin(g[0]) }); cur = Math.max(cur, g[1]); });
+    if (to - cur >= 45) out.free.push({ from: fromMin(cur), to: fromMin(to) });
+    out.free = out.free.slice(0, 6);
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- photo */
+  function shrink(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1000, w = img.width, h = img.height;
+        if (w > max || h > max) { var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        var url = '';
+        try { url = c.toDataURL('image/jpeg', 0.72); } catch (e) { url = String(fr.result || ''); }
+        cb(url);
+      };
+      img.onerror = function () { cb(String(fr.result || '')); };
+      img.src = String(fr.result || '');
+    };
+    fr.onerror = function () { cb(''); };
+    fr.readAsDataURL(file);
+  }
+  function paintPreview() {
+    var p = q('#sncPrev');
+    if (!p) return;
+    if (!S.photo) { p.style.display = 'none'; p.innerHTML = ''; return; }
+    p.style.display = 'flex';
+    p.innerHTML = '<div class="snc-pthumb"><img src="' + S.photo + '" alt=""><button id="sncPRemove" title="✕">✕</button></div>' +
+      '<div class="snc-pinfo">' + esc(t().photoPicked) + '<br>' + esc(t().photoCost) + '</div>';
+    var b = q('#sncPRemove');
+    if (b) b.addEventListener('click', function () { S.photo = null; paintPreview(); });
+  }
+
+  /* ---------------------------------------------------------------- send */
+  function send(text, photo) {
+    if (S.busy) return;
+    text = String(text || '').trim();
+    if (!text && !photo) return;
+    if (!window.SennyAI || !window.SennyAI.chatSend) { toast(t().net); return; }
+    if (S.used >= DAILY) {
+      pushMsg({ role: 'a', state: 'limit', text: t().noLimit, sub: t().noLimitSub });
+      avatarSet('limit'); return;
+    }
+    var isPhoto = !!photo;
+    pushMsg({ role: 'u', text: text || (isEn() ? 'Photo' : '📷 صورة'), hadPhoto: isPhoto });
+    var ta = q('#sncTa'); if (ta) { ta.value = ''; grow(ta); }
+    S.photo = null; paintPreview();
+    S.used = Math.min(DAILY, S.used + (isPhoto ? COST_PHOTO : COST_TEXT));
+    if (isPhoto) S.photos = Math.min(PHOTO_MAX, S.photos + 1);
+    paintMeter(); persist();
+    S.busy = true; paintMeter(); avatarSet(isPhoto ? 'scan' : 'think');
+    var tm = { role: 'a', typing: true, state: isPhoto ? 'scan' : 'think' };
+    S.msgs.push(tm); paintThread(true);
+
+    var snap = snapshot();
+    window.SennyAI.chatSend({ text: text, photo: isPhoto ? photo : '', snapshot: snap })
+      .then(function (r) {
+        S.busy = false;
+        var i = S.msgs.indexOf(tm);
+        if (i >= 0) S.msgs.splice(i, 1);
+        if (r && typeof r.used === 'number') S.used = Math.max(S.used, Math.min(DAILY, r.used));
+        if (r && typeof r.photos === 'number') S.photos = Math.max(S.photos, Math.min(PHOTO_MAX, r.photos));
+        if (!r || !r.ok) {
+          var code = (r && r.code) || 'net';
+          var msg = (r && r.message) || (code === 'off' ? t().off : code === 'limit' ? t().noLimit : code === 'json' ? t().badReply : t().net);
+          pushMsg({ role: 'a', state: code === 'limit' ? 'limit' : 'off', text: msg, sub: code === 'limit' ? t().noLimitSub : '' });
+          avatarSet(code === 'limit' ? 'limit' : 'off');
+          paintMeter(); persist();
+          return;
+        }
+        var d = r.data || {};
+        var acts = d.actions || [];
+        var m = { role: 'a', text: d.say || '', sub: d.sub || '', state: acts.length ? 'ok' : 'ask' };
+        if (acts.length) m.block = { type: 'actions', actions: acts, editing: false };
+        else if (d.ask && d.ask.length) m.block = { type: 'ask', options: d.ask };
+        if (!m.text) m.text = acts.length ? (isEn() ? 'Here is what I would do:' : 'هعمل كده في يومك:') : t().empty;
+        pushMsg(m);
+        avatarSet(acts.length ? 'ok' : (d.ask && d.ask.length ? 'ask' : 'idle'));
+        paintMeter(); persist(); pushUsage();
+      })
+      .catch(function () {
+        S.busy = false;
+        var i = S.msgs.indexOf(tm);
+        if (i >= 0) S.msgs.splice(i, 1);
+        pushMsg({ role: 'a', state: 'off', text: t().net });
+        avatarSet('off'); paintMeter(); persist();
+      });
+  }
+
+  /* ---------------------------------------------------------------- apply (only on تمام) */
+  function findBlock(a) {
+    var list = (dayPlan() || []).slice().sort(function (x, y) { return mins(x.start) - mins(y.start); });
+    var i = parseInt(String(a.id || '').replace(/^b/, ''), 10);
+    return isNaN(i) ? null : (list[i] || null);
+  }
+  function subjectFor(a) {
+    var st = state(), found = null;
+    if (a.subjectId) (st.subjects || []).forEach(function (s) { if (s && s.id === a.subjectId) found = s; });
+    if (found) return found;
+    var name = String(a.subjectName || a.subject || '').trim();
+    if (!name) return null;
+    var h = app();
+    try { found = h.matchSubject ? h.matchSubject(st.subjects, name) : null; } catch (e) { found = null; }
+    if (found) return found;
+    (st.subjects || []).forEach(function (s) { if (!found && s && String(s.name || '').trim().toLowerCase() === name.toLowerCase()) found = s; });
+    return found;
+  }
+  function ensureSubject(a) {
+    var sj = subjectFor(a);
+    if (sj) return sj;
+    var st = state(), name = String(a.subjectName || a.subject || a.title || '').trim();
+    if (!name) return null;
+    var h = app();
+    sj = { id: (h.uid ? h.uid() : 's' + Date.now().toString(36)), name: name, exam: null, tasks: [] };
+    st.subjects.push(sj);
+    return sj;
+  }
+  function applyActions(m) {
+    var plan = dayPlan();
+    if (!plan) { toast(t().noDay); return; }
+    var h = app();
+    var added = [], moved = 0, skipped = 0, lockedOut = 0, done = 0;
+    (m.block.actions || []).forEach(function (a) {
+      if (!a || a.op === 'lockrefused') return;
+      if (a.op === 'add') {
+        var start = hhmm(a.start || '20:00');
+        var kind = a.kind || 'task';
+        var dur = Number(a.dur) || (kind === 'lecture' ? 90 : kind === 'section' ? 120 : kind === 'break' ? 20 : 60);
+        var end = hhmm(a.end || fromMin(mins(start) + dur));
+        var dup = plan.some(function (b) { return hhmm(b.start) === start && blockTitle(b) === (a.title || ''); });
+        if (dup) { skipped++; return; }
+        if (kind === 'break' || kind === 'life') { plan.push({ type: 'break', start: start, end: end }); }
+        else {
+          var sj = ensureSubject(a);
+          if (!sj) { skipped++; return; }
+          var task = null;
+          if (h.mkTask) { task = h.mkTask(String(a.title || sj.name || '').trim(), kind === 'section' ? 'section' : kind === 'lecture' ? 'lecture' : 'study', 2, 'chat'); }
+          if (task) { sj.tasks = sj.tasks || []; sj.tasks.push(task); }
+          plan.push({ taskId: task ? task.id : null, subjectId: sj.id, type: 'study', start: start, end: end });
+        }
+        added.push(plan[plan.length - 1]);
+        done++;
+      } else if (a.op === 'move') {
+        var b = findBlock(a);
+        if (!b) { skipped++; return; }
+        if (b.lock) { lockedOut++; return; }
+        var st2 = hhmm(a.start || b.start);
+        var dur2 = Number(a.dur) || Math.max(15, mins(b.end) - mins(b.start));
+        b.start = st2; b.end = hhmm(a.end || fromMin(mins(st2) + dur2));
+        moved++; done++;
+      } else if (a.op === 'del') {
+        var b2 = findBlock(a);
+        if (!b2) { skipped++; return; }
+        if (b2.lock) { lockedOut++; return; }
+        var idx = plan.indexOf(b2);
+        if (idx >= 0) { plan.splice(idx, 1); done++; }
+      } else if (a.op === 'lock') {
+        var b3 = findBlock(a);
+        if (!b3) { skipped++; return; }
+        b3.lock = 1; done++;
+      } else if (a.op === 'exam') {
+        var sj2 = ensureSubject(a);
+        if (!sj2 || !a.date) { skipped++; return; }
+        try { if (h.addSubjectExam) h.addSubjectExam(sj2, { kind: 'exam', date: a.date, time: '', nature: 'theory', covered: 0, src: 'chat' }); done++; }
+        catch (e) { skipped++; }
+      } else if (a.op === 'subject') {
+        if (ensureSubject(a)) done++; else skipped++;
+      }
+    });
+    plan.sort(function (x, y) { return mins(x.start) - mins(y.start); });
+    m.block = { type: 'applied', ids: added };
+    m.text = '';
+    var msg = done ? (done === 1 ? t().one : t().many(done)) : t().nothing;
+    if (skipped) msg += t().skipped(skipped);
+    if (lockedOut) msg += t().lockedSkip(lockedOut);
+    m.sub = msg;
+    paintThread(true);
+    if (done) { save(); render(); }
+    avatarSet(done ? 'add' : 'lock');
+    persist();
+  }
+
+  /* ---------------------------------------------------------------- locks + sheets */
+  function toggleLock(id) {
+    var list = (dayPlan() || []).slice().sort(function (x, y) { return mins(x.start) - mins(y.start); });
+    var i = parseInt(String(id || '').replace(/^b/, ''), 10);
+    var b = isNaN(i) ? null : list[i];
+    if (!b) return;
+    b.lock = b.lock ? 0 : 1;
+    if (!b.lock) delete b.lock;
+    save(); render(); paintDaySheet(); paintThread();
+    toast(b.lock ? t().lockOn : t().lockOff);
+  }
+  function paintDaySheet() {
+    var desc = q('#sncDayDesc'), list = q('#sncDayList');
+    if (!desc || !list) return;
+    var locked = (dayPlan() || []).filter(function (b) { return b && b.lock; }).length;
+    desc.textContent = t().dayDesc(locked);
+    list.innerHTML = dayRows(null);
+    wireThread();
+  }
+  function openSheet(id) {
+    var el = q('#' + id);
+    if (!el) return;
+    if (id === 'sncSheet') paintDaySheet();
+    if (id === 'sncTools') paintTools();
+    el.classList.add('open');
+  }
+  function closeSheets() { qa('.snc-sheetwrap').forEach(function (el) { el.classList.remove('open'); }); }
+
+  /* ---------------------------------------------------------------- composer helpers */
+  function grow(ta) { if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.min(104, ta.scrollHeight) + 'px'; }
+  var rec = null, listening = false;
+  function mic() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast(t().micNo); return; }
+    if (listening && rec) { try { rec.stop(); } catch (e) { /* ignore */ } return; }
+    try {
+      rec = new SR();
+      rec.lang = isEn() ? 'en-US' : 'ar-EG';
+      rec.interimResults = true; rec.continuous = false;
+      rec.onstart = function () { listening = true; q('#sncMic').classList.add('rec'); avatarSet('listen'); };
+      rec.onresult = function (ev) {
+        var s = '';
+        for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript;
+        var ta = q('#sncTa'); if (ta) { ta.value = s; grow(ta); }
+      };
+      rec.onerror = function () { listening = false; q('#sncMic').classList.remove('rec'); };
+      rec.onend = function () { listening = false; q('#sncMic').classList.remove('rec'); restAvatar(); };
+      rec.start();
+    } catch (e) { toast(t().micNo); }
+  }
+
+  /* ---------------------------------------------------------------- usage counter (Firestore) */
+  function fbUser() {
+    try { var f = window.firebase; return f && f.auth ? f.auth().currentUser : null; } catch (e) { return null; }
+  }
+  function pushUsage() {
+    var u = fbUser();
+    if (!u) return;
+    try {
+      window.firebase.firestore().collection('chat_usage').doc(u.uid).set({ day: dayKey(), units: Math.min(DAILY, S.used), photos: Math.min(PHOTO_MAX, S.photos), at: Date.now() })
+        .catch(function () { /* the counter is a record, not the gate: the Worker decides */ });
+    } catch (e) { /* offline or not signed in */ }
+  }
+  function pullUsage(cb) {
+    var u = fbUser();
+    if (!u) { cb(); return; }
+    try {
+      window.firebase.firestore().collection('chat_usage').doc(u.uid).get().then(function (d) {
+        if (d && d.exists) {
+          var v = d.data() || {};
+          if (v.day === dayKey()) {
+            S.used = Math.max(S.used, Math.min(DAILY, Number(v.units) || 0));
+            S.photos = Math.max(S.photos, Math.min(PHOTO_MAX, Number(v.photos) || 0));
+          }
+        }
+        cb();
+      }).catch(function () { cb(); });
+    } catch (e) { cb(); }
+  }
+
+  /* ---------------------------------------------------------------- open / close */
+  function bind() {
+    qa('[data-snc]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var a = el.getAttribute('data-snc');
+        if (a === 'close') close();
+        else if (a === 'day') openSheet('sncSheet');
+        else if (a === 'tools') openSheet('sncTools');
+        else if (a === 'closeSheet') closeSheets();
+      });
+    });
+    q('#sncSend').addEventListener('click', function () { var ta = q('#sncTa'); send(ta ? ta.value : '', S.photo); });
+    q('#sncTa').addEventListener('input', function () { grow(this); });
+    q('#sncTa').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(this.value, S.photo); }
+    });
+    q('#sncPhoto').addEventListener('click', function () {
+      if (S.photos >= PHOTO_MAX) { toast(t().photoFull); return; }
+      q('#sncFile').click();
+    });
+    q('#sncFile').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (!f) return;
+      shrink(f, function (url) { if (url) { S.photo = url; paintPreview(); } });
+    });
+    q('#sncMic').addEventListener('click', mic);
+    q('#sncToolList').addEventListener('click', function (e) {
+      var row = e.target.closest ? e.target.closest('[data-tool]') : null;
+      if (!row) return;
+      var v = row.getAttribute('data-tool');
+      closeSheets();
+      if (window.SennyAI && window.SennyAI.open) { window.SennyAI.open(v); close(); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && S.open) { if (qa('.snc-sheetwrap.open').length) closeSheets(); else close(); }
+    });
+    window.addEventListener('offline', function () { if (S.open) avatarSet('off'); });
+    window.addEventListener('online', function () { if (S.open) restAvatar(); });
+  }
+
+  function refresh() {
+    if (!root) return;
+    paintMeter(); paintDaySheet(); paintThread(false);
+  }
+
+  function open(opts) {
+    load();
+    build();
+    S.open = true;
+    root.classList.add('on');
+    root.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('snc-lock');
+    paintMeter(); paintThread(true);
+    restAvatar();
+    pullUsage(function () { paintMeter(); persist(); });
+    if (opts && opts.text) setTimeout(function () { var ta = q('#sncTa'); if (ta) { ta.value = opts.text; grow(ta); ta.focus(); } }, 60);
+    else setTimeout(function () { var ta = q('#sncTa'); if (ta) ta.focus(); }, 60);
+    setTimeout(resetTick, msToMidnight());
+  }
+  function close() {
+    if (!root) return;
+    S.open = false;
+    root.classList.remove('on');
+    root.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('snc-lock');
+    closeSheets();
+  }
+  function resetTick() {
+    var d = dayKey();
+    setTimeout(function () {
+      S.used = 0; S.photos = 0; persist();
+      if (S.open) { paintMeter(); }
+      resetTick();
+    }, msToMidnight());
+  }
+
+  function boot() {
+    load();
+    // the counter rolls over at Cairo midnight even if the tab stays open
+    setTimeout(function () {
+      S.used = 0; S.photos = 0; persist();
+      if (root) paintMeter();
+      resetTick();
+    }, msToMidnight());
+  }
+
+  window.SennyChat = { open: open, close: close, refresh: refresh, isOpen: function () { return S.open; }, __state: function () { return S; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

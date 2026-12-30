@@ -1,0 +1,205 @@
+
+/* ===== v59.15 · سِنّي الشات =====
+   The chat screen. Everything below is built on the app's own variables (the ones in :root and
+   the ones each theme overrides), so it follows dark, light and every seasonal skin without a
+   single new colour of its own. Nothing above this line was touched. */
+#snChat{position:fixed; inset:0; z-index:80; display:none; direction:inherit}
+#snChat.on{display:block; background:color-mix(in srgb, var(--bg) 74%, transparent)}
+#snChat .snc-wrap{
+  position:absolute; inset:0; margin:0 auto; max-width:560px; display:flex; flex-direction:column;
+  background:var(--bg); border-inline:1px solid var(--line-soft); overflow:hidden;
+}
+html.snc-lock, html.snc-lock body{overflow:hidden}
+
+#snChat .snc-head{
+  flex:none; background:linear-gradient(120deg,var(--primary-d),var(--primary) 55%,var(--primary-2));
+  color:#fff; padding:calc(10px + env(safe-area-inset-top)) 12px 9px; box-shadow:0 6px 20px -12px rgba(0,0,0,.45);
+}
+#snChat .snc-hrow{display:flex; align-items:center; gap:10px}
+#snChat .snc-av{width:44px; height:44px; flex:none; border-radius:14px; background:rgba(255,255,255,.14);
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.3) inset; padding:3px; overflow:hidden}
+#snChat .snc-av svg{display:block; border-radius:11px; transform:scale(1.14); transform-origin:50% 32%}
+#snChat .snc-hname{display:flex; flex-direction:column; gap:1px; min-width:0; flex:1}
+#snChat .snc-hname b{font-size:16px; font-weight:800; line-height:1.2}
+#snChat .snc-hstate{font-size:11.5px; font-weight:600; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#snChat .snc-hbtns{display:flex; gap:6px; flex:none}
+#snChat .snc-ibtn{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); color:#fff;
+  border-radius:999px; padding:6px 11px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+  display:inline-flex; align-items:center; gap:5px; line-height:1}
+#snChat .snc-ibtn svg{width:14px; height:14px}
+#snChat .snc-ibtn:active{transform:scale(.96)}
+#snChat .snc-x{padding:6px 9px}
+#snChat .snc-hline{display:flex; align-items:center; gap:8px; margin-top:8px}
+#snChat .snc-pill{display:inline-flex; align-items:center; gap:7px; flex:none; background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 9px; transition:background .25s, border-color .25s}
+#snChat .snc-pnum{font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1}
+#snChat .snc-pbar{display:block; width:44px; height:3px; border-radius:99px; background:rgba(255,255,255,.3); overflow:hidden}
+#snChat .snc-pbar b{display:block; height:100%; width:0; border-radius:99px; background:#fff; transition:width .45s ease}
+#snChat .snc-pill.low{background:rgba(255,255,255,.92); border-color:#fff; color:var(--danger)}
+#snChat .snc-pill.low .snc-pnum{color:var(--danger)}
+#snChat .snc-pill.low .snc-pbar{background:color-mix(in srgb, var(--danger) 22%, transparent)}
+#snChat .snc-pill.low .snc-pbar b{background:var(--danger)}
+#snChat .snc-note{font-size:9.5px; font-weight:600; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#snChat .snc-examstrip{display:none; align-items:center; gap:6px; padding:6px 13px; font-size:11px; font-weight:700;
+  background:var(--amber-bg); color:var(--amber-ink); border-bottom:1px solid var(--line)}
+#snChat .snc-examstrip.on{display:flex}
+#snChat .snc-examstrip svg{width:13px; height:13px; flex:none}
+
+#snChat .snc-thread{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:14px 12px 8px; display:flex; flex-direction:column; gap:11px}
+@keyframes sncUp{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+#snChat .snc-msg{display:flex; gap:8px; align-items:flex-start; animation:sncUp .22s ease both}
+#snChat .snc-msg.me{justify-content:flex-end}
+#snChat .snc-bub{max-width:calc(100% - 34px); background:var(--card); border:1px solid var(--line);
+  border-radius:16px; border-start-start-radius:6px; padding:10px 12px; font-size:14px; line-height:1.8;
+  box-shadow:var(--shadow); overflow-wrap:anywhere}
+#snChat .snc-msg.me .snc-bub{background:linear-gradient(120deg,var(--primary-d),var(--primary) 70%,var(--primary-2));
+  color:#fff; border:0; border-start-end-radius:6px; max-width:82%}
+#snChat .snc-bub p{margin:0}
+#snChat .snc-bub p + p{margin-top:7px}
+#snChat .snc-sub{color:var(--muted); font-size:12.5px; margin-top:6px}
+#snChat .snc-mav{width:26px; height:26px; margin-bottom:6px}
+#snChat .snc-pflag{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
+  background:rgba(255,255,255,.18); padding:3px 9px; border-radius:999px; margin-bottom:6px}
+#snChat .snc-dots{display:inline-flex; gap:4px; align-items:center; padding:3px 0}
+#snChat .snc-dots i{width:6px; height:6px; border-radius:50%; background:var(--teal-ink); opacity:.35; animation:sncDot 1.1s infinite}
+#snChat .snc-dots i:nth-child(2){animation-delay:.18s}
+#snChat .snc-dots i:nth-child(3){animation-delay:.36s}
+@keyframes sncDot{0%,60%,100%{opacity:.3; transform:none} 30%{opacity:1; transform:translateY(-3px)}}
+
+#snChat .snc-acts{margin-top:9px; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:var(--soft)}
+#snChat .snc-act{display:flex; gap:8px; align-items:center; padding:9px 10px; border-top:1px solid var(--line-soft); font-size:13.5px; line-height:1.5}
+#snChat .snc-act:first-child{border-top:0}
+#snChat .snc-atitle{flex:1; min-width:0}
+#snChat .snc-atitle b{font-weight:700}
+#snChat .snc-atitle span{display:block; color:var(--muted); font-size:11.5px; margin-top:1px}
+#snChat .snc-when{font-size:12px; font-weight:800; color:var(--teal-ink); background:var(--teal-bg);
+  padding:2px 8px; border-radius:999px; white-space:nowrap}
+#snChat .snc-act.lockrow{background:color-mix(in srgb, var(--danger) 8%, transparent)}
+#snChat .snc-act.lockrow .snc-atitle{color:var(--danger-ink); font-weight:700}
+#snChat .snc-tagk{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px;
+  background:var(--teal-bg); color:var(--teal-ink); white-space:nowrap; flex:none}
+#snChat .snc-tagk.move{background:var(--violet-bg); color:var(--violet-ink)}
+#snChat .snc-tagk.del{background:var(--danger-bg); color:var(--danger-ink)}
+#snChat .snc-tagk.exam{background:var(--amber-bg); color:var(--amber-ink)}
+#snChat .snc-tagk.lock{background:color-mix(in srgb, var(--danger) 20%, transparent); color:var(--danger-ink)}
+#snChat .snc-tagk.subj{background:var(--ghost-bg); color:var(--ink)}
+#snChat .snc-editrow{padding:9px 10px; border-top:1px solid var(--line-soft); display:grid; gap:7px}
+#snChat .snc-editrow:first-child{border-top:0}
+#snChat .snc-ehead{display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:800}
+#snChat .snc-efields{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+#snChat .snc-ef{display:flex; flex-direction:column; gap:4px; min-width:0}
+#snChat .snc-ef.full{grid-column:1 / -1}
+#snChat .snc-ef label{font-size:11px; font-weight:700; color:var(--muted)}
+#snChat .snc-ef input,#snChat .snc-ef select{font:inherit; font-size:13px; padding:7px 9px; border:1.5px solid var(--line);
+  border-radius:10px; background:var(--input-bg); color:var(--ink); width:100%; min-width:0}
+#snChat .snc-ef input:focus,#snChat .snc-ef select:focus{outline:none; border-color:var(--primary)}
+
+#snChat .snc-btnrow{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+#snChat .snc-btn{background:linear-gradient(120deg,var(--primary),var(--primary-2)); color:#fff; border:0;
+  border-radius:999px; padding:9px 18px; font:inherit; font-weight:800; font-size:13.5px; cursor:pointer;
+  flex:1; min-width:104px; transition:transform .12s}
+#snChat .snc-btn:active{transform:scale(.98)}
+#snChat .snc-btn.ghost{background:var(--ghost-bg); color:var(--ink); border:1px solid var(--line); box-shadow:none; font-weight:700}
+#snChat .snc-btn.ghost:hover{background:var(--ghost-hover)}
+#snChat .snc-btn.sm{padding:7px 13px; font-size:12.5px; flex:0 0 auto; min-width:0}
+#snChat .snc-choices{display:flex; flex-wrap:wrap; gap:7px; margin-top:9px}
+#snChat .snc-ch{background:var(--ghost-bg); border:1px solid var(--line); border-radius:999px; padding:7px 13px;
+  font:inherit; font-size:13px; font-weight:700; cursor:pointer; color:var(--ink)}
+#snChat .snc-ch:hover{border-color:var(--primary); color:var(--primary-d)}
+#snChat .snc-donepill{display:inline-flex; align-items:center; gap:6px; margin-top:9px; background:var(--teal-bg);
+  color:var(--teal-ink); font-weight:800; font-size:13px; padding:5px 12px; border-radius:999px}
+#snChat .snc-donepill svg{width:14px; height:14px}
+#snChat .snc-miniday{margin-top:10px; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:var(--soft)}
+#snChat .snc-mdhead{display:flex; align-items:center; gap:7px; padding:8px 10px; font-size:11.5px; font-weight:800;
+  color:var(--muted); background:var(--card); border-bottom:1px solid var(--line-soft)}
+#snChat .snc-grow{flex:1}
+#snChat .snc-drow{display:flex; gap:9px; align-items:center; padding:8px 10px; border-top:1px solid var(--line-soft); font-size:13px}
+#snChat .snc-drow:first-of-type{border-top:0}
+#snChat .snc-tm{font-variant-numeric:tabular-nums; font-weight:800; font-size:11.5px; color:var(--muted); min-width:50px; flex:none}
+#snChat .snc-ttl{flex:1; min-width:0; line-height:1.45}
+#snChat .snc-ttl span{display:block; font-size:11px; color:var(--muted)}
+#snChat .snc-drow.changed{background:color-mix(in srgb, var(--primary) 12%, transparent); box-shadow:inset 3px 0 0 var(--teal-ink)}
+#snChat .snc-drow.locked{border-inline:1px dashed color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius:11px; margin:4px 8px; padding-inline:9px; background:color-mix(in srgb, var(--danger) 7%, transparent)}
+#snChat .snc-drow.locked .snc-ttl{color:var(--muted)}
+#snChat .snc-lockic{width:15px; height:15px; flex:none; color:var(--danger)}
+#snChat .snc-lkbtn{background:transparent; border:1px solid var(--line); border-radius:50%; width:28px; height:28px;
+  flex:none; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--muted); padding:0}
+#snChat .snc-lkbtn svg{width:14px; height:14px}
+#snChat .snc-lkbtn.on{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, transparent);
+  background:color-mix(in srgb, var(--danger) 10%, transparent)}
+#snChat .snc-empty{padding:14px 12px; font-size:12.5px; color:var(--muted); text-align:center}
+
+#snChat .snc-welcome{text-align:center; padding:14px 6px 4px; animation:sncUp .3s ease both}
+#snChat .snc-wav{width:92px; height:92px; margin:0 auto 2px; overflow:hidden}
+#snChat .snc-welcome h2{font-size:18px; font-weight:900; margin:6px 0 4px}
+#snChat .snc-welcome p{color:var(--muted); font-size:13px; line-height:1.8; margin:0 0 12px}
+#snChat .snc-wcards{display:grid; gap:8px; text-align:start}
+#snChat .snc-wcard{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 12px;
+  font-size:13px; font-weight:600; cursor:pointer; display:flex; gap:9px; align-items:flex-start;
+  box-shadow:var(--shadow); line-height:1.6}
+#snChat .snc-wcard b{display:block; font-size:13px; font-weight:800}
+#snChat .snc-wcard span span{color:var(--muted); font-size:11.5px; font-weight:600}
+#snChat .snc-wic{font-size:17px; line-height:1.2}
+
+#snChat .snc-preview{flex:none; display:flex; gap:7px; padding:0 12px 6px; align-items:center}
+#snChat .snc-pthumb{position:relative; width:52px; height:52px; border-radius:11px; overflow:hidden; border:1px solid var(--line); flex:none}
+#snChat .snc-pthumb img{width:100%; height:100%; object-fit:cover; display:block}
+#snChat .snc-pthumb button{position:absolute; top:1px; inset-inline-start:1px; width:18px; height:18px; border-radius:50%;
+  background:color-mix(in srgb, var(--bg) 70%, transparent); color:var(--ink); border:0; font-size:11px; line-height:1; cursor:pointer; padding:0}
+#snChat .snc-pinfo{font-size:11.5px; color:var(--muted); line-height:1.5}
+
+#snChat .snc-chips{display:flex; flex:none; gap:7px; overflow-x:auto; padding:8px 12px 2px; scrollbar-width:none}
+#snChat .snc-chips::-webkit-scrollbar{display:none}
+#snChat .snc-composer{flex:none; background:var(--bg); padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line-soft)}
+#snChat .snc-cwrap{display:flex; align-items:flex-end; gap:7px; background:var(--input-bg);
+  border:1.5px solid var(--line); border-radius:22px; padding:6px 7px; transition:border-color .15s}
+#snChat .snc-cwrap:focus-within{border-color:var(--primary)}
+#snChat #sncTa{flex:1; border:0; background:transparent; color:var(--ink); font:inherit; font-size:14px;
+  resize:none; max-height:104px; line-height:1.6; padding:7px 6px; outline:none; min-width:0}
+#snChat #sncTa::placeholder{color:var(--muted)}
+#snChat .snc-icob{background:var(--ghost-bg); border:1px solid var(--line); border-radius:50%; width:36px; height:36px;
+  flex:none; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; position:relative; padding:0; color:var(--ink)}
+#snChat .snc-icob svg{width:17px; height:17px}
+#snChat .snc-icob[disabled]{opacity:.4; cursor:not-allowed}
+#snChat .snc-icob.rec{background:color-mix(in srgb, var(--danger) 22%, transparent); border-color:var(--danger); color:var(--danger-ink)}
+#snChat #sncSend{width:38px; height:38px; border-radius:50%; border:0; flex:none; cursor:pointer; padding:0;
+  background:linear-gradient(120deg,var(--primary-d),var(--primary)); color:#fff; display:inline-flex;
+  align-items:center; justify-content:center}
+#snChat #sncSend svg{width:18px; height:18px}
+#snChat #sncSend[disabled]{opacity:.4; cursor:not-allowed}
+#snChat .snc-pcount{position:absolute; top:-5px; inset-inline-end:-6px; background:var(--card); border:1px solid var(--line);
+  color:var(--ink); font-size:9.5px; font-weight:800; border-radius:999px; padding:1px 5px; line-height:1.4;
+  font-variant-numeric:tabular-nums}
+#snChat .snc-pcount.full{background:var(--danger); color:#fff; border-color:var(--danger)}
+#snChat .snc-cnote{font-size:10.5px; color:var(--muted); text-align:center; margin-top:5px; line-height:1.4}
+
+#snChat .snc-sheetwrap{position:fixed; inset:0; z-index:90; display:none}
+#snChat .snc-sheetwrap.open{display:block}
+#snChat .snc-scrim{position:absolute; inset:0; background:color-mix(in srgb, var(--bg) 78%, transparent)}
+#snChat .snc-sheet{position:absolute; inset-inline:0; bottom:0; max-height:88dvh; overflow-y:auto;
+  background:var(--card); border-top:1px solid var(--line); border-radius:20px 20px 0 0;
+  padding:10px 14px calc(18px + env(safe-area-inset-bottom)); max-width:560px; margin:0 auto;
+  box-shadow:0 -12px 40px -18px rgba(0,0,0,.55); animation:sncSheet .26s cubic-bezier(.2,.8,.25,1) both}
+@keyframes sncSheet{from{transform:translateY(18px); opacity:.6} to{transform:none; opacity:1}}
+#snChat .snc-grab{width:38px; height:4px; border-radius:99px; background:var(--line); margin:2px auto 10px}
+#snChat .snc-shead{display:flex; align-items:center; gap:8px; margin-bottom:4px}
+#snChat .snc-shead h3{font-size:15.5px; font-weight:900; margin:0; flex:1}
+#snChat .snc-sx{background:var(--ghost-bg); border:1px solid var(--line); border-radius:999px; width:28px; height:28px;
+  cursor:pointer; font-size:15px; line-height:1; padding:0; color:var(--ink)}
+#snChat .snc-sdesc{font-size:12px; color:var(--muted); margin:0 0 10px; line-height:1.6}
+#snChat .snc-srow{display:flex; align-items:center; gap:10px; padding:11px 2px; border-top:1px solid var(--line-soft);
+  cursor:pointer; font-size:13.5px; font-weight:600}
+#snChat .snc-srow:first-of-type{border-top:0}
+#snChat .snc-srow b{display:block; font-weight:800}
+#snChat .snc-hint{display:block; font-size:11.5px; color:var(--muted); font-weight:600}
+#snChat .snc-go{color:var(--muted)}
+
+@media (min-width: 760px){
+  #snChat .snc-wrap{max-width:600px; border-radius:0}
+}
+@media (prefers-reduced-motion: reduce){
+  #snChat *{animation-duration:.001s !important; transition-duration:.001s !important}
+}
