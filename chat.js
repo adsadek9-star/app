@@ -679,6 +679,43 @@
     merged.forEach(function (g) { if (g[0] - cur >= 45) out.free.push({ from: fromMin(cur), to: fromMin(g[0]) }); cur = Math.max(cur, g[1]); });
     if (to - cur >= 45) out.free.push({ from: fromMin(cur), to: fromMin(to) });
     out.free = out.free.slice(0, 6);
+    /* v59.21: the rest of what shapes a day. Sleep, the three meals, the workout days and the
+       study cap were only ever used to build the day inside the app, so the chat planned as if
+       every hour were free. They travel now, plus the timetable section and the next two weeks
+       of what is already placed, so a plan is built on his real week and never on a guess. */
+    var r = st.routine || {};
+    var sleep = st.sleep || {}, cap = st.studyCap || {}, wk = st.workout || {};
+    var meals = [];
+    [['bft', 'فطار'], ['lunch', 'غدا'], ['din', 'عشا']].forEach(function (m) {
+      var v = st[m[0]];
+      if (v) meals.push({ meal: m[1], at: String(v).slice(0, 5) });
+    });
+    out.routine = {
+      sleep: sleep[String(new Date(d + 'T00:00:00').getDay())] ? String(sleep[String(new Date(d + 'T00:00:00').getDay())]).slice(0, 5) : (sleep['0'] ? String(sleep['0']).slice(0, 5) : ''),
+      sleepAll: (function () { var o = {}; Object.keys(sleep).forEach(function (k) { o[k] = String(sleep[k]).slice(0, 5); }); return o; })(),
+      meals: meals,
+      workout: { at: wk.at ? String(wk.at).slice(0, 5) : '', days: (wk.days || []).map(Number) },
+      studyCap: (function () { var o = {}; Object.keys(cap).forEach(function (k) { if (Number(cap[k])) o[k] = Number(cap[k]); }); return o; })(),
+      section: String(st.ttSection || '')
+    };
+    /* what is already on his calendar for the next two weeks, so the model plans around it
+       instead of on top of it. Routine blocks (sleep, meals, the workout) are left out here
+       because they are in routine above and repeating them 14 times would bury the real ones. */
+    var plan = [];
+    for (var i = 1; i <= 14; i++) {
+      var dt = new Date(Date.parse(d + 'T00:00:00') + i * 86400000);
+      var ds = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      var bs = [];
+      try { bs = h.blocksForDate ? (h.blocksForDate(ds) || []) : []; } catch (e) { bs = []; }
+      bs.forEach(function (b) {
+        if (!b || b.s == null || b.e == null) return;
+        if (b.kind === 'sleep' || b.kind === 'meal' || b.kind === 'gym') return;
+        if (!b.label && !b.title) return;
+        plan.push({ date: ds, start: fromMin(b.s), end: fromMin(b.e), kind: b.kind || 'busy', title: String(b.label || b.title || '').slice(0, 60) });
+      });
+      if (plan.length > 60) break;
+    }
+    out.plan = plan.slice(0, 60);
     return out;
   }
 
@@ -1275,6 +1312,9 @@
       if (wrap) wrap.setAttribute('aria-modal', isDock() ? 'false' : 'true');
     } catch (e) { /* older browsers: keep the markup as it is */ }
     document.documentElement.classList.add('snc-lock');
+    /* v59.20: the app can hand the chat one message to speak first, once, when the thread is empty.
+       It is a normal local message with its own two choices; nothing else about the chat changes. */
+    try { if (opts && opts.intro && !S.msgs.length) S.msgs.push(opts.intro); } catch (e) { /* no intro */ }
     paintMeter(); paintThread(true);
     restAvatar();
     pullUsage(function () { paintMeter(); persist(); });

@@ -4872,7 +4872,7 @@ if (typeof module === 'object' && module.exports) module.exports = Mascot;
    top of the app they had already set up. */
 let guestPref = false;
 try { guestPref = localStorage.getItem('senny.guest') === '1'; } catch (e) { guestPref = false; }
-let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = guestPref, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 0, draftBusy = {};
+let chatIntroPendingMem = false, tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind = {}, authSkipped = guestPref, welcomed = false, authTab = 'up', authEmailC = '', authPassC = '', toastTimer = null, timeDay = null, onboardStep = 0, draftBusy = {};
   // v57.97: the first-run setup screens. Device-only and in memory on purpose: they live for the
   // few taps of one first run and are never written to localStorage or to the account.
   let onbPick = {}, onbNextOpen = false, onbWriteOpen = false, onbPhoto = '';
@@ -7438,6 +7438,9 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير في سِنّي، باختصار',
       latestList: [
+        'جديد 🧠 سِنّي بقى شايف التطبيق كله قبل ما يرد: موادك ومحاضراتك وأسابيعها، تاسكاتك ومراجعاتك، امتحاناتك، جدولك وسكشنك، نومك وفطارك وغداك وعشاك وتمرينك وأيامه، وحد المذاكرة بتاعك، وكمان اللي متحط في الأسبوعين الجايين. وكل ده بيتحدّث لوحده: أي حاجة تضيفها أو تخلصها، الرسالة اللي بعدها بتبقى شايفاها من غير ما تقوله. والتخطيط بقى منطقي: مفيش بلوك فوق محاضرة أو أكلة أو تمرين، ولا حاجة بالليل، ومفيش مذاكرة أطول من ٩٠ دقيقة من غير بريك، ومش مادة واحدة ورا بعضها طول اليوم، والمواعيد مكتوبة زي ما بني آدم بيكتبها.',
+        'جديد 🚀 التسجيل بقى ٣ أسئلة بس: اسمك وجامعتك وفرقتك وسكشنك زي ما هم، وبعدهم الـusername زي ما هو، وبعدهم (١) جدول الكلية — صورة أو تقوله بصوتك، (٢) صورة جدول الامتحانات، (٣) مواعيدك: نومك وأكلك وتمرينك وبتذاكر قد إيه في اليوم. الأربع خطوات القديمة وشاشة «راجع وكمّل» اتشالوا. وأول ما تخلّص، الشات بيفتح لوحده ويقولك إنه لسه مفيش محاضرة متسجّلة في أي مادة، ويضيف موادك ومحاضراتك من جدولك لما تدوس «ضيفهم».',
+        'جديد 🚀 الست خطوات بقت تكمّل لآخرها: شاشة البداية كانت بتقفل لوحدها أول ما تختار فرقتك، قبل ما تلحق تدوس «يلا نبدأ»، فالمشوار ما كانش بيفتح خالص. دلوقتي الشاشة بتستنى لحد ما تدوس «يلا نبدأ» والست خطوات بتمشي لآخرها، ولو مش عايز تكمّل فيه ✕ بيسيبك تدخل على طول. وكمان خطوة «محاضراتك» بقت بتدخل شاشة اللابتوب — العنوان وشريط التقدّم اللي فوق كانوا بيتقطعوا.',
         'جديد 🧠 سِنّي بقى يشتغل على تاسكاتك الحقيقية مش يخترع: لما تقوله «عايز أخلّص تاسكات المراجعة في المادة الفلانية» بياخد التاسكات اللي مسجلها في المادة دي بنفسها، واحدة واحدة، ويحطها في يومك؛ وكل سطر جنبه السبب — ليه الحاجة دي النهارده. ويختار بالأهم: الأقرب لامتحانه، وبعدها المحاضرات اللي جوه أسابيع الامتحان، وبعدها اللي فاضلها وقت أقل. ولو قلتله حاجة مش موجودة عندك بيضيفها من كلامك. وكمان بيخطط أسبوع أو ١٠ أو ٢٠ يوم أو لحد أقرب امتحان، والتاسكات بتتوزع على الأيام لحد ما تخلص، وفي الآخر يقولك ليه الخطة متقسمة كده. ولو عندك جدول إكسل أو CSV ارفعه في الشات (لحد ٢ ميجا) وهو يقراه ويشتغل منه.',
         'جديد 💬 على اللابتوب الشات بقى لوح على الجنب: بيفتح جنب الصفحة مش فوقها، والصفحة بتوسّع له وتفضل شغالة وانت بتكلم سِنّي، تدوس في يومك وتنقل حاجة وتكمّل كلامك عادي. ووش سِنّي اللي تحت الشريط بيفتحه ويقفله. الموبايل والتابلت زي ما هما بالظبط.',
         'جديد 🎮 السودوكو مابقاش يتقل: الثيم بيوقف حركته وهو ورا اللعبة، ويرجع زي ما هو أول ما تقفلها.',
@@ -7508,7 +7511,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       fix: 'لو حاجة مش مظبوطة',
       topics: [
         { i: "💬", t: "كلّم سِنّي: يومك وأسبوعك بكلامك",
-          steps: ["افتح الشات من وش سِنّي اللي تحت الشريط، أو من «كلّم سِنّي» في كارت يومي. اكتب بالعامية: «عايز أخلّص تاسكات المراجعة اللي عليا في باثولوجي»، أو «ظبط لي يومي»، أو «خططلي لحد امتحان باثولوجي».", "سِنّي بيشتغل على التاسكات اللي عندك فعلاً في التطبيق: بياخدها بالاسم من مادتها، ويحطها في الوقت الفاضي في يومك، وكل سطر جنبه السبب — ليه الحاجة دي النهارده (امتحان قريب، جوه أسابيع الامتحان، فاضل منها شوية). وبيختار بالأهم: الأقرب لامتحانه الأول، وبعدها المحاضرات اللي جوه أسابيع الامتحان، وبعدها اللي فاضلها وقت أقل، وبعدها المواد المفضلة.", "لو طلبت خطة أسبوع أو ١٠ أو ٢٠ يوم أو لحد أقرب امتحان: بيوزّع التاسكات على الأيام ويحط يوم كل حاجة، وفي الأول بيشرح ليه الخطة متقسمة كده. ولو الحاجة مش موجودة عندك (مادة، محاضرة، تاسك) بيضيفها من كلامك انت.", "مفيش حاجة بتتنزل قبل ما تدوس «تمام». تقدر تعدّل الوقت أو تشيل سطر قبلها. ولو عندك جدول إكسل أو CSV (لحد ٢ ميجا) ارفعه من زرار 📎 في الشات وهو يقراه ويشتغل من سطوره."],
+          steps: ["افتح الشات من وش سِنّي اللي تحت الشريط، أو من «كلّم سِنّي» في كارت يومي. اكتب بالعامية: «عايز أخلّص تاسكات المراجعة اللي عليا في باثولوجي»، أو «ظبط لي يومي»، أو «خططلي لحد امتحان باثولوجي».", "سِنّي بيشتغل على التاسكات اللي عندك فعلاً في التطبيق: بياخدها بالاسم من مادتها، ويحطها في الوقت الفاضي في يومك، وكل سطر جنبه السبب — ليه الحاجة دي النهارده (امتحان قريب، جوه أسابيع الامتحان، فاضل منها شوية). وبيختار بالأهم: الأقرب لامتحانه الأول، وبعدها المحاضرات اللي جوه أسابيع الامتحان، وبعدها اللي فاضلها وقت أقل، وبعدها المواد المفضلة.", "لو طلبت خطة أسبوع أو ١٠ أو ٢٠ يوم أو لحد أقرب امتحان: بيوزّع التاسكات على الأيام ويحط يوم كل حاجة، وفي الأول بيشرح ليه الخطة متقسمة كده. ولو الحاجة مش موجودة عندك (مادة، محاضرة، تاسك) بيضيفها من كلامك انت.", "سِنّي بيقرا التطبيق كله قبل ما يرد: موادك ومحاضراتك وأسابيعها، تاسكاتك ومراجعاتك، امتحاناتك، جدولك، نومك وأكلك وتمرينك، وحد المذاكرة بتاعك، واللي متحط في الأسبوعين الجايين. وأي حاجة تضيفها أو تخلصها بتوصل له في الرسالة اللي بعدها لوحدها. والتخطيط بيحترم يومك: مفيش بلوك فوق محاضرة أو أكلة أو تمرين، ولا حاجة بالليل، ومفيش مذاكرة أطول من ٩٠ دقيقة من غير بريك.", "مفيش حاجة بتتنزل قبل ما تدوس «تمام». تقدر تعدّل الوقت أو تشيل سطر قبلها. ولو عندك جدول إكسل أو CSV (لحد ٢ ميجا) ارفعه من زرار 📎 في الشات وهو يقراه ويشتغل من سطوره."],
           why: "بتوفر عليك إنك تفتكر كل محاضرة وتختار ميعادها، وسِنّي بيمشي على نفس التاسكات اللي بتشوفها في التطبيق — مش على تاسكات من عنده.",
           fix: "لو سِنّي حط سطرين فوق محاضرة أو في وقت نومك، هو بيمنعهم أصلاً — ولو حصل، قوله في الرسالة الجديدة وهو يظبطها. والجدول اللي أكبر من ٢ ميجا قوله يبعته CSV. ولو الملف إكسل قديم (xls) اعمله Save As واختار xlsx." },
         { i: "🔁", t: "المراجعة و«راجعتها»",
@@ -7524,7 +7527,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
           why: "مساحة أكبر للمذاكرة والبورد، ومن غير شريط المتصفح اللي بياخد من الشاشة.",
           fix: "الزرار بيظهر على اللابتوب بس: لو إنت على موبايل أو تابلت باللمس مش هتلاقيه، وده المقصود. ولو المتصفح رفض يفتح ملء الشاشة، دوس في أي حاجة في الصفحة وبعدين دوس ⛶ تاني — المتصفح بيطلب دوسة حقيقية منك.", },
         { i: "🧾", t: "أول دخول: موادك وجدولك",
-          steps: ["أول مرة تفتح التطبيق وتختار اسمك وجامعتك وسنتك: لو جامعتك مش جامعة القاهرة بتظهرلك شاشة «جهّز موادك» فيها أسامي مواد سنتك زي ما هي عند القاهرة، معلّمة كلها. شيل اللي مش عندك وسيب اللي بتاخده.", "تحت الليستة سطر مطوي «مواد السنة اللي بعدها» لو بتاخد مواد منها كمان، وتحته «أو اكتب مادتك» لو مادة اسمها مختلف عندك.", "دوس «ضيفهم لموادي» والمواد بتنزل في تاب المواد على طول. ولو مش عايز دلوقتي، دوس «بعدين» وتضيفهم وقت ما تحب من تاب المواد.", "ولو انت من جامعة القاهرة: بعد ما تختار سنتك بيظهرلك كارت «ظبط جدولك» فيه «صوّر جدولك» و«صوّر جدول امتحاناتك» - التطبيق بيقرا الصورة بنفسه، وبتشوف النتيجة وتوافق عليها قبل ما تتنزل."],
+          steps: ["أول مرة تفتح التطبيق وتختار اسمك وجامعتك وسنتك: لو جامعتك مش جامعة القاهرة بتظهرلك شاشة «جهّز موادك» فيها أسامي مواد سنتك زي ما هي عند القاهرة، معلّمة كلها. شيل اللي مش عندك وسيب اللي بتاخده.", "تحت الليستة سطر مطوي «مواد السنة اللي بعدها» لو بتاخد مواد منها كمان، وتحته «أو اكتب مادتك» لو مادة اسمها مختلف عندك.", "دوس «ضيفهم لموادي» والمواد بتنزل في تاب المواد على طول. ولو مش عايز دلوقتي، دوس «بعدين» وتضيفهم وقت ما تحب من تاب المواد.", "ولو انت من جامعة القاهرة: بعد ما تختار سنتك بيظهرلك كارت «ظبط جدولك» فيه «صوّر جدولك» و«صوّر جدول امتحاناتك» - التطبيق بيقرا الصورة بنفسه، وبتشوف النتيجة وتوافق عليها قبل ما تتنزل.", "الست خطوات بتفتح لما تدوس «يلا نبدأ» — الشاشة بتستنى مكانها لحد ما تدوسها، ولو مش عايز تكمّل فيه ✕ بيسيبك تدخل. كل خطوة ليها «بعدين» تعدّيها، وخطوة «محاضراتك» بقت بتدخل شاشة اللابتوب كلها بعنوانها وشريط التقدّم."],
           why: "أول دقيقة في التطبيق تبقى مفيدة بدل ما تبقى فاضية، وموادك وجدولك يظبطوا من غير شغل زيادة.",
           fix: "الشاشة دي بتظهر مرة واحدة بس أول دخول. بعدها تضيف موادك من تاب المواد زي العادي، وتغيّر جدولك من حسابك ثم جدولي. اللي مستخدم التطبيق من قبل مش هيشوفها خالص." },
         { i: "🖊", t: "كل البوردات في مكان واحد",
@@ -7604,10 +7607,11 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
           why: "جرّب بسرعة وقرر بعدين.",
           fix: "اللي على الموبايل بيضيع لو مسحت بيانات المتصفح، فاربط إيميل لو بياناتك مهمة." },
         { i: "🚀", t: "أول ٣ دقايق",
-          steps: ["أول ما تدخل (بحساب أو كضيف) بتقابلك ست خطوات قصيرة: (١) اسمك وجامعتك وفرقتك وسكشنك — السكشن هو الرقم اللي جنب اسم فرقتك في جدول الكلية، (٢) اسمك في سِنّي اللي أصحابك هيلاقوك بيه، وأول ما تحجزه الأصدقاء بيتفتحوا، (٣) صورة جدول الكلية، (٤) أربع أسئلة سريعة: بتنام امتى، إيه الأنشطة اللي بتعملها في يومك، ميعاد غداك، وميعاد تمرينك وأيامه، (٥) صورة جدول الامتحانات — سنتك وسكشنك معروفين فكل امتحان بينزل في يومه ومعاه عدّاده، (٦) محاضراتك. لو انت في جامعة القاهرة وفرقتك ليها جدول محاضرات، هتلاقي محاضراتك جاهزة (٩٧ محاضرة في ٧ مواد لفرقة تانية) ومحتاج تراجعها بس؛ لو مفيش، بتكتب عدد المحاضرات في كل مادة وأسماءها بالترتيب أو بتقولها بصوتك.",
-            "كل خطوة ليها «بعدين» فتقدر تعدّيها وتعملها بعدين. وفي الآخر شاشة «راجع وكمّل» بتوريك كل حاجة جمعتها — اسمك، فرقتك، موادك، محاضراتك، امتحاناتك، ويومك — وكل سطر جنبه قلم بيرجّعك للخطوة اللي عايز تغيّرها، وزرار واحد بيحفظ كله مرة واحدة."],
+          steps: ["أول ما تدخل (بحساب أو كضيف) بتقابلك خمس شاشات: (١) اسمك وجامعتك وفرقتك وسكشنك، والسكشن هو الرقم اللي جنب اسم فرقتك في جدول الكلية، (٢) اسمك في سِنّي اللي أصحابك هيلاقوك بيه، وأول ما تحجزه الأصدقاء بيتفتحوا.",
+            "وبعدهم ٣ أسئلة بس: (٣) جدول الكلية، صوّره، أو قول «أنا سنة تانية سكشن ٣» بصوتك وبنقرا سطور سكشنك، (٤) صورة جدول الامتحانات، سنتك وسكشنك معروفين فكل امتحان بينزل في يومه ومعاه عدّاده، (٥) مواعيدك: بتنام امتى، وفطارك وغداك وعشاك، وتمرينك وأيامه، وبتذاكر قد إيه في اليوم. كل ده بيتحوّل وقت محجوز في يومك، ومش بياخد من ساعات موادك.",
+            "وأول ما تخلّص، الشات بيفتح لوحده ويقولك إنه لسه مفيش ولا محاضرة متسجّلة في أي مادة، ويضيف لك موادك ومحاضراتك من جدولك لما تدوس «ضيفهم من جدولي»."],
           why: "عشان تبدأ بجدولك الحقيقي من أول دقيقة، مش بجدول فاضي تظبطه بعد أسبوع.",
-          fix: "حاجة غلط؟ من «راجع وكمّل» دوس القلم اللي جنبها، أو عدّلها بعدين من الإعدادات. اللي بتقوله في الأسئلة بيتحوّل وقت محجوز في يومك — مش مذاكرة، ومش بياخد من وقت موادك." },
+          fix: "حاجة غلط؟ من «راجع وكمّل» دوس القلم اللي جنبها، أو عدّلها بعدين من الإعدادات. اللي بتقوله في الأسئلة بيتحوّل وقت محجوز في يومك، مش مذاكرة، ومش بياخد من وقت موادك." },
         { i: "🔑", t: "الباسورد",
           steps: ["الباسورد الجديد لازم 8 حروف أو أرقام على الأقل. نسيته؟ دوس \"نسيت الباسورد؟\" في شاشة الدخول وهيوصلك لينك على إيميلك."],
           why: "باسورد أطول يعني حساب أأمن.",
@@ -7726,6 +7730,9 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
       newsBtn2: 'WhatsApp channel',
       latest: 'What changed in Senny, in short',
       latestList: [
+        'New 🧠 Senny reads the whole app before it answers: your subjects and lectures with their weeks, your tasks and reviews, your exams, your timetable and section, your sleep, your three meals, your workout and its days, your study cap, and what is already planned in the next two weeks. It refreshes itself: anything you add or finish is in the very next message without you saying so. Planning follows real rules now: nothing on top of a lecture, a meal or a workout, nothing at night, no study block longer than 90 minutes without a break, not one subject back to back all day, and times that read like a person wrote them.',
+        'New 🚀 The setup is three questions now. Your name, university, year and section stay exactly as they were, then the username, then (1) your college timetable - a photo, or say it out loud, (2) a photo of the exam sheet, (3) your times: when you sleep, your three meals, when you train and how many hours you study a day. The four old steps and the review screen are gone. The moment you finish, the chat opens by itself, tells you no lecture is registered in any subject yet, and adds your subjects and lectures from your timetable when you press «Add them».',
+        'New 🚀 The six steps now run to the end: the setup card used to close by itself the moment you picked your year, before you could press «يلا نبدأ», so the walk never opened at all. Now the card waits for that button and the six steps run to the end, and if you would rather not finish there is a ✕ that lets you straight in. The «your lectures» step also fits a laptop window now - its title and progress bar used to be cut off.',
         'New 🧠 Senny now works on the tasks you actually have instead of inventing them: tell it "I want to finish the review tasks in such-and-such subject" and it takes the tasks saved in that subject, one by one, and lays them into your day - each line with the reason it is there today. It picks by what matters: the nearest exam first, then the lectures inside the exam weeks, then the ones with least left. Anything you name that you do not have yet, it adds from your own words. It also plans a week, 10 or 20 days, or up to your nearest exam, spreading the tasks across the days until they are done, and tells you why the plan is split that way. And you can attach an Excel or CSV sheet in the chat (up to 2 MB) and it reads it and works from it.',
         'New 💬 On a laptop the chat is now a side panel: it opens beside the page instead of over it, and the page makes room and stays usable while you talk to Senny - tap around your day, move something, and keep talking. Senny\'s face under the rail opens and closes it. Phone and tablet are exactly as they were.',
         'New 🎮 Sudoku no longer drags: the theme stops moving behind the game and comes back exactly as it was when you close it.',
@@ -7813,7 +7820,7 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
           why: "More room for studying and for the board, without the browser bar eating the screen.",
           fix: "The button only shows up on a laptop: on a phone or a touch tablet it is not there, by design. If the browser refuses to go fullscreen, click anywhere on the page and tap ⛶ again - browsers require a real click from you.", },
         { i: "🧾", t: "First run: your subjects and your timetable",
-          steps: ["The first time you open the app and pick your name, university and year: if your university is not Cairo you get «Set up your subjects» with your year's Cairo subject names, all ticked. Untick what you do not take and keep the rest.", "Under the list there is a folded row for the year above, in case you take subjects from it too, and under that «Or write your own» for a subject with a different name.", "Tap «Add them to my subjects» and they land in the Subjects tab right away. If you would rather not, tap «Later» and add them whenever you like from the Subjects tab.", "Cairo students: after picking your year you get a «Set up your timetable» card with «Photograph your timetable» and «Photograph your exam schedule» - the same way it works in your profile: the app writes the prompt, you send it to an AI with the photo and paste the reply."],
+          steps: ["The first time you open the app and pick your name, university and year: if your university is not Cairo you get «Set up your subjects» with your year's Cairo subject names, all ticked. Untick what you do not take and keep the rest.", "Under the list there is a folded row for the year above, in case you take subjects from it too, and under that «Or write your own» for a subject with a different name.", "Tap «Add them to my subjects» and they land in the Subjects tab right away. If you would rather not, tap «Later» and add them whenever you like from the Subjects tab.", "Cairo students: after picking your year you get a «Set up your timetable» card with «Photograph your timetable» and «Photograph your exam schedule» - the same way it works in your profile: the app writes the prompt, you send it to an AI with the photo and paste the reply.", "The six steps open when you press «يلا نبدأ» on the setup card - the card waits for it, and there is a ✕ if you would rather not finish. Every step has a «بعدين» to skip it, and the «your lectures» step now fits a laptop window with its title and progress bar."],
           why: "Your first minute in the app is useful instead of empty, and your subjects and timetable set themselves up.",
           fix: "This screen shows once, on a first run only. After that you add subjects from the Subjects tab as usual and change your timetable from your profile, then My week. Anyone already using the app never sees it." },
         { i: "🖊", t: "All your boards in one place",
@@ -7893,8 +7900,9 @@ let tab = 'day', prevTab = 'day', openSubject = null, openExam = null, taskKind 
           why: "Try fast, decide later.",
           fix: "Phone-only data is lost if you clear browser data; link an email if it matters." },
         { i: "🚀", t: "Your first 3 minutes",
-          steps: ["The first time you come in (with an account or as a guest) you get six short steps: (1) your name, university, year and section - the section is the number next to your year in the college sheet; (2) your name in Senny, the one your friends find you by, and friends switch on as soon as you claim it; (3) a photo of your college timetable; (4) four quick questions: when you sleep, what else takes time in your day, your lunch time, and your workout time and days; (5) a photo of the exam schedule - your year and section are known, so every exam lands on its day with a countdown; (6) your lectures. If you are at Cairo University and your year has a lectures sheet, your lectures are already there (97 lectures in 7 subjects for second year) and you only review them; if not, you type how many lectures each subject has and their names in order, or say them.",
-            "Every step has «Later», so you can skip it and do it another time. At the end «Review and finish» shows everything gathered - your name, year, subjects, lectures, exams and your day - with a pencil on every line that takes you back to its step, and one button that saves it all at once."],
+          steps: ["The first time you come in (with an account or as a guest) you get five screens: (1) your name, university, year and section - the section is the number beside your year in the college sheet, (2) your name in Senny, the one your friends will find you by, and friends switch on the moment you claim it.",
+            "Then three questions only: (3) your college timetable - photograph it, or say \"second year, section 3\" out loud and we read your section rows, (4) a photo of the exam sheet - your year and section are known, so every exam lands on its day with a countdown, (5) your times: when you sleep, your breakfast, lunch and dinner, when you train and on which days, and how many hours you study a day. All of it becomes busy time in your day, and none of it eats your subject hours.",
+            "The moment you finish, the chat opens by itself, tells you no lecture is registered in any subject yet, and adds your subjects and lectures from your timetable when you press «Add them from my timetable»."],
           why: "So you start from your real timetable in the first minute, not an empty one you fix a week later.",
           fix: "Something wrong? Tap the pencil next to it on «Review and finish», or change it later from Settings. What you say in the questions becomes busy time in your day - not study, and it never eats your subject hours." },
         { i: "🔑", t: "Password",
@@ -9379,27 +9387,27 @@ function viewDay() {
      Nothing here writes anything until a button says so, and the only irreversible
      act is state.profile.onboarded = true at the end. Existing users (onboarded
      already true) never see any of it. */
-  const ONB6_STEPS = 6;
+  const ONB6_STEPS = 5;
   let onb6 = null;
 
   function onb6T() {
     const en = state.lang === 'en';
     return {
       chipPre: en ? 'Before we start' : 'قبل ما نبدأ',
-      stepOf: (n) => en ? 'Step ' + n + ' of 6' : 'خطوة ' + n + ' من ٦',
+      stepOf: (n) => en ? 'Step ' + n + ' of 5' : 'خطوة ' + n + ' من ٥',
       later: en ? 'Later' : 'بعدين',
       next: en ? 'Continue' : 'كمّل',
       back: en ? 'Back' : 'رجوع',
       railTitle: en ? 'Your first 3 minutes' : 'أول ٣ دقايق في سِنّي',
-      rail: en ? ['Your name', 'Timetable photo', 'Four quick questions', 'Exam photo', 'Your lectures', 'Review']
-               : ['اسمك في سِنّي', 'صورة جدول الكلية', 'أربع أسئلة سريعة', 'صورة جدول الامتحانات', 'محاضراتك', 'راجع وكمّل'],
-      railNote: en ? 'Every step takes seconds, and you can skip any one and do it later.' : 'كل خطوة بتاخد ثواني، وتقدر تعدّي أي واحدة وتعملها بعدين.',
+      rail: en ? ['Your name', 'Your username', 'Timetable', 'Exams', 'Your times']
+               : ['اسمك في سِنّي', 'اسم المستخدم', 'جدول الكلية', 'جدول الامتحانات', 'مواعيدك'],
+      railNote: en ? 'The first two are fixed. After them, three questions only.' : 'أول سطرين ثابتين. وبعدهم ٣ أسئلة بس.',
       fTitle: en ? 'Welcome to Senny' : 'أهلاً بيك في سِنّي',
       fSub: en ? 'Tell us a little so we can set your week up.' : 'قولنا عنك شوية عشان نظبطلك الجدول.',
       secLbl: en ? 'Your section' : 'سكشنك',
       secPh: en ? 'e.g. 3' : 'مثال: ٣',
       secHint: en ? 'The number next to your year in the college sheet — we read only your section rows, and you can change it any time.'
-                  : 'الرقم اللي جنب اسم فرقتك في جدول الكلية — بنقرا سطور سكشنك بس، وبيتغيّر في أي وقت.',
+                  : 'الرقم اللي جنب اسم فرقتك في جدول الكلية، بنقرا سطور سكشنك بس، وبيتغيّر في أي وقت.',
       fFine: en ? 'Your year is set once, so pick it carefully. Everything else you can change later.'
                 : 'فرقتك بتتظبط مرة واحدة، فاختارها بعناية. الباقي كله تقدر تغيّره بعدين.',
       fBtn: en ? "Let's start" : 'يلا نبدأ',
@@ -9486,6 +9494,7 @@ function viewDay() {
     onb6 = {
       section: state.profile.section || '',
       q: { sleep: '00:30', lunch: '14:30', wo: '18:00', woDays: [6, 1, 3], acts: [] },
+      bft: '10:00', din: '22:00', studyH: 4,
       unameMsg: '', unameBusy: false,
       sheet: null, manual: {}, lecMode: '',
     };
@@ -9563,6 +9572,11 @@ function viewDay() {
       h += `<button class="onb6drop" type="button" data-act="saiOpen" data-v="tt">
           <span class="onb6dico">📸</span><b>${esc(t.ttDrop)}</b><span>${esc(t.ttDropSub)}</span></button>`;
     }
+    h += `<div class="onb6or" style="display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--muted);font-size:11.5px;font-weight:800"><i style="flex:1;height:1px;background:var(--line)"></i><span>${esc(state.lang === 'en' ? 'or' : 'أو')}</span><i style="flex:1;height:1px;background:var(--line)"></i></div>`;
+    h += `<button class="onb6src" type="button" style="width:100%;text-align:start;cursor:pointer;font:inherit" data-act="onb6VoiceSec">
+        <span class="onb6dico sm">🎙</span>
+        <div class="grow" style="text-align:start"><b>${esc(state.lang === 'en' ? 'Say it instead' : 'قولها بصوتك')}</b>
+        <span>${esc(state.lang === 'en' ? 'Say "second year, section 3" and we read your section rows' : '«أنا سنة تانية سكشن ٣»، وبنقرا سطور سكشنك')}</span></div></button>`;
     h += `<div class="onb6hint">${esc(t.ttNote)}</div>
       <button class="btn onb6go" type="button" data-act="${onb6Cta().act}"${onb6Cta().n}>${esc(onb6Cta().label)}</button>`;
     return h;
@@ -9741,15 +9755,43 @@ function viewDay() {
     return n;
   }
 
+
+  /* v59.20: the third question. Four small rows he taps: when he sleeps, his three meals, when he
+     trains and on which days, and how many hours a day he studies. Every one of them lands in the
+     day as a real busy block (or as the study cap), exactly the way the old questions did. */
+  function onb6TimesHtml() {
+    const t = onb6T(), s = onb6Q(), en = state.lang === 'en';
+    const hrs = [2, 3, 4, 5, 6];
+    let h = onb6Head(t, 'onb6Next') +
+      `<div class="onb6h1">${esc(en ? 'Your times' : 'مواعيدك')}</div>` +
+      `<p class="onb6sub">${esc(en ? 'Once, so the plan knows where your day is already taken.' : 'مرة واحدة بس، والبلان يحط المذاكرة في الوقت اللي فاضي.')}</p>`;
+    h += `<div class="onb6q"><div class="onb6ql"><b>${esc(en ? 'Sleep' : 'نومك')}</b><span>${esc(en ? 'Six fixed hours from here.' : '٦ ساعات ثابتة من الميعاد ده.')}</span></div>` +
+      `<div class="onb6qv">${tpHTML('q6sleep', s.q.sleep)}</div></div>`;
+    h += `<div class="onb6q"><div class="onb6ql"><b>${esc(en ? 'Your meals' : 'أكلك')}</b></div>` +
+      `<div class="row" style="gap:10px;flex-wrap:wrap">` +
+      `<span class="muted" style="font-size:11.5px;font-weight:800">${esc(en ? 'Breakfast' : 'فطار')}</span>${tpHTML('q6bft', s.bft)}` +
+      `<span class="muted" style="font-size:11.5px;font-weight:800">${esc(en ? 'Lunch' : 'غدا')}</span>${tpHTML('q6lunch', s.q.lunch)}` +
+      `<span class="muted" style="font-size:11.5px;font-weight:800">${esc(en ? 'Dinner' : 'عشا')}</span>${tpHTML('q6din', s.din)}` +
+      `</div></div>`;
+    h += `<div class="onb6q"><div class="onb6ql"><b>${esc(en ? 'Training' : 'تمرينك')}</b><span>${esc(en ? 'And the days you train.' : 'وأيام التمرين.')}</span></div>` +
+      `<div class="onb6qv">${tpHTML('q6wo', s.q.wo)}</div>${onb6DaysHtml(t, 'wo', s.q.woDays)}</div>`;
+    h += `<div class="onb6q"><div class="onb6ql"><b>${esc(en ? 'How long do you study a day?' : 'بتذاكر قد إيه في اليوم')}</b></div>` +
+      `<div class="onb6chips">` + hrs.map((n) => `<button type="button" class="onb6chip2${s.studyH === n ? ' on' : ''}" data-act="onb6Study" data-h="${n}">${esc(en ? n + 'h' : n + ' س')}</button>`).join('') + `</div></div>`;
+    h += `<div class="onb6hint">${esc(en ? 'These become busy time in your day, and they never eat your subject hours. You can change any of them later.' : 'المواعيد دي بتتحجز في يومك، ومش بتاخد من ساعات موادك. وتقدر تعدّلها بعدين.')}</div>`;
+    h += `<button class="btn onb6go" type="button" data-act="onb6Submit">${esc(en ? 'Finish and open Senny' : 'خلّص وافتح سِنّي')}</button>`;
+    return h;
+  }
+
   function onb6Html() {
     const t = onb6T();
+    /* v59.20: five screens. The name card and the username stay exactly as they were, then the
+       three questions: the timetable (photo or voice), the exam sheet, and his own times. The old
+       four-questions, lectures and review screens are gone; the chat closes the first run. */
     const body = onboardStep === 0 ? onb6FormHtml()
       : onboardStep === 1 ? onb6UserHtml()
         : onboardStep === 2 ? onb6TtHtml()
-          : onboardStep === 3 ? onb6QHtml()
-            : onboardStep === 4 ? onb6ExHtml()
-              : onboardStep === 5 ? onb6LecHtml()
-                : onb6ReviewHtml();
+          : onboardStep === 3 ? onb6ExHtml()
+            : onb6TimesHtml();
     let rail = `<div class="onb6rail"><div class="onb6rt">${esc(t.railTitle)}</div><ol>`;
     t.rail.forEach((nm, i) => {
       const n = i + 1;
@@ -9769,7 +9811,9 @@ function viewDay() {
   function onb6ReadQ() {
     const s = onb6Q();
     const sl = tpRead('q6sleep'); if (sl != null) s.q.sleep = sl;
+    const bf = tpRead('q6bft'); if (bf != null) s.bft = bf;
     const ln = tpRead('q6lunch'); if (ln != null) s.q.lunch = ln;
+    const dn = tpRead('q6din'); if (dn != null) s.din = dn;
     const wo = tpRead('q6wo'); if (wo != null) s.q.wo = wo;
     s.q.acts.forEach((a) => { const v = tpRead('q6act' + a.k); if (v != null) a.start = v; });
   }
@@ -9818,7 +9862,10 @@ function viewDay() {
     const s = onb6Q(), t = onb6T();
     // 1. the questions, as real busy blocks and the fixed sleep start
     if (s.q.sleep) for (let i = 0; i < 7; i++) state.sleep[i] = s.q.sleep;
+    if (s.bft) for (let i = 0; i < 7; i++) onb6BlockPush(i, 'other', state.lang === 'en' ? 'Breakfast' : 'فطار', s.bft, 30);
     if (s.q.lunch) for (let i = 0; i < 7; i++) onb6BlockPush(i, 'other', state.lang === 'en' ? 'Lunch' : 'غدا', s.q.lunch, 45);
+    if (s.din) for (let i = 0; i < 7; i++) onb6BlockPush(i, 'other', state.lang === 'en' ? 'Dinner' : 'عشا', s.din, 45);
+    if (s.studyH) for (let i = 0; i < 7; i++) state.studyCap[i] = Math.round(s.studyH * 60);
     const woAct = onb6WoAct(s.q);
     if (woAct) {
       state.workout = state.workout || { days: [], log: {} };
@@ -9848,9 +9895,43 @@ function viewDay() {
     if (!state.subjects.length) {
       curMissing().forEach((c) => state.subjects.push({ id: uid(), name: curName(c), code: c.code, icon: c.icon || '', exam: null, tasks: [] }));
     }
+    /* v59.20: the flag that parks the first-run tour goes down BEFORE this render, so the tour is
+       never drawn in the same frame as the chat's first offer. */
+    chatIntroPendingMem = true;
     state.profile.onboarded = true;
     save(); render();
-    if (s.lecMode === 'sheet') return syncLecturesFile(false); // the year sheet fills the lecture names
+    /* v59.20: the first run ends by opening the chat once, with the offer already written in it. */
+    if (!state.profile.chatIntro) {
+      state.profile.chatIntro = true;
+      save();
+      setTimeout(() => {
+        try {
+          if (window.SennyChat && window.SennyChat.open) {
+            window.SennyChat.open({ intro: state.lang === 'en'
+              ? { role: 'a', state: 'ask',
+                  text: 'Welcome. No lecture is registered in any subject yet, and without that there is nothing to study. Your timetable has the subjects and the lectures in it. Shall I add them so you can start?',
+                  block: { type: 'ask', options: [
+                    { label: 'Add them from my timetable', text: 'Add my subjects and my lectures from my college timetable so I can start studying.' },
+                    { label: 'I will write them myself', text: 'I will write my subjects and lectures myself.' } ] } }
+              : { role: 'a', state: 'ask',
+                  text: 'أهلاً بيك. لسه مفيش ولا محاضرة متسجّلة في أي مادة عندك، ومن غير كده مفيش حاجة تتذاكر. جدولك فيه موادك ومحاضراتك. أضيفهم لك عشان تبدأ؟',
+                  block: { type: 'ask', options: [
+                    { label: 'ضيفهم من جدولي', text: 'ضيف لي موادّي ومحاضراتي من جدول الكلية عشان أبدأ مذاكرة.' },
+                    { label: 'أنا هكتبهم', text: 'أنا هكتب المواد والمحاضرات بنفسي.' } ] } } });
+          }
+        } catch (e) { /* the app works without the chat */ }
+        /* release the tour once the chat is closed, so it shows after the offer and never over it */
+        let ticks = 0;
+        const tmr = setInterval(() => {
+          ticks++;
+          let open = false;
+          try { open = !!(window.SennyChat && window.SennyChat.isOpen && window.SennyChat.isOpen()); } catch (e) { open = false; }
+          if (open && ticks < 600) return;
+          clearInterval(tmr);
+          chatIntroPendingMem = false; render();
+        }, 1000);
+      }, 800);
+    }
   }
 
   async function onb6UserSave() {
@@ -12315,9 +12396,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
         <div class="row" style="margin-top:12px"><button class="btn grow" data-act="fabAddDo">${esc(L().addTaskBtn)}</button>
         <button class="btn ghost" data-act="fabClose">${esc(L().closeBtn)}</button></div></div></div>`;
     }
-    /* v59.5: once the setup form's own three answers are in, the form is done and does not come back,
-       even if the onboarded flag was lost somewhere along the way. */
-    const setupDone = state.profile.onboarded || !!(state.profile.name && state.profile.year && state.profile.uni);
+    /* v59.19: the setup form ends on «يلا نبدأ» alone, not on its own three answers.
+       v59.5 made the form disappear as soon as name + university + year were all set, and every one of
+       those three is written by a click that re-renders - so picking the year closed the card before
+       «يلا نبدأ» could be pressed, and the six first-run steps never opened for anyone. The form now
+       stays until the flag is set at the end of the run (or by the ✕, which a filled guest still gets). */
+    const setupDone = !!state.profile.onboarded;
     if (!setupDone) return onb6Html(); // v57.146: the six first-run steps
     if (focusLeaveNote && focusRun) {
       h += `<div class="overlay"><div class="sheet focus"><b style="font-size:17px">${esc(L().focusLeaveT)}</b>
@@ -13346,7 +13430,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       if ((state.subjects || []).some((x) => x && x.id === sid)) openSubject = sid;
     }
     runStateWork(); // v57.22: stampTasks + rolloverPlans, only when the data they look at changed
-    if (tourStep == null && state.profile.onboarded && !tourDone && !sharedData && !(cloudEnabled() && !session && !authSkipped && !state.profile.onboarded)) tourStep = 0; // v21 first-run tour
+    if (tourStep == null && state.profile.onboarded && !tourDone && !chatIntroPendingMem && !sharedData && !(cloudEnabled() && !session && !authSkipped && !state.profile.onboarded)) tourStep = 0; // v21 first-run tour
     if (tourStep != null) { tab = TOUR_TABS[tourStep] === 'profile' ? tab : TOUR_TABS[tourStep]; if (TOUR_TABS[tourStep] === 'profile' && tab !== 'profile') { prevTab = tab; tab = 'profile'; } }
     if (focusRun && !taskOf(focusRun.subjectId, focusRun.taskId)) { focusRun = null; persistFocus(); }
     applyChrome();
@@ -13840,7 +13924,29 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       onb6Go(n6); return;
     }
     if (a === 'onb6User') { onb6UserSave(); return; }
-    if (a === 'onb6QDone') { onb6ReadQ(); onb6Go(onb6Q().edit ? 6 : 4); return; }
+    if (a === 'onb6QDone') { onb6ReadQ(); onb6Go(onb6Q().edit ? 5 : 4); return; }
+    if (a === 'onb6VoiceSec') {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast(state.lang === 'en' ? 'This browser does not take voice. Type your section on the first screen.' : 'المتصفح ده مش بيدعم الصوت. اكتب سكشنك في الشاشة الأولى.');
+      try {
+        const r = new SR(); r.lang = state.lang === 'en' ? 'en-US' : 'ar-EG'; r.continuous = false; r.interimResults = false;
+        r.onresult = (ev) => {
+          let said = '';
+          for (let k = ev.resultIndex; k < ev.results.length; k++) said += ev.results[k][0].transcript;
+          const ar = String(said).replace(/[\u0660-\u0669]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+          const m = ar.match(/(\d{1,2})/);
+          if (!m) return toast(state.lang === 'en' ? 'I did not catch the number. Say "section 3".' : 'مسمعتش الرقم. قول «سكشن ٣».');
+          const sec = String(+m[1]);
+          onb6Q().section = sec; state.profile.section = sec; state.ttSection = sec;
+          toast(state.lang === 'en' ? 'Section ' + sec + ', we will read its rows.' : 'سكشن ' + sec + '، هنقرا سطوره.');
+          save(); render();
+        };
+        r.onerror = () => toast(state.lang === 'en' ? 'Voice did not start. Type your section instead.' : 'الصوت ماشتغلش. اكتب سكشنك بدل كده.');
+        r.start();
+      } catch (e) { toast(state.lang === 'en' ? 'Voice did not start.' : 'الصوت ماشتغلش.'); }
+      return;
+    }
+    if (a === 'onb6Study') { onb6ReadQ(); onb6Q().studyH = Math.max(1, Math.min(10, +t.dataset.h || 4)); return render(); }
     if (a === 'onb6Day') {
       onb6ReadQ();
       const s6 = onb6Q(), k6 = t.dataset.k || '', i6 = +t.dataset.i;

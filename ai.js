@@ -2069,6 +2069,33 @@
     return out;
   }
 
+  /* v59.21: his fixed day and his next two weeks, written as one line each so the model plans on
+     the real week. Routine times are his own answers from the first run. */
+  function routineLine(snap) {
+    var s = snap || {}, r = s.routine || {}, out = [];
+    var days = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+    if (r.sleep) out.push('بينام ' + r.sleep);
+    (r.meals || []).forEach(function (m) { out.push(m.meal + ' ' + m.at); });
+    if (r.workout && r.workout.at && (r.workout.days || []).length) {
+      out.push('تمرين ' + r.workout.at + ' أيام ' + r.workout.days.map(function (d) { return days[d] || d; }).join(' و'));
+    }
+    var cap = r.studyCap || {}, caps = [];
+    Object.keys(cap).forEach(function (k) { caps.push(days[Number(k)] + ' ' + Math.round(cap[k] / 60 * 10) / 10 + 'س'); });
+    if (caps.length) out.push('حد المذاكرة: ' + caps.join('، '));
+    if (r.section) out.push('سكشن ' + r.section);
+    return out.length ? out.join(' | ') : '(لسه مضبطهمش)';
+  }
+  function planLine(snap) {
+    var s = snap || {}, plan = s.plan || [];
+    if (!plan.length) return '';
+    var byDate = {}, order = [];
+    plan.forEach(function (b) {
+      if (!byDate[b.date]) { byDate[b.date] = []; order.push(b.date); }
+      byDate[b.date].push(b.start + '-' + b.end + ' ' + (b.title || b.kind));
+    });
+    return order.slice(0, 14).map(function (d) { return d + ': ' + byDate[d].join('، '); }).join('\n');
+  }
+
   function chatSystem(snap) {
     var s = snap || {};
     var names = (s.subjects || []).map(function (x) { return x.name + ' (' + x.id + ')'; }).join('، ');
@@ -2113,6 +2140,14 @@
       '١٨. متخططش في يوم مكتوب عليه «يوم راحة».',
       '١٩. لو وصل مع الرسالة جدول (ملف إكسل أو CSV) فهو بياناته الحقيقية: اقراه واستخدم سطوره زي ما هي، ومتخترعش سطور أو مواعيد مش فيه.',
       '٢٠. متضيفش بلوك فوق محاضرة أو سكشن أو نوم. الأوقات الفاضية لكل يوم مكتوبة تحت.',
+      '٢١. نومه وأكله وتمرينه ثابتين: متحطش مذاكرة فوق فطار أو غدا أو عشا أو تمرين، ومتحطش حاجة في الليل بعد ما ينام أو قبل ما يصحى.',
+      '٢٢. مفيش بلوك مذاكرة أطول من ٩٠ دقيقة. أي حاجة أطول قسّمها وحط بينهم بريك ١٠-١٥ دقيقة.',
+      '٢٣. متنزّلش نفس المادة ورا بعضها طول اليوم لو عنده مواد تانية محتاجة شغل. بدّل بين المواد، وابدأ بالأقرب لامتحانه.',
+      '٢٤. الأوقات تبان زي ما بني آدم خططها: ١٧:٠٠ أو ١٧:٣٠، مش ١٧:٠٧. ولو حد المذاكرة اليومي بتاعه أقل من اللي إنت عايز تحطه، احترمه.',
+      '',
+      'مواعيده الثابتة: ' + routineLine(s),
+      '',
+      'اللي متحط في الأيام الجاية (متخططش فوقه): ' + (planLine(s) || 'مفيش حاجة متحطة'),
       '',
       'مواد الطالب: ' + (names || '(لسه مفيش مواد)'),
       'امتحاناته القريبة: ' + ((s.exams || []).map(function (e) { return (e.subject || e.name || '') + ' ' + e.date + (e.days != null ? ' (فاضل ' + e.days + ' يوم)' : ''); }).join('، ') || 'مفيش'),
@@ -2312,6 +2347,30 @@
       if (label && text) out.ask.push({ label: label, text: text });
     });
 
+    /* v59.21: the plan has to look planned. Two rules the model kept breaking: odd minutes, and
+       a single block long enough that nobody would sit through it. Times snap to five minutes,
+       and a study or task block longer than 90 minutes is cut at 90 and dropped if nothing is left. */
+    var kept = [];
+    out.actions.forEach(function (a) {
+      if (a && (a.start || a.end)) {
+        ['start', 'end'].forEach(function (f) {
+          if (!hmOk(a[f])) return;
+          var m = hmMin(a[f]);
+          var snapped = Math.round(m / 5) * 5;
+          if (snapped !== m) a[f] = hm2(Math.min(1439, snapped));
+        });
+      }
+      if (a && (a.op === 'task' || (a.op === 'add' && (a.kind === 'task' || a.kind === 'study' || !a.kind))) && hmOk(a.start) && hmOk(a.end)) {
+        var len = hmMin(a.end) - hmMin(a.start);
+        if (len > 90) {
+          a.end = hm2(hmMin(a.start) + 90);
+          a.why = (a.why ? a.why + ' ' : '') + '(مقسمة على ٩٠ دقيقة وبريك)';
+        }
+        if (len <= 0) { out.dropped++; return; }
+      }
+      kept.push(a);
+    });
+    out.actions = kept;
     if (!out.say && !out.actions.length && !out.ask.length) return { ok: false, err: 'empty' };
     return { ok: true, data: out };
   }

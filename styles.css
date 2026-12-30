@@ -3615,6 +3615,22 @@ html[data-theme="light"] .wlp .wlp-eyebrow { color: #0d9488; }
 .onb6row .onb6nm { flex: 1; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .onb6row .onb6ct { font-size: 10.5px; font-weight: 800; color: var(--teal-ink); background: var(--teal-bg); border-radius: 7px; padding: 2px 7px; white-space: nowrap; }
 .onb6card { margin-top: 9px; border-radius: 13px; border: 1px solid var(--line); background: var(--soft); overflow: hidden; }
+/* v59.20: this rule was written for the per-subject box inside a step, but the onboarding card itself
+   carries the same class, so its near-transparent background was landing on the card and the day page
+   read through the whole first run. The card keeps its own solid background; the inner box is untouched. */
+.onb6ov > .onb6wrap > .sheet.onb6card { background: var(--card); }
+/* v59.20: on a phone the card is taller than the window, so the step's own button («كمل»,
+   «خلّص وافتح سِنّي») sat below the fold and a new student had to know to scroll to finish.
+   The button now sticks to the bottom of the card while the rows scroll behind it. The card
+   stops clipping on phones so the sticky has the overlay as its scroll container; nothing
+   else about the card changes, and the laptop layout keeps its own scrolling card. */
+/* v59.21: the floating Senny face sat on top of the onboarding card's own button on a phone.
+   It steps aside while the first run is open and comes back the moment the overlay is gone. */
+body:has(.onb6ov) #sncFab { display: none; }
+@media (max-width: 1023px) {
+  .onb6ov > .onb6wrap > .sheet.onb6card { overflow: visible; }
+  .onb6ov .onb6go { position: sticky; bottom: 10px; z-index: 3; box-shadow: 0 14px 28px -12px rgba(0, 0, 0, .8); }
+}
 .onb6cardh { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
 .onb6cardh .onb6nm { flex: 1; font-size: 12.5px; font-weight: 900; color: var(--ink); }
 .onb6step { display: flex; align-items: center; gap: 5px; }
@@ -3659,7 +3675,10 @@ html[data-theme="light"] .wlp .wlp-eyebrow { color: #0d9488; }
   .onb6ov { align-items: center; }
   .onb6wrap { align-items: center; }
   .onb6rail { display: block; width: 290px; flex: none; }
-  .onb6card { max-width: 470px; padding: 22px 22px 24px; }
+  /* v59.19: on a laptop the overlay centres its card, so a card taller than the window had its top
+     (the title and the progress bar) above the scroll area and out of reach. The card now caps to the
+     window and scrolls inside itself, so the title and the progress bar always stay reachable. */
+  .onb6card { max-width: 470px; padding: 22px 22px 24px; max-height: calc(100vh - 28px); overflow-y: auto; }
   .onb6h1 { font-size: 26px; }
 }
 .onb6nw { white-space: nowrap; }
