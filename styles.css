@@ -4637,3 +4637,20 @@ html.snc-open #sncFab{display:none}
     display: flex; inset-inline-start: auto; inset-inline-end: calc(var(--dock) + 16px);
   }
 }
+
+/* v59.18 · the attached table in the chat. One chip beside the photo thumb in the preview strip
+   and inside the student's own message; nothing else about the chat's look changes. */
+.snc-docchip {
+  display: flex; align-items: center; gap: 6px; max-width: 60%;
+  padding: 7px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.3;
+  background: color-mix(in srgb, var(--card, #111) 82%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.snc-docchip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.snc-docchip span { opacity: .65; font-size: 11.5px; white-space: nowrap; }
+.snc-docchip button { background: none; border: 0; color: inherit; opacity: .6; font-size: 13px; cursor: pointer; padding: 0 2px; }
+.snc-docchip button:hover { opacity: 1; }
+/* v59.18 · the reason under each line of the plan: its own row, so a long why never squeezes the
+   task's title on a phone. */
+#snChat .snc-act { flex-wrap: wrap; }
+#snChat .snc-actwhy { flex-basis: 100%; color: var(--muted); font-size: 11.5px; line-height: 1.45; margin-top: 2px; }

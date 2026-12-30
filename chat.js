@@ -25,6 +25,7 @@
 
   var KEY = 'sn.chat.v1';
   var DAILY = 10, COST_TEXT = 1, COST_PHOTO = 2, PHOTO_MAX = 3;
+  var TASK_CAP = 140;   // v59.18: how many of his own tasks can travel to the model in one turn
   var AR = '٠١٢٣٤٥٦٧٨٩';
 
   function app() { return (window.SennyAI && window.SennyAI.app) ? window.SennyAI.app() : null; }
@@ -57,16 +58,29 @@
       thinking: 'بفكر…', reading: 'بقرا الصورة…', waitingOk: 'مستني «تمام»',
       net: 'مش عارف أوصل للسيرفر. اتأكد من النت وجرّب تاني.',
       signin: 'الشات للطلبة المسجلين. سجّل دخول من الإعدادات وأنا معاك.',
-      big: 'الصورة كبيرة أوي. جرّب صورة أصغر.',
+      big: 'الملف أو الصورة كبيرة أوي. جرّب حاجة أصغر — الصور والجداول لحد ٢ ميجا.',
       off: 'سِنّي مقفول دلوقتي. جرّب بعد شوية.',
       noLimit: 'خلص ليمت النهارده.', noLimitSub: 'مش هقدر أرد غير بعد نص الليل. الليمت بيرجع ١٠٠٪ الساعة ١٢ بالليل بتوقيت القاهرة.',
       badReply: 'الرد مجاش بالشكل المطلوب، فمفيش حاجة اتغيرت. جرّب تاني.',
       empty: 'مفيش حاجة واضحة في الكلام. زوّد شوية تفاصيل وجرب تاني.',
       noDay: 'مفيش يوم مفتوح أكتب فيه.',
       editHead: 'عدّلها قبل ما تتحط', what: 'الحاجة', when: 'الوقت', subj: 'المادة',
-      addTag: 'إضافة', moveTag: 'تحريك', delTag: 'شيل', examTag: 'امتحان', subjTag: 'مادة',
+      addTag: 'جديدة', moveTag: 'تحريك', delTag: 'شيل', examTag: 'امتحان', subjTag: 'مادة',
+      taskTag: 'من تاسكاتك', reviewTag: 'مراجعة',
+      dropped: function (n) { return n === 1 ? ' وسطر واحد ملقيتهوش في وقت فاضي، فمش حطيته.' : (' و' + ar(n) + ' سطور ملقيتهومش في وقت فاضي، فمش حطيتهم.'); },
+      days: function (n) { return ar(n) + ' أيام اتظبطوا في خطتك.'; },
+      manyPlan: function (n, d) { return ar(n) + ' حاجات اتظبطت في ' + ar(d) + ' أيام في خطتك.'; },
+      planDays: 'الأيام اللي اتظبطت', items: function (n) { return ar(n) + ' حاجات'; },
       lockedRow: 'الحاجة دي مقفولة — افتح القفل من «يومي» لو عايز سِنّي يتصرف فيها.',
       photoPicked: 'الصورة جاهزة — ابعت وسِنّي يقراها.',
+      doc: 'جدول', docBtn: 'ارفع جدول (إكسل أو CSV)',
+      docBig: 'الملف كبير — ٢ ميجا على الأكتر. لو إكسل، شيل الشيتات الزيادة أو ابعته CSV.',
+      docBad: 'مقدرتش أقرا الملف ده. لو إكسل، حوّله xlsx أو CSV وجرّب تاني.',
+      docXls: 'الملف ده إكسل قديم (xls). اعمله Save As واختار xlsx أو CSV.',
+      docPicked: function (n) { return 'الجدول جاهز: ' + n; },
+      docCost: 'الجدول بيتحسب رسالة واحدة، مش صورة.',
+      docRemove: 'شيل الملف',
+      dup: function (n) { return n === 1 ? ' وسطر واحد سيبته عشان عندك تاسك بنفس الاسم أصلاً.' : (' و' + ar(n) + ' سطور سيبتهم عشان عندك تاسك بنفس الاسم أصلاً.'); },
       photoCost: 'هتتحسب صورة من الـ ٣.',
       micNo: 'الجهاز ده مش بيدعم الكلام. اكتب عادي.',
       one: 'حاجة واحدة اتظبطت في يومك.', many: function (n) { return ar(n) + ' حاجات اتظبطت في يومك.'; },
@@ -96,16 +110,29 @@
       thinking: 'Thinking…', reading: 'Reading the photo…', waitingOk: 'Waiting for your OK',
       net: 'I cannot reach the server. Check the connection and try again.',
       signin: 'The chat is for signed-in students. Sign in and I am here.',
-      big: 'That image is too big. Try a smaller one.',
+      big: 'That file or image is too big. Try something smaller - 2 MB is the limit.',
       off: 'Senny is off right now. Try again later.',
       noLimit: 'Today\'s limit is used up.', noLimitSub: 'I cannot answer until midnight. The limit comes back at 00:00 Cairo time.',
       badReply: 'The reply was not in the shape I need, so nothing changed. Try again.',
       empty: 'I could not find anything to arrange in that. Add a detail and try again.',
       noDay: 'There is no day open to write into.',
       editHead: 'Change it before it lands', what: 'Item', when: 'Time', subj: 'Subject',
-      addTag: 'Add', moveTag: 'Move', delTag: 'Remove', examTag: 'Exam', subjTag: 'Subject',
+      addTag: 'New', moveTag: 'Move', delTag: 'Remove', examTag: 'Exam', subjTag: 'Subject',
+      taskTag: 'Your task', reviewTag: 'Review',
+      dropped: function (n) { return n === 1 ? ' One line had no free slot, so I left it out.' : (' ' + n + ' lines had no free slot, so I left them out.'); },
+      days: function (n) { return n + ' days are planned.'; },
+      manyPlan: function (n, d) { return n + ' items landed across ' + d + ' days in your plan.'; },
+      planDays: 'The days that changed', items: function (n) { return n + ' items'; },
       lockedRow: 'That one is locked — unlock it in My day if you want Senny to work on it.',
       photoPicked: 'The photo is ready — send it and Senny reads it.',
+      doc: 'Table', docBtn: 'Attach a table (Excel or CSV)',
+      docBig: 'That file is too big - 2 MB at most. For Excel, drop extra sheets or send it as CSV.',
+      docBad: 'I could not read that file. If it is Excel, save it as xlsx or CSV and try again.',
+      docXls: 'That is the old Excel format (xls). Use Save As and pick xlsx or CSV.',
+      docPicked: function (n) { return 'The table is ready: ' + n; },
+      docCost: 'A table counts as one message, not a photo.',
+      docRemove: 'Remove the file',
+      dup: function (n) { return n === 1 ? ' One line was left out because you already have that task.' : (' ' + n + ' lines were left out because you already have those tasks.'); },
       photoCost: 'It counts as one of the 3 photos.',
       micNo: 'This device does not support dictation. Type instead.',
       one: 'One thing landed in your day.', many: function (n) { return n + ' things landed in your day.'; },
@@ -151,7 +178,7 @@
   }
 
   /* ---------------------------------------------------------------- state */
-  var S = { open: false, msgs: [], used: 0, photos: 0, busy: false, photo: null, photoName: '', ready: false };
+  var S = { open: false, msgs: [], used: 0, photos: 0, busy: false, photo: null, photoName: '', doc: null, ready: false };
 
   function load() {
     var raw = null;
@@ -171,7 +198,7 @@
       localStorage.setItem(KEY, JSON.stringify({
         d: dayKey(), u: S.used, p: S.photos,
         m: S.msgs.filter(function (m) { return !m.typing; }).map(function (m) {
-          var c = { role: m.role, text: m.text || '', sub: m.sub || '', state: m.state || '', block: m.block || null, hadPhoto: !!m.hadPhoto };
+          var c = { role: m.role, text: m.text || '', sub: m.sub || '', state: m.state || '', block: m.block || null, hadPhoto: !!m.hadPhoto, doc: m.doc || '' };
           if (c.block && c.block.editing) c.block.editing = false;
           return c;
         })
@@ -180,14 +207,15 @@
   }
 
   /* ---------------------------------------------------------------- the day (real state) */
-  function dayPlan() {
+  /* v59.18: the chat can plan further than today, so the day it writes into is asked for by name. */
+  function planFor(d) {
     var st = state();
     if (!st) return null;
-    var d = todayStr();
     if (!st.plans || typeof st.plans !== 'object') st.plans = {};
     if (!Array.isArray(st.plans[d])) st.plans[d] = [];
     return st.plans[d];
   }
+  function dayPlan() { return planFor(todayStr()); }
   function blockTitle(b) {
     if (!b) return '';
     if (b.type === 'break') return isEn() ? 'Break' : 'بريك';
@@ -293,6 +321,8 @@
             '<button class="snc-icob" id="sncPhoto" title="' + esc(isEn() ? 'Photo' : 'صورة') + '">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg>' +
               '<span class="snc-pcount" id="sncPcount">٠/٣</span></button>' +
+            '<button class="snc-icob" id="sncDocBtn" title="' + esc(t().docBtn) + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8-8a3.4 3.4 0 0 1 4.8 4.8l-8 8a1.8 1.8 0 0 1-2.5-2.5l7.2-7.2"/></svg></button>' +
             '<textarea id="sncTa" rows="1" placeholder="' + esc(t().ph) + '"></textarea>' +
             '<button class="snc-icob" id="sncMic" title="' + esc(isEn() ? 'Dictate' : 'اتكلم') + '">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' +
@@ -320,7 +350,8 @@
           '<div id="sncToolList"></div>' +
         '</div>' +
       '</div>' +
-      '<input type="file" id="sncFile" accept="image/*" capture="environment" style="display:none">';
+      '<input type="file" id="sncFile" accept="image/*" capture="environment" style="display:none">' +
+      '<input type="file" id="sncDocFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">';
     document.body.appendChild(root);
     av = window.SennyAvatar ? window.SennyAvatar.mount(q('#sncAv')) : null;
     paintTools();
@@ -373,13 +404,36 @@
   function paras(txt) {
     return String(txt || '').split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
   }
+  /* v59.18: an action that points at a task he already has reads with that task's own title and
+     subject, taken from his state and never from the model's words. */
+  function taskRow(id) {
+    var st = state(), hit = null;
+    (st.subjects || []).forEach(function (s) { (s.tasks || []).forEach(function (k) { if (!hit && k && String(k.id) === String(id)) hit = { t: k, s: s }; }); });
+    return hit;
+  }
+  function shortDay(ds) {
+    try {
+      var dt = new Date(String(ds) + 'T12:00:00');
+      return new Intl.DateTimeFormat(isEn() ? 'en-GB' : 'ar-EG-u-nu-arab', { weekday: 'long', day: 'numeric', month: 'numeric' }).format(dt);
+    } catch (e) { return String(ds || ''); }
+  }
   function actRow(a, i) {
     if (a.op === 'lockrefused') return '<div class="snc-act lockrow"><span class="snc-tagk lock">' + esc(t().locked) + '</span><div class="snc-atitle"><b>' + esc(a.title) + '</b><span>' + esc(t().lockNote) + '</span></div></div>';
-    var tag = { add: t().addTag, move: t().moveTag, del: t().delTag, exam: t().examTag, subject: t().subjTag, lock: t().locked }[a.op] || t().addTag;
-    var cls = { move: 'move', del: 'del', exam: 'exam', lock: 'lock', subject: 'subj' }[a.op] || '';
+    var tag, cls = '', title = a.title || a.name || '', sub = a.subTitle || '';
+    if (a.op === 'task') {
+      var hit = taskRow(a.taskId);
+      title = hit ? String(hit.t.title || '') : title;
+      sub = (hit ? String(hit.s.name || '') : (a.subjectName || '')) + (a.mode === 'review' ? ' · ' + t().reviewTag : '');
+      tag = t().taskTag;
+    } else {
+      tag = { add: t().addTag, move: t().moveTag, del: t().delTag, exam: t().examTag, subject: t().subjTag, lock: t().locked }[a.op] || t().addTag;
+      cls = { move: 'move', del: 'del', exam: 'exam', lock: 'lock', subject: 'subj' }[a.op] || '';
+    }
+    var day = a.date && a.date !== todayStr() ? esc(shortDay(a.date)) + ' · ' : '';
     return '<div class="snc-act"><span class="snc-tagk ' + cls + '">' + esc(tag) + '</span>' +
-      '<div class="snc-atitle"><b>' + esc(a.title || a.name || '') + '</b>' + (a.subTitle ? '<span>' + esc(a.subTitle) + '</span>' : '') + '</div>' +
-      (a.start ? '<span class="snc-when">' + esc(niceTime(a.start)) + '</span>' : (a.date ? '<span class="snc-when">' + esc(a.date) + '</span>' : '')) +
+      '<div class="snc-atitle"><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' +
+      (a.start ? '<span class="snc-when">' + day + esc(niceTime(a.start)) + '</span>' : (a.date ? '<span class="snc-when">' + esc(shortDay(a.date)) + '</span>' : '')) +
+      (a.why ? '<div class="snc-actwhy">' + esc(a.why) + '</div>' : '') +
       '</div>';
   }
   function timeOptions(sel) {
@@ -394,6 +448,14 @@
   }
   function editRow(a, i) {
     if (a.op === 'lockrefused' || a.op === 'del') return actRow(a, i);
+    if (a.op === 'task') {
+      var hit = taskRow(a.taskId);
+      return '<div class="snc-editrow"><div class="snc-ehead"><span class="snc-tagk">' + esc(t().taskTag) + '</span>' + esc(t().editHead) + '</div>' +
+        '<div class="snc-efields">' +
+          '<div class="snc-ef"><label>' + esc(t().when) + '</label><select data-f="start" data-i="' + i + '">' + timeOptions(a.start) + '</select></div>' +
+          '<div class="snc-ef full"><label>' + esc(t().what) + '</label><input type="text" value="' + esc(hit ? hit.t.title : (a.title || '')) + '" readonly></div>' +
+        '</div></div>';
+    }
     if (a.op === 'exam') {
       return '<div class="snc-editrow"><div class="snc-ehead"><span class="snc-tagk exam">' + esc(t().examTag) + '</span>' + esc(t().editHead) + '</div>' +
         '<div class="snc-efields"><div class="snc-ef full"><label>' + esc(t().what) + '</label><input type="text" data-f="title" data-i="' + i + '" value="' + esc(a.title || '') + '"></div>' +
@@ -421,8 +483,16 @@
       }).join('') + '</div>';
     }
     if (bl.type === 'applied') {
+      var dd = bl.days || [];
+      var multi = dd.length > 1;
+      var body = multi
+        ? '<div class="snc-miniday"><div class="snc-mdhead"><span class="snc-grow">' + esc(t().planDays) + '</span></div>' +
+          dd.map(function (x) {
+            return '<div class="snc-drow"><span class="snc-tm">' + esc(shortDay(x.d)) + '</span><span class="snc-ttl">' + esc(t().items(x.n)) + '</span></div>';
+          }).join('') + '</div>'
+        : '<div class="snc-miniday"><div class="snc-mdhead"><span class="snc-grow">' + esc(t().dayTitle) + ' — ' + esc(dayLabel(0)) + '</span></div>' + dayRows(bl.ids || [], true) + '</div>';
       return '<div class="snc-donepill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 7"/></svg> ' + esc(t().applied) + '</div>' +
-        '<div class="snc-miniday"><div class="snc-mdhead"><span class="snc-grow">' + esc(t().dayTitle) + ' — ' + esc(dayLabel(0)) + '</span></div>' + dayRows(bl.ids || [], true) + '</div>' +
+        body +
         '<div class="snc-btnrow"><button class="snc-btn ghost sm" data-act="day">' + esc(t().dayAll) + '</button></div>';
     }
     var rows = (bl.actions || []).map(function (a, i) { return bl.editing ? editRow(a, i) : actRow(a, i); }).join('');
@@ -436,7 +506,8 @@
     var inner = '';
     if (m.typing) inner = '<div class="snc-dots"><i></i><i></i><i></i></div>';
     else if (m.role === 'u') {
-      inner = (m.hadPhoto ? '<span class="snc-pflag">📷 ' + esc(isEn() ? 'Photo' : 'صورة') + '</span>' : '') + paras(m.text);
+      inner = (m.hadPhoto ? '<span class="snc-pflag">📷 ' + esc(isEn() ? 'Photo' : 'صورة') + '</span>' : '') +
+        (m.doc ? '<span class="snc-pflag">📄 ' + esc(m.doc) + '</span>' : '') + paras(m.text);
     } else {
       inner = (m.working && m.state ? '<div class="snc-mav" data-st="' + esc(m.state) + '"></div>' : '') + paras(m.text) +
         (m.sub ? '<div class="snc-sub">' + esc(m.sub) + '</div>' : '') + blockHTML(m);
@@ -527,13 +598,20 @@
   }
 
   /* ---------------------------------------------------------------- snapshot for the model */
+  /* v59.18: his own tasks go with the day. Until this build the snapshot carried six open titles
+     per subject and chatSystem() never showed them, so the model had nothing to plan from and made
+     up a task called «مراجعة» at a time it invented. Every task now travels with its id, what is
+     left of it, its lecture week, whether it sits inside the exam weeks, and whether it is already
+     in the plan. The prompt lists them, and an action can only point at one of these ids: a title
+     the model writes is never turned into a second copy of a task he already has. */
   function snapshot() {
-    var st = state(), d = todayStr(), out = { d: d, now: fromMin(nowMin()), day: [], subjects: [], exams: [], free: [] };
+    var st = state(), d = todayStr(), h = app() || {};
+    var out = { d: d, now: fromMin(nowMin()), day: [], subjects: [], tasks: [], exams: [], free: [] };
     var list = (dayPlan() || []).slice().sort(function (a, b) { return mins(a.start) - mins(b.start); });
     var fresh = false;
     out.day = list.map(function (b) {
       if (!b.id) fresh = true;
-      return { id: blockId(b), start: hhmm(b.start), end: hhmm(b.end), kind: b.type || 'study', title: blockTitle(b), subject: blockSub(b), lock: b.lock ? 1 : 0 };
+      return { id: blockId(b), start: hhmm(b.start), end: hhmm(b.end), kind: b.type || 'study', title: blockTitle(b), subject: blockSub(b), taskId: b.taskId ? String(b.taskId) : '', rev: b.rev ? 1 : 0, lock: b.lock ? 1 : 0 };
     });
     if (fresh) { try { save(); } catch (e) { /* the id is still there for this turn */ } }
     /* v59.16: the real exams, not an empty array. The subject's own exam plus any exam/quiz task
@@ -556,14 +634,41 @@
       seen[k] = 1; x.days = Math.round((t - today0) / 86400000);
       return true;
     }).sort(function (x, y) { return Date.parse(x.date) - Date.parse(y.date); }).slice(0, 8);
+    /* v59.18: the real tasks, subject by subject, with what the model needs to choose well:
+       what is left of each one, its week, whether it is inside the exam weeks, and whether it is
+       already placed today (so it moves instead of landing twice). */
+    var placed = {};
+    list.forEach(function (b) { if (b && b.taskId) placed[String(b.taskId)] = 1; });
     out.subjects = (st.subjects || []).slice(0, 24).map(function (s) {
-      var open = (s.tasks || []).filter(function (k) { return k && !k.done; }).slice(0, 6).map(function (k) { return k.title; });
-      return { id: s.id, name: s.name || '', open: open, exam: (s.exam && s.exam.date) || '' };
-    });
+      if (!s) return null;
+      var exs = [];
+      try { exs = h.subjectExams ? h.subjectExams(s) : []; } catch (e) { exs = []; }
+      var soon = null;
+      exs.forEach(function (e) { if (!soon && e && e.date && String(e.date) >= d) soon = e; });
+      var lo = soon ? Math.min(Number(soon.w1) || 0, Number(soon.w2) || 0) : 0;
+      var hi = soon ? Math.max(Number(soon.w1) || 0, Number(soon.w2) || 0) : 0;
+      var rows = [], openN = 0, doneN = 0;
+      (s.tasks || []).forEach(function (k) {
+        if (!k) return;
+        if (k.done) doneN++; else openN++;
+        if (!k.id || out.tasks.length >= TASK_CAP) return;
+        var rem = 0;
+        try { rem = Math.max(0, Math.round(h.Scheduler.taskRemainingMin(k))); } catch (e) { rem = 45; }
+        var row = { id: String(k.id), subjectId: s.id, subject: s.name || '', title: String(k.title || '').slice(0, 90), done: k.done ? 1 : 0, kind: String(k.kind || 'study'), rem: rem };
+        if (Number(k.week)) row.week = Number(k.week);
+        if (lo && Number(k.week) && Number(k.week) >= lo && Number(k.week) <= hi) row.inExam = 1;
+        if (Number(k.revN)) row.rev = Number(k.revN);
+        if (k.revLast) row.revLast = String(k.revLast);
+        if (k.due) row.due = String(k.due);
+        if (placed[String(k.id)]) row.on = 1;
+        rows.push(row);
+        out.tasks.push(row);
+      });
+      return { id: s.id, name: s.name || '', fav: Number(s.fav) || 0, exam: soon ? String(soon.date) : '', w1: lo, w2: hi, covered: soon ? (Number(soon.covered) || 0) : 0, open: openN, done: doneN, tasks: rows };
+    }).filter(function (x) { return !!x; });
     // the hours that are really free today, from now to 23:00, at least 45 minutes
     var busy = [];
     try {
-      var h = app();
       (h.blocksForDate ? h.blocksForDate(d) : []).forEach(function (b) { busy.push([Math.max(0, b.s), Math.min(1440, b.e)]); });
     } catch (e) { /* no blocks: the day's own plan is still used below */ }
     list.forEach(function (b) { var s = mins(b.start), e = mins(b.end); if (e > s) busy.push([s, e]); });
@@ -599,31 +704,193 @@
     fr.onerror = function () { cb(''); };
     fr.readAsDataURL(file);
   }
+  /* ---------------------------------------------------------------- a table file (v59.18)
+     His timetable or lecture sheet often comes as an Excel or CSV file. The chat reads it on the
+     phone and sends the rows as text with the turn - the same trip the words make, nothing else is
+     uploaded and no new file is added to the app. CSV is read as it is; XLSX is unzipped in the
+     browser with the built-in DecompressionStream, so there is no library to load and nothing to
+     keep in sync. A file over 2 MB is refused before it is read, and a big sheet is trimmed to the
+     first rows and says so, so the model is never handed half a table without knowing. */
+  var DOC_MAX = 2 * 1024 * 1024, DOC_CHARS = 7000, DOC_ROWS = 300, DOC_COLS = 25;
+
+  function trimTable(rows) {
+    var out = [], note = '';
+    var n = Math.min(rows.length, DOC_ROWS);
+    for (var i = 0; i < n; i++) {
+      var r = (rows[i] || []).slice(0, DOC_COLS).map(function (c) { return String(c == null ? '' : c).replace(/\s+/g, ' ').trim(); });
+      while (r.length && !r[r.length - 1]) r.pop();
+      if (r.length) out.push(r);
+    }
+    if (rows.length > n) note = isEn() ? ' (' + rows.length + ' rows in the file, the first ' + n + ' are used)' : (' (الملف فيه ' + ar(rows.length) + ' سطر، واتاخد أول ' + ar(n) + ')');
+    var text = out.map(function (r) { return r.join(' | '); }).join('\n');
+    if (text.length > DOC_CHARS) { text = text.slice(0, DOC_CHARS); note += isEn() ? ' (trimmed to fit)' : ' (اتقصّر عشان يوصل)'; }
+    return { text: text, note: note, rows: out.length };
+  }
+
+  function parseCSV(src) {
+    var text = String(src || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    var head = text.slice(0, 4000), best = ',', bestN = -1;
+    [',', ';', '\t', '|'].forEach(function (c) { var n = head.split(c).length; if (n > bestN) { bestN = n; best = c; } });
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+        else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === best) { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+  }
+
+  function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+  function unxml(s) {
+    return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+      .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); }).replace(/&amp;/g, '&');
+  }
+  function colIdx(ref) {
+    var m = /^([A-Z]+)/.exec(String(ref || '').toUpperCase());
+    if (!m) return -1;
+    var n = 0;
+    for (var i = 0; i < m[1].length; i++) n = n * 26 + (m[1].charCodeAt(i) - 64);
+    return n - 1;
+  }
+  function zipEntries(buf) {
+    var b = new Uint8Array(buf), eocd = -1, floor = Math.max(0, b.length - 66000);
+    for (var i = b.length - 22; i >= floor; i--) { if (u32(b, i) === 0x06054b50) { eocd = i; break; } }
+    if (eocd < 0) return null;
+    var count = u16(b, eocd + 10), off = u32(b, eocd + 16), out = {};
+    for (var k = 0; k < count && off + 46 <= b.length; k++) {
+      if (u32(b, off) !== 0x02014b50) break;
+      var nlen = u16(b, off + 28), elen = u16(b, off + 30), clen = u16(b, off + 32), name = '';
+      for (var j = 0; j < nlen; j++) name += String.fromCharCode(b[off + 46 + j]);
+      out[name] = { method: u16(b, off + 10), csize: u32(b, off + 20), lho: u32(b, off + 42) };
+      off += 46 + nlen + elen + clen;
+    }
+    return { b: b, entries: out };
+  }
+  function zipText(zip, name) {
+    var e = zip.entries[name];
+    if (!e) return Promise.resolve('');
+    var b = zip.b, o = e.lho;
+    if (u32(b, o) !== 0x04034b50) return Promise.resolve('');
+    var start = o + 30 + u16(b, o + 26) + u16(b, o + 28);
+    var data = b.subarray(start, Math.min(b.length, start + (e.csize || (b.length - start))));
+    var dec = function (bytes) { try { return new TextDecoder('utf-8').decode(bytes); } catch (x) { return ''; } };
+    if (e.method === 0) return Promise.resolve(dec(data));
+    if (typeof DecompressionStream !== 'function') return Promise.resolve('');
+    try {
+      var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Response(stream).arrayBuffer().then(function (ab) { return dec(new Uint8Array(ab)); }).catch(function () { return ''; });
+    } catch (x) { return Promise.resolve(''); }
+  }
+  function sheetRows(xml, shared) {
+    var rows = [], rowRe = /<row[^>]*>([\s\S]*?)<\/row>/g, m;
+    while ((m = rowRe.exec(xml))) {
+      var cells = [], cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, c;
+      while ((c = cRe.exec(m[1]))) {
+        var attrs = c[1] || '', body = c[2] || '';
+        var refM = /r="([A-Z]+\d+)"/.exec(attrs);
+        var idx = refM ? colIdx(refM[1]) : cells.length;
+        var typ = (/t="([^"]+)"/.exec(attrs) || [])[1] || '';
+        var vM = /<v>([\s\S]*?)<\/v>/.exec(body), tM = /<t[^>]*>([\s\S]*?)<\/t>/.exec(body);
+        var val = '';
+        if (typ === 's' && vM) val = shared[+vM[1]] || '';
+        else if (typ === 'inlineStr' && tM) val = unxml(tM[1]);
+        else if (vM) val = unxml(vM[1]);
+        else if (tM) val = unxml(tM[1]);
+        if (idx >= 0) cells[idx] = val;
+      }
+      var row = [];
+      for (var i = 0; i < cells.length; i++) row.push(cells[i] == null ? '' : cells[i]);
+      if (row.length) rows.push(row);
+    }
+    return rows.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
+  }
+  function readXlsx(buf) {
+    var zip = zipEntries(buf);
+    if (!zip) return Promise.resolve(null);
+    var names = Object.keys(zip.entries);
+    var sheet = zip.entries['xl/worksheets/sheet1.xml'] ? 'xl/worksheets/sheet1.xml'
+      : (names.filter(function (n) { return /^xl\/worksheets\/[^/]+\.xml$/.test(n); }).sort()[0] || '');
+    if (!sheet) return Promise.resolve(null);
+    return zipText(zip, 'xl/sharedStrings.xml').then(function (ss) {
+      var shared = [], siRe = /<si[^>]*>([\s\S]*?)<\/si>/g, m;
+      while ((m = siRe.exec(ss))) {
+        var parts = '', tRe = /<t[^>]*>([\s\S]*?)<\/t>/g, t2;
+        while ((t2 = tRe.exec(m[1]))) parts += unxml(t2[1]);
+        shared.push(parts);
+      }
+      return zipText(zip, sheet).then(function (xml) { return xml ? sheetRows(xml, shared) : null; });
+    });
+  }
+  function takeDoc(file) {
+    if (!file) return;
+    if (file.size > DOC_MAX) { toast(t().docBig); return; }
+    var name = String(file.name || ''), low = name.toLowerCase();
+    var done = function (rows) {
+      if (!rows || !rows.length) { toast(t().docBad); return; }
+      var cut = trimTable(rows);
+      if (!cut.text) { toast(t().docBad); return; }
+      S.doc = { name: name.slice(0, 60), text: cut.text, note: cut.note, rows: cut.rows };
+      paintPreview();
+      toast(t().docPicked(name.slice(0, 40)));
+    };
+    if (/\.(csv|txt)$/.test(low) || (file.type && /csv|text\/plain/.test(file.type))) {
+      var fr = new FileReader();
+      fr.onload = function () { try { done(parseCSV(String(fr.result || ''))); } catch (e) { toast(t().docBad); } };
+      fr.onerror = function () { toast(t().docBad); };
+      fr.readAsText(file, 'utf-8');
+      return;
+    }
+    if (/\.xlsx$/.test(low) || (file.type && /spreadsheetml/.test(file.type))) {
+      var fb = new FileReader();
+      fb.onload = function () {
+        try { readXlsx(fb.result).then(function (rows) { done(rows); }).catch(function () { toast(t().docBad); }); }
+        catch (e) { toast(t().docBad); }
+      };
+      fb.onerror = function () { toast(t().docBad); };
+      fb.readAsArrayBuffer(file);
+      return;
+    }
+    toast(t().docXls);
+  }
+
   function paintPreview() {
     var p = q('#sncPrev');
     if (!p) return;
-    if (!S.photo) { p.style.display = 'none'; p.innerHTML = ''; return; }
+    if (!S.photo && !S.doc) { p.style.display = 'none'; p.innerHTML = ''; return; }
     p.style.display = 'flex';
-    p.innerHTML = '<div class="snc-pthumb"><img src="' + esc(S.photo) + '" alt=""><button id="sncPRemove" title="✕">✕</button></div>' +
-      '<div class="snc-pinfo">' + esc(t().photoPicked) + '<br>' + esc(t().photoCost) + '</div>';
+    var html = '';
+    if (S.photo) html += '<div class="snc-pthumb"><img src="' + esc(S.photo) + '" alt=""><button id="sncPRemove" title="✕">✕</button></div>';
+    if (S.doc) html += '<div class="snc-docchip">📄 <b>' + esc(S.doc.name) + '</b><span>' + esc(isEn() ? (S.doc.rows + ' rows') : (ar(S.doc.rows) + ' سطر')) + '</span><button id="sncDocRemove" title="' + esc(t().docRemove) + '">✕</button></div>';
+    html += '<div class="snc-pinfo">' + esc(S.photo ? t().photoPicked : t().docCost) + (S.photo ? '<br>' + esc(t().photoCost) : '') + (S.doc && S.doc.note ? '<br>' + esc(S.doc.note) : '') + '</div>';
+    p.innerHTML = html;
     var b = q('#sncPRemove');
     if (b) b.addEventListener('click', function () { S.photo = null; paintPreview(); });
+    var bd = q('#sncDocRemove');
+    if (bd) bd.addEventListener('click', function () { S.doc = null; paintPreview(); });
   }
 
   /* ---------------------------------------------------------------- send */
   function send(text, photo) {
     if (S.busy) return;
     text = String(text || '').trim();
-    if (!text && !photo) return;
+    if (!text && !photo && !S.doc) return;
     if (!window.SennyAI || !window.SennyAI.chatSend) { toast(t().net); return; }
     if (S.used >= DAILY) {
       pushMsg({ role: 'a', state: 'limit', text: t().noLimit, sub: t().noLimitSub });
       avatarSet('limit'); return;
     }
     var isPhoto = !!photo;
-    pushMsg({ role: 'u', text: text || (isEn() ? 'Photo' : '📷 صورة'), hadPhoto: isPhoto });
+    var doc = S.doc;
+    pushMsg({ role: 'u', text: text || (isPhoto ? (isEn() ? 'Photo' : '📷 صورة') : ''), hadPhoto: isPhoto, doc: doc ? doc.name : '' });
     var ta = q('#sncTa'); if (ta) { ta.value = ''; grow(ta); }
-    S.photo = null; paintPreview();
+    S.photo = null; S.doc = null; paintPreview();
     S.used = Math.min(DAILY, S.used + (isPhoto ? COST_PHOTO : COST_TEXT));
     if (isPhoto) S.photos = Math.min(PHOTO_MAX, S.photos + 1);
     paintMeter(); persist();
@@ -632,7 +899,7 @@
     S.msgs.push(tm); paintThread(true);
 
     var snap = snapshot();
-    window.SennyAI.chatSend({ text: text, photo: isPhoto ? photo : '', snapshot: snap })
+    window.SennyAI.chatSend({ text: text, photo: isPhoto ? photo : '', table: doc ? { name: doc.name, text: doc.text } : null, snapshot: snap })
       .then(function (r) {
         S.busy = false;
         var i = S.msgs.indexOf(tm);
@@ -649,7 +916,7 @@
         }
         var d = r.data || {};
         var acts = d.actions || [];
-        var m = { role: 'a', text: d.say || '', sub: d.sub || '', state: acts.length ? 'ok' : 'ask' };
+        var m = { role: 'a', text: d.say || '', sub: (d.sub || '') + (Number(d.dup) ? t().dup(Number(d.dup)) : '') + (Number(d.dropped) ? t().dropped(Number(d.dropped)) : ''), state: acts.length ? 'ok' : 'ask' };
         if (acts.length) m.block = { type: 'actions', actions: acts, editing: false };
         else if (d.ask && d.ask.length) m.block = { type: 'ask', options: d.ask };
         if (!m.text) m.text = acts.length ? (isEn() ? 'Here is what I would do:' : 'هعمل كده في يومك:') : t().empty;
@@ -704,13 +971,28 @@
     st.subjects.push(sj);
     return sj;
   }
+  /* v59.18: an action now carries the day it belongs to, and an action of op 'task' points at one
+     of the student's real tasks instead of describing a new one. «تمام» writes each block into its
+     own day; nothing is ever created from a title when a real task was named. */
   function applyActions(m) {
-    var plan = dayPlan();
-    if (!plan) { toast(t().noDay); return; }
-    var h = app();
-    var added = [], moved = 0, skipped = 0, lockedOut = 0, done = 0;
+    var st = state();
+    if (!st) { toast(t().noDay); return; }
+    var h = app() || {}, today = todayStr();
+    var added = [], moved = 0, skipped = 0, lockedOut = 0, done = 0, byDay = {};
+    var mark = function (d) { if (byDay[d] == null) byDay[d] = 0; };
+    var taskHit = function (id) {
+      var hit = null;
+      (st.subjects || []).forEach(function (s) {
+        if (!s || !Array.isArray(s.tasks)) return;
+        s.tasks.forEach(function (k) { if (!hit && k && String(k.id) === String(id)) hit = { t: k, s: s }; });
+      });
+      return hit;
+    };
     (m.block.actions || []).forEach(function (a) {
       if (!a || a.op === 'lockrefused') return;
+      var d = (a.op === 'add' || a.op === 'task') && /^\d{4}-\d{2}-\d{2}$/.test(String(a.date || '')) ? String(a.date) : today;
+      var plan = planFor(d);
+      if (!plan) { skipped++; return; }
       if (a.op === 'add') {
         var start = hhmm(a.start || '20:00');
         var kind = a.kind || 'task';
@@ -730,14 +1012,41 @@
           plan.push(blk1);
         }
         added.push(plan[plan.length - 1]);
-        done++;
+        mark(d); byDay[d]++; done++;
+      } else if (a.op === 'task') {
+        /* the student's own task, at a time, on a day. No new task is ever made here. */
+        var hit = taskHit(a.taskId);
+        if (!hit) { skipped++; return; }
+        var st2 = hhmm(a.start || '');
+        if (!st2) { skipped++; return; }
+        var rev = a.mode === 'review';
+        var remMin = 60;
+        try { remMin = Number(h.Scheduler.taskRemainingMin(hit.t)) || 60; } catch (e) { remMin = 60; }
+        var dur2 = Number(a.dur) || (rev ? 30 : Math.max(30, Math.min(120, remMin)));
+        var end2 = hhmm(a.end || fromMin(mins(st2) + dur2));
+        if (mins(end2) <= mins(st2)) end2 = fromMin(mins(st2) + dur2);
+        var same = null;
+        plan.forEach(function (b) { if (!same && b && String(b.taskId || '') === String(a.taskId)) same = b; });
+        if (same) {
+          if (same.lock) { lockedOut++; return; }
+          same.start = st2; same.end = end2;
+          if (rev) { same.type = 'review'; same.rev = 1; } else { same.type = 'study'; delete same.rev; }
+          moved++; mark(d); byDay[d]++; done++;
+          return;
+        }
+        var blk2 = { taskId: String(a.taskId), subjectId: hit.s.id, type: rev ? 'review' : 'study', start: st2, end: end2 };
+        if (rev) blk2.rev = 1;
+        blockId(blk2);
+        plan.push(blk2);
+        added.push(blk2);
+        mark(d); byDay[d]++; done++;
       } else if (a.op === 'move') {
         var b = findBlock(a);
         if (!b) { skipped++; return; }
         if (b.lock) { lockedOut++; return; }
-        var st2 = hhmm(a.start || b.start);
-        var dur2 = Number(a.dur) || Math.max(15, mins(b.end) - mins(b.start));
-        b.start = st2; b.end = hhmm(a.end || fromMin(mins(st2) + dur2));
+        var st3 = hhmm(a.start || b.start);
+        var dur3 = Number(a.dur) || Math.max(15, mins(b.end) - mins(b.start));
+        b.start = st3; b.end = hhmm(a.end || fromMin(mins(st3) + dur3));
         moved++; done++;
       } else if (a.op === 'del') {
         var b2 = findBlock(a);
@@ -752,16 +1061,17 @@
       } else if (a.op === 'exam') {
         var sj2 = ensureSubject(a);
         if (!sj2 || !a.date) { skipped++; return; }
-        try { if (h.addSubjectExam) h.addSubjectExam(sj2, { kind: 'exam', date: a.date, time: '', nature: 'theory', covered: 0, src: 'chat' }); done++; }
+        try { if (h.addSubjectExam) { h.addSubjectExam(sj2, { kind: 'exam', date: a.date, time: '', nature: 'theory', covered: 0, src: 'chat' }); done++; } }
         catch (e) { skipped++; }
       } else if (a.op === 'subject') {
         if (ensureSubject(a)) done++; else skipped++;
       }
     });
-    plan.sort(function (x, y) { return mins(x.start) - mins(y.start); });
-    m.block = { type: 'applied', ids: added };
+    var days = Object.keys(byDay).sort();
+    days.forEach(function (d) { planFor(d).sort(function (x, y) { return mins(x.start) - mins(y.start); }); });
+    m.block = { type: 'applied', ids: added, days: days.map(function (d) { return { d: d, n: byDay[d] }; }) };
     m.text = '';
-    var msg = done ? (done === 1 ? t().one : t().many(done)) : t().nothing;
+    var msg = done ? (done === 1 ? t().one : (days.length > 1 ? t().manyPlan(done, days.length) : t().many(done))) : t().nothing;
     if (skipped) msg += t().skipped(skipped);
     if (lockedOut) msg += t().lockedSkip(lockedOut);
     m.sub = msg;
@@ -875,6 +1185,12 @@
       this.value = '';
       if (!f) return;
       shrink(f, function (url) { if (url) { S.photo = url; paintPreview(); } });
+    });
+    q('#sncDocBtn').addEventListener('click', function () { q('#sncDocFile').click(); });
+    q('#sncDocFile').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      takeDoc(f);
     });
     q('#sncMic').addEventListener('click', mic);
     q('#sncToolList').addEventListener('click', function (e) {
@@ -997,6 +1313,6 @@
 
   try { if (document.body) mountFab(); else document.addEventListener('DOMContentLoaded', mountFab); } catch (e) { /* no fab: the app still works */ }
 
-  window.SennyChat = { open: open, close: close, refresh: refresh, isOpen: function () { return S.open; }, __state: function () { return S; } };
+  window.SennyChat = { open: open, close: close, refresh: refresh, isOpen: function () { return S.open; }, __state: function () { return S; }, __test: { snapshot: snapshot, apply: applyActions, planFor: planFor, parseCSV: parseCSV, trimTable: trimTable, readXlsx: readXlsx, takeDoc: takeDoc } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
