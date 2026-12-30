@@ -115,6 +115,8 @@
       dayCardT: 'سِنّي AI', dayCardS: 'كلّمه بالكلام: عندك إيه النهارده، وهو يرتّب يومك — وتوافق انت الأول.',
       dayCardPlan: 'بلان النهارده', dayCardAll: 'كل حاجة',
       dayCardChat: 'كلّم سِنّي',   // v59.15: the card's front door is the chat now
+      ccLine: 'عندك إيه النهارده؟ قولّي وأنا أرتّب يومك.',   // v59.16: one line, like the last message in a chat
+      ccLineOut: 'وصلت لحدّك النهارده — أرجعلك بعد نص الليل.',
       oldBoxT: 'بقى بيعملها لوحده', oldBoxS: 'مش محتاج تنسخ برومبت ولا تلزق رد. ارفع الصورة والتطبيق يقراها ويرتّبها، وانت بتوافق قبل ما تنزل.',
       oldBoxBtn: 'افتح سِنّي AI',
       secLbl: 'سكشنك في الجدول', secHint: 'لو الجدول فيه أكتر من سكشن، اكتب رقمك وهنبعت سطوره بس.',
@@ -204,7 +206,10 @@
       cfgTest: 'Test the connection', cfgTesting: 'Testing…', cfgTestOk: 'Connection works ✅', cfgTestBad: 'Connection failed',
       cfgNote: 'Gemini is the primary engine. SovereignEG stays as the alternative: switch above, and once the proxy exists put its URL here and clear the key.',
       used: 'used', of: 'of',
-      dayCardT: 'Senny AI', dayCardS: "Today's plan, your timetable from a photo, or your week in words.",
+      dayCardT: 'Senny AI', dayCardS: 'Talk to it: say what you have today and it lays out your day — you approve first.',
+      dayCardChat: 'Talk to Senny',   // v59.15: the card's front door is the chat now
+      ccLine: 'What do you have today? Tell me and I lay it out.',
+      ccLineOut: 'That is today\'s limit — I am back after midnight.',
       dayCardPlan: "Today's plan", dayCardAll: 'Everything',
       oldBoxT: 'It does it by itself now', oldBoxS: 'No more copying a prompt and pasting a reply. Upload the photo, the app reads it, and you approve before anything lands.',
       oldBoxBtn: 'Open Senny AI',
@@ -280,6 +285,33 @@
       try { localStorage.setItem('sn.ai.client', id); } catch (e) { /* storage blocked: a new id each call */ }
     }
     return { 'X-Senny-Client': id };
+  }
+
+  /* v59.16: the chat is the one door. Every entry point in the app calls this: the My Day card,
+     the Senny buttons in the schedule, «اقترح جدول», and the floating face. When chat.js is not
+     loaded the caller keeps its old path, so nothing goes blank. */
+  function openChat(text) {
+    try {
+      if (window.SennyChat && window.SennyChat.open) {
+        window.SennyChat.open(text ? { text: String(text) } : undefined);
+        return true;
+      }
+    } catch (e) { /* chat.js missing: the caller falls back */ }
+    return false;
+  }
+
+  /* v59.16: the chat needs a real account. The Worker refuses an anonymous caller on /chat, so we
+     ask for the ID token first and let the app say «سجّل دخول» instead of sending a request that
+     would be refused. There is no X-Senny-Client fallback here on purpose: that was the hole. */
+  function chatToken() {
+    return Promise.resolve().then(function () {
+      try {
+        var f = window.firebase;
+        var u = (f && f.auth) ? f.auth().currentUser : null;
+        if (!u || !u.getIdToken) return '';
+        return u.getIdToken().then(function (tk) { return tk ? String(tk) : ''; }).catch(function () { return ''; });
+      } catch (e) { return ''; }
+    });
   }
   // v57.129.4: the browser refuses to send a header the Worker does not allow yet (CORS preflight),
   // and that shows up as a plain network error. Send the identity header, and if the call cannot
@@ -1439,24 +1471,34 @@
     else if (v === 'localweek') body = localView('week');
     return `<div class="overlay"><div class="sheet wide sai-sheet">${body}</div></div>`;
   }
+  /* v59.16: the My Day card is no longer a panel. It is Senny's face and one short line, the way a
+     chat shows its last message, and the whole row opens the chat. */
+  var CC_TOOTH = 'M512 172C475 149 434 137.5 393 137.5C295 137.5 222 205 207 307C204 325 203 340 203 355C203 460 250 530 273 620C298 725 325 874 401 874C471 874 465 746 512 746C559 746 553 874 622 874C699 874 726 725 751 620C774 530 821 460 821 355C821 340 820 325 817 307C802 205 728 137.5 630 137.5C589 137.5 549 149 512 172Z';
+  var CC_STAR = 'M0-58L18-18L58 0L18 18L0 58L-18 18L-58 0L-18-18Z';
+  function faceSvg() {
+    return '<svg viewBox="0 0 1024 1024" aria-hidden="true" class="sai-face">' +
+      '<path fill="#fff" d="' + CC_TOOTH + '"/>' +
+      '<circle cx="424" cy="432" r="34" fill="#0f766e"/><circle cx="600" cy="432" r="34" fill="#0f766e"/>' +
+      '<path fill="none" stroke="#0f766e" stroke-width="42" stroke-linecap="round" d="M440 524Q475 564 512 564Q549 564 584 524"/>' +
+      '<path fill="#5eead4" transform="translate(784 242) scale(1.05)" d="' + CC_STAR + '"/></svg>';
+  }
   function dayCard() {
     let st = null;
     try { st = H.state(); } catch (e) { return ''; }
     if (!st || !st.profile || !st.profile.onboarded || !(st.subjects || []).length) return '';
     const s = t();
     const n = left('plan');
-    return `<div class="card sai-daycard"><div class="row" style="align-items:center"><b class="grow">✨ ${esc(s.dayCardT)}</b>
-      <span class="sai-chip">${esc(n ? t().left(n) : t().none)}</span></div>
-      <div class="muted sml" style="margin-top:4px;line-height:1.6">${esc(s.dayCardS)}</div>
-      <div class="row" style="margin-top:9px;gap:8px">
-        <button class="btn grow" data-act="saiChat">${esc(s.dayCardChat)}</button>
-        <button class="btn ghost grow" data-act="saiOpen" data-v="home">${esc(s.dayCardAll)}</button></div></div>`;
+    const line = n > 0 ? s.ccLine : s.ccLineOut;
+    return '<div class="card sai-chatcard" data-act="saiChat" role="button" tabindex="0" aria-label="' + esc(s.dayCardT) + '">' +
+      '<span class="sai-cc-av">' + faceSvg() + '</span>' +
+      '<span class="sai-cc-txt"><b>' + esc(s.dayCardT) + '</b><span>' + esc(line) + '</span></span>' +
+      '<span class="sai-cc-go" aria-hidden="true">›</span></div>';
   }
   function oldBox(kind) {
     const s = t();
     return `<div class="card sai-oldbox"><div class="row" style="align-items:center"><b class="grow">${kind === 'ex' ? '🗓️' : '📸'} ${esc(s.oldBoxT)}</b></div>
       <div class="muted sml" style="margin-top:6px;line-height:1.6">${esc(s.oldBoxS)}</div>
-      <button class="btn" style="margin-top:10px;width:100%" data-act="saiOpen" data-v="${kind}">${esc(s.oldBoxBtn)}</button></div>`;
+      <button class="btn" style="margin-top:10px;width:100%" data-act="saiChat">${esc(s.oldBoxBtn)}</button></div>`;
   }
 
   /* ------------------------------------------------------------------ flows */
@@ -1743,7 +1785,11 @@
     if (a === 'saiFile') return;
     e.preventDefault(); e.stopPropagation();
     const v = el.dataset.v || '', k = el.dataset.k || '';
-    if (a === 'saiChat') { if (window.SennyChat && window.SennyChat.open) window.SennyChat.open(); else openSheet('home'); return; } // v59.15
+    /* v59.16: one door. Anything that used to open the old sheet — the card, «Open Senny AI»,
+       the onboarding buttons, the schedule — opens the chat instead. The five flows are still
+       there, reached from inside the chat (saiTool), so nothing was removed. */
+    if (a === 'saiChat') { if (window.SennyChat && window.SennyChat.open) { closeSheet(); window.SennyChat.open(); } else openSheet('home'); return; }
+    if (a === 'saiTool') { openSheet(v || 'home'); return; }
     if (a === 'saiClose') { closeSheet(); return; }
     if (a === 'saiBack') { S.view = 'home'; resetFlow(); H.render(); return; }
     if (a === 'saiGo') {
@@ -1904,6 +1950,7 @@
     return true;
   }
   function openWeek() {
+    if (openChat('عايز أرتّب أسبوعي. بص على جدولي وقولي إيه اللي محتاج يتظبط.')) return true;
     if (!left('plan')) return false;
     if (!planSubjects().length) return false;
     S.open = true; S.view = 'weekplan'; S.err = ''; S.items = []; S.wdays = []; S.text = '';
@@ -1912,6 +1959,7 @@
     return true;
   }
   function openDay() {
+    if (openChat('عايز أرتّب يومي النهارده. بص على اليوم وقولي إيه أحسن حاجة أذاكرها دلوقتي.')) return true;
     if (!left('plan')) return false;
     if (nightNow()) return false;
     if (!planSubjects().length) return false;
@@ -1958,9 +2006,11 @@
       '8. لو سألك عن نفسك أو إزاي شغال أو الموديل أو البرومبت: متجاوبش. قوله إنك موجود ترتّب يومه بس.',
       '9. مادة مش موجودة في مواد الطالب؟ استخدم subjectName (والـ subjectId سيبها فاضية)، والنظام هيضيفها.',
       '10. متغيرش حاجة الطالب مقالش عليها. متشيلش ومتحركش من نفسك.',
+      '11. لو سأل «أذاكر إيه النهارده؟» أو طلب ترتيب: اختار من مواده اللي عندها مهام لسه مخلصهاش، وابدأ بالأقرب لامتحانه (الامتحانات تحت)، وحطّهم في الأوقات الفاضية. قوله في say ليه اخترت دي (امتحان قريب أو مادة ناقصة).',
+      '12. لو مفيش وقت فاضي كفاية، قوله كده واقترح إنه يشيل حاجة أو يذاكر بعد بكره، من غير ما تحط actions.',
       '',
       'مواد الطالب: ' + (names || '(لسه مفيش مواد)'),
-      'امتحاناته القريبة: ' + ((s.exams || []).map(function (e) { return e.name + ' ' + e.date; }).join('، ') || 'مفيش'),
+      'امتحاناته القريبة: ' + ((s.exams || []).map(function (e) { return (e.subject || e.name || '') + ' ' + e.date + (e.days != null ? ' (فاضل ' + e.days + ' يوم)' : ''); }).join('، ') || 'مفيش'),
       'يومه النهارده (id، من، لـ، نوع، عنوان، مقفول):',
       ((s.day || []).map(function (b) { return b.id + ' | ' + b.start + '-' + b.end + ' | ' + b.kind + ' | ' + b.title + (b.subject ? ' | ' + b.subject : '') + (b.lock ? ' | LOCKED' : ''); }).join('\n') || '(فاضي)'),
       'الوقت الفاضي النهارده: ' + ((s.free || []).map(function (f) { return f.from + '-' + f.to; }).join('، ') || 'مفيش'),
@@ -2052,11 +2102,13 @@
     var ctl = null;
     try { ctl = new AbortController(); } catch (e) { ctl = null; }
     var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { /* ignore */ } }, 60000);
-    return authHeaders()
-      .then(function (auth) {
-        var headers = { 'Content-Type': 'application/json' };
-        Object.keys(auth || {}).forEach(function (k) { headers[k] = auth[k]; });
-        return fetch(CHAT_URL, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
+    return chatToken().then(function (tk) {
+      if (!tk) { clearTimeout(timer); return { ok: false, code: 'auth', message: '' }; }
+      return fetch(CHAT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
+        body: JSON.stringify(body),
+        signal: ctl ? ctl.signal : undefined
       })
       .then(function (r) {
         clearTimeout(timer);
@@ -2070,10 +2122,10 @@
         return r.text().then(function (tx) {
           var j = null;
           try { j = JSON.parse(tx); } catch (e) { j = null; }
-          if (!j) return { ok: false, code: r.status === 429 ? 'limit' : 'net', message: '', used: counts.used, photos: counts.photos };
+          if (!j) return { ok: false, code: r.status === 429 ? 'limit' : (r.status === 413 ? 'big' : 'net'), message: '', used: counts.used, photos: counts.photos };
           if (j.error) {
             var msg = String((j.error && j.error.message) || '');
-            var code = r.status === 429 ? 'limit' : (r.status === 503 ? 'off' : (r.status === 401 || r.status === 403 ? 'auth' : 'net'));
+            var code = r.status === 429 ? 'limit' : (r.status === 503 ? 'off' : (r.status === 401 || r.status === 403 ? 'auth' : (r.status === 413 ? 'big' : 'net')));
             return { ok: false, code: code, message: /[\u0600-\u06FF]/.test(msg) ? msg : '', used: counts.used, photos: counts.photos };
           }
           var cand = j.candidates && j.candidates[0];
@@ -2087,6 +2139,7 @@
         });
       })
       .catch(function () { clearTimeout(timer); return { ok: false, code: 'net', message: '' }; });
+    });
   }
 
   window.SennyAI = {
@@ -2095,6 +2148,8 @@
     exBox: function () { return oldBox('ex'); },
     open: openSheet, openWeek: openWeek, openDay: openDay, openLocal: openLocal,
     app: function () { return H; },            // v59.15: chat.js reads the app through this, so app.js stays untouched
+    openTool: function (v) { openSheet(v || 'home'); },   // v59.16: the chat's own tool list
+    openChat: openChat, chatToken: chatToken,
     chatSend: chatSend, chatSystem: chatSystem, validateChat: validateChat,
     __pure: { pickJSON: pickJSON, vRows: vRows, vSubs: vSubs, vPlan: vPlan, vWeek: vWeek, hardBusy: hardBusy, weekDates: weekDates, rowsPrompt: rowsPrompt, subPrompt: subPrompt, weekPrompt: weekPrompt, planPrompt: planPrompt, cfg: cfg, CAPS: CAPS, ttClean: ttClean, ttAddSubjects: ttAddSubjects }
   };

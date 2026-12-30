@@ -53,6 +53,8 @@
       nothing: 'مفيش حاجة اتغيرت.',
       thinking: 'بفكر…', reading: 'بقرا الصورة…', waitingOk: 'مستني «تمام»',
       net: 'مش عارف أوصل للسيرفر. اتأكد من النت وجرّب تاني.',
+      signin: 'الشات للطلبة المسجلين. سجّل دخول من الإعدادات وأنا معاك.',
+      big: 'الصورة كبيرة أوي. جرّب صورة أصغر.',
       off: 'سِنّي مقفول دلوقتي. جرّب بعد شوية.',
       noLimit: 'خلص ليمت النهارده.', noLimitSub: 'مش هقدر أرد غير بعد نص الليل. الليمت بيرجع ١٠٠٪ الساعة ١٢ بالليل بتوقيت القاهرة.',
       badReply: 'الرد مجاش بالشكل المطلوب، فمفيش حاجة اتغيرت. جرّب تاني.',
@@ -90,6 +92,8 @@
       nothing: 'Nothing changed.',
       thinking: 'Thinking…', reading: 'Reading the photo…', waitingOk: 'Waiting for your OK',
       net: 'I cannot reach the server. Check the connection and try again.',
+      signin: 'The chat is for signed-in students. Sign in and I am here.',
+      big: 'That image is too big. Try a smaller one.',
       off: 'Senny is off right now. Try again later.',
       noLimit: 'Today\'s limit is used up.', noLimitSub: 'I cannot answer until midnight. The limit comes back at 00:00 Cairo time.',
       badReply: 'The reply was not in the shape I need, so nothing changed. Try again.',
@@ -523,9 +527,32 @@
   function snapshot() {
     var st = state(), d = todayStr(), out = { d: d, now: fromMin(nowMin()), day: [], subjects: [], exams: [], free: [] };
     var list = (dayPlan() || []).slice().sort(function (a, b) { return mins(a.start) - mins(b.start); });
-    out.day = list.map(function (b, i) {
-      return { id: 'b' + i, start: hhmm(b.start), end: hhmm(b.end), kind: b.type || 'study', title: blockTitle(b), subject: blockSub(b), lock: b.lock ? 1 : 0 };
+    var fresh = false;
+    out.day = list.map(function (b) {
+      if (!b.id) fresh = true;
+      return { id: blockId(b), start: hhmm(b.start), end: hhmm(b.end), kind: b.type || 'study', title: blockTitle(b), subject: blockSub(b), lock: b.lock ? 1 : 0 };
     });
+    if (fresh) { try { save(); } catch (e) { /* the id is still there for this turn */ } }
+    /* v59.16: the real exams, not an empty array. The subject's own exam plus any exam/quiz task
+       that carries a date, soonest first, and how many days are left. */
+    var exams = [];
+    (st.subjects || []).forEach(function (s) {
+      if (!s) return;
+      var e = s.exam;
+      if (e && e.date) exams.push({ subject: s.name || '', date: e.date, time: e.time || '', nature: e.nature || '', kind: e.kind || 'exam' });
+      (s.tasks || []).forEach(function (k) {
+        if (k && (k.kind === 'exam' || k.kind === 'quiz') && k.date) exams.push({ subject: s.name || '', date: k.date, time: k.time || '', nature: k.nature || '', kind: k.kind });
+      });
+    });
+    var seen = {}, today0 = Date.parse(d + 'T00:00:00');
+    out.exams = exams.filter(function (x) {
+      var t = Date.parse(x.date + 'T00:00:00');
+      if (isNaN(t) || t < today0) return false;
+      var k = x.subject + '|' + x.date + '|' + x.kind;
+      if (seen[k]) return false;
+      seen[k] = 1; x.days = Math.round((t - today0) / 86400000);
+      return true;
+    }).sort(function (x, y) { return Date.parse(x.date) - Date.parse(y.date); }).slice(0, 8);
     out.subjects = (st.subjects || []).slice(0, 24).map(function (s) {
       var open = (s.tasks || []).filter(function (k) { return k && !k.done; }).slice(0, 6).map(function (k) { return k.title; });
       return { id: s.id, name: s.name || '', open: open, exam: (s.exam && s.exam.date) || '' };
@@ -574,7 +601,7 @@
     if (!p) return;
     if (!S.photo) { p.style.display = 'none'; p.innerHTML = ''; return; }
     p.style.display = 'flex';
-    p.innerHTML = '<div class="snc-pthumb"><img src="' + S.photo + '" alt=""><button id="sncPRemove" title="✕">✕</button></div>' +
+    p.innerHTML = '<div class="snc-pthumb"><img src="' + esc(S.photo) + '" alt=""><button id="sncPRemove" title="✕">✕</button></div>' +
       '<div class="snc-pinfo">' + esc(t().photoPicked) + '<br>' + esc(t().photoCost) + '</div>';
     var b = q('#sncPRemove');
     if (b) b.addEventListener('click', function () { S.photo = null; paintPreview(); });
@@ -611,7 +638,7 @@
         if (r && typeof r.photos === 'number') S.photos = Math.max(S.photos, Math.min(PHOTO_MAX, r.photos));
         if (!r || !r.ok) {
           var code = (r && r.code) || 'net';
-          var msg = (r && r.message) || (code === 'off' ? t().off : code === 'limit' ? t().noLimit : code === 'json' ? t().badReply : t().net);
+          var msg = (r && r.message) || (code === 'off' ? t().off : code === 'limit' ? t().noLimit : code === 'json' ? t().badReply : code === 'auth' ? t().signin : code === 'big' ? t().big : t().net);
           pushMsg({ role: 'a', state: code === 'limit' ? 'limit' : 'off', text: msg, sub: code === 'limit' ? t().noLimitSub : '' });
           avatarSet(code === 'limit' ? 'limit' : 'off');
           paintMeter(); persist();
@@ -637,10 +664,20 @@
   }
 
   /* ---------------------------------------------------------------- apply (only on تمام) */
+  /* v59.16: every block carries a real id. The model is handed that id and echoes it back, so a
+     «تمام» that lands after the day moved can never hit a different block than the one on screen.
+     An id that is not on a real block is dropped, never resolved by position. */
+  function blockId(b) {
+    if (!b) return '';
+    if (!b.id) b.id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    return String(b.id);
+  }
   function findBlock(a) {
-    var list = (dayPlan() || []).slice().sort(function (x, y) { return mins(x.start) - mins(y.start); });
-    var i = parseInt(String(a.id || '').replace(/^b/, ''), 10);
-    return isNaN(i) ? null : (list[i] || null);
+    var want = String((a && a.id) || '');
+    if (!want) return null;
+    var hit = null;
+    (dayPlan() || []).forEach(function (b) { if (!hit && b && String(b.id || '') === want) hit = b; });
+    return hit;
   }
   function subjectFor(a) {
     var st = state(), found = null;
@@ -678,14 +715,16 @@
         var end = hhmm(a.end || fromMin(mins(start) + dur));
         var dup = plan.some(function (b) { return hhmm(b.start) === start && blockTitle(b) === (a.title || ''); });
         if (dup) { skipped++; return; }
-        if (kind === 'break' || kind === 'life') { plan.push({ type: 'break', start: start, end: end }); }
+        if (kind === 'break' || kind === 'life') { var blk0 = { type: 'break', start: start, end: end }; blockId(blk0); plan.push(blk0); }
         else {
           var sj = ensureSubject(a);
           if (!sj) { skipped++; return; }
           var task = null;
           if (h.mkTask) { task = h.mkTask(String(a.title || sj.name || '').trim(), kind === 'section' ? 'section' : kind === 'lecture' ? 'lecture' : 'study', 2, 'chat'); }
           if (task) { sj.tasks = sj.tasks || []; sj.tasks.push(task); }
-          plan.push({ taskId: task ? task.id : null, subjectId: sj.id, type: 'study', start: start, end: end });
+          var blk1 = { taskId: task ? task.id : null, subjectId: sj.id, type: 'study', start: start, end: end };
+          blockId(blk1);
+          plan.push(blk1);
         }
         added.push(plan[plan.length - 1]);
         done++;
@@ -731,9 +770,8 @@
 
   /* ---------------------------------------------------------------- locks + sheets */
   function toggleLock(id) {
-    var list = (dayPlan() || []).slice().sort(function (x, y) { return mins(x.start) - mins(y.start); });
-    var i = parseInt(String(id || '').replace(/^b/, ''), 10);
-    var b = isNaN(i) ? null : list[i];
+    var b = null;
+    (dayPlan() || []).forEach(function (x) { if (!b && x && String(x.id || '') === String(id || '')) b = x; });
     if (!b) return;
     b.lock = b.lock ? 0 : 1;
     if (!b.lock) delete b.lock;
@@ -841,7 +879,8 @@
       if (!row) return;
       var v = row.getAttribute('data-tool');
       closeSheets();
-      if (window.SennyAI && window.SennyAI.open) { window.SennyAI.open(v); close(); }
+      if (window.SennyAI && window.SennyAI.openTool) { close(); window.SennyAI.openTool(v); }
+      else if (window.SennyAI && window.SennyAI.open) { close(); window.SennyAI.open(v); }
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && S.open) { if (qa('.snc-sheetwrap.open').length) closeSheets(); else close(); }
@@ -855,10 +894,49 @@
     paintMeter(); paintDaySheet(); paintThread(false);
   }
 
+  /* ---------------------------------------------------------------- the floating face (v59.16)
+     One instance, mounted once, sitting above the content on every screen. It cycles a few of his
+     own expressions slowly so it draws the eye, and it stops cycling while the tab is hidden or the
+     chat is open. Tapping it opens the chat. */
+  var fab = null, fabAv = null, fabTimer = null, fabStep = 0;
+  function mountFab() {
+    if (fab || !document.body) return;
+    fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'sncFab';
+    fab.className = 'snc-fab';
+    fab.setAttribute('aria-label', isEn() ? 'Open Senny' : 'افتح سِنّي');
+    fab.innerHTML = '<span class="snc-fab-av" aria-hidden="true"></span>';
+    document.body.appendChild(fab);
+    try { fabAv = window.SennyAvatar ? window.SennyAvatar.mount(fab.querySelector('.snc-fab-av')) : null; } catch (e) { fabAv = null; }
+    fab.addEventListener('click', function () { if (!S.open) open(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { clearTimeout(fabTimer); fabTimer = null; }
+      else if (!S.open) cycleFab();
+    });
+    /* the first turn waits a moment: the app's own state is not loaded at this point in the boot */
+    fabTimer = setTimeout(cycleFab, 1400);
+  }
+  function cycleFab() {
+    clearTimeout(fabTimer);
+    if (!fabAv || document.hidden || S.open) return;
+    try {
+      var ex = examSoon();
+      var plan = ex ? ['idle', 'listen', 'think', 'exam'] : ['idle', 'listen', 'think'];
+      var st = plan[fabStep % plan.length];
+      fabStep++;
+      fabAv.set(st, st === 'exam' && ex ? { days: ex.days, subject: ex.name } : undefined);
+    } catch (e) { /* the app is not ready yet: the next turn tries again */ }
+    fabTimer = setTimeout(cycleFab, 6500);
+  }
+
   function open(opts) {
     load();
     build();
+    mountFab();
     S.open = true;
+    clearTimeout(fabTimer);
+    document.documentElement.classList.add('snc-open');
     root.classList.add('on');
     root.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('snc-lock');
@@ -875,7 +953,9 @@
     root.classList.remove('on');
     root.setAttribute('aria-hidden', 'true');
     document.documentElement.classList.remove('snc-lock');
+    document.documentElement.classList.remove('snc-open');
     closeSheets();
+    cycleFab();
   }
   function resetTick() {
     var d = dayKey();
@@ -895,6 +975,8 @@
       resetTick();
     }, msToMidnight());
   }
+
+  try { if (document.body) mountFab(); else document.addEventListener('DOMContentLoaded', mountFab); } catch (e) { /* no fab: the app still works */ }
 
   window.SennyChat = { open: open, close: close, refresh: refresh, isOpen: function () { return S.open; }, __state: function () { return S; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

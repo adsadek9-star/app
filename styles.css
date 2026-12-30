@@ -4559,3 +4559,38 @@ html.snc-lock, html.snc-lock body{overflow:hidden}
 @media (prefers-reduced-motion: reduce){
   #snChat *{animation-duration:.001s !important; transition-duration:.001s !important}
 }
+
+/* ===== v59.16: the chat is the one door, and it looks like it everywhere ===== */
+/* the floating face: on every screen, above the content, out of the way of the bar and the rail,
+   and on the opposite side from the app's own + button (which is inset-inline-end) */
+#sncFab{
+  position:fixed; z-index:70; inset-inline-start:14px; bottom:calc(var(--barSpace, 0px) + 14px);
+  width:58px; height:58px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(120deg, var(--primary), var(--primary-2));
+  border:1px solid color-mix(in srgb, #ffffff 22%, transparent);
+  box-shadow:0 10px 24px rgba(0,0,0,.34), 0 0 0 4px color-mix(in srgb, var(--primary) 10%, transparent);
+  cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .16s ease, box-shadow .16s ease;
+  animation:sncFabIn .5s ease both;
+}
+#sncFab:active{transform:scale(.93)}
+#sncFab .snc-fab-av{width:40px; height:40px; display:block; border-radius:50%; overflow:hidden}
+#sncFab:focus-visible{outline:2px solid var(--primary); outline-offset:3px}
+html.snc-open #sncFab{display:none}
+@keyframes sncFabIn{from{opacity:0; transform:translateY(8px) scale(.9)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){#sncFab{animation:none}}
+/* the My Day card: Senny's face and one line, the way a chat shows its last message */
+.sai-chatcard{display:flex; align-items:center; gap:10px; cursor:pointer; padding:10px 12px;
+  border-radius:var(--radius); background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow)}
+.sai-chatcard:active{transform:scale(.995)}
+.sai-cc-av{width:38px; height:38px; flex:none; border-radius:12px; overflow:hidden;
+  background:linear-gradient(140deg,var(--primary-d),var(--primary)); display:inline-flex;
+  align-items:center; justify-content:center; padding:3px}
+.sai-cc-av .sai-face{width:100%; height:100%; display:block; transform:scale(1.18); transform-origin:50% 34%}
+.sai-cc-txt{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.sai-cc-txt b{font-size:13.5px; font-weight:800; line-height:1.3}
+.sai-cc-txt span{font-size:12px; color:var(--muted); line-height:1.45; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sai-cc-go{color:var(--muted); font-size:18px; flex:none; line-height:1}
+
+/* the floating face must not sit on the last row of a page: the scroll box keeps a little room
+   under its content so everything can be scrolled clear of the button */
+#appScroll{padding-bottom:66px}

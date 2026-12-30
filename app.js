@@ -14264,7 +14264,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'planDel') return planDelete();
     /* v58.4: the AI plan is the main path now. The app's own suggestion stays in the code as
        the fallback that only runs when the AI cannot take it (no quota, nothing to plan, night). */
+    /* v59.16: «اقترح جدول» opens the chat with the question already typed. The chat answers from
+       the student's own day, tasks and nearest exam. */
     if (a === 'planSuggest') {
+      try { if (window.SennyChat && window.SennyChat.open) { window.SennyChat.open({ text: (state.lang === 'en' ? 'What should I study today?' : 'عايز أذاكر إيه النهارده؟') }); return; } } catch (e) { /* fall through */ }
       try {
         if (window.SennyAI) {
           if (SennyAI.openDay && SennyAI.openDay()) return;
@@ -14274,6 +14277,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       return planSuggest(t.dataset.d);
     }
     if (a === 'planSuggestWeek') {
+      try { if (window.SennyChat && window.SennyChat.open) { window.SennyChat.open({ text: (state.lang === 'en' ? 'Can you arrange my week?' : 'عايز ترتّب أسبوعي؟') }); return; } } catch (e) { /* fall through */ }
       try {
         if (window.SennyAI) {
           if (SennyAI.openWeek && SennyAI.openWeek()) return;

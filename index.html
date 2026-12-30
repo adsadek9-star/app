@@ -5,7 +5,7 @@
      senny-avatar.js) and one new block at the end of styles.css; app.js is untouched, so every
      screen, every stored field and every Firestore path behaves exactly as it did. The daily
      limits (10 units, 3 photos) and the kill switch live on the Worker, not in the app.
-     styles.css, app.js and ai.js are asked for with ?v=59.15, and sw.js bumps to dsp-v59-15. -->
+     styles.css, app.js and ai.js are asked for with ?v=59.16, and sw.js bumps to dsp-v59-15. -->
 <!-- v59.12: fullscreen that stays, and a laptop face for the game.
      FULLSCREEN. Once he is in fullscreen nothing takes him out of it any more: not a reload, not
      the file picker on the board, not a dialog. The wish is remembered, the app asks again as soon
@@ -361,14 +361,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.google-analytics.com https://www.googletagmanager.com https://*.firebaseio.com wss://*.firebaseio.com https://*.workers.dev https://*.cloudfunctions.net; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://*.firebaseapp.com">
 <title>سِنّي · Senny</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0HGYPV981T"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){ dataLayer.push(arguments); }
-  gtag('js', new Date());
-  gtag('config', 'G-0HGYPV981T', { send_page_view: true });
-</script>
+<script src="gtag-init.js?v=59.16"></script>
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232dd4bf%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%2314b8a6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f766e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M256%2086c-60-37-139-14-152%2065-11%2060%2018%20101%2032%20157%2014%2060%2028%20129%2065%20129%2032%200%2032-64%2055-64s23%2064%2055%2064c37%200%2051-69%2065-129%2014-56%2043-97%2032-157-13-79-92-102-152-65z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%22212%22%20cy%3D%22216%22%20r%3D%2217%22%20fill%3D%22%230f766e%22/%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22216%22%20r%3D%2217%22%20fill%3D%22%230f766e%22/%3E%3Cpath%20d%3D%22M220%20262q36%2040%2072%200%22%20stroke%3D%22%230f766e%22%20stroke-width%3D%2221%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M392%2092l9%2020%2020%209-20%209-9%2020-9-20-20-9%2020-9z%22%20fill%3D%22%235eead4%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -379,7 +375,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=59.15">
+<link rel="stylesheet" href="styles.css?v=59.16">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -428,55 +424,11 @@
 <div id="toast"></div>
 <div id="skinfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="khatfx" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="khatPat" width="300" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><text x="18" y="106" font-family="Amiri,serif" font-size="106" fill="#c9a24a" opacity=".55">ض</text><text x="158" y="88" font-family="Amiri,serif" font-size="78" fill="#c9a24a" opacity=".34">ع</text><text x="44" y="242" font-family="Amiri,serif" font-size="84" fill="#c9a24a" opacity=".30">م</text><text x="178" y="254" font-family="Amiri,serif" font-size="66" fill="#c9a24a" opacity=".44">ه</text><text x="250" y="170" font-family="Amiri,serif" font-size="58" fill="#c9a24a" opacity=".24">ن</text></pattern></defs><rect width="100%" height="100%" fill="url(#khatPat)"/></svg></div>
-<script>
-/* v59.2: the shell scrolls in its own box, and that box ends exactly on the tab bar.
-   The header and the page move into #appScroll, the bar keeps its floating look, and the
-   box height comes from the bar's measured top edge. window.scrollTo/scrollY are pointed at
-   the box so the app's own "back to the top" calls keep working untouched. */
-(function () {
-  function go() {
-    var b = document.body, hd = document.querySelector('header'), v = document.getElementById('view'), n = document.getElementById('tabs');
-    if (!b || !hd || !v || !n) return;
-    var w = document.getElementById('appScroll');
-    if (!w) { w = document.createElement('div'); w.id = 'appScroll'; b.insertBefore(w, hd); w.appendChild(hd); w.appendChild(v); }
-    function size() {
-      try {
-        var r = n.getBoundingClientRect();
-        /* v59.7.1: the space the page leaves at the bottom is what the bar actually covers down
-           there. This used to be "window height minus the bar's top edge", which was right while
-           the bar lay along the bottom. Since v59.7 the bar is a rail standing in the middle of the
-           side on a laptop, so its top edge is the middle of the window and that sum reserved more
-           than half the screen, squeezing the scroll box into a slit. A rail is taller than it is
-           wide and covers nothing at the bottom, so it reserves nothing; a bottom bar still ends
-           the page on its own top edge. Measured, not a breakpoint, so it follows the language
-           switch and any future change to the bar's shape. */
-        var rail = r.height > r.width;
-        var space = rail ? 0 : Math.max(0, Math.round(window.innerHeight - r.top) + 2);
-        document.documentElement.style.setProperty('--barSpace', space + 'px');
-      } catch (e) { /* keep the fallback */ }
-    }
-    size(); window.addEventListener('resize', size); window.addEventListener('orientationchange', size);
-    setTimeout(size, 250); setTimeout(size, 1200);
-    try {
-      var orig = window.scrollTo.bind(window);
-      window.scrollTo = function (a, c) {
-        try {
-          if (a && typeof a === 'object') w.scrollTop = (typeof a.top === 'number') ? a.top : w.scrollTop;
-          else if (typeof a === 'number') w.scrollTop = (typeof c === 'number') ? c : a;
-        } catch (e) { /* ignore */ }
-        return orig.apply(window, arguments);
-      };
-      try { Object.defineProperty(window, 'scrollY', { configurable: true, get: function () { return w.scrollTop; } }); } catch (e) { /* ignore */ }
-      try { Object.defineProperty(window, 'pageYOffset', { configurable: true, get: function () { return w.scrollTop; } }); } catch (e) { /* ignore */ }
-    } catch (e) { /* ignore */ }
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-})();
-</script>
-<script src="ai.js?v=59.15"></script>
-<script src="senny-avatar.js?v=59.15"></script>
-<script src="chat.js?v=59.15"></script>
-<script src="app.js?v=59.15"></script>
+<script src="shell.js?v=59.16"></script>
+<script src="ai.js?v=59.16"></script>
+<script src="senny-avatar.js?v=59.16"></script>
+<script src="chat.js?v=59.16"></script>
+<script src="app.js?v=59.16"></script>
 
 </body>
 </html>
