@@ -6394,9 +6394,14 @@ let chatIntroPendingMem = false, tab = 'day', prevTab = 'day', openSubject = nul
 
   async function doAuth(mode) {
     const email = $('aEmail').value.trim(), pass = $('aPass').value;
-    if (!email || !pass) return alert(L().fillBoth);
-    if (mode === 'up' && $('aPass2') && pass !== $('aPass2').value) { $('authMsg').textContent = L().passMismatch; return; } // v42
-    if (mode === 'up' && pass.length < MIN_PASS) { $('authMsg').textContent = L().passRule; return; }
+    /* v59.24: الخطأ تحت الحقل نفسه، وبيقول الحل مش بس إن فيه غلط */
+    v24ErrClear();
+    if (!email && !pass) return v24Err('aEmail', v24T('اكتب إيميلك والباسورد. الإيميل شكله زي name@example.com بالظبط.', 'Type your email and password. The email looks like name@example.com.'));
+    if (!email) return v24Err('aEmail', v24T('اكتب إيميلك كامل، زي name@example.com بالظبط.', 'Type your full email, like name@example.com.'));
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return v24Err('aEmail', v24T('الإيميل ناقص جزء. اكتبه زي name@example.com بالظبط.', 'The email is missing a part. Write it like name@example.com.'));
+    if (!pass) return v24Err('aPass', v24T('اكتب الباسورد بتاعك.', 'Type your password.'));
+    if (mode === 'up' && $('aPass2') && pass !== $('aPass2').value) return v24Err('aPass2', v24T('الباسوردين مش زي بعض. اكتب نفس الباسورد في الخانتين.', 'The two passwords do not match. Type the same one in both fields.'));
+    if (mode === 'up' && pass.length < MIN_PASS) return v24Err('aPass', v24T('الباسورد قصير. خليه ' + MIN_PASS + ' حروف أو أرقام على الأقل.', 'The password is too short. Make it at least ' + MIN_PASS + ' characters.'));
     $('authMsg').textContent = L().authWait;
     try {
       if (mode === 'up') {
@@ -6416,7 +6421,7 @@ let chatIntroPendingMem = false, tab = 'day', prevTab = 'day', openSubject = nul
   async function doReset() {
     const email = (($('aEmail') || {}).value || '').trim();
     const msg = $('authMsg');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { if (msg) msg.textContent = L().resetNeedEmail; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { if (msg) msg.textContent = L().resetNeedEmail; v24Err('aEmail', v24T('اكتب إيميل الحساب كامل الأول زي name@example.com وبعدين دوس «نسيت الباسورد» تاني.', 'Type the full account email first, like name@example.com, then press the reset link again.')); return; }
     if (!fbAuth || resetBusy) return;
     resetBusy = true; if (msg) msg.textContent = L().authWait;
     try { await fbAuth.sendPasswordResetEmail(email); } catch (e) { /* same answer either way: do not reveal which emails exist */ }
@@ -6864,6 +6869,170 @@ let chatIntroPendingMem = false, tab = 'day', prevTab = 'day', openSubject = nul
     el.textContent = msg; el.className = 'show';
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.className = ''; }, msg.length > 40 ? 4500 : 2200);
+  }
+
+  /* ===================== v59.24: أربع نقط من ريل التصميم =====================
+     1) الزرار الأساسي في نفس مكانه: أي شيت بيتقفل بزرار أساسي بيتثبت الزرار تحت،
+        والمحتوى هو اللي بيسكرول، فمكان الزرار ما بيتغيرش من شاشة لشاشة.
+     2) اللابل فوق الحقل: كل حقل بيتكتب فيه بياخد لابل مكتوب فوقه، والـplaceholder
+        بيتشال عشان ما يتكررش. الحقول اللي هي بحث أو شات أو بورد مش بتتلمس.
+     3) الخطأ بيقول الحل: رسالة تحت الحقل نفسه، فيها إيه اللي ناقص وإزاي يتصلح.
+     4) الزرار المقفول بيقول ليه مقفول: سطر صغير تحته بالسبب.
+     5) السكرول بيرجع مكانه: تدخل مادة وترجع، تلاقي القايمة زي ما سيبتها.
+     كلها بتتنفذ بعد كل رسم، وبتبقى idempotent (علامة على العنصر) فما بتتكررش. */
+  const v24T = (ar, en) => (state.lang === 'en' ? en : ar);
+
+  // 3) خطأ تحت الحقل، بالسبب والحل
+  // كلمة لاتينية أو رقم جوّه جملة عربي: نعزله بـLRI/PDI (U+2066/U+2069) - حروف مخفية،
+  // مش عنصر HTML، عشان مفيش أي تغيير في القياس أو اللف ومفيش flex item جديد جوّه الصندوق
+  function v24Iso(str) {
+    return String(str).replace(/([A-Za-z][A-Za-z0-9@._+\-]*[A-Za-z0-9]|[A-Za-z]|[0-9]+)/g, '\u2066$1\u2069');
+  }
+  function v24ErrClear() {
+    document.querySelectorAll('.ferr24').forEach((n) => n.remove());
+    document.querySelectorAll('[aria-invalid="true"]').forEach((n) => n.removeAttribute('aria-invalid'));
+  }
+  function v24Err(anchorId, msg) {
+    const el = typeof anchorId === 'string' ? $(anchorId) : anchorId;
+    if (!el) return false;
+    v24ErrClear();
+    const host = (el.closest && el.closest('.row')) || el;
+    const d = document.createElement('div');
+    d.className = 'ferr24'; d.setAttribute('role', 'alert'); d.textContent = v24Iso(msg);
+    host.insertAdjacentElement('afterend', d);
+    if (el.tagName === 'INPUT' || el.tagName === 'SELECT') {
+      el.setAttribute('aria-invalid', 'true');
+      try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ }
+    }
+    try { d.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
+    return false;
+  }
+  // أول ما يكتب، الخطأ بيختفي
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t || !t.matches || !t.matches('input, select, textarea')) return;
+    const host = (t.closest && t.closest('.row')) || t;
+    const nxt = host.nextElementSibling;
+    if (nxt && nxt.classList && nxt.classList.contains('ferr24')) nxt.remove();
+    if (t.getAttribute && t.getAttribute('aria-invalid')) t.removeAttribute('aria-invalid');
+  }, true);
+
+  // 1) الشيت: الزرار الأساسي مثبّت تحت، والمحتوى هو اللي بيسكرول
+  // v59.24: the sheet's own primary row is the one worth keeping in place. Never a
+  // third-party sign-in row (Google sits under the form), never a destructive one.
+  const V24_PRIM = '.btn:not(.ghost):not([data-act="authGoogle"]):not([data-act="planWipe"]):not([data-act="logout"]):not([data-act^="del"])';
+  function v24FootPass(root) {
+    (root || document).querySelectorAll('.sheet:not(.v24f):not(.v24f2)').forEach((sh) => {
+      if (sh.classList.contains('v24nostick')) return;
+      const kids = [...sh.children];
+      let foot = null;
+      for (let i = kids.length - 1; i >= 0; i--) {
+        const n = kids[i];
+        if (!n.classList || !n.classList.contains('row')) continue;
+        if (n.querySelector(V24_PRIM)) { foot = n; break; }
+      }
+      if (foot) {
+        const body = document.createElement('div'); body.className = 'v24body';
+        kids.forEach((n) => { if (n === foot || (n.classList && n.classList.contains('bsgrab'))) return; body.appendChild(n); });
+        sh.appendChild(body);
+        foot.classList.add('v24foot');
+        sh.appendChild(foot);
+        sh.classList.add('v24f');
+        return;
+      }
+      // A form that keeps its button inside its own block (the exam form, for one):
+      // the sheet already scrolls, so the row sticks to the bottom of that scroll area.
+      const rows = [...sh.querySelectorAll('.row')].filter((r) => r.querySelector(V24_PRIM));
+      const last = rows[rows.length - 1];
+      if (!last) return;
+      last.classList.add('v24foot2');
+      sh.classList.add('v24f2');
+    });
+  }
+
+  // 2) اللابل فوق الحقل
+  function v24LabelPass() {
+    document.querySelectorAll('#view input[placeholder], #overlays input[placeholder], #overlays textarea[placeholder]').forEach((inp) => {
+      if (inp.dataset.v24lab) return;
+      inp.dataset.v24lab = '1';
+      const t = (inp.getAttribute('placeholder') || '').trim();
+      if (!t) return;
+      const ty = (inp.type || 'text').toLowerCase();
+      if (['checkbox', 'radio', 'hidden', 'file', 'range', 'color', 'button', 'submit', 'search', 'date', 'time'].indexOf(ty) !== -1) return;
+      if (inp.id && /^(chat|ai|gl|b56|ts|v6|v7|board)/i.test(inp.id)) return; // الشات والبورد والألعاب ليهم شكلهم
+      if (/بحث|ابحث|search/i.test(t)) return;
+      if (inp.closest('.chatbox, #chatRoot, .board, .v24nolab, .sheet.team57, #teamRoot')) return;
+      const prev = inp.previousElementSibling;
+      if (prev && (prev.classList.contains('flab24') || prev.classList.contains('flabel') || prev.tagName === 'LABEL')) return;
+      const row = inp.parentElement && inp.parentElement.classList.contains('row') ? inp.parentElement : null;
+      if (row) {
+        if (row.querySelectorAll('input[placeholder]').length > 1) return; // صف فيه أكتر من حقل: سيب مكانه
+        const before = row.previousElementSibling;
+        if (before && (before.classList.contains('flab24') || before.classList.contains('flabel'))) return;
+        const lab = document.createElement('div'); lab.className = 'flab24'; lab.textContent = t;
+        row.parentNode.insertBefore(lab, row);
+      } else {
+        const lab = document.createElement('div'); lab.className = 'flab24'; lab.textContent = t;
+        inp.parentNode.insertBefore(lab, inp);
+      }
+      inp.setAttribute('placeholder', '');
+    });
+  }
+
+  // 4) الزرار المقفول بيقول ليه
+  function v24WhyPass() {
+    document.querySelectorAll('button[disabled]').forEach((b) => {
+      if (b.dataset.v24why) return;
+      b.dataset.v24why = '1';
+      const why = (b.dataset.why || b.getAttribute('title') || '').trim();
+      if (!why) return;
+      // the card already says it in its own words: no second line, no squeezed buttons
+      const box = b.closest('.addtask, .card, .sheet, .sheet40');
+      const probe = why.replace(/[.،,\s]+/g, ' ').trim().slice(0, 18);
+      if (box && probe && box.textContent.replace(/\s+/g, ' ').indexOf(probe) !== -1) return;
+      const d = document.createElement('div');
+      d.className = 'dwhy24'; d.textContent = v24Iso(why);
+      // never inside a button row: the note goes under the whole row
+      const block = b.closest('.row, .pick, .seg, .apseg, .segs') || b;
+      block.insertAdjacentElement('afterend', d);
+    });
+  }
+
+  let v24Late = null;
+  function v24Passes() {
+    try { v24FootPass(); } catch (e) { /* الشكل مش لازم يوقف التطبيق */ }
+    try { v24LabelPass(); } catch (e) { /* ignore */ }
+    try { v24WhyPass(); } catch (e) { /* ignore */ }
+    // some overlays (the store's purchase sheets, for one) mount after the render: one late pass
+    try { clearTimeout(v24Late); v24Late = setTimeout(() => { try { v24FootPass(); v24LabelPass(); v24WhyPass(); } catch (e) { /* ignore */ } }, 90); } catch (e) { /* ignore */ }
+  }
+
+  // A sheet that mounts after the render (the store's purchase sheets do) still gets the passes:
+  // watch for an overlay being added and run them once, debounced, on that overlay only.
+  try {
+    let v24MoT = null;
+    const v24Mo = new MutationObserver((muts) => {
+      let hit = false;
+      for (const m of muts) {
+        for (const n of m.addedNodes) {
+          if (n.nodeType !== 1) continue;
+          if (n.classList && (n.classList.contains('overlay') || n.classList.contains('sheet') || n.classList.contains('sheet40'))) { hit = true; break; }
+          if (n.querySelector && n.querySelector('.overlay, .sheet, .sheet40')) { hit = true; break; }
+        }
+        if (hit) break;
+      }
+      if (!hit) return;
+      clearTimeout(v24MoT);
+      v24MoT = setTimeout(() => { try { v24FootPass(); v24LabelPass(); v24WhyPass(); } catch (e) { /* ignore */ } }, 60);
+    });
+    v24Mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) { /* ignore */ }
+
+  // 5) السكرول بيرجع مكانه: ذاكرة لكل شاشة جوّه التاب
+  const v24ScrollMem = {};
+  let v24ScrollKey = '';
+  function v24KeyNow() {
+    return tab + '|' + (openSubject || '') + '|' + (openExam || '') + '|' + ((typeof g40 !== 'undefined' && g40.view) || '') + '|' + ((typeof TS57 !== 'undefined' && TS57.view) || '') + '|' + (examSheetOpen ? 'ex' : '');
   }
 
   const sessionTag = (s) =>
@@ -7438,6 +7607,12 @@ let chatIntroPendingMem = false, tab = 'day', prevTab = 'day', openSubject = nul
       newsBtn2: 'قناة الواتساب',
       latest: 'آخر اللي اتغير في سِنّي، باختصار',
       latestList: [
+        'New 🧭 Six fixes from a UI design reel: every field now has its label written above it instead of inside, an error now sits under the field and tells you the fix, a sheet keeps its main button pinned at the bottom, and a disabled button says why it is off.',
+        'New 🔁 Open a subject or an exam and come back: the list is exactly where you left it, not at the top.',
+        'New 📖 Long lines are shorter in the guide and help, so they read well on a laptop.',
+        'جديد 🧭 ست حاجات من ريل تصميم واجهات: اللابل بقى مكتوب فوق كل حقل مش جواه، ورسالة الخطأ بقت تحت الحقل نفسه وبتقول الحل مش بس إن فيه غلط، والزرار الأساسي في أي شيت قاعد ثابت تحت في نفس مكانه، والزرار المقفول بقى بيقول ليه مقفول.',
+        'جديد 🔁 فتحت مادة أو امتحان ورجعت؟ القايمة بترجع مكانها اللي سبتها فيه بالظبط، مش لأول الصفحة.',
+        'جديد 📖 السطور الطويلة بقت أقصر في الشرح والمساعدة، فبتتقرا أسهل على اللابتوب.',
         'جديد ✨ سِنّي بقى بيتحرك. كل زرار بقى يستجيب لدوسة إيدك ويرجع مكانه، والشاشة اللي بتفتح بتدخل واحدة ورا التانية بدل ما تظهر كلها مرة واحدة، والشيت بيطلع من تحت بسلاسة، والتاب اللي مختاره بقى له خط بيتحرك بين التابات. الحركة كلها تحت ٣٠٠ مللي ومفيش حاجة بتستنى. ولو الجهاز بتاعك طالب حركة أقل من إعدادات النظام، الحركة بتتقفل لوحدها. وكمان خطوط سِنّي بقت من عندنا مش من جوجل: الشكل زي ما هو بالحرف، بس مفيش أي زائر بيتبعت IP بتاعه لجوجل.',
         'جديد 🧠 سِنّي بقى فاكر اللي اتكلمتوا فيه: آخر ١٠ رسايل بتروح مع كل طلب، فلو قلت «طب وده» أو «خليها بكرة» أو «امسحها» بيفهم إنك بتتكلم عن الحاجة اللي لسه قايلها، مش يبدأ من الأول. ولو رسالتك قصيرة ومش واضحة بيسأل سؤال واحد بدل ما يخترع. ومبقاش بيكرر نفس السؤال ولا نفس العرض مرتين ورا بعض.',
         'جديد 🧠 سِنّي بقى شايف التطبيق كله قبل ما يرد: موادك ومحاضراتك وأسابيعها، تاسكاتك ومراجعاتك، امتحاناتك، جدولك وسكشنك، نومك وفطارك وغداك وعشاك وتمرينك وأيامه، وحد المذاكرة بتاعك، وكمان اللي متحط في الأسبوعين الجايين. وكل ده بيتحدّث لوحده: أي حاجة تضيفها أو تخلصها، الرسالة اللي بعدها بتبقى شايفاها من غير ما تقوله. والتخطيط بقى منطقي: مفيش بلوك فوق محاضرة أو أكلة أو تمرين، ولا حاجة بالليل، ومفيش مذاكرة أطول من ٩٠ دقيقة من غير بريك، ومش مادة واحدة ورا بعضها طول اليوم، والمواعيد مكتوبة زي ما بني آدم بيكتبها.',
@@ -10057,7 +10232,7 @@ function viewDay() {
     } else {
       h += `<div class="card"><div class="muted sml" style="line-height:1.65">${esc(L().onbSubjNoList)}</div></div>`;
     }
-    h += `<div style="margin-top:10px"><button class="btn" data-act="onbSubjAdd" id="onbAddBtn" style="width:100%"${n ? '' : ' disabled'}>${esc(n ? L().onbSubjAdd(n) : L().onbSubjAdd0)}</button></div>
+    h += `<div style="margin-top:10px"><button class="btn" data-act="onbSubjAdd" id="onbAddBtn" style="width:100%"${n ? '' : ' disabled data-why="' + esc(v24T('اختار مادة واحدة على الأقل عشان الزرار يشتغل.', 'Pick at least one subject to turn this on.')) + '"'}>${esc(n ? L().onbSubjAdd(n) : L().onbSubjAdd0)}</button></div>
       <div style="margin-top:8px"><button class="btn ghost" data-act="onbSubjWriteToggle" style="width:100%">${esc(L().onbSubjWrite)}</button></div>
       <div style="margin-top:10px${onbWriteOpen ? '' : ';display:none'}"><input id="onbWriteName" placeholder="${esc(L().customSubjPh)}" maxlength="60">
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn sm" data-act="onbSubjWriteAdd">${esc(L().onbSubjWriteBtn)}</button><span class="muted sml" id="onbWriteMsg"></span></div></div>
@@ -12022,7 +12197,8 @@ function viewDay() {
     const hasMail = !!(session && session.email);
     return `<div class="overlay"><div class="sheet"><b style="font-size:17px">🗑️ ${esc(L().delTitle)}</b>
       <p class="muted" style="margin-top:8px;white-space:pre-line">${esc(hasMail ? L().delWhat : L().delWhatGuest)}</p>
-      ${hasMail ? `<input id="delPass" type="password" placeholder="${esc(L().delPassPh)}" dir="ltr" autocomplete="current-password">` : ''}
+      ${hasMail ? `<div class="flab24">${esc(v24T('الباسورد بتاعك', 'Your password'))}</div>
+      <input id="delPass" type="password" dir="ltr" autocomplete="current-password">` : ''}
       <div id="delMsg" class="muted err" style="min-height:18px;margin-top:6px">${esc(delMsg)}</div>
       <div class="row" style="margin-top:10px"><button class="btn grow danger" data-act="delGo"${delBusy ? ' disabled' : ''}>${esc(L().delGo)}</button>
       <button class="btn ghost grow" data-act="delCancel"${delBusy ? ' disabled' : ''}>${esc(L().outCancel)}</button></div></div></div>`;
@@ -12320,9 +12496,12 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
           <button type="button" style="flex:1" data-act="authTabUp" class="${authTab === 'up' ? 'on' : ''}">${esc(L().authTabUp)}</button>
           <button type="button" style="flex:1" data-act="authTabIn" class="${authTab === 'in' ? 'on' : ''}">${esc(L().authTabIn)}</button>
         </div>
-        <input id="aEmail" type="email" placeholder="${esc(L().emailPh)}" dir="ltr">
-        <input id="aPass" type="password" placeholder="${esc(L().passPh)}" dir="ltr" autocomplete="${authTab === 'up' ? 'new-password' : 'current-password'}">
-        ${authTab === 'up' ? `<input id="aPass2" type="password" placeholder="${esc(L().pass2Ph)}" dir="ltr" autocomplete="new-password">
+        <div class="flab24">${esc(v24T('الإيميل', 'Email'))}</div>
+        <input id="aEmail" type="email" dir="ltr" autocomplete="email" inputmode="email">
+        <div class="flab24">${esc(v24T('الباسورد', 'Password'))}</div>
+        <input id="aPass" type="password" dir="ltr" autocomplete="${authTab === 'up' ? 'new-password' : 'current-password'}">
+        ${authTab === 'up' ? `<div class="flab24">${esc(v24T('الباسورد تاني', 'Password again'))}</div>
+        <input id="aPass2" type="password" dir="ltr" autocomplete="new-password">
         <div class="muted sml" style="margin-top:4px">${esc(L().passRule)}</div>` : ''}
         <div id="authMsg" class="muted" style="min-height:18px;margin-top:6px"></div>
         <div class="row" style="margin-top:8px"><button class="btn grow" data-act="${authTab === 'up' ? 'authSignup' : 'authLogin'}">${esc(authTab === 'up' ? L().signupBtn : L().loginBtn)}</button></div>
@@ -12372,8 +12551,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     }
     if (linkOpen) return `<div class="overlay"><div class="sheet"><b style="font-size:17px">${esc(L().linkTitle)}</b>
       <p class="muted">${esc(L().linkSub)}</p>
-      <input id="lkEmail" type="email" placeholder="${esc(L().emailPh)}" dir="ltr">
-      <input id="lkPass" type="password" placeholder="${esc(L().passPh)}" dir="ltr">
+      <div class="flab24">${esc(v24T('إيميل الحساب القديم', 'Old account email'))}</div>
+      <input id="lkEmail" type="email" dir="ltr" autocomplete="email" inputmode="email">
+      <div class="flab24">${esc(v24T('الباسورد', 'Password'))}</div>
+      <input id="lkPass" type="password" dir="ltr">
       <div id="lkMsg" class="muted" style="min-height:18px;margin-top:6px"></div>
       <div class="row" style="margin-top:8px"><button class="btn grow" data-act="linkDo">${esc(L().linkDo)}</button>
       <button class="btn ghost" data-act="linkClose">${esc(L().closeBtn)}</button></div>
@@ -12391,7 +12572,8 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
             ? `<button class="${fabKind === 'clinic' ? 'on' : ''}" data-act="fabKind" data-k="clinic">🦷 ${esc(L().kindClinic)}</button>`
             : `<button disabled title="${esc(L().clinicLocked)}">🔒 ${esc(L().kindClinic)}</button>`}
         </div>
-        <input id="fabT" placeholder="${esc(L().taskTitlePh)}">
+        <div class="flab24">${esc(v24T('اسم التاسك', 'Task name'))}</div>
+        <input id="fabT">
         <div class="row" style="margin-top:8px">
           <select id="fabD"><option value="0">${esc(L().estAuto)}</option>
             <option value="1">${esc(L().diff[0])}</option><option value="2">${esc(L().diff[1])}</option><option value="3">${esc(L().diff[2])}</option></select>
@@ -13447,6 +13629,15 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     const pb = $('profileBtn'); if (pb) pb.innerHTML = avatarSvg(state.profile.avatar) || '👤'; // v17: the chosen avatar rides in the header
     // v44.1: keep scroll positions across re-renders (fix: tapping inside a sheet jumped you back to the top)
     const prevY = window.scrollY;
+    /* v59.24: ذاكرة سكرول لكل شاشة. تدخل مادة أو امتحان وترجع، القايمة بترجع زي ما سيبتها؛
+       وتغيير التاب بيرجع لأول الصفحة زي الأول. */
+    const v24Key = v24KeyNow();
+    const v24PrevKey = v24ScrollKey;
+    const v24TabOf = (k) => String(k).split('|')[0];
+    const v24TabChanged = !!v24PrevKey && v24TabOf(v24PrevKey) !== v24TabOf(v24Key);
+    if (v24PrevKey && v24PrevKey !== v24Key) v24ScrollMem[v24PrevKey] = prevY;
+    const v24Restore = (v24PrevKey && v24PrevKey !== v24Key && !v24TabChanged && v24ScrollMem[v24Key] != null) ? v24ScrollMem[v24Key] : null;
+    v24ScrollKey = v24Key;
     const prevScr = document.querySelector('#overlays .sheet, #overlays .wlpage');
     const prevScrKey = prevScr ? (prevScr.classList.contains('wlpage') ? 'wlpage' : ((prevScr.querySelector('b') || {}).textContent || '')) : null;
     const prevScrTop = prevScr ? prevScr.scrollTop : 0;
@@ -13469,7 +13660,10 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const newScrKey = newScr.classList.contains('wlpage') ? 'wlpage' : ((newScr.querySelector('b') || {}).textContent || '');
       if (newScrKey === prevScrKey) newScr.scrollTop = prevScrTop;
     }
-    if (window.scrollY !== prevY) window.scrollTo(0, prevY);
+    v24Passes(); // v59.24: اللابل فوق الحقل، الزرار المثبّت، سبب الزرار المقفول
+    if (v24Restore != null) window.scrollTo(0, v24Restore);
+    else if (v24TabChanged) window.scrollTo(0, 0);
+    else if (window.scrollY !== prevY) window.scrollTo(0, prevY);
     if (focusRun) updateFocusText();
     // v17/v20: refresh the board and the challenge whenever the profile shows and they are stale
     if (tab === 'friends' && fbDb) {
@@ -13791,7 +13985,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'addCur') { addFromCur(t.dataset.code); return; }
     if (a === 'addCustomSubj') { // v41.9: any university can add its own subjects
       const nm = (($('csName') || {}).value || '').trim();
-      if (!nm) return alert(L().customSubjNeed);
+      if (!nm) return v24Err('csName', v24T('اكتب اسم المادة الأول، زي «فسيولوجي».', 'Type the subject name first, like "Physiology".'));
       state.subjects.push({ id: uid(), name: nm, code: '', icon: '', exam: null, tasks: [] });
       save(); toast(L().customSubjDone); return render();
     }
@@ -14311,9 +14505,9 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
       const sj = subj(s);
       if (!sj) return render();
       const date = dpRead(p + 'Date'); /* v59.3: from the app's own day/month/year picker */
-      if (!date) return alert(L().needExam);
+      if (!date) return v24Err(p + 'Date', v24T('اختار تاريخ الامتحان الأول: اليوم، الشهر، والسنة.', 'Pick the exam date first: day, month and year.'));
       const time = tpRead(p + 'Time', true) || '';
-      if (examInPast(date, time)) return alert(L().examPastErr);
+      if (examInPast(date, time)) return v24Err(p + 'Date', v24T('التاريخ ده فات. اختار النهاردة أو أي يوم جاي.', 'That date has passed. Pick today or a coming day.'));
       const item = { kind: $(p + 'Kind').value, date, time, nature: $(p + 'Nature').value, covered: +$(p + 'Cov').value || 0, src: '' };
       const wk = examWeeks($(p + 'W1') ? $(p + 'W1').value : '', $(p + 'W2') ? $(p + 'W2').value : ''); // v57.138
       if (wk) { item.w1 = wk[0]; item.w2 = wk[1]; }
@@ -14418,7 +14612,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'fabAddDo') {
       const sj = subj(($('fabS') || {}).value), title = ($('fabT') || {}).value.trim();
       if (!sj) { fabOpen = false; return render(); }
-      if (!title) return alert(L().needTask);
+      if (!title) return v24Err('fabT', v24T('اكتب اسم التاسك الأول، زي «محاضرة ٣» أو «مراجعة إندو».', 'Type the task name first, like "Lecture 3" or "Endo revision".'));
       const df = +($('fabD') || {}).value || 0;
       const task = mkTask(title, fabKind, df || null);
       if (fabKind === 'clinic') task.due = ($('fabDue') || {}).value || null;
@@ -14532,7 +14726,7 @@ const BRAND_SVG = (sz) => `<svg class="bsv" viewBox="0 0 512 512" aria-hidden="t
     if (a === 'exitShare') { sharedData = null; try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ } return render(); }
     if (a === 'addTask') {
       const sj = subj(s), title = $('tt-' + s).value.trim();
-      if (!title) return alert(L().needTask);
+      if (!title) return v24Err('tt-' + s, v24T('اكتب اسم التاسك الأول، زي «محاضرة ٣» أو «مراجعة إندو».', 'Type the task name first, like "Lecture 3" or "Endo revision".'));
       const k = taskKind[s] || 'lecture';
       const d = +$('td-' + s).value || 0;
       const task = mkTask(title, k, d || null);
@@ -20566,7 +20760,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       <div><span>${esc(T.cb)}</span><b>${bal} ⭐</b></div>
       <div class="tot"><span>${esc(T.ca)}</span><b>${bal - skinPriceOf(id)} ⭐</b></div></div>
       <div class="row" style="margin-top:14px"><button class="btn ghost grow" data-act="thBuyNo">${esc(T.no)}</button>
-      <button class="btn grow" data-act="thBuyYes"${bal < skinPriceOf(id) ? ' disabled' : ''}>${esc(T.yes)}</button></div>
+      <button class="btn grow" data-act="thBuyYes"${bal < skinPriceOf(id) ? ' disabled data-why="' + esc(v24T('محتاج ' + (skinPriceOf(id) - bal) + ' نجمة كمان. اكسبها من المذاكرة.', 'You need ' + (skinPriceOf(id) - bal) + ' more stars. Earn them by studying.')) + '"' : ''}>${esc(T.yes)}</button></div>
     </div></div>`;
   }
   function bundleName(b) { return state.lang === 'en' ? (b.en || 'Bundle') : (b.ar || 'حزمة'); }
@@ -20601,7 +20795,7 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       <div><span>${esc(T.cb)}</span><b>${bal} ⭐</b></div>
       <div class="tot"><span>${esc(T.ca)}</span><b>${bal - now} ⭐</b></div></div>
       <div class="row" style="margin-top:14px"><button class="btn ghost grow" data-act="gBuyBundleNo">${esc(T.no)}</button>
-      <button class="btn grow" data-act="gBuyBundleYes"${bal < now ? ' disabled' : ''}>${esc(T.yes)}</button></div>
+      <button class="btn grow" data-act="gBuyBundleYes"${bal < now ? ' disabled data-why="' + esc(v24T('محتاج ' + (now - bal) + ' نجمة كمان. اكسبها من المذاكرة.', 'You need ' + (now - bal) + ' more stars. Earn them by studying.')) + '"' : ''}>${esc(T.yes)}</button></div>
     </div></div>`;
   }
   function profileThemesHtml() {
@@ -20843,6 +21037,19 @@ var PT=1000,PC=500,HINT_PAID=[25,50,100,200,400],HINT_FREE=3,SUD=[25,50,125,250,
       steps: ['من تاب "الألعاب" تلعب سودوكو وتدخل المتجر. ليك 5 دقايق لعب كل ساعة، و+5 دقايق عن كل ساعة مذاكرة. النجوم بتتكسب من المذاكرة والسودوكو وجوايز اللوحة، وبتشتري بيها شخصيات من المتجر.'],
       why: 'استراحة قصيرة بتريّح دماغك من غير ما تسرق يومك.',
       fix: 'اللعبة مقفولة؟ وقت اللعب خلص: استنى الساعة الجاية أو اذاكر ساعة.' });
+    /* v59.24: the six fixes get their own guide topic, in the same shape as every other topic */
+    GUIDE.ar.topics.unshift({ i: '🧭', t: 'اللابل والخطأ والزرار المقفول',
+      steps: ['كل حقل بيتكتب فيه بقى له لابل مكتوب فوقه، فمش هتنسى إنت بتكتب إيه. ولو حاجة ناقصة، رسالة حمرا تحت الحقل بتقول الناقص إيه وإزاي يتصلح، مش بس إن فيه غلط.',
+        'الزرار الأساسي في أي شيت (زي «ضيف التاسك» أو «احفظ الامتحان») قاعد في نفس المكان تحت الشيت، والمحتوى هو اللي بيتحرك. ولو الزرار مقفول، تحتيه سطر بيقول ليه.',
+        'ولو دخلت مادة أو امتحان ورجعت، القايمة بترجع مكانها اللي سبتها فيه.'],
+      why: 'عشان تعرف إنت بتعمل إيه من غير تخمين، وما تضيّعش مكانك كل مرة.',
+      fix: 'لو لسه شايف رسالة خطأ قديمة، اكتب في الحقل أو اقفل الشيت وافتحه تاني.' });
+    GUIDE.en.topics.unshift({ i: '🧭', t: 'Labels, errors and greyed-out buttons',
+      steps: ['Every field you type in now has its label written above it, so you always know what you are filling. If something is missing, a red line under the field says what is missing and how to fix it, not just that something is wrong.',
+        'The main button in any sheet (like «Add task» or «Save exam») sits in the same place at the bottom of the sheet while the content scrolls. If a button is off, a line under it says why.',
+        'Open a subject or an exam and come back: the list returns exactly where you left it.'],
+      why: 'So you know what you are doing without guessing, and you never lose your place.',
+      fix: 'Still seeing an old error? Type in the field, or close the sheet and open it again.' });
     GUIDE.en.topics.push({ i: '🎮', t: 'Games, Stars and the Store',
       steps: ['The Games tab has Sudoku and the Store. You get 5 play minutes every hour, plus 5 for each real study hour. Stars come from studying, Sudoku and leaderboard prizes, and they unlock characters in the Store.'],
       why: 'A short break that rests your brain without eating your day.',
