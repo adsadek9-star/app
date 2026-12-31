@@ -395,6 +395,23 @@
     }
   }
 
+  /* ---------------------------------------------------------------- history */
+  /* v59.22: the model only ever saw the message in front of it, so «طب وده» or «خليها بكرة»
+     landed on nothing. The last ten turns now travel with every request, both sides, each one
+     trimmed, so the answer is tied to what was just said and the payload stays small. */
+  var HIST_N = 10, HIST_CHARS = 200;
+  function historyFor() {
+    var out = [];
+    S.msgs.forEach(function (m) {
+      if (!m || m.typing) return;
+      var txt = String(m.text || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return;
+      if (txt.length > HIST_CHARS) txt = txt.slice(0, HIST_CHARS) + '…';
+      out.push({ r: m.role === 'u' ? 'u' : 'a', t: txt });
+    });
+    return out.slice(-HIST_N);
+  }
+
   /* ---------------------------------------------------------------- messages */
   function pushMsg(m) {
     S.msgs.push(m);
@@ -936,7 +953,7 @@
     S.msgs.push(tm); paintThread(true);
 
     var snap = snapshot();
-    window.SennyAI.chatSend({ text: text, photo: isPhoto ? photo : '', table: doc ? { name: doc.name, text: doc.text } : null, snapshot: snap })
+    window.SennyAI.chatSend({ text: text, photo: isPhoto ? photo : '', table: doc ? { name: doc.name, text: doc.text } : null, snapshot: snap, history: historyFor() })
       .then(function (r) {
         S.busy = false;
         var i = S.msgs.indexOf(tm);
@@ -957,6 +974,16 @@
         if (acts.length) m.block = { type: 'actions', actions: acts, editing: false };
         else if (d.ask && d.ask.length) m.block = { type: 'ask', options: d.ask };
         if (!m.text) m.text = acts.length ? (isEn() ? 'Here is what I would do:' : 'هعمل كده في يومك:') : t().empty;
+        /* v59.22: the same sentence twice in a row, with nothing to act on, is the model stalling.
+           The thread already says it, so the second copy is dropped instead of shown again. */
+        var prevA = null;
+        for (var pi = S.msgs.length - 1; pi >= 0; pi--) {
+          if (S.msgs[pi] && S.msgs[pi].role === 'a' && !S.msgs[pi].typing) { prevA = S.msgs[pi]; break; }
+        }
+        if (prevA && !acts.length && prevA.text && prevA.text.replace(/\s+/g, ' ').trim() === m.text.replace(/\s+/g, ' ').trim()) {
+          avatarSet('idle'); paintMeter(); persist();
+          return;
+        }
         pushMsg(m);
         avatarSet(acts.length ? 'ok' : (d.ask && d.ask.length ? 'ask' : 'idle'));
         paintMeter(); persist(); pushUsage();
@@ -1353,6 +1380,6 @@
 
   try { if (document.body) mountFab(); else document.addEventListener('DOMContentLoaded', mountFab); } catch (e) { /* no fab: the app still works */ }
 
-  window.SennyChat = { open: open, close: close, refresh: refresh, isOpen: function () { return S.open; }, __state: function () { return S; }, __test: { snapshot: snapshot, apply: applyActions, planFor: planFor, parseCSV: parseCSV, trimTable: trimTable, readXlsx: readXlsx, takeDoc: takeDoc } };
+  window.SennyChat = { open: open, close: close, refresh: refresh, isOpen: function () { return S.open; }, __state: function () { return S; }, __test: { snapshot: snapshot, historyFor: historyFor, apply: applyActions, planFor: planFor, parseCSV: parseCSV, trimTable: trimTable, readXlsx: readXlsx, takeDoc: takeDoc } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
