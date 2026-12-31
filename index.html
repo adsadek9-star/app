@@ -9,7 +9,9 @@
      weights. 13 files, 495 KB, in /fonts/ next to fonts.css.
      index.html drops the two preconnects and the Google stylesheet, links fonts/fonts.css, and its
      Content-Security-Policy no longer allows fonts.googleapis.com in style-src or fonts.gstatic.com
-     in font-src. sw.js precaches fonts.css and the 13 files and bumps to dsp-v59-23; its SHELL list
+     in font-src. motion.js is a new file: the press feedback, the staggered reveal, the tab pill and
+the adaptive durations described above, all scoped to html.mt so a failure leaves the app as it was.
+     sw.js precaches fonts.css and the 13 files and bumps to dsp-v59-23; its SHELL list
      had been left at ?v=59.19 while index.html asked for 59.22, so it now carries 59.23 for all
      seven files. No stored field, no Firestore path and no rule changed. -->
 <!-- v59.19: شاشة البداية تستنى «يلا نبدأ»، وخطوة «محاضراتك» تدخل شاشة اللابتوب.
@@ -486,6 +488,7 @@
 <script src="senny-avatar.js?v=59.23"></script>
 <script src="chat.js?v=59.23"></script>
 <script src="app.js?v=59.23"></script>
+<script src="motion.js?v=59.23"></script>
 
 </body>
 </html>
