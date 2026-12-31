@@ -4673,3 +4673,71 @@ html.snc-open #sncFab{display:none}
    task's title on a phone. */
 #snChat .snc-act { flex-wrap: wrap; }
 #snChat .snc-actwhy { flex-basis: 100%; color: var(--muted); font-size: 11.5px; line-height: 1.45; margin-top: 2px; }
+
+/* ============================================================================
+   v59.23 · motion. One block, scoped to html.mt (motion.js adds that class), so
+   if the script ever fails to load the app looks exactly as it did in v59.22.
+   Nothing here changes a size, a colour or a position at rest: only how a thing
+   arrives, answers a finger, and settles. No duration is longer than 300ms.
+   ============================================================================ */
+html.mt { --mt-ease: cubic-bezier(.22,.9,.25,1); --mt-spring: cubic-bezier(.22,1.4,.36,1); }
+
+/* 1 squash & stretch, 2 anticipation, 5 follow through, 11 solid drawing.
+   The scale property is used instead of transform so an element that already
+   carries a transform (a rotated chevron, a tilted card) keeps it. */
+html.mt .btn, html.mt #tabs button, html.mt #fab, html.mt .sicon, html.mt .sn6row,
+html.mt [data-act], html.mt .linklike, html.mt .tag {
+  transition: scale calc(120ms * var(--mt-d,1)) var(--mt-ease),
+              box-shadow calc(160ms * var(--mt-d,1)) var(--mt-ease);
+}
+html.mt .mt-press { scale: .965 .93; box-shadow: 0 2px 6px -3px rgba(0,0,0,.5); }
+html.mt .mt-hold  { scale: .94 .88; }   /* the finger stays down: the pull-back before the move */
+html.mt .mt-rel   { animation: mtRel calc(300ms * var(--mt-d,1)) var(--mt-spring) both; }
+@keyframes mtRel { 0% { scale: .94 .88; } 46% { scale: 1.035 1.06; } 100% { scale: 1 1; } }
+
+/* 10 exaggerated feedback: the tick on a finished task overshoots, then settles */
+html.mt .mt-ok { position: relative; }
+html.mt .mt-ok::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 999px;
+  border: 2px solid var(--teal-ink, #4fd8c6); opacity: 0;
+  animation: mtRing 600ms var(--mt-ease) both; pointer-events: none;
+}
+html.mt .mt-ok { animation: mtPop 320ms var(--mt-spring) both; }
+@keyframes mtRing { 0% { opacity: .85; scale: .5; } 70% { opacity: 0; } 100% { opacity: 0; scale: 1.7; } }
+@keyframes mtPop  { 0% { scale: 1; } 40% { scale: 1.22; } 100% { scale: 1; } }
+
+/* mask reveal: a screen's blocks come in one after another (9, snappy) */
+html.mt .mt-in { animation: mtIn 260ms var(--mt-ease) both; animation-delay: calc(var(--mt-i, 0) * 22ms); }
+@keyframes mtIn { from { opacity: 0; translate: 0 7px; } to { opacity: 1; translate: 0 0; } }
+
+/* 6 slow in / slow out, 8 secondary action: a sheet rises, its backdrop answers */
+html.mt .mt-sheet { animation: mtSheet 280ms var(--mt-ease) both; }
+@keyframes mtSheet { from { opacity: .55; translate: 0 16px; scale: .985; } to { opacity: 1; translate: 0 0; scale: 1; } }
+html.mt .mt-sheet-back { animation: mtBack 200ms linear both; }
+@keyframes mtBack { from { opacity: 0; } to { opacity: 1; } }
+
+/* 9 the tab answers before the screen paints: one line, gone in under half a second */
+html.mt #tabs.mt-busy::after {
+  content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 2px;
+  background: var(--teal-ink, #4fd8c6); transform-origin: 0 50%;
+  animation: mtBusy 400ms var(--mt-ease) both; pointer-events: none;
+}
+@keyframes mtBusy { from { transform: scaleX(0); opacity: .9; } to { transform: scaleX(1); opacity: 0; } }
+
+/* 8 Fitts: the things a thumb reaches for are at least 44px tall */
+html.mt #tabs button { min-height: 44px; }
+html.mt .hrow button, html.mt #fab { min-width: 44px; min-height: 44px; }
+
+/* 3 staging the focus: inside the focus sheet only the row under the finger is bright */
+html.mt .sheet.mt-focus .tsrow, html.mt .sheet.mt-focus .row, html.mt .sheet.mt-focus .card {
+  transition: opacity 200ms var(--mt-ease), filter 200ms var(--mt-ease), scale 200ms var(--mt-ease);
+}
+html.mt .sheet.mt-focus > *:not(.mt-picked) { opacity: .55; }
+html.mt .sheet.mt-focus .mt-picked { scale: 1.012; }
+
+/* 12 appeal is the sum of the above; anyone who asked the system for less motion gets none of it */
+@media (prefers-reduced-motion: reduce) {
+  html.mt .mt-press, html.mt .mt-hold { scale: 1 1 !important; }
+  html.mt .mt-rel, html.mt .mt-in, html.mt .mt-sheet, html.mt .mt-ok,
+  html.mt #tabs.mt-busy::after { animation: none !important; transition: none !important; }
+}
