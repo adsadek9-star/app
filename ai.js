@@ -278,7 +278,9 @@
           }).catch(function () { return clientIdHeader(); });
         }
       } catch (e) { /* not signed in: fall through to the device id */ }
-      return clientIdHeader();
+      /* v59.24: a guest now signs in anonymously and sends a real ID token; any failure still
+         falls back to the device id, so nothing that worked before breaks. */
+      return (f && f.auth ? f.auth().signInAnonymously().then(function () { return f.auth().currentUser.getIdToken(); }).then(function (tk) { return { Authorization: 'Bearer ' + tk }; }) : Promise.reject(new Error('no auth'))).catch(function () { return clientIdHeader(); });
     });
   }
   function clientIdHeader() {
